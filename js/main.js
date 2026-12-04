@@ -210,6 +210,11 @@ const Input = {
       if (k === 'r' && (G.mode === 'build' || G.mode === 'move')) { G.buildRot = G.buildRot ? 0 : 1; Input.rehover(); }
       if (k === 'e') UI.act('expand');
       if (k === 'x') UI.act('demolish');
+      // Del：拆除当前选中的建筑（Mac 键盘的 Delete 报告为 Backspace）
+      if ((k === 'delete' || k === 'backspace') && !UI.modalKey && G.selected && G.selected.kind === 'building') {
+        const b = G.bmap.get(G.selected.id);
+        if (b) { G.mode = null; G.moveId = null; G.buildType = null; demolish(b); UI.renderActions(); e.preventDefault(); }
+      }
       if (k === 't') UI.modalKey === 'tech' ? UI.closeModal() : UI.showTech();
       if (k === 'p') UI.modalKey === 'pop' ? UI.closeModal() : UI.showPop();
       if (k === 'v') UI.modalKey === 'fleet' ? UI.closeModal() : UI.showFleet();
@@ -314,7 +319,13 @@ const Input = {
       if (sh.type === 'energy' && sh.charge >= D.ENERGY_SHIP.cap * 0.99 && sh.state !== 'return') World.recall(sh);
       G.selected = { kind: 'ship', id: sh.id }; UI.refreshSide(true); return;
     }
-    if (bid) { G.selected = { kind: 'building', id: bid }; UI.refreshSide(true); return; }
+    if (bid) {
+      // 双击建筑 = 直接进入搬迁；第一下照常选中
+      const now = performance.now(), lp = Input.lastPick;
+      if (lp && lp.id === bid && now - lp.t < 400 && Math.hypot(sx - lp.x, sy - lp.y) < 12) { Input.lastPick = null; startMove(G.bmap.get(bid)); return; }
+      Input.lastPick = { id: bid, t: now, x: sx, y: sy };
+      G.selected = { kind: 'building', id: bid }; UI.refreshSide(true); return;
+    }
     if (s.base.tiles[key(cell.x, cell.y)]) { G.selected = null; UI.refreshSide(true); return; }
     G.selected = null; UI.refreshSide(true);
   },

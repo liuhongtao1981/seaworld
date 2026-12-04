@@ -356,7 +356,7 @@ window.UI = {
       <div class="btns"><button data-act="enroll" data-arg="1">入学 +1</button><button data-act="enroll" data-arg="10">+10</button><button data-act="enroll" data-arg="-1">退学 -1</button></div>
       <p class="dim">下次产生科学家：第 ${(Math.floor((dayOf(s.t) - 1) / 10) + 1) * 10 + 1} 天（需 ≥100 学者）</p>`;
     if (d.research) h += `<div class="kv"><span>当前科研速度</span><b>🔬 ${fmt(Sim.researchRate())}/分</b></div>`;
-    h += `<hr><div class="btns">${d.workers || d.in || d.idle || d.thrust || d.weapon || d.autoSalvage ? `<button data-act="toggle" data-arg="${b.id}">${b.on ? '⏸ 停工' : '▶ 开工'}</button>` : ''}<button data-act="move" data-arg="${b.id}">✥ 搬迁</button><button class="danger" data-act="raze" data-arg="${b.id}">🔨 拆除</button></div>`;
+    h += `<hr><div class="btns">${d.workers || d.in || d.idle || d.thrust || d.weapon || d.autoSalvage ? `<button data-act="toggle" data-arg="${b.id}">${b.on ? '⏸ 停工' : '▶ 开工'}</button>` : ''}<button data-act="move" data-arg="${b.id}" title="也可以直接双击建筑">✥ 搬迁</button><button class="danger" data-act="raze" data-arg="${b.id}" title="快捷键 Del">🔨 拆除</button></div>`;
     return h;
   },
   queueHTML(q) {
@@ -593,7 +593,8 @@ window.UI = {
         <li><b>拖动</b>：平移视角；<b>滚轮</b>：缩放；<b>空格</b>：回到基地</li>
         <li><b>F</b> 捕鱼 · <b>E</b> 扩建 · <b>G</b> 搬迁 · <b>X</b> 拆除 · <b>T</b> 科技树 · <b>P</b> 人员 · <b>V</b> 船队 · <b>ESC</b> 取消</li>
         <li>放置建筑时按 <b>R</b> 旋转 90°</li>
-        <li><b>G</b> 搬迁：点一座建好的建筑，再点新位置（免费，可旋转，不影响生产进度）</li>
+        <li><b>双击建筑</b>或按 <b>G</b> 搬迁：再点新位置放下（免费，可旋转，不影响生产进度）</li>
+        <li>选中建筑后按 <b>Del</b> 直接拆除（返还一半材料）</li>
         <li>拆除模式下点击<b>空的浮力单元</b>可以把它收回库存，再用"扩建"铺到别处</li>
         <li>选中<b>捕鱼船</b>后右键海面/鱼群：亲自指挥它去捕鱼</li>
         <li>点击右上角雷达可以直接设定航向</li>
