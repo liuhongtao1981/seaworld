@@ -1,0 +1,29 @@
+{
+  "id": "bld_salvnet",
+  "name": "打捞网",
+  "base": "bld_salvnet_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 15,
+  "nominal_height": 8,
+  "canvas": [
+    72,
+    55
+  ],
+  "anchor": [
+    36,
+    19
+  ],
+  "priority": "P0",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base"
+  ],
+  "animations": {},
+  "design": "两根短杆撑起的渔网，垂向水面",
+  "activity": "—"
+}

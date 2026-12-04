@@ -1,0 +1,41 @@
+{
+  "id": "bld_hydro_r0",
+  "name": "无土栽培中心",
+  "base": "bld_hydro_r0_base",
+  "footprint": [
+    2,
+    3
+  ],
+  "height": 34,
+  "nominal_height": 22,
+  "canvas": [
+    168,
+    122
+  ],
+  "anchor": [
+    100,
+    38
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "glass",
+      "pivot": [
+        100,
+        38
+      ],
+      "visible_by_default": true,
+      "frame": "bld_hydro_r0_part_glass"
+    }
+  ],
+  "layers": [
+    "base",
+    "part_glass",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "半透明玻璃温室，内部可见红黄绿作物",
+  "activity": "夜间品红植物生长灯"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "bld_crate",
+  "name": "储物箱",
+  "base": "bld_crate_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 18,
+  "nominal_height": 10,
+  "canvas": [
+    72,
+    58
+  ],
+  "anchor": [
+    36,
+    22
+  ],
+  "priority": "P0",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base"
+  ],
+  "animations": {},
+  "design": "大木箱上叠小箱，麻绳捆扎",
+  "activity": "—"
+}

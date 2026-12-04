@@ -1,0 +1,29 @@
+{
+  "id": "bld_ranch_r1",
+  "name": "生态牧场",
+  "base": "bld_ranch_r1_base",
+  "footprint": [
+    3,
+    2
+  ],
+  "height": 23,
+  "nominal_height": 14,
+  "canvas": [
+    168,
+    111
+  ],
+  "anchor": [
+    68,
+    27
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base"
+  ],
+  "animations": {},
+  "design": "草皮地面 + 木围栏；羊为独立精灵",
+  "activity": "`chr_sheep` 2 帧 ×2 方向"
+}

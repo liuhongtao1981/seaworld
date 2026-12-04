@@ -1,0 +1,29 @@
+{
+  "id": "bld_watertank",
+  "name": "水箱",
+  "base": "bld_watertank_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 31,
+  "nominal_height": 20,
+  "canvas": [
+    72,
+    71
+  ],
+  "anchor": [
+    36,
+    35
+  ],
+  "priority": "P0",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base"
+  ],
+  "animations": {},
+  "design": "青色立式圆罐，箍带",
+  "activity": "—"
+}

@@ -1,0 +1,49 @@
+{
+  "id": "bld_eprop",
+  "name": "电力推进器",
+  "base": "bld_eprop_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 23,
+  "nominal_height": 14,
+  "canvas": [
+    72,
+    63
+  ],
+  "anchor": [
+    36,
+    27
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 27.36,
+      "y": 36.68,
+      "r": 5,
+      "color": "#00f0ff"
+    }
+  ],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "propeller",
+      "pivot": [
+        37.28,
+        45.58
+      ]
+    }
+  ],
+  "layers": [
+    "base",
+    "anim_propeller_00",
+    "anim_propeller_01",
+    "anim_propeller_02"
+  ],
+  "animations": {
+    "propeller": "bld_eprop_anim_propeller"
+  },
+  "design": "蓝色吊舱式推进器",
+  "activity": "同上，青色灯"
+}

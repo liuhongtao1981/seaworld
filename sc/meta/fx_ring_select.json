@@ -1,0 +1,10 @@
+{
+  "id": "fx_ring_select",
+  "nine_slice_borders": [
+    16,
+    8,
+    16,
+    8
+  ],
+  "alternative_tint": "#ff3b6b"
+}

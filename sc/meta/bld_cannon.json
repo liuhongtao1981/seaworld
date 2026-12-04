@@ -1,0 +1,76 @@
+{
+  "id": "bld_cannon",
+  "name": "火炮",
+  "base": "bld_cannon_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 29,
+  "nominal_height": 18,
+  "canvas": [
+    72,
+    69
+  ],
+  "anchor": [
+    36,
+    33
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "gun",
+      "pivot": [
+        36.0,
+        35.32
+      ],
+      "directions": [
+        "bld_cannon_part_gun_d00",
+        "bld_cannon_part_gun_d01",
+        "bld_cannon_part_gun_d02",
+        "bld_cannon_part_gun_d03",
+        "bld_cannon_part_gun_d04",
+        "bld_cannon_part_gun_d05",
+        "bld_cannon_part_gun_d06",
+        "bld_cannon_part_gun_d07",
+        "bld_cannon_part_gun_d08",
+        "bld_cannon_part_gun_d09",
+        "bld_cannon_part_gun_d10",
+        "bld_cannon_part_gun_d11",
+        "bld_cannon_part_gun_d12",
+        "bld_cannon_part_gun_d13",
+        "bld_cannon_part_gun_d14",
+        "bld_cannon_part_gun_d15"
+      ]
+    }
+  ],
+  "layers": [
+    "base",
+    "part_gun_d00",
+    "part_gun_d01",
+    "part_gun_d02",
+    "part_gun_d03",
+    "part_gun_d04",
+    "part_gun_d05",
+    "part_gun_d06",
+    "part_gun_d07",
+    "part_gun_d08",
+    "part_gun_d09",
+    "part_gun_d10",
+    "part_gun_d11",
+    "part_gun_d12",
+    "part_gun_d13",
+    "part_gun_d14",
+    "part_gun_d15",
+    "anim_fire_00",
+    "anim_fire_01",
+    "anim_fire_02"
+  ],
+  "animations": {
+    "fire": "bld_cannon_anim_fire"
+  },
+  "design": "钢制炮座，短粗炮管",
+  "activity": "开火闪光 3 帧"
+}

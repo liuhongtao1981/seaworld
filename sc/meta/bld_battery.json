@@ -1,0 +1,40 @@
+{
+  "id": "bld_battery",
+  "name": "电池组",
+  "base": "bld_battery_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 26,
+  "nominal_height": 16,
+  "canvas": [
+    72,
+    66
+  ],
+  "anchor": [
+    36,
+    30
+  ],
+  "priority": "P0",
+  "lights": [],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "level",
+      "axis": "x",
+      "pivot": [
+        27.04,
+        41.480000000000004
+      ],
+      "frame": "bld_battery_part_level"
+    }
+  ],
+  "layers": [
+    "base",
+    "part_level"
+  ],
+  "animations": {},
+  "design": "深色柜体，正面电量条",
+  "activity": "`_part_level` 电量条（引擎裁切，颜色 `#3fd0a0`）"
+}

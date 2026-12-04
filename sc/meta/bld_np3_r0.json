@@ -1,0 +1,42 @@
+{
+  "id": "bld_np3_r0",
+  "name": "三代核发电厂",
+  "base": "bld_np3_r0_base",
+  "footprint": [
+    5,
+    4
+  ],
+  "height": 74,
+  "nominal_height": 68,
+  "canvas": [
+    296,
+    226
+  ],
+  "anchor": [
+    132,
+    78
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [
+    {
+      "x": 137.12,
+      "y": 54.14,
+      "scale": 1.9
+    },
+    {
+      "x": 196.96,
+      "y": 99.42,
+      "scale": 1.9
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "双穹顶，外形更洁净",
+  "activity": "同上"
+}

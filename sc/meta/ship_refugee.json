@@ -1,0 +1,306 @@
+{
+  "id": "ship_refugee",
+  "canvas": [
+    104,
+    104
+  ],
+  "anchor": [
+    52.0,
+    70.00399999999999
+  ],
+  "footprint": [
+    1.8,
+    0.8
+  ],
+  "directions": {
+    "d00": {
+      "angle_degrees": 0.0,
+      "base": "ship_refugee_d00",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 66.76,
+          "y": 57.46,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d01": {
+      "angle_degrees": 22.5,
+      "base": "ship_refugee_d01",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 63.3,
+          "y": 62.15,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d02": {
+      "angle_degrees": 45.0,
+      "base": "ship_refugee_d02",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 58.5,
+          "y": 64.03,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d03": {
+      "angle_degrees": 67.5,
+      "base": "ship_refugee_d03",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 54.89,
+          "y": 64.64,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d04": {
+      "angle_degrees": 90.0,
+      "base": "ship_refugee_d04",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 51.89,
+          "y": 64.78,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d05": {
+      "angle_degrees": 112.5,
+      "base": "ship_refugee_d05",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 48.9,
+          "y": 64.62,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d06": {
+      "angle_degrees": 135.0,
+      "base": "ship_refugee_d06",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 45.3,
+          "y": 63.98,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d07": {
+      "angle_degrees": 157.5,
+      "base": "ship_refugee_d07",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 40.56,
+          "y": 62.07,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d08": {
+      "angle_degrees": 180.0,
+      "base": "ship_refugee_d08",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 37.24,
+          "y": 57.35,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d09": {
+      "angle_degrees": 202.5,
+      "base": "ship_refugee_d09",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 40.7,
+          "y": 52.65,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d10": {
+      "angle_degrees": 225.0,
+      "base": "ship_refugee_d10",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 45.5,
+          "y": 50.78,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d11": {
+      "angle_degrees": 247.5,
+      "base": "ship_refugee_d11",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 49.11,
+          "y": 50.17,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d12": {
+      "angle_degrees": 270.0,
+      "base": "ship_refugee_d12",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 52.11,
+          "y": 50.02,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d13": {
+      "angle_degrees": 292.5,
+      "base": "ship_refugee_d13",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 55.1,
+          "y": 50.19,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d14": {
+      "angle_degrees": 315.0,
+      "base": "ship_refugee_d14",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 58.7,
+          "y": 50.83,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    },
+    "d15": {
+      "angle_degrees": 337.5,
+      "base": "ship_refugee_d15",
+      "parts": [],
+      "lights": [
+        {
+          "id": "distress",
+          "x": 63.44,
+          "y": 52.74,
+          "r": 7,
+          "color": "#ff3030",
+          "night": true,
+          "fx": "blink",
+          "speed": 2
+        }
+      ],
+      "animation": null
+    }
+  },
+  "priority": "P1"
+}

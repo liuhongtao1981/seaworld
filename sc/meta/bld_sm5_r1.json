@@ -1,0 +1,45 @@
+{
+  "id": "bld_sm5_r1",
+  "name": "电弧炉钢厂",
+  "base": "bld_sm5_r1_base",
+  "footprint": [
+    2,
+    4
+  ],
+  "height": 50,
+  "nominal_height": 34,
+  "canvas": [
+    200,
+    154
+  ],
+  "anchor": [
+    132,
+    54
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 85.92,
+      "y": 79.28,
+      "r": 8,
+      "color": "#ff963c",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_fire",
+    "anim_arc_00",
+    "anim_arc_01",
+    "anim_arc_02",
+    "anim_arc_03"
+  ],
+  "animations": {
+    "arc": "bld_sm5_r1_anim_arc"
+  },
+  "design": "蓝灰现代厂房，无烟囱，屋顶电极",
+  "activity": "屋顶电弧 4 帧、蓝白闪光"
+}

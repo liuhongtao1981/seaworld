@@ -1,0 +1,53 @@
+{
+  "id": "bld_sm2_r1",
+  "name": "平炉钢厂",
+  "base": "bld_sm2_r1_base",
+  "footprint": [
+    2,
+    3
+  ],
+  "height": 48,
+  "nominal_height": 32,
+  "canvas": [
+    168,
+    136
+  ],
+  "anchor": [
+    100,
+    52
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 123.68,
+      "y": 45.15,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 68.0,
+      "y": 70.24,
+      "r": 8,
+      "color": "#ff963c",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [
+    {
+      "x": 123.68,
+      "y": 45.0,
+      "scale": 1
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_fire"
+  ],
+  "animations": {},
+  "design": "同家族加长",
+  "activity": "同上"
+}

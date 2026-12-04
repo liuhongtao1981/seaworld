@@ -1,0 +1,930 @@
+{
+  "id": "ship_fish",
+  "canvas": [
+    94,
+    98
+  ],
+  "anchor": [
+    47.0,
+    66.862
+  ],
+  "footprint": [
+    1.6,
+    0.7
+  ],
+  "directions": {
+    "d00": {
+      "angle_degrees": 0.0,
+      "base": "ship_fish_d00",
+      "parts": [
+        {
+          "frame": "ship_fish_d00_part_spear",
+          "pivot": [
+            30.599999999999998,
+            61.111999999999995
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d00_part_rod",
+          "pivot": [
+            30.599999999999998,
+            61.111999999999995
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d00_part_small_net",
+          "pivot": [
+            30.599999999999998,
+            60.154999999999994
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d00_part_large_net",
+          "pivot": [
+            30.599999999999998,
+            58.05499999999999
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d00_part_fish_cannon",
+          "pivot": [
+            30.599999999999998,
+            61.111999999999995
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 53.56,
+          "y": 57.13,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d01": {
+      "angle_degrees": 22.5,
+      "base": "ship_fish_d01",
+      "parts": [
+        {
+          "frame": "ship_fish_d01_part_spear",
+          "pivot": [
+            34.37075110098229,
+            55.88079382344138
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d01_part_rod",
+          "pivot": [
+            34.37075110098229,
+            55.88079382344138
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d01_part_small_net",
+          "pivot": [
+            33.48654966674933,
+            54.764456597040116
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d01_part_large_net",
+          "pivot": [
+            33.48654966674933,
+            52.664456597040115
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d01_part_fish_cannon",
+          "pivot": [
+            34.37075110098229,
+            55.88079382344138
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 48.51,
+          "y": 58.59,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d02": {
+      "angle_degrees": 45.0,
+      "base": "ship_fish_d02",
+      "parts": [
+        {
+          "frame": "ship_fish_d02_part_spear",
+          "pivot": [
+            39.66569703380069,
+            53.777697033800685
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d02_part_rod",
+          "pivot": [
+            39.66569703380069,
+            53.777697033800685
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d02_part_small_net",
+          "pivot": [
+            38.426020947074804,
+            52.43761605548216
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d02_part_large_net",
+          "pivot": [
+            38.426020947074804,
+            50.33761605548216
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d02_part_fish_cannon",
+          "pivot": [
+            39.66569703380069,
+            53.777697033800685
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 44.98,
+          "y": 58.54,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d03": {
+      "angle_degrees": 67.5,
+      "base": "ship_fish_d03",
+      "parts": [
+        {
+          "frame": "ship_fish_d03_part_spear",
+          "pivot": [
+            43.674030630528904,
+            53.08239964018538
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d03_part_rod",
+          "pivot": [
+            43.674030630528904,
+            53.08239964018538
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d03_part_small_net",
+          "pivot": [
+            42.31683232580902,
+            51.57294212634657
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d03_part_large_net",
+          "pivot": [
+            42.31683232580902,
+            49.47294212634657
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d03_part_fish_cannon",
+          "pivot": [
+            43.674030630528904,
+            53.08239964018538
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 42.9,
+          "y": 58.14,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d04": {
+      "angle_degrees": 90.0,
+      "base": "ship_fish_d04",
+      "parts": [
+        {
+          "frame": "ship_fish_d04_part_spear",
+          "pivot": [
+            47.0,
+            52.91199999999999
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d04_part_rod",
+          "pivot": [
+            47.0,
+            52.91199999999999
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d04_part_small_net",
+          "pivot": [
+            45.614,
+            51.26199999999999
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d04_part_large_net",
+          "pivot": [
+            45.614,
+            49.16199999999999
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d04_part_fish_cannon",
+          "pivot": [
+            47.0,
+            52.91199999999999
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 41.46,
+          "y": 57.64,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d05": {
+      "angle_degrees": 112.5,
+      "base": "ship_fish_d05",
+      "parts": [
+        {
+          "frame": "ship_fish_d05_part_spear",
+          "pivot": [
+            50.325969369471096,
+            53.08239964018538
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d05_part_rod",
+          "pivot": [
+            50.325969369471096,
+            53.08239964018538
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d05_part_small_net",
+          "pivot": [
+            48.96877106475121,
+            51.29185715402419
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d05_part_large_net",
+          "pivot": [
+            48.96877106475121,
+            49.19185715402419
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d05_part_fish_cannon",
+          "pivot": [
+            50.325969369471096,
+            53.08239964018538
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 40.24,
+          "y": 57.01,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d06": {
+      "angle_degrees": 135.0,
+      "base": "ship_fish_d06",
+      "parts": [
+        {
+          "frame": "ship_fish_d06_part_spear",
+          "pivot": [
+            54.33430296619931,
+            53.777697033800685
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d06_part_rod",
+          "pivot": [
+            54.33430296619931,
+            53.777697033800685
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d06_part_small_net",
+          "pivot": [
+            53.094626879473424,
+            51.81777801211921
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d06_part_large_net",
+          "pivot": [
+            53.094626879473424,
+            49.71777801211921
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d06_part_fish_cannon",
+          "pivot": [
+            54.33430296619931,
+            53.777697033800685
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 39.11,
+          "y": 56.06,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d07": {
+      "angle_degrees": 157.5,
+      "base": "ship_fish_d07",
+      "parts": [
+        {
+          "frame": "ship_fish_d07_part_spear",
+          "pivot": [
+            59.62924889901771,
+            55.88079382344138
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d07_part_rod",
+          "pivot": [
+            59.62924889901771,
+            55.88079382344138
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d07_part_small_net",
+          "pivot": [
+            58.745047464784754,
+            53.697131049842646
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d07_part_large_net",
+          "pivot": [
+            58.745047464784754,
+            51.597131049842645
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d07_part_fish_cannon",
+          "pivot": [
+            59.62924889901771,
+            55.88079382344138
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 38.41,
+          "y": 54.32,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d08": {
+      "angle_degrees": 180.0,
+      "base": "ship_fish_d08",
+      "parts": [
+        {
+          "frame": "ship_fish_d08_part_spear",
+          "pivot": [
+            63.400000000000006,
+            61.111999999999995
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d08_part_rod",
+          "pivot": [
+            63.400000000000006,
+            61.111999999999995
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d08_part_small_net",
+          "pivot": [
+            63.400000000000006,
+            58.769
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d08_part_large_net",
+          "pivot": [
+            63.400000000000006,
+            56.669
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d08_part_fish_cannon",
+          "pivot": [
+            63.400000000000006,
+            61.111999999999995
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 40.44,
+          "y": 51.59,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d09": {
+      "angle_degrees": 202.5,
+      "base": "ship_fish_d09",
+      "parts": [
+        {
+          "frame": "ship_fish_d09_part_spear",
+          "pivot": [
+            59.62924889901771,
+            66.34320617655861
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d09_part_rod",
+          "pivot": [
+            59.62924889901771,
+            66.34320617655861
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d09_part_small_net",
+          "pivot": [
+            60.51345033325067,
+            64.15954340295987
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d09_part_large_net",
+          "pivot": [
+            60.51345033325067,
+            62.059543402959875
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d09_part_fish_cannon",
+          "pivot": [
+            59.62924889901771,
+            66.34320617655861
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 45.49,
+          "y": 50.13,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d10": {
+      "angle_degrees": 225.0,
+      "base": "ship_fish_d10",
+      "parts": [
+        {
+          "frame": "ship_fish_d10_part_spear",
+          "pivot": [
+            54.33430296619931,
+            68.44630296619931
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d10_part_rod",
+          "pivot": [
+            54.33430296619931,
+            68.44630296619931
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d10_part_small_net",
+          "pivot": [
+            55.573979052925196,
+            66.48638394451783
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d10_part_large_net",
+          "pivot": [
+            55.573979052925196,
+            64.38638394451783
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d10_part_fish_cannon",
+          "pivot": [
+            54.33430296619931,
+            68.44630296619931
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 49.02,
+          "y": 50.19,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d11": {
+      "angle_degrees": 247.5,
+      "base": "ship_fish_d11",
+      "parts": [
+        {
+          "frame": "ship_fish_d11_part_spear",
+          "pivot": [
+            50.3259693694711,
+            69.14160035981462
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d11_part_rod",
+          "pivot": [
+            50.3259693694711,
+            69.14160035981462
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d11_part_small_net",
+          "pivot": [
+            51.68316767419099,
+            67.35105787365342
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d11_part_large_net",
+          "pivot": [
+            51.68316767419099,
+            65.25105787365342
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d11_part_fish_cannon",
+          "pivot": [
+            50.3259693694711,
+            69.14160035981462
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 51.1,
+          "y": 50.59,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d12": {
+      "angle_degrees": 270.0,
+      "base": "ship_fish_d12",
+      "parts": [
+        {
+          "frame": "ship_fish_d12_part_spear",
+          "pivot": [
+            47.0,
+            69.312
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d12_part_rod",
+          "pivot": [
+            47.0,
+            69.312
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d12_part_small_net",
+          "pivot": [
+            48.386,
+            67.66199999999999
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d12_part_large_net",
+          "pivot": [
+            48.386,
+            65.562
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d12_part_fish_cannon",
+          "pivot": [
+            47.0,
+            69.312
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 52.54,
+          "y": 51.08,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d13": {
+      "angle_degrees": 292.5,
+      "base": "ship_fish_d13",
+      "parts": [
+        {
+          "frame": "ship_fish_d13_part_spear",
+          "pivot": [
+            43.674030630528904,
+            69.14160035981462
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d13_part_rod",
+          "pivot": [
+            43.674030630528904,
+            69.14160035981462
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d13_part_small_net",
+          "pivot": [
+            45.03122893524879,
+            67.63214284597579
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d13_part_large_net",
+          "pivot": [
+            45.03122893524879,
+            65.5321428459758
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d13_part_fish_cannon",
+          "pivot": [
+            43.674030630528904,
+            69.14160035981462
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 53.76,
+          "y": 51.71,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d14": {
+      "angle_degrees": 315.0,
+      "base": "ship_fish_d14",
+      "parts": [
+        {
+          "frame": "ship_fish_d14_part_spear",
+          "pivot": [
+            39.66569703380069,
+            68.44630296619931
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d14_part_rod",
+          "pivot": [
+            39.66569703380069,
+            68.44630296619931
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d14_part_small_net",
+          "pivot": [
+            40.905373120526576,
+            67.10622198788077
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d14_part_large_net",
+          "pivot": [
+            40.905373120526576,
+            65.00622198788078
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d14_part_fish_cannon",
+          "pivot": [
+            39.66569703380069,
+            68.44630296619931
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 54.89,
+          "y": 52.67,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d15": {
+      "angle_degrees": 337.5,
+      "base": "ship_fish_d15",
+      "parts": [
+        {
+          "frame": "ship_fish_d15_part_spear",
+          "pivot": [
+            34.370751100982304,
+            66.34320617655861
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d15_part_rod",
+          "pivot": [
+            34.370751100982304,
+            66.34320617655861
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d15_part_small_net",
+          "pivot": [
+            35.25495253521526,
+            65.22686895015734
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d15_part_large_net",
+          "pivot": [
+            35.25495253521526,
+            63.126868950157345
+          ],
+          "mix": "normal"
+        },
+        {
+          "frame": "ship_fish_d15_part_fish_cannon",
+          "pivot": [
+            34.370751100982304,
+            66.34320617655861
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "cabin",
+          "x": 55.59,
+          "y": 54.4,
+          "r": 7,
+          "color": "#ffd98a",
+          "night": true
+        }
+      ],
+      "animation": null
+    }
+  },
+  "priority": "P0"
+}

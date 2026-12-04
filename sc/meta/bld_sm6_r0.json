@@ -1,0 +1,46 @@
+{
+  "id": "bld_sm6_r0",
+  "name": "一体化钢厂",
+  "base": "bld_sm6_r0_base",
+  "footprint": [
+    4,
+    2
+  ],
+  "height": 58,
+  "nominal_height": 40,
+  "canvas": [
+    200,
+    162
+  ],
+  "anchor": [
+    68,
+    62
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 70.56,
+      "y": 109.04,
+      "r": 8,
+      "color": "#ff963c",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_fire",
+    "anim_arc_00",
+    "anim_arc_01",
+    "anim_arc_02",
+    "anim_arc_03",
+    "emis_neon"
+  ],
+  "animations": {
+    "arc": "bld_sm6_r0_anim_arc"
+  },
+  "design": "深蓝，多层管廊，霓虹边线",
+  "activity": "同上 + 霓虹"
+}

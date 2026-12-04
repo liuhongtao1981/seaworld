@@ -1,0 +1,20 @@
+{
+  "id": "isl_deco_hut_01",
+  "canvas": [
+    72,
+    64
+  ],
+  "anchor": [
+    36,
+    28
+  ],
+  "lights": [
+    {
+      "x": 18.08,
+      "y": 36.96,
+      "r": 8,
+      "color": "#ffd98a",
+      "night": true
+    }
+  ]
+}

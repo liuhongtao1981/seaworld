@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海洋崛起 · Ocean Rise</title>
+<link rel="icon" type="image/svg+xml" href="sc/ui/favicon/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="sc/ui/favicon/favicon_32.png">
+<link rel="apple-touch-icon" href="sc/ui/favicon/favicon_180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="res"></div>
+    <div id="clock"></div>
+  </div>
+  <canvas id="minimap" width="170" height="170" title="雷达：点击设定航向"></canvas>
+
+  <div id="left" class="panel">
+    <div class="phead" data-act="toggleLeft" title="收起 / 展开"><span>◢ 建造</span><i>▾</i></div>
+    <div id="build-tabs"></div>
+    <div id="build-list"></div>
+    <div id="build-info"></div>
+  </div>
+
+  <div id="side" class="panel"></div>
+  <div id="battle" class="panel hidden"></div>
+  <div id="logbox" title="点击查看完整航海日志"></div>
+  <div id="actions"></div>
+</div>
+
+<div id="toast"></div>
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <button class="mclose" data-act="close">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/world.js"></script>
+<script src="lib/pixi.min.js"></script>
+<script src="js/assets_data.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/render.js"></script>
+<script src="js/render_art.js"></script>
+<script src="js/render_pixi.js"></script>
+<script src="js/ui_art.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "id": "bld_oilfab_r1",
+  "name": "煤制油装置",
+  "base": "bld_oilfab_r1_base",
+  "footprint": [
+    1,
+    2
+  ],
+  "height": 37,
+  "nominal_height": 24,
+  "canvas": [
+    104,
+    93
+  ],
+  "anchor": [
+    68,
+    41
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base"
+  ],
+  "animations": {},
+  "design": "1 只卧式罐 + 蒸馏小塔",
+  "activity": "—"
+}

@@ -1,0 +1,446 @@
+// 海洋崛起 —— 海上世界：漂浮物、求救者、海岛、船只、非玩家基地、鱼群
+'use strict';
+
+const VALUE = { water: 1, fish: 1, meat: 2, veg: 1, grain: 1, fruit: 1.2, meal: 3.5, wood: 1, scrap: 1.2, gas: 2, coal: 0.8,
+  iron: 0.7, steel: 4, reore: 5, rare: 15, uranium: 20, nuke: 120, seeds: 3, animals: 25, floats: 14 };
+
+window.World = {
+  ents() { return G.s.world.entities; },
+  get(id) { return G.s.world.entities.find(e => e.id === id); },
+  remove(e) {
+    const w = G.s.world;
+    w.entities = w.entities.filter(x => x !== e);
+    if (G.selected && G.selected.kind === 'entity' && G.selected.id === e.id) { G.selected = null; UI.refreshSide(); }
+  },
+  levelAt(x, y) {
+    const d = Math.hypot(x, y);
+    return Math.max(1, 1 + Math.floor(d / 80) + Math.floor((dayOf(G.s.t) - 1) / 2));
+  },
+
+  make(kind, sub, x, y, extra) {
+    const w = G.s.world;
+    const e = Object.assign({ id: w.nextId++, kind, sub, x, y, vx: 0, vy: 0, r: 0.5, data: {}, seed: Math.random() * 1000 }, extra || {});
+    const maxL = World.levelAt(x, y);
+    e.lvl = e.lvl || Math.max(1, randi(maxL - 2, maxL));
+    if (kind === 'debris') {
+      const d = D.DEBRIS.find(q => q.id === sub);
+      e.name = d.name; e.r = 0.4;
+    } else if (kind === 'survivor') {
+      e.name = '落水求救者'; e.r = 0.6; e.data.people = randi(1, 2);
+    } else if (kind === 'school') {
+      e.name = '鱼群'; e.r = rand(2, 3.5); e.stock = rand(150, 400);
+      const a = rand(0, 6.28); e.vx = Math.cos(a) * 0.08; e.vy = Math.sin(a) * 0.08;
+    } else if (kind === 'island') {
+      const I = D.ISLANDS[sub];
+      e.name = pick(D.NAMES.island) + '·' + I.name;
+      e.r = rand(3, 5.5);
+      e.data.shape = Array.from({ length: 18 }, () => rand(0.75, 1.1));
+      e.data.trees = Array.from({ length: Math.round(e.r * 4) }, () => { const a = rand(0, 6.28), rr = Math.sqrt(Math.random()) * 0.7; return [Math.cos(a) * rr, Math.sin(a) * rr, rand(0.7, 1.3)]; });
+      if (I.pool) { e.data.pool = {}; for (const r in I.pool) e.data.pool[r] = randi(...I.pool[r]); }
+      if (sub === 'natives') e.data.people = randi(4, 10 + e.lvl);
+      if (sub === 'relic') e.data.rp = Math.round((30 + 25 * e.lvl) * rand(0.8, 1.3));
+    } else if (kind === 'ship') {
+      e.r = 1.2;
+      if (sub === 'pirate') { e.name = pick(D.NAMES.pirate); e.hostile = true; }
+      else if (sub === 'trader') { e.name = pick(D.NAMES.trader); e.data.offers = World.makeOffers(e.lvl, 3); }
+      else if (sub === 'refugee') { e.name = '难民船'; e.data.people = randi(2, 6); }
+      const a = rand(0, 6.28), sp = rand(0.15, 0.3); e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp;
+    } else if (kind === 'base') {
+      const F = D.FACTIONS[sub];
+      e.name = sub === 'pirate' ? pick(D.NAMES.pirateBase) : sub === 'trader' ? pick(D.NAMES.trader) + '浮台' : '废弃平台';
+      e.hostile = !!F.hostile;
+      const n = sub === 'ruin' ? randi(4, 9) : randi(6, 8) + e.lvl * 2;
+      e.data.tiles = n;
+      e.data.layout = World.blob(n);
+      e.r = Math.sqrt(n) * 0.65 + 0.8;
+      e.data.boxes = [];
+      const nb = sub === 'ruin' ? randi(0, 2) : randi(1, 3);
+      for (let i = 0; i < nb; i++) { const t = pick(e.data.layout); e.data.boxes.push({ x: t[0], y: t[1], ht: rand(14, 40), c: pick(['#5a6f9c', '#7d6a62', '#4c8a8f', '#8a5a6a']) }); }
+      if (sub === 'trader') e.data.offers = World.makeOffers(e.lvl, 4);
+      if (sub === 'ruin') e.data.loot = { scrap: randi(10, 30), wood: randi(5, 20), steel: randi(0, 10 + e.lvl * 3) };
+    }
+    w.entities.push(e);
+    return e;
+  },
+  blob(n) {
+    const set = new Set(['0,0']); const out = [[0, 0]];
+    while (out.length < n) {
+      const t = pick(out); const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]; const d = pick(dirs);
+      const k = (t[0] + d[0]) + ',' + (t[1] + d[1]);
+      if (!set.has(k)) { set.add(k); out.push([t[0] + d[0], t[1] + d[1]]); }
+    }
+    let cx = 0, cy = 0; for (const t of out) { cx += t[0]; cy += t[1]; }
+    cx = Math.round(cx / n); cy = Math.round(cy / n);
+    return out.map(t => [t[0] - cx, t[1] - cy]);
+  },
+  makeOffers(lvl, n) {
+    const seen = Object.keys(G.s.seen).filter(r => VALUE[r] && r !== 'power');
+    const gives = ['wood', 'scrap', 'seeds', 'gas', 'fish', 'water', 'meal', 'coal', 'iron', 'animals'];
+    if (lvl >= 2 || G.s.tech.steel1) gives.push('steel', 'floats', 'floats');
+    if (lvl >= 4 || G.s.tech.deepmine) gives.push('rare', 'reore');
+    if (lvl >= 8 || G.s.tech.nuke1) gives.push('uranium', 'nuke');
+    const wants = seen.length >= 3 ? seen : ['fish', 'wood', 'scrap', 'water'];
+    const offers = [];
+    for (let i = 0; i < n; i++) {
+      const g = pick(gives); let wt = pick(wants); let tries = 0;
+      while (wt === g && tries++ < 10) wt = pick(wants);
+      if (wt === g) wt = g === 'fish' ? 'wood' : 'fish';
+      const V = (8 + lvl * 10) * rand(1, 2.5);
+      const ga = Math.max(1, Math.round(V / VALUE[g]));
+      const wa = Math.max(1, Math.round(V * 1.3 / VALUE[wt]));
+      offers.push({ give: { [g]: ga }, want: { [wt]: wa }, left: randi(1, 3) });
+    }
+    return offers;
+  },
+
+  initSpawn() {
+    const c = baseCenter();
+    const cur = G.s.world.current, cl = Math.hypot(cur.x, cur.y);
+    for (let i = 0; i < 12; i++) World.spawnDebris(rand(3, 14));
+    // 顺着洋流方向的第一座森林岛
+    World.make('island', 'forest', c.x + cur.x / cl * 17, c.y + cur.y / cl * 17, { lvl: 1 });
+    World.make('school', null, c.x - 6, c.y + 5);
+    World.make('survivor', null, c.x + cur.x / cl * 9 + 3, c.y + cur.y / cl * 9 - 2);
+  },
+  spawnDebris(dist) {
+    const c = baseCenter();
+    const a = rand(0, Math.PI * 2);
+    const x = c.x + Math.cos(a) * dist, y = c.y + Math.sin(a) * dist;
+    // 朝基地附近漂去
+    const tx = c.x + rand(-6, 6), ty = c.y + rand(-6, 6);
+    const l = Math.hypot(tx - x, ty - y) || 1, sp = rand(0.12, 0.3);
+    const cur = G.s.world.current;
+    const tot = D.DEBRIS.reduce((s, d) => s + d.w, 0);
+    let r = Math.random() * tot, sub = D.DEBRIS[0].id;
+    for (const d of D.DEBRIS) { r -= d.w; if (r <= 0) { sub = d.id; break; } }
+    return World.make('debris', sub, x, y, { vx: (tx - x) / l * sp + cur.x, vy: (ty - y) / l * sp + cur.y, lvl: 1 });
+  },
+  spawnFar(kind, sub, rmin, rmax) {
+    const c = baseCenter();
+    let a;
+    if (G.moving && G.heading && Math.random() < 0.75) a = Math.atan2(G.heading.y, G.heading.x) + rand(-1, 1);
+    else a = rand(0, Math.PI * 2);
+    for (let tries = 0; tries < 8; tries++) {
+      const d = rand(rmin, rmax);
+      const x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d;
+      const clash = World.ents().some(e => (e.kind === 'island' || e.kind === 'base') && Math.hypot(e.x - x, e.y - y) < e.r + 8);
+      if (!clash) return World.make(kind, sub, x, y);
+      a += 0.7;
+    }
+    return null;
+  },
+
+  tick(dt) {
+    const s = G.s, w = s.world;
+    const c = baseCenter();
+    const counts = { debris: 0, island: 0, ship: 0, base: 0, survivor: 0, school: 0 };
+    for (const e of w.entities.slice()) {
+      e.x += e.vx * dt; e.y += e.vy * dt;
+      const d = Math.hypot(e.x - c.x, e.y - c.y);
+      const isTarget = s.battle && s.battle.eid === e.id;
+      if (d > 95 && !isTarget) { World.remove(e); continue; }
+      if (e.kind === 'debris' && d > 40) { World.remove(e); continue; }
+      counts[e.kind]++;
+      if (e.kind === 'school') {
+        if (e.stock <= 0) { World.remove(e); continue; }
+      }
+      if (e.kind === 'ship') World.shipAI(e, dt, d);
+      if (e.kind === 'base' && e.hostile && !e.defeated && !s.battle && !(e.calm > s.t)) {
+        if (distToBase(e.x, e.y) - e.r < 4) Combat.start(e, true);
+      }
+    }
+    // 补充生成
+    G.spawnT = (G.spawnT || 0) - dt;
+    if (G.spawnT <= 0) {
+      G.spawnT = 1;
+      const storm = w.weather === 'storm';
+      if (counts.debris < (storm ? 22 : 14) && Math.random() < (storm ? 0.9 : 0.5)) World.spawnDebris(rand(12, 26));
+      if (counts.island < 3) World.spawnFar('island', World.pickIsland(), 30, 60);
+      if (counts.school < 3) World.spawnFar('school', null, 10, 35);
+      if (counts.survivor < 1 && Math.random() < 0.02) World.spawnFar('survivor', null, 12, 25);
+      const day = dayOf(s.t);
+      if (counts.ship < 3 && Math.random() < 0.08) {
+        const early = s.t < 900 || tileCount() < 8;
+        const r = Math.random();
+        const sub = (!early && r < 0.4) ? 'pirate' : r < 0.75 ? 'trader' : 'refugee';
+        World.spawnFar('ship', sub, 28, 50);
+      }
+      if (counts.base < 2 && Math.random() < 0.04) {
+        const r = Math.random();
+        const sub = (s.t > 1200 && r < 0.4) ? 'pirate' : r < 0.7 ? 'ruin' : 'trader';
+        World.spawnFar('base', sub, 35, 60);
+      }
+      void day;
+    }
+    // 打捞网自动打捞
+    World.autoSalvage(dt);
+    // 主角动作
+    World.heroTick(dt);
+    // 登岛探索
+    World.expeditionTick(dt);
+  },
+  pickIsland() {
+    const r = Math.random();
+    if (r < 0.25) return 'forest';
+    if (r < 0.42) return 'ore';
+    if (r < 0.57) return 'seeds';
+    if (r < 0.7) return 'animals';
+    if (r < 0.85) return 'natives';
+    return 'relic';
+  },
+  shipAI(e, dt, d) {
+    const s = G.s, c = baseCenter();
+    if (e.sub === 'pirate' && e.hostile && !e.leaving && !(e.calm > s.t) && s.t > 600) {
+      if (d < 22) {
+        const sp = 0.5 + e.lvl * 0.03;
+        const dx = c.x - e.x, dy = c.y - e.y, l = Math.hypot(dx, dy) || 1;
+        e.vx = dx / l * sp; e.vy = dy / l * sp;
+        if (!e.warned) { e.warned = true; log(`⚠ 海盗船「${e.name}」(Lv${e.lvl}) 正朝你驶来！`, 'warn'); }
+        if (distToBase(e.x, e.y) < 3.5 && !s.battle) { e.vx = e.vy = 0; Combat.start(e, true); }
+      }
+    } else if (e.leaving) {
+      const dx = e.x - c.x, dy = e.y - c.y, l = Math.hypot(dx, dy) || 1;
+      e.vx = dx / l * 0.7; e.vy = dy / l * 0.7;
+    } else if (!s.battle || s.battle.eid !== e.id) {
+      if (Math.random() < dt * 0.05) { const a = rand(0, 6.28), sp = rand(0.12, 0.3); e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp; }
+    }
+    if (s.battle && s.battle.eid === e.id) { e.vx *= 0.9; e.vy *= 0.9; }
+  },
+
+  inRange(e) {
+    const d = distToBase(e.x, e.y);
+    if (e.kind === 'debris') return d <= D.HOOK_RANGE[G.s.hero.hook];
+    return d - e.r <= 6;
+  },
+
+  // ------------------------------------------------------------ 主角：打捞 / 捕鱼
+  salvage(e) {
+    const s = G.s;
+    if (s.hero.busy) { toast('你正忙着……'); return; }
+    if (!World.inRange(e)) { toast(`太远了（打捞距离 ${D.HOOK_RANGE[s.hero.hook]} 格），靠近一点`); return; }
+    const dur = [1.4, 1.0, 0.6][s.hero.hook];
+    s.hero.busy = { type: 'salvage', eid: e.id, t: dur, max: dur };
+  },
+  fish() {
+    const s = G.s;
+    if (s.hero.busy) { toast('你正忙着……'); return; }
+    s.hero.busy = { type: 'fish', t: 3, max: 3 };
+  },
+  heroTick(dt) {
+    const s = G.s, h = s.hero.busy;
+    if (!h) return;
+    h.t -= dt;
+    if (h.type === 'salvage') {
+      const e = World.get(h.eid);
+      if (!e) { s.hero.busy = null; return; }
+      e.vx *= 0.9; e.vy *= 0.9;
+      if (h.t <= 0) { s.hero.busy = null; World.collect(e, false); }
+    } else if (h.type === 'fish' && h.t <= 0) {
+      s.hero.busy = null;
+      const tool = D.TOOLS[s.hero.tool];
+      // 附近有鱼群加成
+      const c = baseCenter();
+      const near = World.ents().some(e => e.kind === 'school' && Math.hypot(e.x - c.x, e.y - c.y) < e.r + 6);
+      if (Math.random() < tool.chance + (near ? 0.15 : 0)) {
+        const n = randi(...tool.catch) + (near ? 1 : 0);
+        const got = addR('fish', n);
+        G.fx.push({ type: 'text', x: c.x, y: c.y, text: '🐟+' + got, life: 1.6, color: '#9ff' });
+        if (got < n) toast('食物仓库满了');
+      } else {
+        G.fx.push({ type: 'text', x: c.x, y: c.y, text: '鱼跑了…', life: 1.4, color: '#ccc' });
+      }
+    }
+  },
+  collect(e, byNet) {
+    const s = G.s;
+    const d = D.DEBRIS.find(q => q.id === e.sub);
+    const got = [];
+    for (const r in d.loot) {
+      const n = randi(...d.loot[r]);
+      if (n <= 0) continue;
+      const g = addR(r, n);
+      if (g > 0) got.push((r === 'rp' ? '🔬' : D.RES[r].icon) + '+' + fmt(g));
+    }
+    s.stats.salvaged++;
+    G.fx.push({ type: 'text', x: e.x, y: e.y, text: got.join(' ') || '仓库满了', life: 1.8, color: '#ffe9a8' });
+    if (e.sub === 'capsule' && !s.capsLogged) { s.capsLogged = true; log('数据胶囊里存着旧世界的碎片记忆……科研点增加了。', 'good'); }
+    World.remove(e);
+  },
+  autoSalvage(dt) {
+    const s = G.s;
+    for (const b of s.base.buildings) {
+      const d = D.BUILD[b.type];
+      if (!d.autoSalvage || !b.on) continue;
+      b.cool = (b.cool || 0) - dt;
+      if (b.cool > 0) continue;
+      const wx = s.base.x + b.x + 0.5, wy = s.base.y + b.y + 0.5;
+      const e = World.ents().find(e => e.kind === 'debris' && Math.hypot(e.x - wx, e.y - wy) < d.autoSalvage);
+      if (e) {
+        b.cool = 2.5;
+        G.fx.push({ type: 'line', from: { x: wx, y: wy }, to: { x: e.x, y: e.y }, life: 0.6, max: 0.6, color: '#e8d9a0' });
+        World.collect(e, true);
+      }
+    }
+  },
+
+  // ------------------------------------------------------------ 交互动作
+  rescue(e) {
+    const s = G.s;
+    if (!World.inRange(e)) { toast('太远了，靠近一些'); return; }
+    const n = e.data.people;
+    const k = addPeople('worker', n);
+    if (k === 0) { toast('没有空余住处！先建造草棚或木屋'); return; }
+    s.stats.rescued += k;
+    if (k < n) { e.data.people -= k; log(`救起 ${k} 人，还有 ${e.data.people} 人等待救援（住处不足）。`, 'warn'); }
+    else {
+      log(k === 1 ? '你救起了一名落水者，他/她成为了工人。' : `你救起了 ${k} 名难民，他们成为了工人。`, 'good');
+      World.remove(e);
+    }
+    G.fx.push({ type: 'text', x: e.x, y: e.y, text: '👷+' + k, life: 2, color: '#ffd166' });
+    UI.refreshSide();
+  },
+  land(e) {
+    const s = G.s;
+    if (!World.inRange(e)) { toast('太远了，把基地开到岛边（6 格内）'); return; }
+    if (e.data.busy) return;
+    s.expeditions = s.expeditions || [];
+    e.data.busy = true;
+    s.expeditions.push({ eid: e.id, t: 6, max: 6 });
+    log(`探索队登上了 ${e.name}……`, 'info');
+    UI.refreshSide();
+  },
+  expeditionTick(dt) {
+    const s = G.s;
+    if (!s.expeditions || !s.expeditions.length) return;
+    for (const ex of s.expeditions.slice()) {
+      ex.t -= dt;
+      if (ex.t > 0) continue;
+      s.expeditions.splice(s.expeditions.indexOf(ex), 1);
+      const e = World.get(ex.eid);
+      if (!e) continue;
+      e.data.busy = false;
+      const I = D.ISLANDS[e.sub];
+      if (I.per) {
+        const got = [];
+        let empty = true;
+        for (const r in I.per) {
+          const want = Math.min(randi(...I.per[r]), e.data.pool[r]);
+          if (want > 0) empty = false;
+          const g = addR(r, want);
+          e.data.pool[r] -= g;
+          if (g > 0) got.push(D.RES[r].icon + '+' + g);
+        }
+        if (empty) log(`${e.name} 的资源已被采集殆尽。`, 'info');
+        else log(`探索队从 ${e.name} 带回了 ${got.join(' ') || '……什么都没带回（仓库满了）'}`, 'good');
+        if (Object.values(e.data.pool).every(v => v <= 0)) e.data.depleted = true;
+      }
+      UI.refreshSide();
+    }
+  },
+  recruitNatives(e, force) {
+    const s = G.s;
+    if (!World.inRange(e)) { toast('太远了'); return; }
+    const n = e.data.people;
+    if (force) {
+      if (s.pop.soldier + 1 < Math.ceil(n / 3)) { toast(`至少需要 ${Math.ceil(n / 3)} 名战士（含你自己）`); return; }
+      const k = addPeople('worker', n);
+      if (k === 0) { toast('没有空余住处'); return; }
+      e.data.people -= k;
+      s.health = Math.max(0, s.health - 5);
+      log(`你以武力征召了 ${k} 名土著。人们沉默不语。`, 'warn');
+    } else {
+      const cost = n * 3;
+      if (foodTotal() < cost) { toast(`需要 ${cost} 份食物作为礼物`); return; }
+      const k = addPeople('worker', n);
+      if (k === 0) { toast('没有空余住处'); return; }
+      eatFood(k * 3);
+      e.data.people -= k;
+      log(`土著接受了你的礼物，${k} 人加入了你的海上家园！`, 'good');
+    }
+    if (e.data.people <= 0) { e.data.depleted = true; }
+    UI.refreshSide();
+  },
+  studyRelic(e) {
+    const s = G.s;
+    if (!World.inRange(e)) { toast('太远了'); return; }
+    if (e.data.studied) return;
+    const mult = 1 + s.pop.scientist * 0.25 + s.pop.scholar * 0.005;
+    const rp = Math.round(e.data.rp * mult);
+    addR('rp', rp);
+    e.data.studied = true; e.data.depleted = true;
+    log(`你在 ${e.name} 的霓虹废墟中破译了旧文明的档案，科研点 +${rp}（科学家越多，收获越多）。`, 'good');
+    G.fx.push({ type: 'text', x: e.x, y: e.y, text: '🔬+' + rp, life: 2.5, color: '#c88bff' });
+    UI.refreshSide();
+  },
+  trade(e, i) {
+    const o = e.data.offers[i];
+    if (!o || o.left <= 0) return;
+    if (!World.inRange(e)) { toast('太远了'); return; }
+    if (!canPay(o.want)) { toast('物资不足'); return; }
+    pay(o.want);
+    for (const r in o.give) addR(r, o.give[r]);
+    o.left--;
+    log(`与 ${e.name} 完成交易。`, 'good');
+    UI.refreshSide();
+  },
+  payTribute(e) {
+    const cost = { fish: 5 * e.lvl, scrap: 5 * e.lvl };
+    if (!canPay(cost)) { toast('物资不足'); return; }
+    pay(cost);
+    e.calm = G.s.t + 300; e.leaving = true;
+    if (G.s.battle && G.s.battle.eid === e.id) { G.s.battle = null; UI.onBattle(); }
+    log(`你向 ${e.name} 缴纳了保护费，他们暂时离开了。`, 'warn');
+    UI.refreshSide();
+  },
+  scavengeRuin(e) {
+    if (!World.inRange(e)) { toast('太远了'); return; }
+    if (!e.data.loot) return;
+    const got = [];
+    for (const r in e.data.loot) { const g = addR(r, e.data.loot[r]); if (g > 0) got.push(D.RES[r].icon + '+' + g); }
+    e.data.loot = null;
+    log(got.length ? `在 ${e.name} 上搜刮到 ${got.join(' ')}` : `${e.name} 上的物资仓库放不下了。`, got.length ? 'good' : 'warn');
+    UI.refreshSide();
+  },
+  // 拼接非玩家基地
+  annex(e) {
+    const s = G.s;
+    if (!World.inRange(e)) { toast('太远了，需靠近到 6 格内'); return; }
+    const n = e.data.tiles;
+    const c = baseCenter();
+    const dir = { x: e.x - c.x, y: e.y - c.y };
+    const l = Math.hypot(dir.x, dir.y) || 1; dir.x /= l; dir.y /= l;
+    const tiles = s.base.tiles;
+    const bc = baseBounds();
+    for (let i = 0; i < n; i++) {
+      let best = null, bs = -1e9;
+      for (const k in tiles) {
+        const [x, y] = k.split(',').map(Number);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nk = key(x + dx, y + dy);
+          if (tiles[nk]) continue;
+          const sc = (x + dx + 0.5 - bc.cx) * dir.x + (y + dy + 0.5 - bc.cy) * dir.y - Math.hypot(x + dx + 0.5 - bc.cx, y + dy + 0.5 - bc.cy) * 0.6 + Math.random() * 0.3;
+          if (sc > bs) { bs = sc; best = nk; }
+        }
+      }
+      if (best) tiles[best] = 'n';
+    }
+    if (e.data.loot) World.scavengeRuin(e);
+    s.stats.annexed++;
+    tilesChanged();
+    log(`${e.name} 的 ${n} 个浮力单元被拼接到了你的基地上！`, 'good');
+    G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1, max: 1, soft: true });
+    World.remove(e);
+  },
+  dismantle(e) {
+    const n = e.data.tiles;
+    const got = [];
+    for (const [r, k] of [['steel', 3], ['scrap', 6], ['wood', 3]]) { const g = addR(r, n * k); if (g > 0) got.push(D.RES[r].icon + '+' + g); }
+    log(`拆解 ${e.name}，获得 ${got.join(' ')}`, 'good');
+    World.remove(e);
+  },
+  recall(sh) {
+    if (sh.type !== 'energy') return;
+    sh.state = 'return'; sh.fullNotified = false;
+    toast('新能源船正在返航卸载');
+  },
+};

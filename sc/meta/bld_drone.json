@@ -1,0 +1,30 @@
+{
+  "id": "bld_drone",
+  "name": "无人机平台",
+  "base": "bld_drone_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 26,
+  "nominal_height": 16,
+  "canvas": [
+    136,
+    98
+  ],
+  "anchor": [
+    68,
+    30
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "深色停机坪，黄色圆圈标记（不写字母）",
+  "activity": "3 架盘旋无人机（独立精灵）、青色边线"
+}

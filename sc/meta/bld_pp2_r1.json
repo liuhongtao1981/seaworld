@@ -1,0 +1,58 @@
+{
+  "id": "bld_pp2_r1",
+  "name": "亚临界火电厂",
+  "base": "bld_pp2_r1_base",
+  "footprint": [
+    2,
+    3
+  ],
+  "height": 58,
+  "nominal_height": 40,
+  "canvas": [
+    168,
+    146
+  ],
+  "anchor": [
+    100,
+    62
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 123.68,
+      "y": 45.15,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 72.16,
+      "y": 71.35,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    }
+  ],
+  "smoke": [
+    {
+      "x": 123.68,
+      "y": 45.0,
+      "scale": 1
+    },
+    {
+      "x": 72.16,
+      "y": 71.2,
+      "scale": 1
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win"
+  ],
+  "animations": {},
+  "design": "同家族，2 根烟囱",
+  "activity": "同上，烟点 ×2"
+}

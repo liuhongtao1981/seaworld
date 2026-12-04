@@ -1,0 +1,58 @@
+{
+  "id": "bld_agrav",
+  "name": "反重力引擎",
+  "base": "bld_agrav_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 50,
+  "nominal_height": 34,
+  "canvas": [
+    136,
+    122
+  ],
+  "anchor": [
+    68,
+    54
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 70.56,
+      "y": 62.36,
+      "r": 18,
+      "color": "#a56bff",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "ring",
+      "pivot": [
+        70.56,
+        65.36
+      ],
+      "frame": "bld_agrav_part_ring"
+    }
+  ],
+  "layers": [
+    "base",
+    "anim_ring_00",
+    "anim_ring_01",
+    "anim_ring_02",
+    "anim_ring_03",
+    "anim_ring_04",
+    "anim_ring_05",
+    "anim_ring_06",
+    "anim_ring_07",
+    "part_ring"
+  ],
+  "animations": {
+    "ring": "bld_agrav_anim_ring"
+  },
+  "design": "紫色基座，上方悬浮一大一小两道光环与白色核心",
+  "activity": "光环为独立部件（上下浮动 + 旋转 8 帧），强紫光"
+}

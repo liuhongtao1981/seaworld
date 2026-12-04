@@ -1,0 +1,23 @@
+{
+  "id": "bld_pp3",
+  "name": "超临界火电厂",
+  "orientations": [
+    {
+      "id": "bld_pp3_r0",
+      "base": "bld_pp3_r0_base",
+      "footprint": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "bld_pp3_r1",
+      "base": "bld_pp3_r1_base",
+      "footprint": [
+        2,
+        4
+      ]
+    }
+  ],
+  "priority": "P1"
+}

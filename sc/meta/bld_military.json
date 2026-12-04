@@ -1,0 +1,23 @@
+{
+  "id": "bld_military",
+  "name": "军用工业中心",
+  "orientations": [
+    {
+      "id": "bld_military_r0",
+      "base": "bld_military_r0_base",
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "bld_military_r1",
+      "base": "bld_military_r1_base",
+      "footprint": [
+        2,
+        3
+      ]
+    }
+  ],
+  "priority": "P1"
+}

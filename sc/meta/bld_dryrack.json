@@ -1,0 +1,35 @@
+{
+  "id": "bld_dryrack",
+  "name": "晒鱼架",
+  "base": "bld_dryrack_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 21,
+  "nominal_height": 12,
+  "canvas": [
+    72,
+    61
+  ],
+  "anchor": [
+    36,
+    25
+  ],
+  "priority": "P0",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "anim_fish_00",
+    "anim_fish_01",
+    "anim_fish_02",
+    "anim_fish_03"
+  ],
+  "animations": {
+    "fish": "bld_dryrack_anim_fish"
+  },
+  "design": "两根立杆一根横绳，挂三条鱼",
+  "activity": "鱼随风摆动 4 帧"
+}

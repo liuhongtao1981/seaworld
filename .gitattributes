@@ -1,0 +1,5 @@
+# 批处理文件必须是 CRLF 换行
+*.bat text eol=crlf
+*.png binary
+*.webp binary
+*.ora binary

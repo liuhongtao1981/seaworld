@@ -1,0 +1,71 @@
+{
+  "id": "bld_pp4_r0",
+  "name": "超超临界火电厂",
+  "base": "bld_pp4_r0_base",
+  "footprint": [
+    5,
+    2
+  ],
+  "height": 75,
+  "nominal_height": 52,
+  "canvas": [
+    232,
+    195
+  ],
+  "anchor": [
+    68,
+    79
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 94.24,
+      "y": 36.83,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 132.48,
+      "y": 61.51,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 170.72,
+      "y": 86.19,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    }
+  ],
+  "smoke": [
+    {
+      "x": 94.24,
+      "y": 36.68,
+      "scale": 1
+    },
+    {
+      "x": 132.48,
+      "y": 61.36,
+      "scale": 1
+    },
+    {
+      "x": 170.72,
+      "y": 86.04,
+      "scale": 1
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win"
+  ],
+  "animations": {},
+  "design": "3 根烟囱，白色保温管道",
+  "activity": "同上，烟点 ×3"
+}

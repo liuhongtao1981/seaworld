@@ -1,0 +1,40 @@
+{
+  "id": "bld_sbattery",
+  "name": "超导储能阵列",
+  "base": "bld_sbattery_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 37,
+  "nominal_height": 24,
+  "canvas": [
+    136,
+    109
+  ],
+  "anchor": [
+    68,
+    41
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "level",
+      "axis": "x",
+      "pivot": [
+        43.04,
+        76.48
+      ],
+      "frame": "bld_sbattery_part_level"
+    }
+  ],
+  "layers": [
+    "base",
+    "part_level"
+  ],
+  "animations": {},
+  "design": "同家族放大，液冷管",
+  "activity": "同上（颜色 `#00f0ff`）"
+}

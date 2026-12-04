@@ -1,0 +1,53 @@
+{
+  "id": "bld_sm3_r0",
+  "name": "碱性转炉钢厂",
+  "base": "bld_sm3_r0_base",
+  "footprint": [
+    4,
+    2
+  ],
+  "height": 50,
+  "nominal_height": 34,
+  "canvas": [
+    200,
+    154
+  ],
+  "anchor": [
+    68,
+    54
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 85.92,
+      "y": 32.67,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 70.56,
+      "y": 101.04,
+      "r": 8,
+      "color": "#ff963c",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [
+    {
+      "x": 85.92,
+      "y": 32.52,
+      "scale": 1
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_fire"
+  ],
+  "animations": {},
+  "design": "增加料斗与传送带",
+  "activity": "同上"
+}

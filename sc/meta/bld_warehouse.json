@@ -1,0 +1,38 @@
+{
+  "id": "bld_warehouse",
+  "name": "通用仓库",
+  "base": "bld_warehouse_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 37,
+  "nominal_height": 24,
+  "canvas": [
+    136,
+    109
+  ],
+  "anchor": [
+    68,
+    41
+  ],
+  "priority": "P0",
+  "lights": [
+    {
+      "x": 37.8,
+      "y": 38.52,
+      "r": 6,
+      "color": "#ffd98a",
+      "night": true
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win"
+  ],
+  "animations": {},
+  "design": "木板仓，正面卷帘门",
+  "activity": "门头黄灯"
+}

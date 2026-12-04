@@ -1,0 +1,47 @@
+{
+  "id": "bld_nukefab",
+  "name": "核燃料加工厂",
+  "base": "bld_nukefab_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 50,
+  "nominal_height": 34,
+  "canvas": [
+    136,
+    122
+  ],
+  "anchor": [
+    68,
+    54
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 56.47,
+      "y": 65.69,
+      "r": 8,
+      "color": "#7dff6a",
+      "fx": "pulse",
+      "speed": 2
+    },
+    {
+      "x": 71.19,
+      "y": 85.85,
+      "r": 8,
+      "color": "#7dff6a",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "2 只绿色屏蔽罐，辐射标识（图形，不用文字）",
+  "activity": "荧绿辉光"
+}

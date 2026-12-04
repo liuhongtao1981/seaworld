@@ -1,0 +1,42 @@
+{
+  "id": "bld_np1_r1",
+  "name": "原型核发电厂",
+  "base": "bld_np1_r1_base",
+  "footprint": [
+    4,
+    5
+  ],
+  "height": 66,
+  "nominal_height": 60,
+  "canvas": [
+    296,
+    218
+  ],
+  "anchor": [
+    164,
+    70
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [
+    {
+      "x": 220.32,
+      "y": 78.86,
+      "scale": 1.9
+    },
+    {
+      "x": 129.76,
+      "y": 108.78,
+      "scale": 1.9
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "低矮白色基座 + 2 座双曲线冷却塔（塔顶红环）",
+  "activity": "青色窗、青色边线；蒸汽点 ×2（大）"
+}

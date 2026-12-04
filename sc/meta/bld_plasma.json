@@ -1,0 +1,88 @@
+{
+  "id": "bld_plasma",
+  "name": "等离子炮",
+  "base": "bld_plasma_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 45,
+  "nominal_height": 30,
+  "canvas": [
+    136,
+    117
+  ],
+  "anchor": [
+    68,
+    49
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 68.0,
+      "y": 62.64,
+      "r": 10,
+      "color": "#d07bff",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "gun",
+      "pivot": [
+        68.0,
+        67.64
+      ],
+      "directions": [
+        "bld_plasma_part_gun_d00",
+        "bld_plasma_part_gun_d01",
+        "bld_plasma_part_gun_d02",
+        "bld_plasma_part_gun_d03",
+        "bld_plasma_part_gun_d04",
+        "bld_plasma_part_gun_d05",
+        "bld_plasma_part_gun_d06",
+        "bld_plasma_part_gun_d07",
+        "bld_plasma_part_gun_d08",
+        "bld_plasma_part_gun_d09",
+        "bld_plasma_part_gun_d10",
+        "bld_plasma_part_gun_d11",
+        "bld_plasma_part_gun_d12",
+        "bld_plasma_part_gun_d13",
+        "bld_plasma_part_gun_d14",
+        "bld_plasma_part_gun_d15"
+      ]
+    }
+  ],
+  "layers": [
+    "base",
+    "anim_charge_00",
+    "anim_charge_01",
+    "anim_charge_02",
+    "anim_charge_03",
+    "anim_charge_04",
+    "anim_charge_05",
+    "part_gun_d00",
+    "part_gun_d01",
+    "part_gun_d02",
+    "part_gun_d03",
+    "part_gun_d04",
+    "part_gun_d05",
+    "part_gun_d06",
+    "part_gun_d07",
+    "part_gun_d08",
+    "part_gun_d09",
+    "part_gun_d10",
+    "part_gun_d11",
+    "part_gun_d12",
+    "part_gun_d13",
+    "part_gun_d14",
+    "part_gun_d15"
+  ],
+  "animations": {
+    "charge": "bld_plasma_anim_charge"
+  },
+  "design": "紫色能量核心 + 粗炮管",
+  "activity": "紫色呼吸光、蓄能 6 帧"
+}

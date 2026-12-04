@@ -1,0 +1,37 @@
+{
+  "frames": {
+    "isl_forest_sample_base": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 384,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 188
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8138297872340425
+      }
+    }
+  },
+  "meta": {
+    "image": "world@1x.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 392,
+      "h": 196
+    },
+    "scale": "1"
+  }
+}

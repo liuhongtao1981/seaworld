@@ -1,0 +1,52 @@
+{
+  "id": "bld_pp1",
+  "name": "高压火电厂",
+  "base": "bld_pp1_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 53,
+  "nominal_height": 34,
+  "canvas": [
+    136,
+    125
+  ],
+  "anchor": [
+    68,
+    57
+  ],
+  "priority": "P0",
+  "lights": [
+    {
+      "x": 112.09,
+      "y": 9.18,
+      "r": 5,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 40.15,
+      "y": 83.08,
+      "r": 11,
+      "color": "#ffcc70",
+      "night": true
+    }
+  ],
+  "smoke": [
+    {
+      "x": 111.9,
+      "y": 7.33,
+      "scale": 1
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win"
+  ],
+  "animations": {},
+  "design": "砖砌厂房 + 1 根红箍烟囱，黄铜管线",
+  "activity": "窗光、烟囱顶红灯闪、烟点 ×1"
+}

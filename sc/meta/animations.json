@@ -1,0 +1,1182 @@
+{
+  "bld_rain_anim_drops": {
+    "frames": [
+      "bld_rain_anim_drops_00",
+      "bld_rain_anim_drops_01",
+      "bld_rain_anim_drops_02",
+      "bld_rain_anim_drops_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "bld_dryrack_anim_fish": {
+    "frames": [
+      "bld_dryrack_anim_fish_00",
+      "bld_dryrack_anim_fish_01",
+      "bld_dryrack_anim_fish_02",
+      "bld_dryrack_anim_fish_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "bld_np4_anim_plasma": {
+    "frames": [
+      "bld_np4_anim_plasma_00",
+      "bld_np4_anim_plasma_01",
+      "bld_np4_anim_plasma_02",
+      "bld_np4_anim_plasma_03",
+      "bld_np4_anim_plasma_04",
+      "bld_np4_anim_plasma_05"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_fusion_r0_anim_plasma": {
+    "frames": [
+      "bld_fusion_r0_anim_plasma_00",
+      "bld_fusion_r0_anim_plasma_01",
+      "bld_fusion_r0_anim_plasma_02",
+      "bld_fusion_r0_anim_plasma_03",
+      "bld_fusion_r0_anim_plasma_04",
+      "bld_fusion_r0_anim_plasma_05",
+      "bld_fusion_r0_anim_plasma_06",
+      "bld_fusion_r0_anim_plasma_07"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_fusion_r1_anim_plasma": {
+    "frames": [
+      "bld_fusion_r1_anim_plasma_00",
+      "bld_fusion_r1_anim_plasma_01",
+      "bld_fusion_r1_anim_plasma_02",
+      "bld_fusion_r1_anim_plasma_03",
+      "bld_fusion_r1_anim_plasma_04",
+      "bld_fusion_r1_anim_plasma_05",
+      "bld_fusion_r1_anim_plasma_06",
+      "bld_fusion_r1_anim_plasma_07"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_sm5_r0_anim_arc": {
+    "frames": [
+      "bld_sm5_r0_anim_arc_00",
+      "bld_sm5_r0_anim_arc_01",
+      "bld_sm5_r0_anim_arc_02",
+      "bld_sm5_r0_anim_arc_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_sm5_r1_anim_arc": {
+    "frames": [
+      "bld_sm5_r1_anim_arc_00",
+      "bld_sm5_r1_anim_arc_01",
+      "bld_sm5_r1_anim_arc_02",
+      "bld_sm5_r1_anim_arc_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_sm6_r0_anim_arc": {
+    "frames": [
+      "bld_sm6_r0_anim_arc_00",
+      "bld_sm6_r0_anim_arc_01",
+      "bld_sm6_r0_anim_arc_02",
+      "bld_sm6_r0_anim_arc_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_sm6_r1_anim_arc": {
+    "frames": [
+      "bld_sm6_r1_anim_arc_00",
+      "bld_sm6_r1_anim_arc_01",
+      "bld_sm6_r1_anim_arc_02",
+      "bld_sm6_r1_anim_arc_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_shipyard_anim_weld": {
+    "frames": [
+      "bld_shipyard_anim_weld_00",
+      "bld_shipyard_anim_weld_01",
+      "bld_shipyard_anim_weld_02",
+      "bld_shipyard_anim_weld_03",
+      "bld_shipyard_anim_weld_04",
+      "bld_shipyard_anim_weld_05"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P2"
+  },
+  "bld_apartment_anim_holo": {
+    "frames": [
+      "bld_apartment_anim_holo_00",
+      "bld_apartment_anim_holo_01",
+      "bld_apartment_anim_holo_02",
+      "bld_apartment_anim_holo_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_arcology_anim_holo": {
+    "frames": [
+      "bld_arcology_anim_holo_00",
+      "bld_arcology_anim_holo_01",
+      "bld_arcology_anim_holo_02",
+      "bld_arcology_anim_holo_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_barracks_anim_flag": {
+    "frames": [
+      "bld_barracks_anim_flag_00",
+      "bld_barracks_anim_flag_01",
+      "bld_barracks_anim_flag_02",
+      "bld_barracks_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_sail_anim_flag": {
+    "frames": [
+      "bld_sail_anim_flag_00",
+      "bld_sail_anim_flag_01",
+      "bld_sail_anim_flag_02",
+      "bld_sail_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "bld_diesel_anim_propeller": {
+    "frames": [
+      "bld_diesel_anim_propeller_00",
+      "bld_diesel_anim_propeller_01",
+      "bld_diesel_anim_propeller_02"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_eprop_anim_propeller": {
+    "frames": [
+      "bld_eprop_anim_propeller_00",
+      "bld_eprop_anim_propeller_01",
+      "bld_eprop_anim_propeller_02"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_nprop_anim_propeller": {
+    "frames": [
+      "bld_nprop_anim_propeller_00",
+      "bld_nprop_anim_propeller_01",
+      "bld_nprop_anim_propeller_02"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_bow_anim_flag": {
+    "frames": [
+      "bld_bow_anim_flag_00",
+      "bld_bow_anim_flag_01",
+      "bld_bow_anim_flag_02",
+      "bld_bow_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_cannon_anim_fire": {
+    "frames": [
+      "bld_cannon_anim_fire_00",
+      "bld_cannon_anim_fire_01",
+      "bld_cannon_anim_fire_02"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P1"
+  },
+  "bld_missile_r0_anim_exhaust": {
+    "frames": [
+      "bld_missile_r0_anim_exhaust_00",
+      "bld_missile_r0_anim_exhaust_01",
+      "bld_missile_r0_anim_exhaust_02"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P1"
+  },
+  "bld_missile_r1_anim_exhaust": {
+    "frames": [
+      "bld_missile_r1_anim_exhaust_00",
+      "bld_missile_r1_anim_exhaust_01",
+      "bld_missile_r1_anim_exhaust_02"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P1"
+  },
+  "bld_plasma_anim_charge": {
+    "frames": [
+      "bld_plasma_anim_charge_00",
+      "bld_plasma_anim_charge_01",
+      "bld_plasma_anim_charge_02",
+      "bld_plasma_anim_charge_03",
+      "bld_plasma_anim_charge_04",
+      "bld_plasma_anim_charge_05"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_agrav_anim_ring": {
+    "frames": [
+      "bld_agrav_anim_ring_00",
+      "bld_agrav_anim_ring_01",
+      "bld_agrav_anim_ring_02",
+      "bld_agrav_anim_ring_03",
+      "bld_agrav_anim_ring_04",
+      "bld_agrav_anim_ring_05",
+      "bld_agrav_anim_ring_06",
+      "bld_agrav_anim_ring_07"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "bld_construct": {
+    "frames": [
+      "bld_construct_00",
+      "bld_construct_01",
+      "bld_construct_02",
+      "bld_construct_03"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P2"
+  },
+  "bld_part_holo": {
+    "frames": [
+      "bld_part_holo_00",
+      "bld_part_holo_01",
+      "bld_part_holo_02",
+      "bld_part_holo_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_hero_idle_se": {
+    "frames": [
+      "chr_hero_idle_se_00",
+      "chr_hero_idle_se_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_idle_sw": {
+    "frames": [
+      "chr_hero_idle_sw_00",
+      "chr_hero_idle_sw_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_idle_ne": {
+    "frames": [
+      "chr_hero_idle_ne_00",
+      "chr_hero_idle_ne_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_idle_nw": {
+    "frames": [
+      "chr_hero_idle_nw_00",
+      "chr_hero_idle_nw_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_walk_se": {
+    "frames": [
+      "chr_hero_walk_se_00",
+      "chr_hero_walk_se_01",
+      "chr_hero_walk_se_02",
+      "chr_hero_walk_se_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_walk_sw": {
+    "frames": [
+      "chr_hero_walk_sw_00",
+      "chr_hero_walk_sw_01",
+      "chr_hero_walk_sw_02",
+      "chr_hero_walk_sw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_walk_ne": {
+    "frames": [
+      "chr_hero_walk_ne_00",
+      "chr_hero_walk_ne_01",
+      "chr_hero_walk_ne_02",
+      "chr_hero_walk_ne_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_walk_nw": {
+    "frames": [
+      "chr_hero_walk_nw_00",
+      "chr_hero_walk_nw_01",
+      "chr_hero_walk_nw_02",
+      "chr_hero_walk_nw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_salvage_se": {
+    "frames": [
+      "chr_hero_salvage_se_00",
+      "chr_hero_salvage_se_01",
+      "chr_hero_salvage_se_02",
+      "chr_hero_salvage_se_03",
+      "chr_hero_salvage_se_04",
+      "chr_hero_salvage_se_05"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P0"
+  },
+  "chr_hero_fish_se": {
+    "frames": [
+      "chr_hero_fish_se_00",
+      "chr_hero_fish_se_01",
+      "chr_hero_fish_se_02",
+      "chr_hero_fish_se_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_hero_craft_se": {
+    "frames": [
+      "chr_hero_craft_se_00",
+      "chr_hero_craft_se_01",
+      "chr_hero_craft_se_02",
+      "chr_hero_craft_se_03"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P0"
+  },
+  "chr_worker_idle_se": {
+    "frames": [
+      "chr_worker_idle_se_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_worker_idle_sw": {
+    "frames": [
+      "chr_worker_idle_sw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_worker_idle_ne": {
+    "frames": [
+      "chr_worker_idle_ne_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_worker_idle_nw": {
+    "frames": [
+      "chr_worker_idle_nw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_worker_walk_se": {
+    "frames": [
+      "chr_worker_walk_se_00",
+      "chr_worker_walk_se_01",
+      "chr_worker_walk_se_02",
+      "chr_worker_walk_se_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_worker_walk_sw": {
+    "frames": [
+      "chr_worker_walk_sw_00",
+      "chr_worker_walk_sw_01",
+      "chr_worker_walk_sw_02",
+      "chr_worker_walk_sw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_worker_walk_ne": {
+    "frames": [
+      "chr_worker_walk_ne_00",
+      "chr_worker_walk_ne_01",
+      "chr_worker_walk_ne_02",
+      "chr_worker_walk_ne_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_worker_walk_nw": {
+    "frames": [
+      "chr_worker_walk_nw_00",
+      "chr_worker_walk_nw_01",
+      "chr_worker_walk_nw_02",
+      "chr_worker_walk_nw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_soldier_idle_se": {
+    "frames": [
+      "chr_soldier_idle_se_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_soldier_idle_sw": {
+    "frames": [
+      "chr_soldier_idle_sw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_soldier_idle_ne": {
+    "frames": [
+      "chr_soldier_idle_ne_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_soldier_idle_nw": {
+    "frames": [
+      "chr_soldier_idle_nw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_soldier_walk_se": {
+    "frames": [
+      "chr_soldier_walk_se_00",
+      "chr_soldier_walk_se_01",
+      "chr_soldier_walk_se_02",
+      "chr_soldier_walk_se_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_soldier_walk_sw": {
+    "frames": [
+      "chr_soldier_walk_sw_00",
+      "chr_soldier_walk_sw_01",
+      "chr_soldier_walk_sw_02",
+      "chr_soldier_walk_sw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_soldier_walk_ne": {
+    "frames": [
+      "chr_soldier_walk_ne_00",
+      "chr_soldier_walk_ne_01",
+      "chr_soldier_walk_ne_02",
+      "chr_soldier_walk_ne_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_soldier_walk_nw": {
+    "frames": [
+      "chr_soldier_walk_nw_00",
+      "chr_soldier_walk_nw_01",
+      "chr_soldier_walk_nw_02",
+      "chr_soldier_walk_nw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scholar_idle_se": {
+    "frames": [
+      "chr_scholar_idle_se_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scholar_idle_sw": {
+    "frames": [
+      "chr_scholar_idle_sw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scholar_idle_ne": {
+    "frames": [
+      "chr_scholar_idle_ne_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scholar_idle_nw": {
+    "frames": [
+      "chr_scholar_idle_nw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scholar_walk_se": {
+    "frames": [
+      "chr_scholar_walk_se_00",
+      "chr_scholar_walk_se_01",
+      "chr_scholar_walk_se_02",
+      "chr_scholar_walk_se_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scholar_walk_sw": {
+    "frames": [
+      "chr_scholar_walk_sw_00",
+      "chr_scholar_walk_sw_01",
+      "chr_scholar_walk_sw_02",
+      "chr_scholar_walk_sw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scholar_walk_ne": {
+    "frames": [
+      "chr_scholar_walk_ne_00",
+      "chr_scholar_walk_ne_01",
+      "chr_scholar_walk_ne_02",
+      "chr_scholar_walk_ne_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scholar_walk_nw": {
+    "frames": [
+      "chr_scholar_walk_nw_00",
+      "chr_scholar_walk_nw_01",
+      "chr_scholar_walk_nw_02",
+      "chr_scholar_walk_nw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scientist_idle_se": {
+    "frames": [
+      "chr_scientist_idle_se_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scientist_idle_sw": {
+    "frames": [
+      "chr_scientist_idle_sw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scientist_idle_ne": {
+    "frames": [
+      "chr_scientist_idle_ne_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scientist_idle_nw": {
+    "frames": [
+      "chr_scientist_idle_nw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scientist_walk_se": {
+    "frames": [
+      "chr_scientist_walk_se_00",
+      "chr_scientist_walk_se_01",
+      "chr_scientist_walk_se_02",
+      "chr_scientist_walk_se_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scientist_walk_sw": {
+    "frames": [
+      "chr_scientist_walk_sw_00",
+      "chr_scientist_walk_sw_01",
+      "chr_scientist_walk_sw_02",
+      "chr_scientist_walk_sw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scientist_walk_ne": {
+    "frames": [
+      "chr_scientist_walk_ne_00",
+      "chr_scientist_walk_ne_01",
+      "chr_scientist_walk_ne_02",
+      "chr_scientist_walk_ne_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_scientist_walk_nw": {
+    "frames": [
+      "chr_scientist_walk_nw_00",
+      "chr_scientist_walk_nw_01",
+      "chr_scientist_walk_nw_02",
+      "chr_scientist_walk_nw_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_refugee_idle_se": {
+    "frames": [
+      "chr_refugee_idle_se_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_refugee_idle_sw": {
+    "frames": [
+      "chr_refugee_idle_sw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_refugee_idle_ne": {
+    "frames": [
+      "chr_refugee_idle_ne_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_refugee_idle_nw": {
+    "frames": [
+      "chr_refugee_idle_nw_00"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P0"
+  },
+  "chr_refugee_wave_se": {
+    "frames": [
+      "chr_refugee_wave_se_00",
+      "chr_refugee_wave_se_01",
+      "chr_refugee_wave_se_02",
+      "chr_refugee_wave_se_03"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P0"
+  },
+  "chr_native_idle_se": {
+    "frames": [
+      "chr_native_idle_se_00",
+      "chr_native_idle_se_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P2"
+  },
+  "chr_native_idle_sw": {
+    "frames": [
+      "chr_native_idle_sw_00",
+      "chr_native_idle_sw_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P2"
+  },
+  "chr_native_idle_ne": {
+    "frames": [
+      "chr_native_idle_ne_00",
+      "chr_native_idle_ne_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P2"
+  },
+  "chr_native_idle_nw": {
+    "frames": [
+      "chr_native_idle_nw_00",
+      "chr_native_idle_nw_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P2"
+  },
+  "chr_sheep_walk_se": {
+    "frames": [
+      "chr_sheep_walk_se_00",
+      "chr_sheep_walk_se_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_sheep_walk_ne": {
+    "frames": [
+      "chr_sheep_walk_ne_00",
+      "chr_sheep_walk_ne_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_gull": {
+    "frames": [
+      "chr_gull_00",
+      "chr_gull_01",
+      "chr_gull_02",
+      "chr_gull_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "chr_drone": {
+    "frames": [
+      "chr_drone_00",
+      "chr_drone_01"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P2"
+  },
+  "ship_pirate_d00_flag": {
+    "frames": [
+      "ship_pirate_d00_anim_flag_00",
+      "ship_pirate_d00_anim_flag_01",
+      "ship_pirate_d00_anim_flag_02",
+      "ship_pirate_d00_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d01_flag": {
+    "frames": [
+      "ship_pirate_d01_anim_flag_00",
+      "ship_pirate_d01_anim_flag_01",
+      "ship_pirate_d01_anim_flag_02",
+      "ship_pirate_d01_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d02_flag": {
+    "frames": [
+      "ship_pirate_d02_anim_flag_00",
+      "ship_pirate_d02_anim_flag_01",
+      "ship_pirate_d02_anim_flag_02",
+      "ship_pirate_d02_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d03_flag": {
+    "frames": [
+      "ship_pirate_d03_anim_flag_00",
+      "ship_pirate_d03_anim_flag_01",
+      "ship_pirate_d03_anim_flag_02",
+      "ship_pirate_d03_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d04_flag": {
+    "frames": [
+      "ship_pirate_d04_anim_flag_00",
+      "ship_pirate_d04_anim_flag_01",
+      "ship_pirate_d04_anim_flag_02",
+      "ship_pirate_d04_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d05_flag": {
+    "frames": [
+      "ship_pirate_d05_anim_flag_00",
+      "ship_pirate_d05_anim_flag_01",
+      "ship_pirate_d05_anim_flag_02",
+      "ship_pirate_d05_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d06_flag": {
+    "frames": [
+      "ship_pirate_d06_anim_flag_00",
+      "ship_pirate_d06_anim_flag_01",
+      "ship_pirate_d06_anim_flag_02",
+      "ship_pirate_d06_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d07_flag": {
+    "frames": [
+      "ship_pirate_d07_anim_flag_00",
+      "ship_pirate_d07_anim_flag_01",
+      "ship_pirate_d07_anim_flag_02",
+      "ship_pirate_d07_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d08_flag": {
+    "frames": [
+      "ship_pirate_d08_anim_flag_00",
+      "ship_pirate_d08_anim_flag_01",
+      "ship_pirate_d08_anim_flag_02",
+      "ship_pirate_d08_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d09_flag": {
+    "frames": [
+      "ship_pirate_d09_anim_flag_00",
+      "ship_pirate_d09_anim_flag_01",
+      "ship_pirate_d09_anim_flag_02",
+      "ship_pirate_d09_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d10_flag": {
+    "frames": [
+      "ship_pirate_d10_anim_flag_00",
+      "ship_pirate_d10_anim_flag_01",
+      "ship_pirate_d10_anim_flag_02",
+      "ship_pirate_d10_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d11_flag": {
+    "frames": [
+      "ship_pirate_d11_anim_flag_00",
+      "ship_pirate_d11_anim_flag_01",
+      "ship_pirate_d11_anim_flag_02",
+      "ship_pirate_d11_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d12_flag": {
+    "frames": [
+      "ship_pirate_d12_anim_flag_00",
+      "ship_pirate_d12_anim_flag_01",
+      "ship_pirate_d12_anim_flag_02",
+      "ship_pirate_d12_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d13_flag": {
+    "frames": [
+      "ship_pirate_d13_anim_flag_00",
+      "ship_pirate_d13_anim_flag_01",
+      "ship_pirate_d13_anim_flag_02",
+      "ship_pirate_d13_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d14_flag": {
+    "frames": [
+      "ship_pirate_d14_anim_flag_00",
+      "ship_pirate_d14_anim_flag_01",
+      "ship_pirate_d14_anim_flag_02",
+      "ship_pirate_d14_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ship_pirate_d15_flag": {
+    "frames": [
+      "ship_pirate_d15_anim_flag_00",
+      "ship_pirate_d15_anim_flag_01",
+      "ship_pirate_d15_anim_flag_02",
+      "ship_pirate_d15_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "ent_school_anim_jump": {
+    "frames": [
+      "ent_school_anim_jump_00",
+      "ent_school_anim_jump_01",
+      "ent_school_anim_jump_02",
+      "ent_school_anim_jump_03"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P0"
+  },
+  "ent_base_pirate_marker_flag": {
+    "frames": [
+      "ent_base_pirate_marker_anim_flag_00",
+      "ent_base_pirate_marker_anim_flag_01",
+      "ent_base_pirate_marker_anim_flag_02",
+      "ent_base_pirate_marker_anim_flag_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "fx_glint": {
+    "frames": [
+      "fx_glint_00",
+      "fx_glint_01",
+      "fx_glint_02",
+      "fx_glint_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "fx_rain_ripple": {
+    "frames": [
+      "fx_rain_ripple_00",
+      "fx_rain_ripple_01",
+      "fx_rain_ripple_02",
+      "fx_rain_ripple_03",
+      "fx_rain_ripple_04",
+      "fx_rain_ripple_05"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P1"
+  },
+  "fx_splash": {
+    "frames": [
+      "fx_splash_00",
+      "fx_splash_01",
+      "fx_splash_02",
+      "fx_splash_03",
+      "fx_splash_04",
+      "fx_splash_05"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P1"
+  },
+  "fx_proj_missile_flame": {
+    "frames": [
+      "fx_proj_missile_flame_00",
+      "fx_proj_missile_flame_01",
+      "fx_proj_missile_flame_02"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "fx_proj_plasma": {
+    "frames": [
+      "fx_proj_plasma_00",
+      "fx_proj_plasma_01",
+      "fx_proj_plasma_02",
+      "fx_proj_plasma_03"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P1"
+  },
+  "fx_boom_s": {
+    "frames": [
+      "fx_boom_s_00",
+      "fx_boom_s_01",
+      "fx_boom_s_02",
+      "fx_boom_s_03",
+      "fx_boom_s_04",
+      "fx_boom_s_05"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P1"
+  },
+  "fx_boom_l": {
+    "frames": [
+      "fx_boom_l_00",
+      "fx_boom_l_01",
+      "fx_boom_l_02",
+      "fx_boom_l_03",
+      "fx_boom_l_04",
+      "fx_boom_l_05",
+      "fx_boom_l_06",
+      "fx_boom_l_07",
+      "fx_boom_l_08",
+      "fx_boom_l_09"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P1"
+  },
+  "fx_boom_soft": {
+    "frames": [
+      "fx_boom_soft_00",
+      "fx_boom_soft_01",
+      "fx_boom_soft_02",
+      "fx_boom_soft_03",
+      "fx_boom_soft_04",
+      "fx_boom_soft_05"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P1"
+  },
+  "fx_spark": {
+    "frames": [
+      "fx_spark_00",
+      "fx_spark_01",
+      "fx_spark_02",
+      "fx_spark_03",
+      "fx_spark_04",
+      "fx_spark_05"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P2"
+  },
+  "art_launch_flame": {
+    "frames": [
+      "art_launch_flame_00",
+      "art_launch_flame_01",
+      "art_launch_flame_02",
+      "art_launch_flame_03",
+      "art_launch_flame_04",
+      "art_launch_flame_05",
+      "art_launch_flame_06",
+      "art_launch_flame_07",
+      "art_launch_flame_08",
+      "art_launch_flame_09",
+      "art_launch_flame_10",
+      "art_launch_flame_11"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P2"
+  },
+  "fx_launch_speed": {
+    "frames": [
+      "fx_launch_speed_00",
+      "fx_launch_speed_01",
+      "fx_launch_speed_02",
+      "fx_launch_speed_03",
+      "fx_launch_speed_04",
+      "fx_launch_speed_05"
+    ],
+    "fps": 12,
+    "loop": true,
+    "priority": "P2"
+  },
+  "fx_launch_cloud_pass": {
+    "frames": [
+      "fx_launch_cloud_pass_00",
+      "fx_launch_cloud_pass_01",
+      "fx_launch_cloud_pass_02",
+      "fx_launch_cloud_pass_03",
+      "fx_launch_cloud_pass_04",
+      "fx_launch_cloud_pass_05"
+    ],
+    "fps": 12,
+    "loop": false,
+    "priority": "P2"
+  }
+}

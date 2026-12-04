@@ -1,0 +1,20 @@
+{
+  "id": "isl_base_m_02",
+  "canvas": [
+    392,
+    231
+  ],
+  "anchor": [
+    196.0,
+    131
+  ],
+  "nominal_diameter_cells": 6,
+  "grass_layer": "isl_base_m_02_grass",
+  "tints": {
+    "forest": "#70a35c",
+    "orchard": "#a4c769",
+    "pasture": "#bcc772",
+    "mineral": "#a59782",
+    "ruin": "#789598"
+  }
+}

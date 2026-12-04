@@ -1,0 +1,71 @@
+{
+  "id": "bld_compute",
+  "name": "算力中心",
+  "base": "bld_compute_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 64,
+  "nominal_height": 44,
+  "canvas": [
+    136,
+    136
+  ],
+  "anchor": [
+    68,
+    68
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 21.6,
+      "y": 94.72,
+      "r": 2,
+      "color": "#00f0ff",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 31.84,
+      "y": 99.84,
+      "r": 2,
+      "color": "#00f0ff",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 42.08,
+      "y": 104.96,
+      "r": 2,
+      "color": "#00f0ff",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 52.32,
+      "y": 110.08,
+      "r": 2,
+      "color": "#00f0ff",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 62.56,
+      "y": 115.2,
+      "r": 2,
+      "color": "#00f0ff",
+      "fx": "blink",
+      "speed": 3
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "深蓝无窗机房，屋顶 2 台散热机组",
+  "activity": "常亮青色条窗、指示灯阵列（登记 5 个闪烁点）"
+}

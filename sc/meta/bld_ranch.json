@@ -1,0 +1,23 @@
+{
+  "id": "bld_ranch",
+  "name": "生态牧场",
+  "orientations": [
+    {
+      "id": "bld_ranch_r0",
+      "base": "bld_ranch_r0_base",
+      "footprint": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bld_ranch_r1",
+      "base": "bld_ranch_r1_base",
+      "footprint": [
+        3,
+        2
+      ]
+    }
+  ],
+  "priority": "P1"
+}

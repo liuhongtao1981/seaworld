@@ -1,0 +1,54 @@
+{
+  "id": "bld_sail",
+  "name": "风帆",
+  "base": "bld_sail_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 66,
+  "nominal_height": 8,
+  "canvas": [
+    72,
+    106
+  ],
+  "anchor": [
+    36,
+    70
+  ],
+  "priority": "P0",
+  "lights": [],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "sail_slack",
+      "pivot": [
+        36.96,
+        32.12
+      ],
+      "frame": "bld_sail_part_sail_slack"
+    },
+    {
+      "id": "sail_full",
+      "pivot": [
+        36.96,
+        32.12
+      ],
+      "frame": "bld_sail_part_sail_full"
+    }
+  ],
+  "layers": [
+    "base",
+    "part_sail_slack",
+    "part_sail_full",
+    "anim_flag_00",
+    "anim_flag_01",
+    "anim_flag_02",
+    "anim_flag_03"
+  ],
+  "animations": {
+    "flag": "bld_sail_anim_flag"
+  },
+  "design": "小底座 + 桅杆 + 米白三角帆 + 红色小旗",
+  "activity": "帆面\"松弛 / 鼓起\"2 态；旗 4 帧"
+}

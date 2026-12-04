@@ -1,0 +1,46 @@
+{
+  "id": "ship_raft",
+  "canvas": [
+    56,
+    74
+  ],
+  "anchor": [
+    28.0,
+    53.56799999999999
+  ],
+  "footprint": [
+    0.8,
+    0.4
+  ],
+  "directions": {
+    "d00": {
+      "angle_degrees": 0.0,
+      "base": "ship_raft_d00",
+      "parts": [],
+      "lights": [],
+      "animation": null
+    },
+    "d04": {
+      "angle_degrees": 90.0,
+      "base": "ship_raft_d04",
+      "parts": [],
+      "lights": [],
+      "animation": null
+    },
+    "d08": {
+      "angle_degrees": 180.0,
+      "base": "ship_raft_d08",
+      "parts": [],
+      "lights": [],
+      "animation": null
+    },
+    "d12": {
+      "angle_degrees": 270.0,
+      "base": "ship_raft_d12",
+      "parts": [],
+      "lights": [],
+      "animation": null
+    }
+  },
+  "priority": "P0"
+}

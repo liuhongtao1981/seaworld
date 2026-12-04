@@ -1,0 +1,30 @@
+{
+  "id": "bld_depot",
+  "name": "重工业仓库",
+  "base": "bld_depot_base",
+  "footprint": [
+    3,
+    3
+  ],
+  "height": 42,
+  "nominal_height": 28,
+  "canvas": [
+    200,
+    146
+  ],
+  "anchor": [
+    100,
+    46
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win"
+  ],
+  "animations": {},
+  "design": "青灰钢结构大仓，龙门架",
+  "activity": "门头黄灯"
+}

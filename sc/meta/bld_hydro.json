@@ -1,0 +1,23 @@
+{
+  "id": "bld_hydro",
+  "name": "无土栽培中心",
+  "orientations": [
+    {
+      "id": "bld_hydro_r0",
+      "base": "bld_hydro_r0_base",
+      "footprint": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "bld_hydro_r1",
+      "base": "bld_hydro_r1_base",
+      "footprint": [
+        3,
+        2
+      ]
+    }
+  ],
+  "priority": "P1"
+}

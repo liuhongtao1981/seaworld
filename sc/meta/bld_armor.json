@@ -1,0 +1,29 @@
+{
+  "id": "bld_armor",
+  "name": "装甲板",
+  "base": "bld_armor_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 7,
+  "nominal_height": 6,
+  "canvas": [
+    72,
+    47
+  ],
+  "anchor": [
+    36,
+    11
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base"
+  ],
+  "animations": {},
+  "design": "加厚钢板地块，四角螺栓，浅色包边",
+  "activity": "—"
+}

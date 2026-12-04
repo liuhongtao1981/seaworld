@@ -1,0 +1,30 @@
+{
+  "id": "bld_workbench",
+  "name": "工作台",
+  "base": "bld_workbench_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 23,
+  "nominal_height": 14,
+  "canvas": [
+    72,
+    63
+  ],
+  "anchor": [
+    36,
+    27
+  ],
+  "priority": "P0",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "粗木桌、工具、一张旧图纸、一台捡来的小终端",
+  "activity": "终端屏青光"
+}

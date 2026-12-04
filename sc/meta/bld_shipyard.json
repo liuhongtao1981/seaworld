@@ -1,0 +1,65 @@
+{
+  "id": "bld_shipyard",
+  "name": "造船厂",
+  "base": "bld_shipyard_base",
+  "footprint": [
+    3,
+    3
+  ],
+  "height": 52,
+  "nominal_height": 26,
+  "canvas": [
+    200,
+    156
+  ],
+  "anchor": [
+    100,
+    56
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 167.2,
+      "y": 66.2,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    }
+  ],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "hook",
+      "pivot": [
+        142.88,
+        55.04
+      ],
+      "frame": "bld_shipyard_part_hook"
+    },
+    {
+      "id": "hull",
+      "pivot": [
+        102.24000000000001,
+        100.8
+      ],
+      "frame": "bld_shipyard_part_hull"
+    }
+  ],
+  "layers": [
+    "base",
+    "part_hook",
+    "part_hull",
+    "anim_weld_00",
+    "anim_weld_01",
+    "anim_weld_02",
+    "anim_weld_03",
+    "anim_weld_04",
+    "anim_weld_05"
+  ],
+  "animations": {
+    "weld": "bld_shipyard_anim_weld"
+  },
+  "design": "低矮船坞平台 + 黄色塔吊；中央留出\"在造船体\"位置",
+  "activity": "吊钩（活动部件）、臂端红灯、焊花 6 帧；`_part_hull` 在建船体"
+}

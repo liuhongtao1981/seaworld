@@ -1,0 +1,23 @@
+{
+  "id": "bld_sm4",
+  "name": "氧气转炉钢厂",
+  "orientations": [
+    {
+      "id": "bld_sm4_r0",
+      "base": "bld_sm4_r0_base",
+      "footprint": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "bld_sm4_r1",
+      "base": "bld_sm4_r1_base",
+      "footprint": [
+        2,
+        5
+      ]
+    }
+  ],
+  "priority": "P1"
+}

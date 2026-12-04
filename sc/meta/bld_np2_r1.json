@@ -1,0 +1,42 @@
+{
+  "id": "bld_np2_r1",
+  "name": "二代核发电厂",
+  "base": "bld_np2_r1_base",
+  "footprint": [
+    4,
+    5
+  ],
+  "height": 70,
+  "nominal_height": 64,
+  "canvas": [
+    296,
+    222
+  ],
+  "anchor": [
+    164,
+    74
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [
+    {
+      "x": 220.32,
+      "y": 81.86,
+      "scale": 1.9
+    },
+    {
+      "x": 129.76,
+      "y": 111.78,
+      "scale": 1.9
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "同家族，增加安全壳穹顶",
+  "activity": "同上"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "ent_debris_capsule_02",
+  "canvas": [
+    24,
+    16
+  ],
+  "anchor": [
+    12,
+    9
+  ],
+  "lights": [
+    {
+      "x": 11.33,
+      "y": 7.409999999999999,
+      "r": 5,
+      "color": "#00f0ff",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ]
+}

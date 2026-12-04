@@ -1,0 +1,26 @@
+{
+  "id": "chr_refugee",
+  "canvas": [
+    26,
+    30
+  ],
+  "anchor": [
+    13,
+    25
+  ],
+  "visible_height_lp": 17,
+  "directional_order": [
+    "se",
+    "sw",
+    "ne",
+    "nw"
+  ],
+  "animations": [
+    "chr_refugee_idle_se",
+    "chr_refugee_idle_sw",
+    "chr_refugee_idle_ne",
+    "chr_refugee_idle_nw",
+    "chr_refugee_wave_se"
+  ],
+  "priority": "P0"
+}

@@ -1,0 +1,218 @@
+{
+  "id": "ship_mine_mk4",
+  "canvas": [
+    92,
+    96
+  ],
+  "anchor": [
+    46.0,
+    65.88888
+  ],
+  "footprint": [
+    1.2,
+    0.4
+  ],
+  "directions": {
+    "d00": {
+      "angle_degrees": 0.0,
+      "base": "ship_mine_mk4_d00",
+      "parts": [
+        {
+          "frame": "ship_mine_mk4_d00_emis_searchlight",
+          "pivot": [
+            79.09,
+            63.36
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [
+        {
+          "id": "searchlight",
+          "x": 79.09,
+          "y": 63.36,
+          "r": 10,
+          "color": "#d3c6ff",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d02": {
+      "angle_degrees": 45.0,
+      "base": "ship_mine_mk4_d02",
+      "parts": [
+        {
+          "frame": "ship_mine_mk4_d02_emis_searchlight",
+          "pivot": [
+            60.8,
+            78.16
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [
+        {
+          "id": "searchlight",
+          "x": 60.8,
+          "y": 78.16,
+          "r": 10,
+          "color": "#d3c6ff",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d04": {
+      "angle_degrees": 90.0,
+      "base": "ship_mine_mk4_d04",
+      "parts": [
+        {
+          "frame": "ship_mine_mk4_d04_emis_searchlight",
+          "pivot": [
+            46.0,
+            79.9
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [
+        {
+          "id": "searchlight",
+          "x": 46.0,
+          "y": 79.9,
+          "r": 10,
+          "color": "#d3c6ff",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d06": {
+      "angle_degrees": 135.0,
+      "base": "ship_mine_mk4_d06",
+      "parts": [
+        {
+          "frame": "ship_mine_mk4_d06_emis_searchlight",
+          "pivot": [
+            31.2,
+            78.16
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [
+        {
+          "id": "searchlight",
+          "x": 31.2,
+          "y": 78.16,
+          "r": 10,
+          "color": "#d3c6ff",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d08": {
+      "angle_degrees": 180.0,
+      "base": "ship_mine_mk4_d08",
+      "parts": [
+        {
+          "frame": "ship_mine_mk4_d08_emis_searchlight",
+          "pivot": [
+            12.91,
+            63.36
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [
+        {
+          "id": "searchlight",
+          "x": 12.91,
+          "y": 63.36,
+          "r": 10,
+          "color": "#d3c6ff",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d10": {
+      "angle_degrees": 225.0,
+      "base": "ship_mine_mk4_d10",
+      "parts": [
+        {
+          "frame": "ship_mine_mk4_d10_emis_searchlight",
+          "pivot": [
+            31.2,
+            48.56
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [
+        {
+          "id": "searchlight",
+          "x": 31.2,
+          "y": 48.56,
+          "r": 10,
+          "color": "#d3c6ff",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d12": {
+      "angle_degrees": 270.0,
+      "base": "ship_mine_mk4_d12",
+      "parts": [
+        {
+          "frame": "ship_mine_mk4_d12_emis_searchlight",
+          "pivot": [
+            46.0,
+            46.82
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [
+        {
+          "id": "searchlight",
+          "x": 46.0,
+          "y": 46.82,
+          "r": 10,
+          "color": "#d3c6ff",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d14": {
+      "angle_degrees": 315.0,
+      "base": "ship_mine_mk4_d14",
+      "parts": [
+        {
+          "frame": "ship_mine_mk4_d14_emis_searchlight",
+          "pivot": [
+            60.8,
+            48.56
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [
+        {
+          "id": "searchlight",
+          "x": 60.8,
+          "y": 48.56,
+          "r": 10,
+          "color": "#d3c6ff",
+          "night": true
+        }
+      ],
+      "animation": null
+    }
+  },
+  "priority": "P2"
+}

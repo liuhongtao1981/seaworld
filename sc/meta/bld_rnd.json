@@ -1,0 +1,49 @@
+{
+  "id": "bld_rnd",
+  "name": "研发中心",
+  "base": "bld_rnd_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 55,
+  "nominal_height": 36,
+  "canvas": [
+    136,
+    127
+  ],
+  "anchor": [
+    68,
+    59
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 89.76,
+      "y": 52.92,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    }
+  ],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "dish",
+      "pivot": [
+        60.96,
+        53.0
+      ],
+      "frame": "bld_rnd_part_dish"
+    }
+  ],
+  "layers": [
+    "base",
+    "part_dish",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "蓝色实验楼，屋顶天线 + 雷达碟",
+  "activity": "天线红灯、雷达碟（活动部件）、霓虹边线"
+}

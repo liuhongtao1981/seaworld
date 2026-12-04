@@ -1,0 +1,390 @@
+// 海洋崛起 —— 主循环与输入
+'use strict';
+
+// ---------------------------------------------------------------- 建造动作
+// moveId：正在搬迁的建筑 id。搬迁时它自己占的格子算空位，也不检查科技、数量和造价。
+function canPlace(type, x, y, rot, moveId) {
+  const d = rdef(type, rot);
+  if (!moveId) {
+    if (!techOk(d.tech)) return false;
+    if (d.unique && countB(type) > 0) return false;
+  }
+  for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) if (!cellFree(key(x + i, y + j), moveId)) return false;
+  return moveId ? true : canPay(d.cost);
+}
+function cellFree(k, moveId) {
+  if (!G.s.base.tiles[k]) return false;
+  const o = G.occ.get(k);
+  return !o || o === moveId;
+}
+// ---------------------------------------------------------------- 搬迁已建成的建筑
+function startMove(b) {
+  if (!b) return;
+  G.mode = 'move'; G.moveId = b.id; G.buildType = b.type; G.buildRot = b.rot ? 1 : 0;
+  G.selected = { kind: 'building', id: b.id };
+  const d = D.BUILD[b.type];
+  toast(`搬迁 ${d.name}：点击新位置放下${d.w !== d.h ? '，R 键旋转' : ''}，右键/ESC 取消`);
+  Input.rehover();
+  UI.renderActions(); UI.refreshSide(true);
+}
+function moveBuilding(x, y) {
+  const s = G.s, b = G.bmap.get(G.moveId);
+  if (!b) { G.mode = null; G.moveId = null; return false; }
+  if (!canPlace(b.type, x, y, G.buildRot, b.id)) { toast('这里放不下（需要空的浮力单元）'); return false; }
+  const d0 = D.BUILD[b.type];
+  b.x = x; b.y = y;
+  if (G.buildRot && d0.w !== d0.h) b.rot = 1; else delete b.rot;
+  rebuildMaps();
+  const d = bdef(b);
+  G.fx.push({ type: 'boom', x: s.base.x + x + d.w / 2, y: s.base.y + y + d.h / 2, life: 0.6, max: 0.6, soft: true });
+  G.mode = null; G.moveId = null; G.buildType = null;
+  UI.renderActions(); UI.refreshSide(true); UI.renderBuild(true);
+  return true;
+}
+// 回收一块空的浮力单元（放回库存，可以重新铺到别处）。不能把基地拆成两半。
+function canReclaim(x, y) {
+  const tiles = G.s.base.tiles, k = key(x, y);
+  if (!tiles[k] || G.occ.has(k)) return false;
+  const list = tileList();
+  if (list.length <= 1) return false;
+  const start = list[0].k === k ? list[1] : list[0];
+  const seen = new Set([k, start.k]), stack = [start];
+  let n = 1;
+  while (stack.length) {
+    const q = stack.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const kk = key(q.x + dx, q.y + dy);
+      if (tiles[kk] && !seen.has(kk)) { seen.add(kk); stack.push({ x: q.x + dx, y: q.y + dy }); n++; }
+    }
+  }
+  return n === list.length - 1;
+}
+function reclaimTile(x, y) {
+  const s = G.s, k = key(x, y);
+  if (!s.base.tiles[k]) return false;
+  if (G.occ.has(k)) return false;
+  if (!canReclaim(x, y)) { toast(tileCount() <= 1 ? '这是最后一块浮力单元' : '拆掉这块会让基地断成两半'); return false; }
+  if (s.res.floats + 1 > cap('floats')) { toast('仓库放不下更多浮力单元'); return false; }
+  delete s.base.tiles[k];
+  s.res.floats += 1; s.seen.floats = true;
+  tilesChanged();
+  UI.renderActions();
+  return true;
+}
+function placeBuilding(type, x, y, rot) {
+  const s = G.s, d = rdef(type, rot);
+  if (!canPlace(type, x, y, rot)) {
+    if (d.unique && countB(type) > 0) toast(`${d.name}只能建造一座`);
+    else if (!canPay(d.cost)) toast('材料不足'); else toast('这里放不下（需要空的浮力单元）');
+    return false;
+  }
+  pay(d.cost);
+  const b = { id: s.base.nextId++, type, x, y, on: true, staff: 0, eff: 0 };
+  if (rot && d.w !== d.h) b.rot = 1;
+  s.base.buildings.push(b);
+  rebuildMaps();
+  G.fx.push({ type: 'boom', x: s.base.x + x + d.w / 2, y: s.base.y + y + d.h / 2, life: 0.6, max: 0.6, soft: true });
+  if (d.housing && !s.flags_housing) { s.flags_housing = true; }
+  if (!canPay(d.cost)) { G.mode = null; UI.renderActions(); }
+  UI.renderBuild(true);
+  return true;
+}
+function demolish(b) {
+  const s = G.s, d = D.BUILD[b.type];
+  const i = s.base.buildings.indexOf(b);
+  if (i < 0) return;
+  s.base.buildings.splice(i, 1);
+  for (const r in d.cost) addR(r, Math.floor(d.cost[r] * 0.5));
+  rebuildMaps();
+  if (G.selected && G.selected.id === b.id) G.selected = null;
+  log(`拆除了${d.name}，返还一半材料。`, 'info');
+  UI.refreshSide(true); UI.renderBuild(true);
+}
+function expandCandidates() {
+  if (G._cand && G._candVer === G.tileVer) return G._cand;
+  const s = G.s, set = new Set();
+  for (const q of tileList()) {
+    if (!q.edge) continue;
+    if (q.ex) set.add(key(q.x + 1, q.y));
+    if (q.bx) set.add(key(q.x - 1, q.y));
+    if (q.ey) set.add(key(q.x, q.y + 1));
+    if (q.by) set.add(key(q.x, q.y - 1));
+  }
+  G._cand = set; G._candVer = G.tileVer;
+  void s;
+  return set;
+}
+function placeTile(x, y) {
+  const s = G.s, k = key(x, y);
+  if (s.base.tiles[k]) return false;
+  if (!expandCandidates().has(k)) return false;
+  if (s.res.floats < 1) { toast('浮力单元不足'); return false; }
+  s.res.floats -= 1;
+  s.base.tiles[k] = countB('shipyard') ? 's' : 'w';
+  tilesChanged();
+  UI.renderActions();
+  return true;
+}
+function startLaunch() {
+  const s = G.s, L = D.LAUNCH;
+  if (countB('agrav') < L.agrav || countB('bridge') < L.bridge || s.res.power < L.power || tileCount() < L.tiles || popTotal() < L.pop) { toast('升空条件尚未满足'); return; }
+  s.res.power -= L.power;
+  UI.closeModal();
+  log('全体就位。反重力引擎点火——空天母舰，升空！', 'story');
+  G.launchT = 0.001;
+  $('#hud').classList.add('hidden');
+  R.cam.follow = true;
+}
+
+// ---------------------------------------------------------------- 输入
+const Input = {
+  down: null, dragged: false, keys: {},
+  init(cv) {
+    cv.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      Input.down = { x: e.clientX, y: e.clientY, cx: R.cam.offX, cy: R.cam.offY };
+      Input.dragged = false;
+      if (G.mode === 'expand') Input.paint(e);
+    });
+    window.addEventListener('mousemove', e => {
+      Input.hover(e.clientX, e.clientY);
+      if (!Input.down) return;
+      const dx = e.clientX - Input.down.x, dy = e.clientY - Input.down.y;
+      if (G.mode === 'expand') { Input.paint(e); return; }
+      if (!Input.dragged && Math.hypot(dx, dy) > 6) Input.dragged = true;
+      if (Input.dragged) {
+        const k = R.cam.zoom;
+        const a = -dx / (TW / 2 * k), b = -dy / (TH / 2 * k);
+        R.cam.offX = Input.down.cx + (a + b) / 2;
+        R.cam.offY = Input.down.cy + (b - a) / 2;
+      }
+    });
+    window.addEventListener('mouseup', e => {
+      if (e.button !== 0 || !Input.down) return;
+      if (!Input.dragged && G.mode !== 'expand' && e.target === cv) Input.click(e.clientX, e.clientY);
+      Input.down = null;
+    });
+    cv.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      if (G.mode) { G.mode = null; G.buildType = null; G.moveId = null; UI.renderActions(); UI.renderBuild(true); return; }
+      const w = R.S2W(e.clientX, e.clientY);
+      const ent = Input.pickEntity(e.clientX, e.clientY);
+      // 选中捕鱼船时，右键是指挥这艘船
+      const selShip = G.selected && G.selected.kind === 'ship' && G.s.fleet.find(x => x.id === G.selected.id);
+      if (selShip && selShip.type === 'fish') {
+        selShip.order = ent && ent.kind === 'school' ? { x: ent.x, y: ent.y } : { x: w.x, y: w.y };
+        toast(ent && ent.kind === 'school' ? '捕鱼船驶向鱼群' : '捕鱼船驶向指定海域');
+        UI.refreshSide(true);
+        return;
+      }
+      G.s.base.nav = ent ? { x: ent.x, y: ent.y } : { x: w.x, y: w.y };
+      G.s.base.steer = null;
+      if (Sim.speed() <= 0) toast('基地没有推进装置——先研究「航海术」建造风帆');
+      UI.renderActions();
+    });
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      const z = R.cam.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12);
+      R.cam.zoom = clamp(z, 0.3, 2.6);
+    }, { passive: false });
+    $('#minimap').addEventListener('click', e => {
+      const r = e.target.getBoundingClientRect();
+      if (!G.minimapToWorld) return;
+      const sx = (e.clientX - r.left) * e.target.width / r.width, sy = (e.clientY - r.top) * e.target.height / r.height;
+      G.s.base.nav = G.minimapToWorld(sx, sy); G.s.base.steer = null;
+      toast('航向已设定');
+    });
+    window.addEventListener('keydown', e => {
+      if (!G.s || e.target.tagName === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      Input.keys[k] = true;
+      if (k === 'escape') {
+        if (UI.modalKey && UI.modalKey !== 'title' && UI.modalKey !== 'over' && UI.modalKey !== 'victory') UI.closeModal();
+        else { G.mode = null; G.moveId = null; G.selected = null; UI.renderActions(); UI.refreshSide(true); UI.renderBuild(true); }
+      }
+      if (UI.modalKey === 'title' || UI.modalKey === 'over' || UI.modalKey === 'intro') return;
+      if (k === ' ') { R.cam.offX = R.cam.offY = 0; e.preventDefault(); }
+      if (k === 'f') World.fish();
+      if (k === 'm') UI.act('mute');
+      if (k === 'g') UI.act('movepick');
+      if (k === 'r' && (G.mode === 'build' || G.mode === 'move')) { G.buildRot = G.buildRot ? 0 : 1; Input.rehover(); }
+      if (k === 'e') UI.act('expand');
+      if (k === 'x') UI.act('demolish');
+      if (k === 't') UI.modalKey === 'tech' ? UI.closeModal() : UI.showTech();
+      if (k === 'p') UI.modalKey === 'pop' ? UI.closeModal() : UI.showPop();
+      if (k === 'v') UI.modalKey === 'fleet' ? UI.closeModal() : UI.showFleet();
+      if (k === 'h') UI.modalKey === 'help' ? UI.closeModal() : UI.showHelp();
+      Input.updateSteer();
+    });
+    window.addEventListener('keyup', e => { Input.keys[e.key.toLowerCase()] = false; Input.updateSteer(); });
+  },
+  updateSteer() {
+    const K = Input.keys;
+    // 屏幕方向 → 世界方向
+    let sx = 0, sy = 0;
+    if (K.w || K.arrowup) sy -= 1; if (K.s || K.arrowdown) sy += 1;
+    if (K.a || K.arrowleft) sx -= 1; if (K.d || K.arrowright) sx += 1;
+    if (!sx && !sy) { G.s.base.steer = null; return; }
+    // 屏幕 (sx, sy*2) 对应世界 x = (sx + 2sy)/2 ...
+    const wx = sx + sy * 2, wy = -sx + sy * 2;
+    G.s.base.steer = { x: wx, y: wy };
+    G.s.base.nav = null;
+  },
+  cellAt(sx, sy) {
+    const w = R.S2W(sx, sy);
+    return { x: Math.floor(w.x - G.s.base.x), y: Math.floor(w.y - G.s.base.y) };
+  },
+  pickEntity(sx, sy) {
+    let best = null, bd = 1e9;
+    const k = R.cam.zoom;
+    for (const e of G.s.world.entities) {
+      const p = R.P(e.x, e.y, e.kind === 'island' ? 10 : 4);
+      const rr = e.kind === 'debris' ? 18 : e.kind === 'school' ? e.r * TW * 0.5 * k : e.r * TW * 0.55 * k + 10;
+      const d = Math.hypot((p.x - sx), (p.y - sy) * (e.kind === 'debris' ? 1 : 1.8));
+      if (d < rr) {
+        const pri = d / rr + (e.kind === 'island' || e.kind === 'base' ? 1 : e.kind === 'school' ? 1.5 : 0);
+        if (pri < bd) { bd = pri; best = e; }
+      }
+    }
+    return best;
+  },
+  pickShip(sx, sy) {
+    const k = R.cam.zoom;
+    for (const sh of G.s.fleet) {
+      if (sh.type === 'mine') continue;
+      const p = R.P(sh.x, sh.y, 4);
+      if (Math.hypot(p.x - sx, p.y - sy) < 26 * k) return sh;
+    }
+    for (const sh of G.s.fleet) {
+      if (sh.type !== 'mine') continue;
+      const p = R.P(sh.x, sh.y, -3);
+      if (Math.hypot(p.x - sx, p.y - sy) < 20 * k) return sh;
+    }
+    return null;
+  },
+  hover(sx, sy) {
+    if (!G.s) return;
+    const cell = Input.cellAt(sx, sy);
+    let bx = cell.x, by = cell.y;
+    Input.last = { x: sx, y: sy };
+    if ((G.mode === 'build' || G.mode === 'move') && G.buildType) {
+      const d = rdef(G.buildType, G.buildRot);
+      const w = R.S2W(sx, sy);
+      bx = Math.round(w.x - G.s.base.x - d.w / 2); by = Math.round(w.y - G.s.base.y - d.h / 2);
+    }
+    const bid = G.occ.get(key(cell.x, cell.y));
+    const e = G.mode ? null : Input.pickEntity(sx, sy);
+    G.hover = { cell: { x: bx, y: by }, b: bid, e: e ? e.id : null };
+    const cur = e ? ['interact', 'pointer'] : G.mode === 'movepick' ? ['interact', 'grab'] : G.mode === 'move' ? ['build', 'grabbing'] : G.mode === 'build' ? ['build', 'copy'] : G.mode === 'demolish' ? ['demolish', 'not-allowed'] : G.mode === 'expand' ? ['expand', 'crosshair'] : ['default', 'default'];
+    const cs = UA.on ? `url(sc/ui/cursors/cursor_${cur[0]}.png) 4 4, ${cur[1]}` : cur[1];
+    if (Input._cur !== cs) { Input._cur = cs; R.cv.style.cursor = cs; }
+  },
+  rehover() { if (Input.last) Input.hover(Input.last.x, Input.last.y); },
+  paint(e) {
+    const c = Input.cellAt(e.clientX, e.clientY);
+    placeTile(c.x, c.y);
+  },
+  click(sx, sy) {
+    const s = G.s;
+    Input.hover(sx, sy); // 确保悬停格子与点击位置一致
+    if (G.mode === 'build') {
+      placeBuilding(G.buildType, G.hover.cell.x, G.hover.cell.y, G.buildRot);
+      return;
+    }
+    if (G.mode === 'move') { moveBuilding(G.hover.cell.x, G.hover.cell.y); return; }
+    const cell = Input.cellAt(sx, sy);
+    const bid = G.occ.get(key(cell.x, cell.y));
+    if (G.mode === 'movepick') {
+      if (bid) startMove(G.bmap.get(bid)); else toast('点击一座已建成的建筑来搬迁它');
+      return;
+    }
+    if (G.mode === 'demolish') {
+      if (bid) demolish(G.bmap.get(bid)); else reclaimTile(cell.x, cell.y);
+      return;
+    }
+    const e = Input.pickEntity(sx, sy);
+    if (e && (!bid || e.kind === 'debris' || e.kind === 'survivor')) {
+      if (e.kind === 'debris' && World.inRange(e)) { World.salvage(e); return; }
+      G.selected = { kind: 'entity', id: e.id };
+      UI.refreshSide(true);
+      return;
+    }
+    const sh = Input.pickShip(sx, sy);
+    if (sh) {
+      if (sh.type === 'energy' && sh.charge >= D.ENERGY_SHIP.cap * 0.99 && sh.state !== 'return') World.recall(sh);
+      G.selected = { kind: 'ship', id: sh.id }; UI.refreshSide(true); return;
+    }
+    if (bid) { G.selected = { kind: 'building', id: bid }; UI.refreshSide(true); return; }
+    if (s.base.tiles[key(cell.x, cell.y)]) { G.selected = null; UI.refreshSide(true); return; }
+    G.selected = null; UI.refreshSide(true);
+  },
+};
+
+// ---------------------------------------------------------------- 主循环
+let last = performance.now(), saveT = 0;
+const perf = { ema: 0.016, n: 0, bad: 0 };
+function frame(now) {
+  const raw = (now - last) / 1000;
+  const rdt = Math.min(0.1, raw);
+  last = now;
+  // 自适应画质：连续几秒帧率偏低时，降低渲染分辨率
+  if (raw < 0.5 && document.visibilityState === 'visible') {
+    perf.ema = perf.ema * 0.95 + raw * 0.05;
+    if (++perf.n >= 90) {
+      perf.n = 0;
+      perf.bad = perf.ema > 0.036 ? perf.bad + 1 : 0;
+      if (perf.bad >= 2 && R.q > 0.55) { R.q = Math.max(0.5, R.q - 0.17); R.resize(); perf.bad = 0; perf.ema = 0.02; console.info('[海洋崛起] 帧率偏低，渲染质量降至', R.q.toFixed(2)); }
+    }
+  }
+  G.frame = (G.frame || 0) + 1;
+  G.frameDt = rdt;
+  if (G.s && !UI.inTitle) {
+    const sp = G.s.speed || 0;
+    G.paused = sp === 0;
+    if (!G.s.over && !G.s.launched && sp > 0 && !G.launchT) {
+      // 大倍速时拆分步长，保证稳定
+      let t = rdt * sp;
+      while (t > 0) { const st = Math.min(t, 0.1); Sim.tick(st); t -= st; }
+    }
+    if (G.s.over && UI.modalKey !== 'over') UI.showGameOver();
+    if (G.launchT) {
+      G.launchT += rdt;
+      if (G.launchT > 9 && !G.s.launched) { G.s.launched = true; save(true); UI.showVictory(); }
+    }
+    saveT += rdt;
+    if (saveT > 60 && !G.s.over) { saveT = 0; save(true); }
+  }
+  try { R.draw(now); } catch (err) { console.error(err); }
+  Snd.update();
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('load', async () => {
+  // 优先使用 PixiJS (WebGL)；不可用时退回 Canvas2D。地址加 ?canvas 可强制使用 Canvas2D。
+  let cv = $('#game');
+  // 美术素材（sc/）。加载失败时自动使用程序化画面。
+  const artOk = await A.load();
+  // 双击打开（file://）时，浏览器不允许把本地图片上传成 WebGL 纹理，所以带素材时只能用 Canvas2D。
+  const fileArt = artOk && location.protocol === 'file:';
+  // 如果 WebGL 只是由 CPU 模拟（没有显卡驱动），Canvas2D 实测更快，自动改用它；?pixi 可强制使用 PixiJS。
+  const q = location.search, gi = window.PIXI ? PX.glInfo() : { ok: false, name: '' };
+  const wantPixi = !fileArt && /[?&]pixi\b/.test(q) || (!fileArt && !/[?&]canvas\b/.test(q) && gi.ok && !gi.software);
+  let tried = false;
+  if (wantPixi) { tried = true; if (await PX.init(cv)) window.R = PX; }
+  if (R !== PX) {
+    if (tried) { const fresh = cv.cloneNode(false); cv.replaceWith(fresh); cv = fresh; } // WebGL 试过的画布不能再取 2D 上下文
+    window.R = C2; C2.init(cv);
+  }
+  G.renderer = (R === PX ? 'PixiJS ' + PIXI.VERSION + ' · WebGL' : 'Canvas2D' + (gi.software ? '（未检测到显卡加速）' : fileArt ? '（双击打开时不能用 WebGL 贴图；想用 PixiJS 请运行 serve.py）' : '')) + (artOk ? ' · 美术素材已加载' : ' · 程序化画面');
+  G.gpuName = gi.name;
+  console.info('[海洋崛起] 渲染器：' + G.renderer + ' | 显卡：' + (gi.name || '未知'));
+  UI.init();
+  Input.init(cv);
+  Snd.init();
+  // 标题画面背景：先建一个临时世界
+  if (!load()) newGame();
+  UI.afterStart();
+  UI.showTitle();
+  requestAnimationFrame(frame);
+  window.addEventListener('beforeunload', () => { if (G.s && !G.s.over && UI.modalKey !== 'title') save(true); });
+});

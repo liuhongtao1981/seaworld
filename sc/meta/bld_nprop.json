@@ -1,0 +1,49 @@
+{
+  "id": "bld_nprop",
+  "name": "核动力推进器",
+  "base": "bld_nprop_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 37,
+  "nominal_height": 24,
+  "canvas": [
+    136,
+    109
+  ],
+  "anchor": [
+    68,
+    41
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 50.72,
+      "y": 70.36,
+      "r": 5,
+      "color": "#7dff6a"
+    }
+  ],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "propeller",
+      "pivot": [
+        70.56,
+        84.86
+      ]
+    }
+  ],
+  "layers": [
+    "base",
+    "anim_propeller_00",
+    "anim_propeller_01",
+    "anim_propeller_02"
+  ],
+  "animations": {
+    "propeller": "bld_nprop_anim_propeller"
+  },
+  "design": "绿白大型推进舱",
+  "activity": "同上，荧绿灯"
+}

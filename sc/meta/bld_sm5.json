@@ -1,0 +1,23 @@
+{
+  "id": "bld_sm5",
+  "name": "电弧炉钢厂",
+  "orientations": [
+    {
+      "id": "bld_sm5_r0",
+      "base": "bld_sm5_r0_base",
+      "footprint": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "bld_sm5_r1",
+      "base": "bld_sm5_r1_base",
+      "footprint": [
+        2,
+        4
+      ]
+    }
+  ],
+  "priority": "P1"
+}

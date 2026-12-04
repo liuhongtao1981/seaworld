@@ -1,0 +1,50 @@
+{
+  "id": "bld_bridge",
+  "name": "空天母舰舰桥",
+  "base": "bld_bridge_base",
+  "footprint": [
+    3,
+    3
+  ],
+  "height": 94,
+  "nominal_height": 80,
+  "canvas": [
+    200,
+    198
+  ],
+  "anchor": [
+    100,
+    98
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 104.8,
+      "y": 58.48,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    }
+  ],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "dish",
+      "pivot": [
+        81.76,
+        71.0
+      ],
+      "frame": "bld_bridge_part_dish"
+    }
+  ],
+  "layers": [
+    "base",
+    "emis_win",
+    "emis_neon",
+    "part_dish"
+  ],
+  "animations": {},
+  "design": "珍珠白两段式塔楼，环形舷窗，顶部主天线与雷达",
+  "activity": "青色舷窗常亮、品红边线、天线红灯、雷达碟"
+}

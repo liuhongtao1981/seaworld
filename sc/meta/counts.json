@@ -1,0 +1,21 @@
+{
+  "buildings": 57,
+  "building_base_directions": 74,
+  "atlas_frames": {
+    "P0": 287,
+    "P1": 722,
+    "P2": 101
+  },
+  "standalone": {
+    "P0": 71,
+    "P1": 141,
+    "P2": 50
+  },
+  "atlas_pages": {
+    "1": 2,
+    "2": 3,
+    "4": 7
+  },
+  "animations": 111,
+  "source_files": 173
+}

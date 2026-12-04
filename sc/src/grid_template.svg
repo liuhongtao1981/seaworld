@@ -1,0 +1,658 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7400" height="5920" viewBox="0 0 1850 1480">
+<title>Ocean Rise 2:1 isometric grid template</title>
+<desc>4x working scale, 64 x 32 logical-pixel tiles and 16 lp height ticks.</desc>
+<rect width="1850" height="1480" fill="#111e2b"/>
+<g font-family="system-ui, sans-serif" fill="#e8f4ff">
+<text x="46" y="54" font-size="26" font-weight="700">OCEAN RISE / ISOMETRIC GRID</text>
+<text x="47" y="82" font-size="16" fill="#a0bacb">64 × 32 lp / 2:1 projection / 4× source / height ticks every 16 lp</text>
+<g id="footprint_1x1">
+<text x="44" y="129" font-size="15" fill="#cadbec">1 × 1 cells</text>
+<path d="M185 258L153 274" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M217 274L185 290" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M185 258L217 274" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M153 274L185 290" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M185 258L217 274" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M217 274L185 290" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M185 290L153 274" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M153 274L185 258" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M185 258L185 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M180 258L190 258" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M180 242L190 242" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="246" font-size="11" fill="#d7bbff">16</text>
+<path d="M180 226L190 226" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="230" font-size="11" fill="#d7bbff">32</text>
+<path d="M180 210L190 210" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="214" font-size="11" fill="#d7bbff">48</text>
+<path d="M180 194L190 194" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="198" font-size="11" fill="#d7bbff">64</text>
+<path d="M180 178L190 178" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="182" font-size="11" fill="#d7bbff">80</text>
+<path d="M180 162L190 162" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="166" font-size="11" fill="#d7bbff">96</text>
+<path d="M180 146L190 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="150" font-size="11" fill="#d7bbff">112</text>
+<circle cx="185" cy="258" r="4" fill="#ffd98a"/>
+<text x="192" y="251" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_1x2">
+<text x="44" y="469" font-size="15" fill="#cadbec">1 × 2 cells</text>
+<path d="M185 598L121 630" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M217 614L153 646" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M185 598L217 614" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M153 614L185 630" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M121 630L153 646" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M185 598L217 614" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M217 614L153 646" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M153 646L121 630" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M121 630L185 598" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M185 598L185 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M180 598L190 598" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M180 582L190 582" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="586" font-size="11" fill="#d7bbff">16</text>
+<path d="M180 566L190 566" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="570" font-size="11" fill="#d7bbff">32</text>
+<path d="M180 550L190 550" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="554" font-size="11" fill="#d7bbff">48</text>
+<path d="M180 534L190 534" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="538" font-size="11" fill="#d7bbff">64</text>
+<path d="M180 518L190 518" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="522" font-size="11" fill="#d7bbff">80</text>
+<path d="M180 502L190 502" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="506" font-size="11" fill="#d7bbff">96</text>
+<path d="M180 486L190 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="490" font-size="11" fill="#d7bbff">112</text>
+<circle cx="185" cy="598" r="4" fill="#ffd98a"/>
+<text x="192" y="591" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_1x3">
+<text x="44" y="809" font-size="15" fill="#cadbec">1 × 3 cells</text>
+<path d="M185 938L89 986" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M217 954L121 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M185 938L217 954" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M153 954L185 970" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M121 970L153 986" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M89 986L121 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M185 938L217 954" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M217 954L121 1002" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M121 1002L89 986" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M89 986L185 938" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M185 938L185 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M180 938L190 938" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M180 922L190 922" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="926" font-size="11" fill="#d7bbff">16</text>
+<path d="M180 906L190 906" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="910" font-size="11" fill="#d7bbff">32</text>
+<path d="M180 890L190 890" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="894" font-size="11" fill="#d7bbff">48</text>
+<path d="M180 874L190 874" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="878" font-size="11" fill="#d7bbff">64</text>
+<path d="M180 858L190 858" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="862" font-size="11" fill="#d7bbff">80</text>
+<path d="M180 842L190 842" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="846" font-size="11" fill="#d7bbff">96</text>
+<path d="M180 826L190 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="830" font-size="11" fill="#d7bbff">112</text>
+<circle cx="185" cy="938" r="4" fill="#ffd98a"/>
+<text x="192" y="931" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_1x4">
+<text x="44" y="1149" font-size="15" fill="#cadbec">1 × 4 cells</text>
+<path d="M185 1278L57 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M217 1294L89 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M185 1278L217 1294" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M153 1294L185 1310" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M121 1310L153 1326" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M89 1326L121 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M57 1342L89 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M185 1278L217 1294" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M217 1294L89 1358" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M89 1358L57 1342" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M57 1342L185 1278" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M185 1278L185 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M180 1278L190 1278" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M180 1262L190 1262" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="1266" font-size="11" fill="#d7bbff">16</text>
+<path d="M180 1246L190 1246" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="1250" font-size="11" fill="#d7bbff">32</text>
+<path d="M180 1230L190 1230" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="1234" font-size="11" fill="#d7bbff">48</text>
+<path d="M180 1214L190 1214" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="1218" font-size="11" fill="#d7bbff">64</text>
+<path d="M180 1198L190 1198" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="1202" font-size="11" fill="#d7bbff">80</text>
+<path d="M180 1182L190 1182" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="1186" font-size="11" fill="#d7bbff">96</text>
+<path d="M180 1166L190 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="194" y="1170" font-size="11" fill="#d7bbff">112</text>
+<circle cx="185" cy="1278" r="4" fill="#ffd98a"/>
+<text x="192" y="1271" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_2x1">
+<text x="412" y="129" font-size="15" fill="#cadbec">2 × 1 cells</text>
+<path d="M553 258L521 274" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M585 274L553 290" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M617 290L585 306" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M553 258L617 290" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M521 274L585 306" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M553 258L617 290" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M617 290L585 306" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M585 306L521 274" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M521 274L553 258" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M553 258L553 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M548 258L558 258" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M548 242L558 242" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="246" font-size="11" fill="#d7bbff">16</text>
+<path d="M548 226L558 226" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="230" font-size="11" fill="#d7bbff">32</text>
+<path d="M548 210L558 210" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="214" font-size="11" fill="#d7bbff">48</text>
+<path d="M548 194L558 194" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="198" font-size="11" fill="#d7bbff">64</text>
+<path d="M548 178L558 178" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="182" font-size="11" fill="#d7bbff">80</text>
+<path d="M548 162L558 162" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="166" font-size="11" fill="#d7bbff">96</text>
+<path d="M548 146L558 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="150" font-size="11" fill="#d7bbff">112</text>
+<circle cx="553" cy="258" r="4" fill="#ffd98a"/>
+<text x="560" y="251" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_2x2">
+<text x="412" y="469" font-size="15" fill="#cadbec">2 × 2 cells</text>
+<path d="M553 598L489 630" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M585 614L521 646" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M617 630L553 662" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M553 598L617 630" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M521 614L585 646" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M489 630L553 662" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M553 598L617 630" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M617 630L553 662" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M553 662L489 630" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M489 630L553 598" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M553 598L553 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M548 598L558 598" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M548 582L558 582" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="586" font-size="11" fill="#d7bbff">16</text>
+<path d="M548 566L558 566" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="570" font-size="11" fill="#d7bbff">32</text>
+<path d="M548 550L558 550" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="554" font-size="11" fill="#d7bbff">48</text>
+<path d="M548 534L558 534" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="538" font-size="11" fill="#d7bbff">64</text>
+<path d="M548 518L558 518" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="522" font-size="11" fill="#d7bbff">80</text>
+<path d="M548 502L558 502" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="506" font-size="11" fill="#d7bbff">96</text>
+<path d="M548 486L558 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="490" font-size="11" fill="#d7bbff">112</text>
+<circle cx="553" cy="598" r="4" fill="#ffd98a"/>
+<text x="560" y="591" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_2x3">
+<text x="412" y="809" font-size="15" fill="#cadbec">2 × 3 cells</text>
+<path d="M553 938L457 986" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M585 954L489 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M617 970L521 1018" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M553 938L617 970" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M521 954L585 986" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M489 970L553 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M457 986L521 1018" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M553 938L617 970" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M617 970L521 1018" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M521 1018L457 986" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M457 986L553 938" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M553 938L553 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M548 938L558 938" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M548 922L558 922" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="926" font-size="11" fill="#d7bbff">16</text>
+<path d="M548 906L558 906" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="910" font-size="11" fill="#d7bbff">32</text>
+<path d="M548 890L558 890" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="894" font-size="11" fill="#d7bbff">48</text>
+<path d="M548 874L558 874" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="878" font-size="11" fill="#d7bbff">64</text>
+<path d="M548 858L558 858" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="862" font-size="11" fill="#d7bbff">80</text>
+<path d="M548 842L558 842" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="846" font-size="11" fill="#d7bbff">96</text>
+<path d="M548 826L558 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="830" font-size="11" fill="#d7bbff">112</text>
+<circle cx="553" cy="938" r="4" fill="#ffd98a"/>
+<text x="560" y="931" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_2x4">
+<text x="412" y="1149" font-size="15" fill="#cadbec">2 × 4 cells</text>
+<path d="M553 1278L425 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M585 1294L457 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M617 1310L489 1374" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M553 1278L617 1310" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M521 1294L585 1326" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M489 1310L553 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M457 1326L521 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M425 1342L489 1374" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M553 1278L617 1310" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M617 1310L489 1374" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M489 1374L425 1342" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M425 1342L553 1278" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M553 1278L553 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M548 1278L558 1278" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M548 1262L558 1262" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="1266" font-size="11" fill="#d7bbff">16</text>
+<path d="M548 1246L558 1246" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="1250" font-size="11" fill="#d7bbff">32</text>
+<path d="M548 1230L558 1230" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="1234" font-size="11" fill="#d7bbff">48</text>
+<path d="M548 1214L558 1214" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="1218" font-size="11" fill="#d7bbff">64</text>
+<path d="M548 1198L558 1198" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="1202" font-size="11" fill="#d7bbff">80</text>
+<path d="M548 1182L558 1182" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="1186" font-size="11" fill="#d7bbff">96</text>
+<path d="M548 1166L558 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="562" y="1170" font-size="11" fill="#d7bbff">112</text>
+<circle cx="553" cy="1278" r="4" fill="#ffd98a"/>
+<text x="560" y="1271" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_3x1">
+<text x="780" y="129" font-size="15" fill="#cadbec">3 × 1 cells</text>
+<path d="M921 258L889 274" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M953 274L921 290" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M985 290L953 306" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1017 306L985 322" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M921 258L1017 306" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M889 274L985 322" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M921 258L1017 306" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1017 306L985 322" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M985 322L889 274" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M889 274L921 258" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M921 258L921 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M916 258L926 258" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M916 242L926 242" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="246" font-size="11" fill="#d7bbff">16</text>
+<path d="M916 226L926 226" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="230" font-size="11" fill="#d7bbff">32</text>
+<path d="M916 210L926 210" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="214" font-size="11" fill="#d7bbff">48</text>
+<path d="M916 194L926 194" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="198" font-size="11" fill="#d7bbff">64</text>
+<path d="M916 178L926 178" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="182" font-size="11" fill="#d7bbff">80</text>
+<path d="M916 162L926 162" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="166" font-size="11" fill="#d7bbff">96</text>
+<path d="M916 146L926 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="150" font-size="11" fill="#d7bbff">112</text>
+<circle cx="921" cy="258" r="4" fill="#ffd98a"/>
+<text x="928" y="251" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_3x2">
+<text x="780" y="469" font-size="15" fill="#cadbec">3 × 2 cells</text>
+<path d="M921 598L857 630" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M953 614L889 646" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M985 630L921 662" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1017 646L953 678" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M921 598L1017 646" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M889 614L985 662" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M857 630L953 678" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M921 598L1017 646" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1017 646L953 678" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M953 678L857 630" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M857 630L921 598" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M921 598L921 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M916 598L926 598" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M916 582L926 582" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="586" font-size="11" fill="#d7bbff">16</text>
+<path d="M916 566L926 566" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="570" font-size="11" fill="#d7bbff">32</text>
+<path d="M916 550L926 550" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="554" font-size="11" fill="#d7bbff">48</text>
+<path d="M916 534L926 534" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="538" font-size="11" fill="#d7bbff">64</text>
+<path d="M916 518L926 518" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="522" font-size="11" fill="#d7bbff">80</text>
+<path d="M916 502L926 502" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="506" font-size="11" fill="#d7bbff">96</text>
+<path d="M916 486L926 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="490" font-size="11" fill="#d7bbff">112</text>
+<circle cx="921" cy="598" r="4" fill="#ffd98a"/>
+<text x="928" y="591" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_3x3">
+<text x="780" y="809" font-size="15" fill="#cadbec">3 × 3 cells</text>
+<path d="M921 938L825 986" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M953 954L857 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M985 970L889 1018" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1017 986L921 1034" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M921 938L1017 986" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M889 954L985 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M857 970L953 1018" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M825 986L921 1034" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M921 938L1017 986" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1017 986L921 1034" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M921 1034L825 986" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M825 986L921 938" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M921 938L921 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M916 938L926 938" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M916 922L926 922" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="926" font-size="11" fill="#d7bbff">16</text>
+<path d="M916 906L926 906" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="910" font-size="11" fill="#d7bbff">32</text>
+<path d="M916 890L926 890" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="894" font-size="11" fill="#d7bbff">48</text>
+<path d="M916 874L926 874" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="878" font-size="11" fill="#d7bbff">64</text>
+<path d="M916 858L926 858" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="862" font-size="11" fill="#d7bbff">80</text>
+<path d="M916 842L926 842" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="846" font-size="11" fill="#d7bbff">96</text>
+<path d="M916 826L926 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="830" font-size="11" fill="#d7bbff">112</text>
+<circle cx="921" cy="938" r="4" fill="#ffd98a"/>
+<text x="928" y="931" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_3x4">
+<text x="780" y="1149" font-size="15" fill="#cadbec">3 × 4 cells</text>
+<path d="M921 1278L793 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M953 1294L825 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M985 1310L857 1374" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1017 1326L889 1390" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M921 1278L1017 1326" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M889 1294L985 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M857 1310L953 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M825 1326L921 1374" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M793 1342L889 1390" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M921 1278L1017 1326" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1017 1326L889 1390" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M889 1390L793 1342" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M793 1342L921 1278" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M921 1278L921 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M916 1278L926 1278" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M916 1262L926 1262" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="1266" font-size="11" fill="#d7bbff">16</text>
+<path d="M916 1246L926 1246" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="1250" font-size="11" fill="#d7bbff">32</text>
+<path d="M916 1230L926 1230" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="1234" font-size="11" fill="#d7bbff">48</text>
+<path d="M916 1214L926 1214" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="1218" font-size="11" fill="#d7bbff">64</text>
+<path d="M916 1198L926 1198" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="1202" font-size="11" fill="#d7bbff">80</text>
+<path d="M916 1182L926 1182" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="1186" font-size="11" fill="#d7bbff">96</text>
+<path d="M916 1166L926 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="930" y="1170" font-size="11" fill="#d7bbff">112</text>
+<circle cx="921" cy="1278" r="4" fill="#ffd98a"/>
+<text x="928" y="1271" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_4x1">
+<text x="1148" y="129" font-size="15" fill="#cadbec">4 × 1 cells</text>
+<path d="M1289 258L1257 274" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1321 274L1289 290" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1353 290L1321 306" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1385 306L1353 322" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1417 322L1385 338" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1289 258L1417 322" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1257 274L1385 338" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1289 258L1417 322" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1417 322L1385 338" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1385 338L1257 274" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1257 274L1289 258" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1289 258L1289 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1284 258L1294 258" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1284 242L1294 242" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="246" font-size="11" fill="#d7bbff">16</text>
+<path d="M1284 226L1294 226" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="230" font-size="11" fill="#d7bbff">32</text>
+<path d="M1284 210L1294 210" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="214" font-size="11" fill="#d7bbff">48</text>
+<path d="M1284 194L1294 194" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="198" font-size="11" fill="#d7bbff">64</text>
+<path d="M1284 178L1294 178" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="182" font-size="11" fill="#d7bbff">80</text>
+<path d="M1284 162L1294 162" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="166" font-size="11" fill="#d7bbff">96</text>
+<path d="M1284 146L1294 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="150" font-size="11" fill="#d7bbff">112</text>
+<circle cx="1289" cy="258" r="4" fill="#ffd98a"/>
+<text x="1296" y="251" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_4x2">
+<text x="1148" y="469" font-size="15" fill="#cadbec">4 × 2 cells</text>
+<path d="M1289 598L1225 630" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1321 614L1257 646" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1353 630L1289 662" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1385 646L1321 678" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1417 662L1353 694" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1289 598L1417 662" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1257 614L1385 678" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1225 630L1353 694" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1289 598L1417 662" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1417 662L1353 694" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1353 694L1225 630" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1225 630L1289 598" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1289 598L1289 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1284 598L1294 598" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1284 582L1294 582" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="586" font-size="11" fill="#d7bbff">16</text>
+<path d="M1284 566L1294 566" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="570" font-size="11" fill="#d7bbff">32</text>
+<path d="M1284 550L1294 550" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="554" font-size="11" fill="#d7bbff">48</text>
+<path d="M1284 534L1294 534" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="538" font-size="11" fill="#d7bbff">64</text>
+<path d="M1284 518L1294 518" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="522" font-size="11" fill="#d7bbff">80</text>
+<path d="M1284 502L1294 502" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="506" font-size="11" fill="#d7bbff">96</text>
+<path d="M1284 486L1294 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="490" font-size="11" fill="#d7bbff">112</text>
+<circle cx="1289" cy="598" r="4" fill="#ffd98a"/>
+<text x="1296" y="591" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_4x3">
+<text x="1148" y="809" font-size="15" fill="#cadbec">4 × 3 cells</text>
+<path d="M1289 938L1193 986" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1321 954L1225 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1353 970L1257 1018" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1385 986L1289 1034" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1417 1002L1321 1050" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1289 938L1417 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1257 954L1385 1018" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1225 970L1353 1034" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1193 986L1321 1050" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1289 938L1417 1002" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1417 1002L1321 1050" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1321 1050L1193 986" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1193 986L1289 938" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1289 938L1289 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1284 938L1294 938" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1284 922L1294 922" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="926" font-size="11" fill="#d7bbff">16</text>
+<path d="M1284 906L1294 906" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="910" font-size="11" fill="#d7bbff">32</text>
+<path d="M1284 890L1294 890" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="894" font-size="11" fill="#d7bbff">48</text>
+<path d="M1284 874L1294 874" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="878" font-size="11" fill="#d7bbff">64</text>
+<path d="M1284 858L1294 858" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="862" font-size="11" fill="#d7bbff">80</text>
+<path d="M1284 842L1294 842" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="846" font-size="11" fill="#d7bbff">96</text>
+<path d="M1284 826L1294 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="830" font-size="11" fill="#d7bbff">112</text>
+<circle cx="1289" cy="938" r="4" fill="#ffd98a"/>
+<text x="1296" y="931" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_4x4">
+<text x="1148" y="1149" font-size="15" fill="#cadbec">4 × 4 cells</text>
+<path d="M1289 1278L1161 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1321 1294L1193 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1353 1310L1225 1374" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1385 1326L1257 1390" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1417 1342L1289 1406" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1289 1278L1417 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1257 1294L1385 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1225 1310L1353 1374" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1193 1326L1321 1390" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1161 1342L1289 1406" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1289 1278L1417 1342" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1417 1342L1289 1406" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1289 1406L1161 1342" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1161 1342L1289 1278" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1289 1278L1289 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1284 1278L1294 1278" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1284 1262L1294 1262" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="1266" font-size="11" fill="#d7bbff">16</text>
+<path d="M1284 1246L1294 1246" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="1250" font-size="11" fill="#d7bbff">32</text>
+<path d="M1284 1230L1294 1230" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="1234" font-size="11" fill="#d7bbff">48</text>
+<path d="M1284 1214L1294 1214" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="1218" font-size="11" fill="#d7bbff">64</text>
+<path d="M1284 1198L1294 1198" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="1202" font-size="11" fill="#d7bbff">80</text>
+<path d="M1284 1182L1294 1182" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="1186" font-size="11" fill="#d7bbff">96</text>
+<path d="M1284 1166L1294 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1298" y="1170" font-size="11" fill="#d7bbff">112</text>
+<circle cx="1289" cy="1278" r="4" fill="#ffd98a"/>
+<text x="1296" y="1271" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_5x1">
+<text x="1516" y="129" font-size="15" fill="#cadbec">5 × 1 cells</text>
+<path d="M1657 258L1625 274" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1689 274L1657 290" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1721 290L1689 306" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1753 306L1721 322" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1785 322L1753 338" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1817 338L1785 354" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1657 258L1817 338" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1625 274L1785 354" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1657 258L1817 338" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1817 338L1785 354" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1785 354L1625 274" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1625 274L1657 258" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1657 258L1657 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1652 258L1662 258" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1652 242L1662 242" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="246" font-size="11" fill="#d7bbff">16</text>
+<path d="M1652 226L1662 226" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="230" font-size="11" fill="#d7bbff">32</text>
+<path d="M1652 210L1662 210" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="214" font-size="11" fill="#d7bbff">48</text>
+<path d="M1652 194L1662 194" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="198" font-size="11" fill="#d7bbff">64</text>
+<path d="M1652 178L1662 178" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="182" font-size="11" fill="#d7bbff">80</text>
+<path d="M1652 162L1662 162" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="166" font-size="11" fill="#d7bbff">96</text>
+<path d="M1652 146L1662 146" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="150" font-size="11" fill="#d7bbff">112</text>
+<circle cx="1657" cy="258" r="4" fill="#ffd98a"/>
+<text x="1664" y="251" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_5x2">
+<text x="1516" y="469" font-size="15" fill="#cadbec">5 × 2 cells</text>
+<path d="M1657 598L1593 630" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1689 614L1625 646" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1721 630L1657 662" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1753 646L1689 678" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1785 662L1721 694" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1817 678L1753 710" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1657 598L1817 678" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1625 614L1785 694" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1593 630L1753 710" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1657 598L1817 678" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1817 678L1753 710" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1753 710L1593 630" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1593 630L1657 598" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1657 598L1657 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1652 598L1662 598" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1652 582L1662 582" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="586" font-size="11" fill="#d7bbff">16</text>
+<path d="M1652 566L1662 566" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="570" font-size="11" fill="#d7bbff">32</text>
+<path d="M1652 550L1662 550" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="554" font-size="11" fill="#d7bbff">48</text>
+<path d="M1652 534L1662 534" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="538" font-size="11" fill="#d7bbff">64</text>
+<path d="M1652 518L1662 518" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="522" font-size="11" fill="#d7bbff">80</text>
+<path d="M1652 502L1662 502" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="506" font-size="11" fill="#d7bbff">96</text>
+<path d="M1652 486L1662 486" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="490" font-size="11" fill="#d7bbff">112</text>
+<circle cx="1657" cy="598" r="4" fill="#ffd98a"/>
+<text x="1664" y="591" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_5x3">
+<text x="1516" y="809" font-size="15" fill="#cadbec">5 × 3 cells</text>
+<path d="M1657 938L1561 986" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1689 954L1593 1002" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1721 970L1625 1018" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1753 986L1657 1034" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1785 1002L1689 1050" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1817 1018L1721 1066" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1657 938L1817 1018" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1625 954L1785 1034" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1593 970L1753 1050" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1561 986L1721 1066" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1657 938L1817 1018" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1817 1018L1721 1066" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1721 1066L1561 986" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1561 986L1657 938" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1657 938L1657 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1652 938L1662 938" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1652 922L1662 922" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="926" font-size="11" fill="#d7bbff">16</text>
+<path d="M1652 906L1662 906" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="910" font-size="11" fill="#d7bbff">32</text>
+<path d="M1652 890L1662 890" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="894" font-size="11" fill="#d7bbff">48</text>
+<path d="M1652 874L1662 874" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="878" font-size="11" fill="#d7bbff">64</text>
+<path d="M1652 858L1662 858" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="862" font-size="11" fill="#d7bbff">80</text>
+<path d="M1652 842L1662 842" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="846" font-size="11" fill="#d7bbff">96</text>
+<path d="M1652 826L1662 826" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="830" font-size="11" fill="#d7bbff">112</text>
+<circle cx="1657" cy="938" r="4" fill="#ffd98a"/>
+<text x="1664" y="931" font-size="11" fill="#ffd98a">N</text>
+</g>
+<g id="footprint_5x4">
+<text x="1516" y="1149" font-size="15" fill="#cadbec">5 × 4 cells</text>
+<path d="M1657 1278L1529 1342" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1689 1294L1561 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1721 1310L1593 1374" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1753 1326L1625 1390" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1785 1342L1657 1406" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1817 1358L1689 1422" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1657 1278L1817 1358" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1625 1294L1785 1374" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1593 1310L1753 1390" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1561 1326L1721 1406" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1529 1342L1689 1422" fill="none" stroke="#49778c" opacity="1"/>
+<path d="M1657 1278L1817 1358" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1817 1358L1689 1422" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1689 1422L1529 1342" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1529 1342L1657 1278" fill="none" stroke="#8be9e8" opacity="1"/>
+<path d="M1657 1278L1657 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1652 1278L1662 1278" fill="none" stroke="#af8fe3" opacity="1"/>
+<path d="M1652 1262L1662 1262" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="1266" font-size="11" fill="#d7bbff">16</text>
+<path d="M1652 1246L1662 1246" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="1250" font-size="11" fill="#d7bbff">32</text>
+<path d="M1652 1230L1662 1230" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="1234" font-size="11" fill="#d7bbff">48</text>
+<path d="M1652 1214L1662 1214" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="1218" font-size="11" fill="#d7bbff">64</text>
+<path d="M1652 1198L1662 1198" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="1202" font-size="11" fill="#d7bbff">80</text>
+<path d="M1652 1182L1662 1182" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="1186" font-size="11" fill="#d7bbff">96</text>
+<path d="M1652 1166L1662 1166" fill="none" stroke="#af8fe3" opacity="1"/>
+<text x="1666" y="1170" font-size="11" fill="#d7bbff">112</text>
+<circle cx="1657" cy="1278" r="4" fill="#ffd98a"/>
+<text x="1664" y="1271" font-size="11" fill="#ffd98a">N</text>
+</g>
+</g></svg>

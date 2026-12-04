@@ -1,0 +1,47 @@
+{
+  "id": "bld_np4",
+  "name": "四代核发电厂",
+  "base": "bld_np4_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 80,
+  "nominal_height": 56,
+  "canvas": [
+    136,
+    152
+  ],
+  "anchor": [
+    68,
+    84
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 67.36,
+      "y": 81.12,
+      "r": 14,
+      "color": "#00f0ff",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_neon",
+    "anim_plasma_00",
+    "anim_plasma_01",
+    "anim_plasma_02",
+    "anim_plasma_03",
+    "anim_plasma_04",
+    "anim_plasma_05"
+  ],
+  "animations": {
+    "plasma": "bld_np4_anim_plasma"
+  },
+  "design": "小型模块堆：方基座 + 青色玻璃半球",
+  "activity": "半球内等离子环 6 帧、青色呼吸光"
+}

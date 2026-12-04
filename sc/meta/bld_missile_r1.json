@@ -1,0 +1,76 @@
+{
+  "id": "bld_missile_r1",
+  "name": "导弹发射架",
+  "base": "bld_missile_r1_base",
+  "footprint": [
+    1,
+    2
+  ],
+  "height": 31,
+  "nominal_height": 20,
+  "canvas": [
+    104,
+    87
+  ],
+  "anchor": [
+    68,
+    35
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "gun",
+      "pivot": [
+        51.04,
+        45.16
+      ],
+      "directions": [
+        "bld_missile_r1_part_gun_d00",
+        "bld_missile_r1_part_gun_d01",
+        "bld_missile_r1_part_gun_d02",
+        "bld_missile_r1_part_gun_d03",
+        "bld_missile_r1_part_gun_d04",
+        "bld_missile_r1_part_gun_d05",
+        "bld_missile_r1_part_gun_d06",
+        "bld_missile_r1_part_gun_d07",
+        "bld_missile_r1_part_gun_d08",
+        "bld_missile_r1_part_gun_d09",
+        "bld_missile_r1_part_gun_d10",
+        "bld_missile_r1_part_gun_d11",
+        "bld_missile_r1_part_gun_d12",
+        "bld_missile_r1_part_gun_d13",
+        "bld_missile_r1_part_gun_d14",
+        "bld_missile_r1_part_gun_d15"
+      ]
+    }
+  ],
+  "layers": [
+    "base",
+    "part_gun_d00",
+    "part_gun_d01",
+    "part_gun_d02",
+    "part_gun_d03",
+    "part_gun_d04",
+    "part_gun_d05",
+    "part_gun_d06",
+    "part_gun_d07",
+    "part_gun_d08",
+    "part_gun_d09",
+    "part_gun_d10",
+    "part_gun_d11",
+    "part_gun_d12",
+    "part_gun_d13",
+    "part_gun_d14",
+    "part_gun_d15",
+    "anim_exhaust_00",
+    "anim_exhaust_01",
+    "anim_exhaust_02"
+  ],
+  "animations": {
+    "exhaust": "bld_missile_r1_anim_exhaust"
+  },
+  "design": "军绿发射箱，4 联装",
+  "activity": "开火尾焰"
+}

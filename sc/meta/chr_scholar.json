@@ -1,0 +1,29 @@
+{
+  "id": "chr_scholar",
+  "canvas": [
+    26,
+    30
+  ],
+  "anchor": [
+    13,
+    25
+  ],
+  "visible_height_lp": 17,
+  "directional_order": [
+    "se",
+    "sw",
+    "ne",
+    "nw"
+  ],
+  "animations": [
+    "chr_scholar_idle_se",
+    "chr_scholar_idle_sw",
+    "chr_scholar_idle_ne",
+    "chr_scholar_idle_nw",
+    "chr_scholar_walk_se",
+    "chr_scholar_walk_sw",
+    "chr_scholar_walk_ne",
+    "chr_scholar_walk_nw"
+  ],
+  "priority": "P1"
+}

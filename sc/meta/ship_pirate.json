@@ -1,0 +1,274 @@
+{
+  "id": "ship_pirate",
+  "canvas": [
+    142,
+    124
+  ],
+  "anchor": [
+    71.0,
+    80.02399999999999
+  ],
+  "footprint": [
+    2.6,
+    1.0
+  ],
+  "directions": {
+    "d00": {
+      "angle_degrees": 0.0,
+      "base": "ship_pirate_d00",
+      "parts": [
+        {
+          "frame": "ship_pirate_d00_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d00_flag"
+    },
+    "d01": {
+      "angle_degrees": 22.5,
+      "base": "ship_pirate_d01",
+      "parts": [
+        {
+          "frame": "ship_pirate_d01_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d01_flag"
+    },
+    "d02": {
+      "angle_degrees": 45.0,
+      "base": "ship_pirate_d02",
+      "parts": [
+        {
+          "frame": "ship_pirate_d02_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d02_flag"
+    },
+    "d03": {
+      "angle_degrees": 67.5,
+      "base": "ship_pirate_d03",
+      "parts": [
+        {
+          "frame": "ship_pirate_d03_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d03_flag"
+    },
+    "d04": {
+      "angle_degrees": 90.0,
+      "base": "ship_pirate_d04",
+      "parts": [
+        {
+          "frame": "ship_pirate_d04_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d04_flag"
+    },
+    "d05": {
+      "angle_degrees": 112.5,
+      "base": "ship_pirate_d05",
+      "parts": [
+        {
+          "frame": "ship_pirate_d05_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d05_flag"
+    },
+    "d06": {
+      "angle_degrees": 135.0,
+      "base": "ship_pirate_d06",
+      "parts": [
+        {
+          "frame": "ship_pirate_d06_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d06_flag"
+    },
+    "d07": {
+      "angle_degrees": 157.5,
+      "base": "ship_pirate_d07",
+      "parts": [
+        {
+          "frame": "ship_pirate_d07_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d07_flag"
+    },
+    "d08": {
+      "angle_degrees": 180.0,
+      "base": "ship_pirate_d08",
+      "parts": [
+        {
+          "frame": "ship_pirate_d08_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d08_flag"
+    },
+    "d09": {
+      "angle_degrees": 202.5,
+      "base": "ship_pirate_d09",
+      "parts": [
+        {
+          "frame": "ship_pirate_d09_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d09_flag"
+    },
+    "d10": {
+      "angle_degrees": 225.0,
+      "base": "ship_pirate_d10",
+      "parts": [
+        {
+          "frame": "ship_pirate_d10_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d10_flag"
+    },
+    "d11": {
+      "angle_degrees": 247.5,
+      "base": "ship_pirate_d11",
+      "parts": [
+        {
+          "frame": "ship_pirate_d11_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d11_flag"
+    },
+    "d12": {
+      "angle_degrees": 270.0,
+      "base": "ship_pirate_d12",
+      "parts": [
+        {
+          "frame": "ship_pirate_d12_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d12_flag"
+    },
+    "d13": {
+      "angle_degrees": 292.5,
+      "base": "ship_pirate_d13",
+      "parts": [
+        {
+          "frame": "ship_pirate_d13_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d13_flag"
+    },
+    "d14": {
+      "angle_degrees": 315.0,
+      "base": "ship_pirate_d14",
+      "parts": [
+        {
+          "frame": "ship_pirate_d14_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d14_flag"
+    },
+    "d15": {
+      "angle_degrees": 337.5,
+      "base": "ship_pirate_d15",
+      "parts": [
+        {
+          "frame": "ship_pirate_d15_emis_neon",
+          "pivot": [
+            71.0,
+            80.02399999999999
+          ],
+          "mix": "add"
+        }
+      ],
+      "lights": [],
+      "animation": "ship_pirate_d15_flag"
+    }
+  },
+  "priority": "P1"
+}

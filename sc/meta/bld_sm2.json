@@ -1,0 +1,23 @@
+{
+  "id": "bld_sm2",
+  "name": "平炉钢厂",
+  "orientations": [
+    {
+      "id": "bld_sm2_r0",
+      "base": "bld_sm2_r0_base",
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "bld_sm2_r1",
+      "base": "bld_sm2_r1_base",
+      "footprint": [
+        2,
+        3
+      ]
+    }
+  ],
+  "priority": "P1"
+}

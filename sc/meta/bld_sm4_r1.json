@@ -1,0 +1,53 @@
+{
+  "id": "bld_sm4_r1",
+  "name": "氧气转炉钢厂",
+  "base": "bld_sm4_r1_base",
+  "footprint": [
+    2,
+    5
+  ],
+  "height": 53,
+  "nominal_height": 36,
+  "canvas": [
+    232,
+    173
+  ],
+  "anchor": [
+    164,
+    57
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 171.04,
+      "y": 53.47,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 103.84,
+      "y": 89.32,
+      "r": 8,
+      "color": "#ff963c",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [
+    {
+      "x": 171.04,
+      "y": 53.32,
+      "scale": 1
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_fire"
+  ],
+  "animations": {},
+  "design": "增加氧气罐组",
+  "activity": "同上"
+}

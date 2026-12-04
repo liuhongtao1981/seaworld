@@ -1,0 +1,30 @@
+{
+  "id": "bld_univ",
+  "name": "大学",
+  "base": "bld_univ_base",
+  "footprint": [
+    3,
+    3
+  ],
+  "height": 58,
+  "nominal_height": 40,
+  "canvas": [
+    200,
+    162
+  ],
+  "anchor": [
+    100,
+    62
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win"
+  ],
+  "animations": {},
+  "design": "淡紫学院楼，正面四根立柱，中央穹顶与金色尖顶",
+  "activity": "窗光（无霓虹，保持古典）"
+}

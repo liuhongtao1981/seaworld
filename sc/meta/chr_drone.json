@@ -1,0 +1,21 @@
+{
+  "id": "chr_drone",
+  "canvas": [
+    14,
+    6
+  ],
+  "anchor": [
+    7,
+    3
+  ],
+  "lights": [
+    {
+      "x": 7.2,
+      "y": 3.83,
+      "r": 3.0,
+      "color": "#00f0ff",
+      "fx": "blink",
+      "speed": 3
+    }
+  ]
+}

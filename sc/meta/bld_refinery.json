@@ -1,0 +1,47 @@
+{
+  "id": "bld_refinery",
+  "name": "稀土提炼中心",
+  "base": "bld_refinery_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 45,
+  "nominal_height": 30,
+  "canvas": [
+    136,
+    117
+  ],
+  "anchor": [
+    68,
+    49
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 56.47,
+      "y": 60.69,
+      "r": 8,
+      "color": "#c77dff",
+      "fx": "pulse",
+      "speed": 2
+    },
+    {
+      "x": 71.19,
+      "y": 80.85,
+      "r": 8,
+      "color": "#c77dff",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "2 只紫色储罐 + 管架",
+  "activity": "紫色辉光"
+}

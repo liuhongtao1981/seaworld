@@ -1,0 +1,23 @@
+{
+  "id": "bld_np1",
+  "name": "原型核发电厂",
+  "orientations": [
+    {
+      "id": "bld_np1_r0",
+      "base": "bld_np1_r0_base",
+      "footprint": [
+        5,
+        4
+      ]
+    },
+    {
+      "id": "bld_np1_r1",
+      "base": "bld_np1_r1_base",
+      "footprint": [
+        4,
+        5
+      ]
+    }
+  ],
+  "priority": "P1"
+}

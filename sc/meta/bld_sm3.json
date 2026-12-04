@@ -1,0 +1,23 @@
+{
+  "id": "bld_sm3",
+  "name": "碱性转炉钢厂",
+  "orientations": [
+    {
+      "id": "bld_sm3_r0",
+      "base": "bld_sm3_r0_base",
+      "footprint": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "bld_sm3_r1",
+      "base": "bld_sm3_r1_base",
+      "footprint": [
+        2,
+        4
+      ]
+    }
+  ],
+  "priority": "P1"
+}

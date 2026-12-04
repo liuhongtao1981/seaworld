@@ -1,0 +1,23 @@
+{
+  "id": "bld_pp2",
+  "name": "亚临界火电厂",
+  "orientations": [
+    {
+      "id": "bld_pp2_r0",
+      "base": "bld_pp2_r0_base",
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "bld_pp2_r1",
+      "base": "bld_pp2_r1_base",
+      "footprint": [
+        2,
+        3
+      ]
+    }
+  ],
+  "priority": "P1"
+}

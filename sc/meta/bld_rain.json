@@ -1,0 +1,35 @@
+{
+  "id": "bld_rain",
+  "name": "集雨器",
+  "base": "bld_rain_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 18,
+  "nominal_height": 10,
+  "canvas": [
+    72,
+    58
+  ],
+  "anchor": [
+    36,
+    22
+  ],
+  "priority": "P0",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "anim_drops_00",
+    "anim_drops_01",
+    "anim_drops_02",
+    "anim_drops_03"
+  ],
+  "animations": {
+    "drops": "bld_rain_anim_drops"
+  },
+  "design": "四根木杆撑起倒锥形蓝色防水布，下接水桶",
+  "activity": "雨天水滴（可选帧）"
+}

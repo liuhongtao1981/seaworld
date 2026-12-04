@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海洋崛起｜美术风格样张</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../style.css">
+<style>
+  body { margin: 0; display: block; background: #111d29; color: #e8f4ff; font-family: system-ui, sans-serif; }
+  main { width: min(1440px, 100%); margin: auto; padding: 0; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+  h1 { font-size: clamp(14px, 2.4vw, 20px); margin: 0; font-weight: 650; }
+  .toolbar div { display: flex; gap: 8px; }
+  .toolbar button { padding: 6px 14px; background: #172b39; border: 1px solid #486074; border-radius: 5px; color: #e8f4ff; white-space: nowrap; }
+  .toolbar button[aria-pressed="true"] { border-color: #7ce4e8; color: #a6f4ed; }
+  .scene { position: relative; width: 100%; aspect-ratio: 12/7; background: #2590c4; overflow: hidden; isolation: isolate; }
+  .scene #world { transition: none; }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene #lighting { mix-blend-mode: plus-lighter; pointer-events: none; }
+  .scene.night #world { background: #150b3a; }
+  .scene #world::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
+  .scene.night #world::after { background: #150b3a48; }
+</style>
+</head>
+<body>
+<main>
+  <div class="toolbar">
+    <h1>海洋崛起 · 美术风格样张</h1>
+    <div aria-label="切换光照">
+      <button type="button" data-mode="day" aria-pressed="true">正午</button>
+      <button type="button" data-mode="night" aria-pressed="false">夜晚</button>
+    </div>
+  </div>
+  <div class="scene" role="img" aria-label="海上的浮台木屋、火电厂、浮城公寓、红围巾主角、捕鱼船和森林岛">
+    <div id="world"><canvas id="base" width="1440" height="840"></canvas></div>
+    <canvas id="lighting" width="1440" height="840" aria-hidden="true"></canvas>
+  </div>
+  <p id="error" role="status" hidden></p>
+</main>
+<script>
+const data = {"objects": {"bld_cabin": {"id": "bld_cabin", "canvas": [136, 118], "anchor": [68, 50], "layers": ["base", "emis_win"], "footprint": [2, 2], "height": 46, "nominal_height": 26, "lights": [{"x": 29.74, "y": 56.91, "r": 13, "color": "#ffd98a", "night": true}], "smoke": [{"x": 85.31, "y": 6.96, "scale": 0.5}], "parts": []}, "bld_pp1": {"id": "bld_pp1", "canvas": [136, 125], "anchor": [68, 57], "layers": ["base", "emis_win"], "footprint": [2, 2], "height": 53, "nominal_height": 34, "lights": [{"x": 112.09, "y": 9.18, "r": 5, "color": "#ff3030", "fx": "blink", "speed": 3}, {"x": 40.15, "y": 83.08, "r": 11, "color": "#ffcc70", "night": true}], "smoke": [{"x": 111.9, "y": 7.33, "scale": 1}], "parts": []}, "bld_apartment": {"id": "bld_apartment", "canvas": [136, 164], "anchor": [68, 96], "layers": ["base", "emis_win", "emis_neon"], "footprint": [2, 2], "height": 92, "nominal_height": 58, "lights": [{"x": 85.15, "y": 8.96, "r": 4, "color": "#ff3030", "fx": "blink", "speed": 3}, {"x": 72.04, "y": 86.4, "r": 20, "color": "#00f0ff", "night": true}, {"x": 90.2, "y": 115.39, "r": 12, "color": "#ff3df2", "night": true}], "smoke": [], "parts": []}, "chr_hero": {"id": "chr_hero", "canvas": [22, 29], "anchor": [11, 25], "layers": ["idle_se_00"], "direction": "se", "sample": true}, "ship_fish": {"id": "ship_fish", "canvas": [84, 48], "anchor": [42, 35], "layers": ["d00"], "footprint": [1.6, 0.7], "direction": "d00", "lights": [{"x": 50, "y": 23, "r": 7, "night": true, "color": "#ffd98a"}], "sample": true}, "isl_forest_sample": {"id": "isl_forest_sample", "canvas": [384, 188], "anchor": [192, 153], "layers": ["base"], "sample": true}}, "atlases": {"build": {"frames": {"bld_cabin_base": {"frame": {"x": 8, "y": 8, "w": 272, "h": 236}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 272, "h": 236}, "sourceSize": {"w": 272, "h": 236}, "anchor": {"x": 0.5, "y": 0.423728813559322}}, "bld_cabin_emis_win": {"frame": {"x": 296, "y": 8, "w": 272, "h": 236}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 272, "h": 236}, "sourceSize": {"w": 272, "h": 236}, "anchor": {"x": 0.5, "y": 0.423728813559322}}, "bld_pp1_base": {"frame": {"x": 584, "y": 8, "w": 272, "h": 250}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 272, "h": 250}, "sourceSize": {"w": 272, "h": 250}, "anchor": {"x": 0.5, "y": 0.456}}, "bld_pp1_emis_win": {"frame": {"x": 872, "y": 8, "w": 272, "h": 250}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 272, "h": 250}, "sourceSize": {"w": 272, "h": 250}, "anchor": {"x": 0.5, "y": 0.456}}, "bld_apartment_base": {"frame": {"x": 1160, "y": 8, "w": 272, "h": 328}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 272, "h": 328}, "sourceSize": {"w": 272, "h": 328}, "anchor": {"x": 0.5, "y": 0.5853658536585366}}, "bld_apartment_emis_win": {"frame": {"x": 1448, "y": 8, "w": 272, "h": 328}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 272, "h": 328}, "sourceSize": {"w": 272, "h": 328}, "anchor": {"x": 0.5, "y": 0.5853658536585366}}, "bld_apartment_emis_neon": {"frame": {"x": 1736, "y": 8, "w": 272, "h": 328}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 272, "h": 328}, "sourceSize": {"w": 272, "h": 328}, "anchor": {"x": 0.5, "y": 0.5853658536585366}}}, "meta": {"image": "build@2x.png", "format": "RGBA8888", "size": {"w": 2016, "h": 344}, "scale": "2"}}, "actor": {"frames": {"chr_hero_idle_se_00": {"frame": {"x": 8, "y": 8, "w": 44, "h": 58}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 44, "h": 58}, "sourceSize": {"w": 44, "h": 58}, "anchor": {"x": 0.5, "y": 0.8620689655172413}}, "ship_fish_d00": {"frame": {"x": 68, "y": 8, "w": 168, "h": 96}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 168, "h": 96}, "sourceSize": {"w": 168, "h": 96}, "anchor": {"x": 0.5, "y": 0.7291666666666666}}}, "meta": {"image": "actor@2x.png", "format": "RGBA8888", "size": {"w": 244, "h": 112}, "scale": "2"}}, "world": {"frames": {"isl_forest_sample_base": {"frame": {"x": 8, "y": 8, "w": 768, "h": 376}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 768, "h": 376}, "sourceSize": {"w": 768, "h": 376}, "anchor": {"x": 0.5, "y": 0.8138297872340425}}}, "meta": {"image": "world@2x.png", "format": "RGBA8888", "size": {"w": 784, "h": 392}, "scale": "2"}}}};
+const scene = document.querySelector('.scene');
+const stage = document.querySelector('#base').getContext('2d');
+const lighting = document.querySelector('#lighting').getContext('2d');
+const spriteScale = 2;
+const atlases = {};
+const art = {};
+const origin = [590, 256];
+let activeObjects = [];
+let raf = 0;
+let initialLightTime = 0;
+
+function picture(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('无法加载 ' + url));
+    image.src = url;
+  });
+}
+
+function project(x, y, z = 0) {
+  return [origin[0] + (x - y) * 32 * spriteScale, origin[1] + ((x + y) * 16 - z) * spriteScale];
+}
+
+function closedShape(ctx, points, color) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function ellipse(ctx, x, y, rx, ry, color) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function sprite(ctx, id, x, y, scale = spriteScale) {
+  const { frame, anchor, image, resolution } = atlases[id];
+  const w = frame.w / resolution * scale;
+  const h = frame.h / resolution * scale;
+  ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h, x - anchor.x * w, y - anchor.y * h, w, h);
+}
+
+function sea() {
+  stage.fillStyle = '#2590c4';
+  stage.fillRect(0, 0, 1440, 840);
+  stage.globalAlpha = .84;
+  stage.drawImage(art.sea, 25, 8, 790, 462, 0, 0, 1440, 840);
+  stage.globalAlpha = 1;
+  const tint = stage.createLinearGradient(0, 0, 1300, 850);
+  tint.addColorStop(0, '#71d4dd51');
+  tint.addColorStop(.51, '#2aa5c245');
+  tint.addColorStop(1, '#245c911a');
+  stage.fillStyle = tint;
+  stage.fillRect(0, 0, 1440, 840);
+}
+
+function rail(x, y, nx, ny, edge) {
+  const [a, b] = [project(x, y), project(nx, ny)];
+  const [c, d] = [project(nx, ny, -8), project(x, y, -8)];
+  closedShape(stage, [a, b, c, d], edge === 'south' ? '#71523f' : '#543e37');
+  const baseColor = edge === 'south' ? '#987151' : '#74523f';
+  const upper = [project(x, y, -1), project(nx, ny, -1)];
+  const lower = [project(nx, ny, -5), project(x, y, -5)];
+  closedShape(stage, [...upper, ...lower.reverse()], baseColor);
+  for (const u of [.15, .85]) {
+    const px = x + (nx - x) * u;
+    const py = y + (ny - y) * u;
+    const [sx, sy] = project(px, py, -2);
+    ellipse(stage, sx, sy, 2.5, 1.5, '#d6b285');
+  }
+}
+
+function deck() {
+  const cells = [];
+  for (let x = 0; x < 6; x++) {
+    for (let y = 0; y < 5; y++) {
+      if ((x === 0 && y === 0) || (x === 5 && y === 4) || (x === 4 && y === 4)) continue;
+      cells.push([x, y]);
+    }
+  }
+  const occupied = new Set(cells.map(([x, y]) => x + ',' + y));
+  for (const [x, y] of cells) {
+    if (!occupied.has((x + 1) + ',' + y)) rail(x + 1, y, x + 1, y + 1, 'east');
+    if (!occupied.has(x + ',' + (y + 1))) rail(x, y + 1, x + 1, y + 1, 'south');
+  }
+  for (const [x, y] of cells) {
+    stage.save();
+    const [sx, sy] = project(x, y);
+    stage.transform(64, 32, -64, 32, sx, sy);
+    stage.beginPath();
+    stage.rect(0, 0, 1, 1);
+    stage.clip();
+    stage.drawImage(art.deck, 108 + (x * 9 + y * 5) % 39, 151 + (y * 8 + x * 4) % 14, 36, 28, 0, 0, 1, 1);
+    const variation = ['#7c53352f', '#dbb39122', '#25474912', '#efc79220'];
+    stage.fillStyle = variation[(x * 3 + y * 7) % variation.length];
+    stage.fillRect(0, 0, 1, 1);
+    stage.fillStyle = '#694c3955';
+    stage.fillRect(0, 0, 1, .022);
+    stage.fillRect(0, 0, .022, 1);
+    stage.restore();
+  }
+}
+
+function wake(x, y, rx, ry, variation) {
+  for (let stroke = 0; stroke < 4; stroke++) {
+    stage.beginPath();
+    stage.ellipse(x, y, rx + stroke * 2, ry + stroke * 2, 0, .22 + stroke * .3, 2.92 - stroke * .23);
+    stage.strokeStyle = variation[stroke];
+    stage.lineWidth = 1.4 + stroke * .35;
+    stage.stroke();
+  }
+}
+
+function paint() {
+  stage.imageSmoothingQuality = 'high';
+  lighting.imageSmoothingQuality = 'high';
+  sea();
+  wake(1112, 364, 255, 90, ['#c6fbec52', '#b6ffed32', '#70e4e232', '#b4f2e217']);
+  sprite(stage, 'isl_forest_sample_base', 1105, 389, 1.49);
+  ellipse(stage, 623, 560, 278, 62, '#064f621a');
+  deck();
+  const buildings = [
+    { id: 'bld_apartment', xy: project(2.7, 0.08) },
+    { id: 'bld_pp1', xy: project(.10, 2.55) },
+    { id: 'bld_cabin', xy: project(3.8, 2.1) },
+  ];
+  for (const building of buildings) {
+    sprite(stage, building.id + '_base', ...building.xy);
+  }
+  const hero = project(3.05, 4.6);
+  ellipse(stage, hero[0], hero[1], 15, 5, '#57453d59');
+  sprite(stage, 'chr_hero_idle_se_00', ...hero);
+  wake(1052, 571, 113, 21, ['#e1ffef77', '#c8ffed43', '#87e7e135', '#c9f2da28']);
+  wake(967, 561, 82, 13, ['#d4ffef37', '#a6ffed25', '#70e4e222', '#b4f2e217']);
+  const boat = [1080, 570];
+  sprite(stage, 'ship_fish_d00', ...boat, 2.65);
+  activeObjects = [...buildings, { id: 'ship_fish', sprite: 'ship_fish_d00', xy: boat, scale: 2.65 }];
+}
+
+function drawGlow(ctx, x, y, radius, color, factor) {
+  const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, color + Math.round(factor * 255).toString(16).padStart(2, '0'));
+  gradient.addColorStop(1, color + '00');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+function paintLighting(elapsed) {
+  lighting.clearRect(0, 0, 1440, 840);
+  for (const object of activeObjects) {
+    const { lights, anchor } = data.objects[object.id];
+    const scale = object.scale || spriteScale;
+    const [x, y] = object.xy;
+    // Foreground silhouettes cover the lights and glow of objects behind them.
+    lighting.globalCompositeOperation = 'destination-out';
+    sprite(lighting, object.sprite || object.id + '_base', x, y, scale);
+    lighting.globalCompositeOperation = 'lighter';
+    for (const [layer, opacity] of [['emis_win', .64], ['emis_neon', .85]]) {
+      const name = object.id + '_' + layer;
+      if (!atlases[name]) continue;
+      lighting.globalAlpha = opacity;
+      sprite(lighting, name, x, y, scale);
+      lighting.globalAlpha = 1;
+    }
+    for (const lamp of lights) {
+      if (lamp.fx === 'blink' && Math.floor(elapsed * lamp.speed / 1000) % 2) continue;
+      const lampX = x + (lamp.x - anchor[0]) * scale;
+      const lampY = y + (lamp.y - anchor[1]) * scale;
+      drawGlow(lighting, lampX, lampY, lamp.r * scale, lamp.color, lamp.fx ? .93 : .38);
+      if (lamp.fx) ellipse(lighting, lampX, lampY, 2.2, 2.2, lamp.color);
+    }
+  }
+}
+
+function animate(now) {
+  paintLighting(now - initialLightTime);
+  raf = requestAnimationFrame(animate);
+}
+
+const modeButtons = document.querySelectorAll('[data-mode]');
+function setMode(mode) {
+  const night = mode === 'night';
+  scene.classList.toggle('night', night);
+  modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  cancelAnimationFrame(raf);
+  lighting.clearRect(0, 0, 1440, 840);
+  if (!night) return;
+  paintLighting(0);
+  if (new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  initialLightTime = performance.now();
+  raf = requestAnimationFrame(animate);
+}
+
+Promise.all([
+  picture('../../../assets/sea.webp').then(image => { art.sea = image; }),
+  picture('../../../assets/tile.webp').then(image => { art.deck = image; }),
+  ...Object.values(data.atlases).map(async ({ frames, meta }) => {
+    const image = await picture('sample_atlas/' + meta.image);
+    for (const [id, frame] of Object.entries(frames)) {
+      atlases[id] = { ...frame, image, resolution: Number(meta.scale) };
+    }
+  })
+]).then(() => {
+  paint();
+  modeButtons.forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
+  setMode(new URLSearchParams(location.search).get('light') === 'night' ? 'night' : 'day');
+  scene.dataset.ready = 'true';
+}).catch(err => {
+  const message = document.querySelector('#error');
+  message.hidden = false;
+  message.textContent = err.message;
+});
+</script>
+</body>
+</html>
+
+

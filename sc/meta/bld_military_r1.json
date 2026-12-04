@@ -1,0 +1,31 @@
+{
+  "id": "bld_military_r1",
+  "name": "军用工业中心",
+  "base": "bld_military_r1_base",
+  "footprint": [
+    2,
+    3
+  ],
+  "height": 45,
+  "nominal_height": 30,
+  "canvas": [
+    168,
+    133
+  ],
+  "anchor": [
+    100,
+    49
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win",
+    "emis_neon"
+  ],
+  "animations": {},
+  "design": "军绿厂房，锯齿形天窗屋顶",
+  "activity": "窗光、霓虹边线"
+}

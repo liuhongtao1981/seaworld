@@ -1,0 +1,25 @@
+{
+  "id": "chr_native",
+  "canvas": [
+    26,
+    30
+  ],
+  "anchor": [
+    13,
+    25
+  ],
+  "visible_height_lp": 17,
+  "directional_order": [
+    "se",
+    "sw",
+    "ne",
+    "nw"
+  ],
+  "animations": [
+    "chr_native_idle_se",
+    "chr_native_idle_sw",
+    "chr_native_idle_ne",
+    "chr_native_idle_nw"
+  ],
+  "priority": "P2"
+}

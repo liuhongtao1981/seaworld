@@ -1,0 +1,183 @@
+{
+  "bld_cabin_roof": {
+    "frames": [
+      "bld_cabin_base",
+      "bld_cabin_teal_base",
+      "bld_cabin_ochre_base"
+    ],
+    "priority": "P0"
+  },
+  "tile_wood_top": {
+    "frames": [
+      "tile_wood_top_01",
+      "tile_wood_top_02",
+      "tile_wood_top_03",
+      "tile_wood_top_04"
+    ],
+    "priority": "P0"
+  },
+  "tile_wood_side_l": {
+    "frames": [
+      "tile_wood_side_l_01",
+      "tile_wood_side_l_02"
+    ],
+    "priority": "P0"
+  },
+  "tile_wood_side_r": {
+    "frames": [
+      "tile_wood_side_r_01",
+      "tile_wood_side_r_02"
+    ],
+    "priority": "P0"
+  },
+  "tile_steel_top": {
+    "frames": [
+      "tile_steel_top_01",
+      "tile_steel_top_02",
+      "tile_steel_top_03",
+      "tile_steel_top_04"
+    ],
+    "priority": "P0"
+  },
+  "tile_steel_side_l": {
+    "frames": [
+      "tile_steel_side_l_01",
+      "tile_steel_side_l_02"
+    ],
+    "priority": "P0"
+  },
+  "tile_steel_side_r": {
+    "frames": [
+      "tile_steel_side_r_01",
+      "tile_steel_side_r_02"
+    ],
+    "priority": "P0"
+  },
+  "tile_rust_top": {
+    "frames": [
+      "tile_rust_top_01",
+      "tile_rust_top_02",
+      "tile_rust_top_03"
+    ],
+    "priority": "P1"
+  },
+  "tile_rust_side_l": {
+    "frames": [
+      "tile_rust_side_l_01",
+      "tile_rust_side_l_02"
+    ],
+    "priority": "P1"
+  },
+  "tile_rust_side_r": {
+    "frames": [
+      "tile_rust_side_r_01",
+      "tile_rust_side_r_02"
+    ],
+    "priority": "P1"
+  },
+  "prop_plant": {
+    "frames": [
+      "prop_plant_01_base",
+      "prop_plant_02_base",
+      "prop_plant_03_base"
+    ],
+    "priority": "P0"
+  },
+  "ent_debris_plank": {
+    "frames": [
+      "ent_debris_plank_01_base",
+      "ent_debris_plank_02_base"
+    ],
+    "priority": "P0"
+  },
+  "ent_debris_junk": {
+    "frames": [
+      "ent_debris_junk_01_base",
+      "ent_debris_junk_02_base"
+    ],
+    "priority": "P0"
+  },
+  "ent_debris_bottle": {
+    "frames": [
+      "ent_debris_bottle_01_base",
+      "ent_debris_bottle_02_base"
+    ],
+    "priority": "P0"
+  },
+  "ent_debris_can": {
+    "frames": [
+      "ent_debris_can_01_base",
+      "ent_debris_can_02_base"
+    ],
+    "priority": "P0"
+  },
+  "ent_debris_barrel": {
+    "frames": [
+      "ent_debris_barrel_01_base",
+      "ent_debris_barrel_02_base"
+    ],
+    "priority": "P0"
+  },
+  "ent_debris_crate": {
+    "frames": [
+      "ent_debris_crate_01_base",
+      "ent_debris_crate_02_base"
+    ],
+    "priority": "P0"
+  },
+  "ent_debris_capsule": {
+    "frames": [
+      "ent_debris_capsule_01_base",
+      "ent_debris_capsule_02_base"
+    ],
+    "priority": "P0"
+  },
+  "isl_base_s": {
+    "frames": [
+      "isl_base_s_01_base",
+      "isl_base_s_02_base",
+      "isl_base_s_03_base"
+    ],
+    "priority": "P0"
+  },
+  "isl_base_m": {
+    "frames": [
+      "isl_base_m_01_base",
+      "isl_base_m_02_base",
+      "isl_base_m_03_base"
+    ],
+    "priority": "P0"
+  },
+  "isl_base_l": {
+    "frames": [
+      "isl_base_l_01_base",
+      "isl_base_l_02_base",
+      "isl_base_l_03_base"
+    ],
+    "priority": "P0"
+  },
+  "isl_deco_tree_round": {
+    "frames": [
+      "isl_deco_tree_round_01",
+      "isl_deco_tree_round_02",
+      "isl_deco_tree_round_03"
+    ],
+    "priority": "P0"
+  },
+  "isl_deco_tree_fir": {
+    "frames": [
+      "isl_deco_tree_fir_01",
+      "isl_deco_tree_fir_02",
+      "isl_deco_tree_fir_03"
+    ],
+    "priority": "P0"
+  },
+  "isl_deco_tree_palm": {
+    "frames": [
+      "isl_deco_tree_palm_01",
+      "isl_deco_tree_palm_02",
+      "isl_deco_tree_palm_03"
+    ],
+    "priority": "P0"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "id": "bld_apartment",
+  "name": "浮城公寓",
+  "base": "bld_apartment_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 92,
+  "nominal_height": 58,
+  "canvas": [
+    136,
+    164
+  ],
+  "anchor": [
+    68,
+    96
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 85.15,
+      "y": 8.96,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 72.04,
+      "y": 86.4,
+      "r": 20,
+      "color": "#00f0ff",
+      "night": true
+    },
+    {
+      "x": 90.2,
+      "y": 115.39,
+      "r": 12,
+      "color": "#ff3df2",
+      "night": true
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win",
+    "emis_neon",
+    "anim_holo_00",
+    "anim_holo_01",
+    "anim_holo_02",
+    "anim_holo_03",
+    "emis_win_00",
+    "emis_win_01",
+    "emis_win_02",
+    "emis_win_03",
+    "emis_win_04",
+    "emis_win_05",
+    "emis_win_06",
+    "emis_win_07",
+    "emis_win_08",
+    "emis_win_09",
+    "emis_win_10"
+  ],
+  "animations": {
+    "holo": "bld_apartment_anim_holo"
+  },
+  "design": "蓝灰高层，阳台晾衣，楼顶小花园与天线；**5 种霓虹色**由引擎染色",
+  "activity": "窗光（随机亮灭遮罩）、竖排霓虹招牌、全息广告牌 4 帧、天线红灯",
+  "random_window_mask": true,
+  "window_mask_frames": [
+    "bld_apartment_emis_win_00",
+    "bld_apartment_emis_win_01",
+    "bld_apartment_emis_win_02",
+    "bld_apartment_emis_win_03",
+    "bld_apartment_emis_win_04",
+    "bld_apartment_emis_win_05",
+    "bld_apartment_emis_win_06",
+    "bld_apartment_emis_win_07",
+    "bld_apartment_emis_win_08",
+    "bld_apartment_emis_win_09",
+    "bld_apartment_emis_win_10"
+  ],
+  "emission_tints": [
+    "#00f0ff",
+    "#ff3df2",
+    "#ffd23f",
+    "#7dff6a",
+    "#ff6b3d"
+  ]
+}

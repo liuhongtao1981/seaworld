@@ -1,0 +1,46 @@
+{
+  "id": "bld_cabin",
+  "name": "木屋",
+  "base": "bld_cabin_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 46,
+  "nominal_height": 26,
+  "canvas": [
+    136,
+    118
+  ],
+  "anchor": [
+    68,
+    50
+  ],
+  "priority": "P0",
+  "lights": [
+    {
+      "x": 29.74,
+      "y": 56.91,
+      "r": 13,
+      "color": "#ffd98a",
+      "night": true
+    }
+  ],
+  "smoke": [
+    {
+      "x": 85.31,
+      "y": 6.96,
+      "scale": 0.5
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win",
+    "teal_base",
+    "ochre_base"
+  ],
+  "animations": {},
+  "design": "奶油墙、双坡瓦顶（**3 种屋顶色**变体）、窗台花箱、小烟囱",
+  "activity": "窗光、炊烟点（小）"
+}

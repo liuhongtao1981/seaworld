@@ -1,0 +1,37 @@
+{
+  "id": "bld_shelter",
+  "name": "草棚",
+  "base": "bld_shelter_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 26,
+  "nominal_height": 16,
+  "canvas": [
+    72,
+    66
+  ],
+  "anchor": [
+    36,
+    30
+  ],
+  "priority": "P0",
+  "lights": [
+    {
+      "x": 17.43,
+      "y": 38.59,
+      "r": 8,
+      "color": "#ffd98a",
+      "night": true
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base"
+  ],
+  "animations": {},
+  "design": "茅草锥顶、矮木围",
+  "activity": "门口暖灯"
+}

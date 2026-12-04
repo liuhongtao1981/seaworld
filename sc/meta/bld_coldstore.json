@@ -1,0 +1,30 @@
+{
+  "id": "bld_coldstore",
+  "name": "冷库",
+  "base": "bld_coldstore_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 34,
+  "nominal_height": 22,
+  "canvas": [
+    136,
+    106
+  ],
+  "anchor": [
+    68,
+    38
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win"
+  ],
+  "animations": {},
+  "design": "浅冰蓝保温箱体，结霜，卷帘门",
+  "activity": "冷蓝辉光"
+}

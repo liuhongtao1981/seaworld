@@ -1,0 +1,319 @@
+// 海洋崛起 —— 用正式美术素材绘制（挂在 Canvas2D 画师 C2 上）
+// 每个 artXxx 在素材齐全时完成绘制并返回 true；返回 false 时由 render.js 的程序化画法兜底。
+// PixiJS 渲染器通过烘焙调用同一套函数，所以两种渲染器都会用上这些素材。
+'use strict';
+
+const pad2 = n => (n < 10 ? '0' : '') + n;
+// 船与炮管的 16 个方向：d00 = 屏幕正东，顺时针。世界角 0（+x 轴）在屏幕上朝右下，相当于 d02。
+function dir16(worldAng) { return ((Math.round((worldAng + Math.PI / 4) / (Math.PI / 8)) % 16) + 16) % 16; }
+// 世界位移 → 人物的四个朝向
+function dir4(dx, dy) { return (dx + dy >= 0 ? 's' : 'n') + (dx - dy >= 0 ? 'e' : 'w'); }
+
+const FISH_GEAR_PART = ['spear', 'rod', 'small_net', 'large_net', 'fish_cannon'];
+const ADD_ANIMS = { holo: 1, plasma: 1, arc: 1, weld: 1, charge: 1, exhaust: 1, fire: 1 };
+const ISLAND_TINT = { forest: 'forest', seeds: 'orchard', animals: 'pasture', ore: 'mineral', relic: 'ruin', natives: 'forest' };
+
+Object.assign(C2, {
+  // 按元数据登记的灯光（坐标相对画布左上，ax/ay 为锚点）
+  artLights(list, p, ax, ay, k, seed, mul) {
+    if (!list) return;
+    for (const l of list) {
+      // 夜灯只在夜里亮；常亮的霓虹/设备光白天压暗，避免糊成一片；小的闪烁警示灯始终醒目
+      let a = (l.n ? 0.85 * C2.nightF : l.fx === 'blink' ? 0.85 : 0.22 + 0.6 * C2.nightF) * (mul === undefined ? 1 : mul);
+      if (l.fx === 'blink') a *= C2.blink(l.sp, seed, 0.12, 1);
+      else if (l.fx === 'pulse') a *= C2.pulse(l.sp, seed, 0.8, 0.2);
+      C2.light(p.x + (l.x - ax) * k, p.y + (l.y - ay) * k, l.r * (l.fx === 'blink' ? 1.6 : 2.1) * k, l.c, a);
+    }
+  },
+
+  // ------------------------------------------------------------ 建筑
+  artBuilding(b, d, T, bob, active, moving) {
+    const d0 = D.BUILD[b.type];
+    let m = null;
+    if (d0.w === d0.h) m = A.d.bld[b.type];
+    else { // 长方形建筑有两个朝向，按占地匹配
+      for (const kk of [b.type + (b.rot ? '_r1' : '_r0'), b.type + (b.rot ? '_r0' : '_r1')]) {
+        const c = A.d.bld[kk];
+        if (c && c.fp[0] === d.w && c.fp[1] === d.h) { m = c; break; }
+      }
+    }
+    if (!m || !A.fr[m.base]) return false;
+    const s = G.s, ctx = C2.ctx, k = C2.cam.zoom;
+    const p = C2.P(s.base.x + b.x, s.base.y + b.y, bob); // 占地菱形的北角
+    const ax = m.a[0], ay = m.a[1];
+    const pre = m.base.slice(0, -5); // 去掉 "_base"
+    const powered = isPowered();
+    const battle = !C2.baking && s.battle ? World.get(s.battle.eid) : null;
+    let base = m.base;
+    if (b.type === 'cabin') base = ['bld_cabin_base', 'bld_cabin_teal_base', 'bld_cabin_ochre_base'][b.id % 3];
+    A.draw(ctx, base, p.x, p.y, k);
+
+    // 活动部件
+    for (const pt of m.parts) {
+      if (pt.dirs) { // 炮管：战斗时瞄准目标，平时缓慢巡视
+        let idx = (b.id * 5 + Math.floor((C2.baking ? 0 : T) * 0.25)) % 16;
+        if (battle) idx = dir16(Math.atan2(battle.y - (s.base.y + b.y + d.h / 2), battle.x - (s.base.x + b.x + d.w / 2)));
+        A.draw(ctx, pt.dirs[idx], p.x, p.y, k);
+      } else if (pt.id === 'hook') A.draw(ctx, pt.f, p.x, p.y + (C2.baking ? 0 : Math.sin(T) * 4) * k, k);
+      else if (pt.id === 'hull') { if (!C2.baking && s.queues.shipyard.length) A.draw(ctx, pt.f, p.x, p.y, k); }
+      else if (pt.id === 'level') A.crop(ctx, pt.f, p.x, p.y, k, C2.baking ? 0.7 : clamp(getR('power') / Math.max(1, cap('power')), 0, 1));
+      else if (pt.id === 'sail_slack') { if (!moving) A.draw(ctx, pt.f, p.x, p.y, k); }
+      else if (pt.id === 'sail_full') { if (moving) A.draw(ctx, pt.f, p.x, p.y, k); }
+      else if (pt.id === 'ring') A.draw(ctx, pt.f, p.x, p.y + (C2.baking ? 0 : Math.sin(T * 2 + b.id) * 3) * k, k);
+      else if (pt.f) A.draw(ctx, pt.f, p.x, p.y, k);
+    }
+    // 自发光层：窗光只在夜里亮，霓虹只在有电时亮，炉火只在开工时亮
+    for (const e of m.emis) {
+      const id = pre + '_' + e;
+      if (e === 'emis_win') A.add(ctx, id, p.x, p.y, k, C2.nightF * 0.95);
+      else if (e === 'emis_neon') A.add(ctx, id, p.x, p.y, k, powered ? 0.35 + 0.65 * C2.nightF : 0);
+      else if (e === 'emis_fire') A.add(ctx, id, p.x, p.y, k, active ? (C2.baking ? 0.9 : 0.75 + 0.25 * Math.sin(T * 7 + b.id)) : 0);
+      else A.add(ctx, id, p.x, p.y, k, 0.4 + 0.6 * C2.nightF);
+    }
+    // 序列帧
+    for (const an in m.anims) {
+      if (an === 'drops' && !Sim.raining()) continue;
+      if ((an === 'weld') && (C2.baking || !s.queues.shipyard.length)) continue;
+      if ((an === 'fire' || an === 'charge' || an === 'exhaust') && !battle) continue;
+      if (an === 'arc' && !active) continue;
+      if ((an === 'plasma' || an === 'holo') && !powered && !C2.baking) continue;
+      let fid;
+      if (an === 'propeller' && !moving) fid = A.d.anims[m.anims[an]] && A.d.anims[m.anims[an]].f[0];
+      else fid = A.anim(m.anims[an], C2.baking ? 0 : T, b.id * 0.37);
+      if (!fid) continue;
+      if (ADD_ANIMS[an]) A.add(ctx, fid, p.x, p.y, k, an === 'holo' ? 0.45 + 0.4 * C2.nightF : 0.9);
+      else A.draw(ctx, fid, p.x, p.y, k);
+    }
+    C2.artLights(m.lights, p, ax, ay, k, b.id, active || !d.workers ? 1 : 0.35);
+    if (active) for (const sm of m.smoke) C2.chimneySmoke({ x: p.x + (sm.x - ax) * k, y: p.y + (sm.y - ay) * k }, sm.s);
+    if (moving && d.thrust && !d.wind && G.heading && Math.random() < 0.3) {
+      G.particles.push({ x: s.base.x + b.x + 0.5 - G.heading.x * 0.8, y: s.base.y + b.y + 0.5 - G.heading.y * 0.8, z: 0, vx: -G.heading.x * 0.5 + rand(-0.2, 0.2), vy: -G.heading.y * 0.5 + rand(-0.2, 0.2), vz: 0, life: 1.4, max: 1.4, size: 3, c: '255,255,255', type: 'wake' });
+    }
+    return true;
+  },
+
+  // ------------------------------------------------------------ 甲板
+  // 直接逐块绘制（烘焙与离屏缓存时使用）
+  artTilesDirect(z) {
+    const s = G.s, ctx = C2.ctx, k = C2.cam.zoom, bx = s.base.x, by = s.base.y;
+    const tp = C2.tilePaths(), o = C2.P(bx, by, z), pw = isPowered();
+    // 先铺一层底色，盖住贴图之间抗锯齿产生的细缝
+    ctx.save(); ctx.translate(o.x, o.y);
+    for (const [c, pth] of tp.sideL) { ctx.fillStyle = c; ctx.fill(pth); }
+    for (const [c, pth] of tp.sideR) { ctx.fillStyle = c; ctx.fill(pth); }
+    for (const [c, pth] of tp.tops) { ctx.fillStyle = c; ctx.fill(pth); }
+    ctx.restore();
+    const list = tileList();
+    const hw = 32 * k, hh = 16 * k;
+    const kind = q => (q.t === 'w' ? 'wood' : q.t === 'n' ? 'rust' : 'steel');
+    for (const q of list) {
+      if (!q.ey && !q.ex) continue;
+      const nx = o.x + (q.x - q.y) * hw, ny = o.y + (q.x + q.y) * hh, t = kind(q), v = q.h2 > 0.5 ? 2 : 1;
+      if (q.ey) {
+        A.draw(ctx, `tile_${t}_side_l_0${v}`, nx - hw, ny + hh, k);
+        if (t !== 'wood' && pw) A.add(ctx, q.h2 > 0.5 ? 'tile_steel_side_emis_cyan' : 'tile_steel_side_emis_magenta', nx - hw, ny + hh, k, 0.3 + 0.7 * C2.nightF);
+      }
+      if (q.ex) A.draw(ctx, `tile_${t}_side_r_0${v}`, nx, ny + hh * 2, k);
+    }
+    for (const q of list) {
+      const nx = o.x + (q.x - q.y) * hw, ny = o.y + (q.x + q.y) * hh, t = kind(q);
+      A.draw(ctx, `tile_${t}_top_0${1 + Math.min(t === 'rust' ? 2 : 3, Math.floor(q.h * (t === 'rust' ? 3 : 4)))}`, nx, ny, k);
+      if (t !== 'wood' && q.edge && q.h2 < 0.18) A.draw(ctx, 'tile_hazard', nx, ny, k);
+    }
+  },
+  // 整块甲板缓存在离屏画布里：地块、缩放、昼夜档位或供电变化时才重画
+  artTiles(T, lift) {
+    if (!A.fr.tile_wood_top_01) return false;
+    const s = G.s, k = C2.cam.zoom, z = C2.bob(T) + lift;
+    if (C2.baking) { C2.artTilesDirect(0); return true; }
+    const bb = baseBounds();
+    const b = { ix0: (bb.x0 - bb.y1) * 32 - 8, ix1: (bb.x1 - bb.y0) * 32 + 8, iy0: (bb.x0 + bb.y0) * 16 - 8, iy1: (bb.x1 + bb.y1) * 16 + 26 };
+    const Zc = k * C2.dpr;
+    const cw = Math.ceil((b.ix1 - b.ix0) * Zc), ch = Math.ceil((b.iy1 - b.iy0) * Zc);
+    if (cw > 4096 || ch > 4096 || cw * ch > 9e6) { C2.artTilesDirect(z); return true; }
+    const nb = Math.round(C2.nightF * 4), key = G.tileVer + ':' + Zc.toFixed(3) + ':' + nb + ':' + isPowered();
+    if (C2._deckKey !== key) {
+      C2._deckKey = key;
+      if (!C2._deckCv) C2._deckCv = document.createElement('canvas');
+      const cv = C2._deckCv; cv.width = cw; cv.height = ch;
+      const sv = { ctx: C2.ctx, W: C2.W, H: C2.H, cam: C2.cam, nightF: C2.nightF, bx: s.base.x, by: s.base.y };
+      C2.ctx = cv.getContext('2d'); C2.W = -2 * b.ix0 * Zc; C2.H = -2 * b.iy0 * Zc; C2.cam = { x: 0, y: 0, zoom: Zc }; C2.nightF = nb / 4;
+      s.base.x = 0; s.base.y = 0;
+      try { C2.artTilesDirect(0); } finally {
+        s.base.x = sv.bx; s.base.y = sv.by;
+        C2.ctx = sv.ctx; C2.W = sv.W; C2.H = sv.H; C2.cam = sv.cam; C2.nightF = sv.nightF;
+      }
+      C2._deckBox = b;
+    }
+    const o = C2.P(s.base.x, s.base.y, z);
+    C2.ctx.drawImage(C2._deckCv, o.x + b.ix0 * k, o.y + b.iy0 * k, cw / C2.dpr, ch / C2.dpr);
+    return true;
+  },
+
+  // ------------------------------------------------------------ 甲板小物件
+  artProp(q, T, lift) {
+    const s = G.s, ctx = C2.ctx, k = C2.cam.zoom;
+    const z = C2.bob(T) + lift;
+    const p = C2.P(s.base.x + q.x + (q.ex ? 0.72 : 0.3), s.base.y + q.y + (q.ey ? 0.72 : 0.3), z);
+    if (C2.off(p, 40)) return true;
+    let id;
+    switch (q.prop) {
+      case 'plant': id = `prop_plant_0${1 + Math.min(2, Math.floor(q.h2 * 3))}_base`; break;
+      case 'neon': {
+        const c = ['cyan', 'magenta', 'gold'][Math.floor(q.h2 * 30) % 3], pw = isPowered();
+        if (!A.draw(ctx, `prop_neon_${c}_base`, p.x, p.y, k)) return false;
+        const fl = pw ? (C2.baking ? 1 : hash(Math.floor(T * 8), q.x * 7 + q.y) > 0.04 ? 1 : 0.3) : 0;
+        A.add(ctx, `prop_neon_${c}_emis_neon`, p.x, p.y, k, fl * (0.5 + 0.5 * C2.nightF));
+        C2.light(p.x + 1 * k, p.y - 14 * k, 20 * k, { cyan: '#00f0ff', magenta: '#ff3df2', gold: '#ffd23f' }[c], fl * (0.25 + 0.6 * C2.nightF));
+        return true;
+      }
+      default: id = `prop_${q.prop}_base`;
+    }
+    if (!A.draw(ctx, id, p.x, p.y, k)) return false;
+    if (q.prop === 'lantern') { const m = A.d.misc.prop_lantern; C2.artLights(m.lights, p, m.a[0], m.a[1], k, q.x + q.y); }
+    return true;
+  },
+
+  // ------------------------------------------------------------ 人物
+  artFigure(q, type, k, dir, moving, act) {
+    const ctx = C2.ctx, T = C2.baking ? 0 : C2.T, d = dir || 'se';
+    let id;
+    if (act === 'salvage') id = A.anim('chr_hero_salvage_se', T);
+    else if (act === 'fish') id = A.anim('chr_hero_fish_se', T);
+    else if (act === 'wave') id = A.anim('chr_refugee_wave_se', T);
+    else if (moving) id = `chr_${type}_walk_${d}_${pad2(Math.floor(T * 8) % 4)}`;
+    else id = `chr_${type}_idle_${d}_${type === 'hero' ? pad2(Math.floor(T * 2) % 2) : '00'}`;
+    if (!id || !A.fr[id]) id = `chr_${type}_idle_se_00`;
+    if (!A.fr[id]) return false;
+    A.draw(ctx, 'chr_shadow', q.x, q.y, k, 0.55);
+    A.draw(ctx, id, q.x, q.y, k);
+    return true;
+  },
+
+  // ------------------------------------------------------------ 船只
+  // kind: fish / energy / mine / mine_mk2… / pirate / trader / refugee / raft
+  artShip(kind, wx, wy, ang, z, o) {
+    const m = A.d.ship[kind];
+    if (!m) return false;
+    let i = dir16(ang);
+    if (!m.dirs['d' + pad2(i)]) { const step = 16 / Object.keys(m.dirs).length; i = (Math.round(i / step) * step) % 16; }
+    const dk = 'd' + pad2(i), id = `ship_${kind}_${dk}`, dd = m.dirs[dk];
+    if (!dd || !A.fr[id]) return false;
+    const ctx = C2.ctx, k = C2.cam.zoom, p = C2.P(wx, wy, z), T = C2.baking ? 0 : C2.T;
+    o = o || {};
+    const al = o.alpha === undefined ? 1 : o.alpha;
+    A.draw(ctx, id, p.x, p.y, k, al);
+    for (const pt of dd.parts) {
+      if (o.gear !== undefined && pt.f.indexOf('_part_') > 0 && FISH_GEAR_PART.some(g => pt.f.endsWith('_part_' + g)) && !pt.f.endsWith('_part_' + FISH_GEAR_PART[o.gear])) continue;
+      if (pt.add) A.add(ctx, pt.f, p.x, p.y, k, (0.4 + 0.6 * C2.nightF) * al);
+      else A.draw(ctx, pt.f, p.x, p.y, k, al);
+    }
+    if (dd.anim) { const f = A.anim(dd.anim, T, o.seed || 0); if (f) A.draw(ctx, f, p.x, p.y, k, al); }
+    C2.artLights(dd.lights, p, m.a[0], m.a[1], k, o.seed || 0, al);
+    return p;
+  },
+
+  // ------------------------------------------------------------ 漂浮物
+  artDebris(e, p, T, k) {
+    const v = `ent_debris_${e.sub}_0${1 + ((e.id || 0) % 2)}`;
+    if (!A.draw(C2.ctx, v + '_base', p.x, p.y, k)) return false;
+    if (e.sub === 'capsule') {
+      A.add(C2.ctx, v + '_emis_neon', p.x, p.y, k, C2.baking ? 0.8 : 0.6 + 0.3 * Math.sin(T * 4));
+      C2.light(p.x, p.y - 2 * k, 12 * k, '#00f0ff', C2.pulse(4, 0, 0.3, 0.15));
+    }
+    return true;
+  },
+
+  // ------------------------------------------------------------ 海岛：岛体 + 随机摆放的装饰件
+  artIsland(e, T, k, bodyOnly) {
+    const size = e.r < 3.9 ? 'm' : 'l';
+    const name = `isl_base_${size}_0${1 + (e.id % 3)}`, m = A.d.isl[name];
+    if (!m || !A.fr[name + '_base']) return false;
+    const ctx = C2.ctx;
+    const sc = (2 * e.r) / m.nom * 0.96, ks = k * sc;
+    const p = C2.P(e.x, e.y, 0);
+    if (!bodyOnly) { // 浅滩
+      const rx = e.r * TW * 0.707 * k, ry = e.r * TH * 0.707 * k;
+      ctx.fillStyle = 'rgba(120,240,228,0.16)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * 1.55, ry * 1.55, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(150,248,236,0.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * 1.3, ry * 1.3, 0, 0, 7); ctx.fill();
+    }
+    A.draw(ctx, name + '_base', p.x, p.y, ks);
+    const tint = m.tints[ISLAND_TINT[e.sub] || 'forest'];
+    if (m.grass && tint) A.drawTinted(ctx, m.grass, tint, p.x, p.y, ks);
+    // 装饰件：沿用存档里的随机位置，由近到远排序
+    const zt = 13 * sc;
+    const items = e.data.trees.map((t, i) => ({ t, i, p: C2.P(e.x + t[0] * e.r * 0.86, e.y + t[1] * e.r * 0.86, zt) })).sort((a, b) => a.p.y - b.p.y);
+    const dk = k * 0.8;
+    for (const it of items) {
+      const q = it.p, i = it.i, v3 = 1 + (i % 3), ds = dk * (0.85 + (it.t[2] - 0.7) * 0.4);
+      let id = null;
+      switch (e.sub) {
+        case 'forest': id = e.data.depleted && i % 3 ? `isl_deco_stump_0${1 + (i % 2)}` : `isl_deco_tree_${i % 3 === 1 ? 'fir' : 'round'}_0${v3}`; break;
+        case 'seeds': id = i % 3 === 0 ? `isl_deco_tree_palm_0${v3}` : i % 3 === 1 ? `isl_deco_flower_0${1 + (i % 4)}` : `isl_deco_fruit_0${1 + (i % 2)}`; break;
+        case 'animals':
+          if (i % 2 === 0) id = `isl_deco_tree_round_0${v3}`;
+          else { A.draw(ctx, `chr_sheep_walk_${i % 4 === 1 ? 'se' : 'ne'}_${pad2(Math.floor((C2.baking ? 0 : T) * 2 + i) % 2)}`, q.x + (C2.baking ? 0 : Math.sin(T * 0.4 + i) * 3), q.y, k); continue; }
+          break;
+        case 'natives':
+          if (i % 3 === 1) {
+            const hn = `isl_deco_hut_0${1 + (i % 2)}`, hm = A.d.misc[hn];
+            A.draw(ctx, hn + '_base', q.x, q.y, dk);
+            if (hm) C2.artLights(hm.lights, q, hm.a[0], hm.a[1], dk, i);
+            continue;
+          }
+          if (i % 3 === 2 && e.data.people > 0) { A.draw(ctx, 'chr_shadow', q.x, q.y, k, 0.5); A.draw(ctx, 'chr_native_idle_se_' + pad2(Math.floor((C2.baking ? 0 : T) + i) % 2), q.x, q.y, k); continue; }
+          id = `isl_deco_tree_round_0${v3}`; break;
+        case 'ore': id = `isl_deco_rock_0${1 + (i % 4)}`; break;
+        case 'relic':
+          if (i % 2 === 0) {
+            const rn = `isl_deco_ruin_0${1 + (i % 4)}`;
+            A.draw(ctx, rn + '_base', q.x, q.y, dk);
+            const lit = C2.baking ? !e.data.studied : (!e.data.studied || Math.sin(T * 3 + i) > 0.85);
+            if (lit) { A.add(ctx, rn + '_emis_neon', q.x, q.y, dk, 0.55 + 0.45 * C2.nightF); C2.light(q.x, q.y - 14 * dk, 22 * k, i % 4 ? '#ff3df2' : '#00f0ff', 0.35 + 0.4 * C2.nightF); }
+            continue;
+          }
+          id = `isl_deco_tree_${i % 4 === 1 ? 'fir' : 'round'}_0${v3}`; break;
+      }
+      if (id) A.draw(ctx, id, q.x, q.y, ds);
+    }
+    return true;
+  },
+
+  // ------------------------------------------------------------ 非玩家基地：地块 + 楼体模块 + 标志物
+  artNpcBase(e, T, k) {
+    const sub = e.sub;
+    if (!A.fr[`ent_base_${sub}_tile_01`]) return false;
+    const ctx = C2.ctx, F = D.FACTIONS[sub];
+    const bob = C2.baking ? 0 : Math.sin(T * 1.1 + e.seed) * 1.2;
+    if (!e.data._lay) e.data._lay = e.data.layout.slice().sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    for (const t of e.data._lay) C2.diamond(e.x + t[0] - 0.65, e.y + t[1] - 0.65, 1.3, 1.3, -3, true);
+    for (const t of e.data._lay) {
+      const p = C2.P(e.x + t[0] - 0.5, e.y + t[1] - 0.5, bob);
+      A.draw(ctx, `ent_base_${sub}_tile_0${1 + Math.floor(hash(t[0] * 3 + 1, t[1] * 5 + 2) * 3)}`, p.x, p.y, k);
+    }
+    const boxes = e.data.boxes.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y));
+    for (const b of boxes) {
+      const cls = b.ht < 20 ? 'low' : b.ht < 30 ? 'mid' : 'high', id = `ent_base_${sub}_blk_${cls}`;
+      const p = C2.P(e.x + b.x - 0.5, e.y + b.y - 0.5, bob);
+      A.draw(ctx, id + '_base', p.x, p.y, k);
+      if (sub === 'pirate') A.add(ctx, id + '_emis_neon', p.x, p.y, k, 0.4 + 0.6 * C2.nightF);
+      else if (sub === 'trader') A.add(ctx, id + '_emis_win', p.x, p.y, k, C2.nightF * 0.95);
+      if (sub !== 'ruin') C2.light(p.x, p.y + 6 * k, 28 * k, F.color, 0.25 + 0.45 * C2.nightF);
+    }
+    const c = C2.P(e.x - 0.5, e.y - 0.5, bob);
+    A.draw(ctx, `ent_base_${sub}_marker_base`, c.x, c.y, k);
+    if (sub === 'pirate') { const f = A.anim('ent_base_pirate_marker_flag', C2.baking ? 0 : T, e.seed); if (f) A.draw(ctx, f, c.x, c.y, k); }
+    return true;
+  },
+
+  // ------------------------------------------------------------ 求救者：木筏 + 挥手的人
+  artSurvivor(e, p, T, k) {
+    if (!A.fr.ship_raft_d00) return false;
+    const ctx = C2.ctx;
+    ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 18 * k, 8 * k, 0, 0, 7); ctx.fill();
+    A.draw(ctx, 'ship_raft_d00', p.x, p.y, k);
+    C2.artFigure({ x: p.x, y: p.y - 3 * k }, 'refugee', k, 'se', false, 'wave');
+    return true;
+  },
+});

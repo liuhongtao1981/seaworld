@@ -1,0 +1,418 @@
+{
+  "id": "ship_energy",
+  "canvas": [
+    114,
+    110
+  ],
+  "anchor": [
+    57.0,
+    73.146
+  ],
+  "footprint": [
+    2,
+    0.9
+  ],
+  "directions": {
+    "d00": {
+      "angle_degrees": 0.0,
+      "base": "ship_energy_d00",
+      "parts": [
+        {
+          "frame": "ship_energy_d00_part_windmill",
+          "pivot": [
+            30.759999999999998,
+            49.146
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 82.42,
+          "y": 68.46,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d01": {
+      "angle_degrees": 22.5,
+      "base": "ship_energy_d01",
+      "parts": [
+        {
+          "frame": "ship_energy_d01_part_windmill",
+          "pivot": [
+            36.793201761571666,
+            40.77607011750622
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 72.22,
+          "y": 75.78,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d02": {
+      "angle_degrees": 45.0,
+      "base": "ship_energy_d02",
+      "parts": [
+        {
+          "frame": "ship_energy_d02_part_windmill",
+          "pivot": [
+            45.2651152540811,
+            37.4111152540811
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 62.26,
+          "y": 77.94,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d03": {
+      "angle_degrees": 67.5,
+      "base": "ship_energy_d03",
+      "parts": [
+        {
+          "frame": "ship_energy_d03_part_windmill",
+          "pivot": [
+            51.67844900884624,
+            36.29863942429662
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 55.47,
+          "y": 78.18,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d04": {
+      "angle_degrees": 90.0,
+      "base": "ship_energy_d04",
+      "parts": [
+        {
+          "frame": "ship_energy_d04_part_windmill",
+          "pivot": [
+            57.0,
+            36.025999999999996
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 50.17,
+          "y": 77.76,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d05": {
+      "angle_degrees": 112.5,
+      "base": "ship_energy_d05",
+      "parts": [
+        {
+          "frame": "ship_energy_d05_part_windmill",
+          "pivot": [
+            62.32155099115376,
+            36.29863942429662
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 45.16,
+          "y": 76.8,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d06": {
+      "angle_degrees": 135.0,
+      "base": "ship_energy_d06",
+      "parts": [
+        {
+          "frame": "ship_energy_d06_part_windmill",
+          "pivot": [
+            68.73488474591889,
+            37.4111152540811
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 39.52,
+          "y": 74.89,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d07": {
+      "angle_degrees": 157.5,
+      "base": "ship_energy_d07",
+      "parts": [
+        {
+          "frame": "ship_energy_d07_part_windmill",
+          "pivot": [
+            77.20679823842833,
+            40.77607011750622
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 33.07,
+          "y": 70.52,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d08": {
+      "angle_degrees": 180.0,
+      "base": "ship_energy_d08",
+      "parts": [
+        {
+          "frame": "ship_energy_d08_part_windmill",
+          "pivot": [
+            83.24000000000001,
+            49.146
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 31.58,
+          "y": 61.63,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d09": {
+      "angle_degrees": 202.5,
+      "base": "ship_energy_d09",
+      "parts": [
+        {
+          "frame": "ship_energy_d09_part_windmill",
+          "pivot": [
+            77.20679823842835,
+            57.51592988249378
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 41.78,
+          "y": 54.31,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d10": {
+      "angle_degrees": 225.0,
+      "base": "ship_energy_d10",
+      "parts": [
+        {
+          "frame": "ship_energy_d10_part_windmill",
+          "pivot": [
+            68.73488474591889,
+            60.880884745918905
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 51.74,
+          "y": 52.15,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d11": {
+      "angle_degrees": 247.5,
+      "base": "ship_energy_d11",
+      "parts": [
+        {
+          "frame": "ship_energy_d11_part_windmill",
+          "pivot": [
+            62.321550991153764,
+            61.99336057570339
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 58.53,
+          "y": 51.91,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d12": {
+      "angle_degrees": 270.0,
+      "base": "ship_energy_d12",
+      "parts": [
+        {
+          "frame": "ship_energy_d12_part_windmill",
+          "pivot": [
+            57.00000000000001,
+            62.266000000000005
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 63.83,
+          "y": 52.34,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d13": {
+      "angle_degrees": 292.5,
+      "base": "ship_energy_d13",
+      "parts": [
+        {
+          "frame": "ship_energy_d13_part_windmill",
+          "pivot": [
+            51.67844900884624,
+            61.99336057570339
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 68.84,
+          "y": 53.29,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d14": {
+      "angle_degrees": 315.0,
+      "base": "ship_energy_d14",
+      "parts": [
+        {
+          "frame": "ship_energy_d14_part_windmill",
+          "pivot": [
+            45.26511525408111,
+            60.880884745918905
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 74.48,
+          "y": 55.21,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    },
+    "d15": {
+      "angle_degrees": 337.5,
+      "base": "ship_energy_d15",
+      "parts": [
+        {
+          "frame": "ship_energy_d15_part_windmill",
+          "pivot": [
+            36.79320176157168,
+            57.51592988249379
+          ],
+          "mix": "normal"
+        }
+      ],
+      "lights": [
+        {
+          "id": "charge",
+          "x": 80.93,
+          "y": 59.57,
+          "r": 5,
+          "color": "#7dff6a",
+          "night": true
+        }
+      ],
+      "animation": null
+    }
+  },
+  "priority": "P1"
+}

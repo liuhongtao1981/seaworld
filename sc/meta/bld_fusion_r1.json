@@ -1,0 +1,49 @@
+{
+  "id": "bld_fusion_r1",
+  "name": "核聚变发电厂",
+  "base": "bld_fusion_r1_base",
+  "footprint": [
+    2,
+    5
+  ],
+  "height": 72,
+  "nominal_height": 50,
+  "canvas": [
+    232,
+    192
+  ],
+  "anchor": [
+    164,
+    76
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 115.36,
+      "y": 100.0,
+      "r": 14,
+      "color": "#d07bff",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_neon",
+    "anim_plasma_00",
+    "anim_plasma_01",
+    "anim_plasma_02",
+    "anim_plasma_03",
+    "anim_plasma_04",
+    "anim_plasma_05",
+    "anim_plasma_06",
+    "anim_plasma_07"
+  ],
+  "animations": {
+    "plasma": "bld_fusion_r1_anim_plasma"
+  },
+  "design": "珍珠白基座 + 拉长的淡紫穹顶（托卡马克意象）",
+  "activity": "紫色等离子环 8 帧、强呼吸光"
+}

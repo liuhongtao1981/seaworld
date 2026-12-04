@@ -1,0 +1,29 @@
+{
+  "id": "chr_worker",
+  "canvas": [
+    26,
+    30
+  ],
+  "anchor": [
+    13,
+    25
+  ],
+  "visible_height_lp": 17,
+  "directional_order": [
+    "se",
+    "sw",
+    "ne",
+    "nw"
+  ],
+  "animations": [
+    "chr_worker_idle_se",
+    "chr_worker_idle_sw",
+    "chr_worker_idle_ne",
+    "chr_worker_idle_nw",
+    "chr_worker_walk_se",
+    "chr_worker_walk_sw",
+    "chr_worker_walk_ne",
+    "chr_worker_walk_nw"
+  ],
+  "priority": "P0"
+}

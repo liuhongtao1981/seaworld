@@ -1,0 +1,77 @@
+{
+  "id": "bld_bow",
+  "name": "弓箭塔",
+  "base": "bld_bow_base",
+  "footprint": [
+    1,
+    1
+  ],
+  "height": 34,
+  "nominal_height": 22,
+  "canvas": [
+    72,
+    74
+  ],
+  "anchor": [
+    36,
+    38
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [
+    {
+      "id": "gun",
+      "pivot": [
+        36.0,
+        32.32
+      ],
+      "directions": [
+        "bld_bow_part_gun_d00",
+        "bld_bow_part_gun_d01",
+        "bld_bow_part_gun_d02",
+        "bld_bow_part_gun_d03",
+        "bld_bow_part_gun_d04",
+        "bld_bow_part_gun_d05",
+        "bld_bow_part_gun_d06",
+        "bld_bow_part_gun_d07",
+        "bld_bow_part_gun_d08",
+        "bld_bow_part_gun_d09",
+        "bld_bow_part_gun_d10",
+        "bld_bow_part_gun_d11",
+        "bld_bow_part_gun_d12",
+        "bld_bow_part_gun_d13",
+        "bld_bow_part_gun_d14",
+        "bld_bow_part_gun_d15"
+      ]
+    }
+  ],
+  "layers": [
+    "base",
+    "anim_flag_00",
+    "anim_flag_01",
+    "anim_flag_02",
+    "anim_flag_03",
+    "part_gun_d00",
+    "part_gun_d01",
+    "part_gun_d02",
+    "part_gun_d03",
+    "part_gun_d04",
+    "part_gun_d05",
+    "part_gun_d06",
+    "part_gun_d07",
+    "part_gun_d08",
+    "part_gun_d09",
+    "part_gun_d10",
+    "part_gun_d11",
+    "part_gun_d12",
+    "part_gun_d13",
+    "part_gun_d14",
+    "part_gun_d15"
+  ],
+  "animations": {
+    "flag": "bld_bow_anim_flag"
+  },
+  "design": "木制瞭望台，大型弩机，顶端红旗",
+  "activity": "旗 4 帧"
+}

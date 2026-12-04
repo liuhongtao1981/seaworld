@@ -1,0 +1,29 @@
+{
+  "id": "bld_desal",
+  "name": "海水淡化中心",
+  "base": "bld_desal_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 34,
+  "nominal_height": 22,
+  "canvas": [
+    136,
+    106
+  ],
+  "anchor": [
+    68,
+    38
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base"
+  ],
+  "animations": {},
+  "design": "2 只青色罐 + 取水管伸向甲板边",
+  "activity": "—"
+}

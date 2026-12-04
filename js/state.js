@@ -1,0 +1,260 @@
+// 海洋崛起 —— 状态与通用工具
+'use strict';
+
+window.G = {
+  s: null,          // 可存档状态
+  occ: new Map(),   // "x,y" -> building id
+  bmap: new Map(),  // id -> building
+  rates: {},        // 资源每分钟变化
+  fx: [],           // 视觉特效（不存档）
+  particles: [],
+  selected: null,   // {kind:'building'|'entity'|'ship', id}
+  mode: null,       // 'build' | 'expand' | 'demolish'
+  buildType: null,
+  hover: null,
+  battleFx: [],
+};
+
+const SAVE_KEY = 'ocean_rise_save_v1';
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+function randi(a, b) { return Math.floor(rand(a, b + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function key(x, y) { return x + ',' + y; }
+function fmt(n) {
+  if (n === undefined || n === null || isNaN(n)) return '0';
+  const a = Math.abs(n);
+  if (a >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (a >= 1e4) return (n / 1e3).toFixed(1) + 'k';
+  if (a >= 100) return Math.floor(n).toString();
+  if (a >= 10) return n.toFixed(0);
+  return (Math.floor(n * 10) / 10).toString();
+}
+
+function newGame() {
+  const s = {
+    ver: 1,
+    t: 0,
+    speed: 1,
+    res: {}, rp: 0,
+    seen: { water: true },
+    hero: { tool: 'stick', hook: 0, busy: null },
+    pop: { worker: 0, soldier: 0, scholar: 0, scientist: 0 },
+    health: 100,
+    base: { x: 0, y: 0, tiles: {}, buildings: [], nextId: 1, hp: 60, nav: null, steer: null },
+    tech: { survival: true },
+    fleet: [],
+    queues: { shipyard: [], military: [] },
+    train: { soldier: 0, prog: 0 },
+    world: {
+      entities: [], nextId: 1, current: { x: 0.06, y: 0.035 },
+      weather: 'clear', weatherT: 150, wind: 1, firstRain: false,
+      lastSciDay: 0, dist: 0,
+    },
+    stats: { rescued: 0, kills: 0, annexed: 0, salvaged: 0 },
+    battle: null,
+    launched: false,
+    log: [],
+  };
+  for (const r in D.RES) s.res[r] = 0;
+  s.res.water = 3;
+  // 2x2 小平台
+  for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) s.base.tiles[key(x, y)] = 'w';
+  G.s = s;
+  rebuildMaps();
+  World.initSpawn();
+  log('你在一座漂泊的小平台上醒来。脑海一片空白，身边只有一瓶淡水和一根带尖的木棍。', 'story');
+  log('提示：点击海面上的漂浮物进行打捞，点击底部「捕鱼」获取食物。右键海面设置航向。', 'tip');
+}
+
+function save(silent) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(G.s));
+    if (!silent) toast('已保存');
+  } catch (e) { console.error(e); toast('保存失败'); }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    if (!s || s.ver !== 1) return false;
+    for (const r in D.RES) if (s.res[r] === undefined) s.res[r] = 0;
+    G.s = s;
+    rebuildMaps();
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
+
+// 建筑可旋转 90°：返回（可能旋转后的）建筑定义
+const _rotDefs = {};
+function rdef(type, rot) {
+  const d = D.BUILD[type];
+  if (!rot || d.w === d.h) return d;
+  return _rotDefs[type] || (_rotDefs[type] = Object.assign(Object.create(d), { w: d.h, h: d.w }));
+}
+function bdef(b) { return rdef(b.type, b.rot); }
+
+// 建筑或地块变化后调用，使各类缓存失效
+function rebuildMaps() {
+  G.occ.clear(); G.bmap.clear();
+  const counts = {}, caps = { ...D.BASE_CAP };
+  let house = 1, armor = 0;
+  for (const b of G.s.base.buildings) {
+    G.bmap.set(b.id, b);
+    const d = bdef(b);
+    for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) G.occ.set(key(b.x + i, b.y + j), b.id);
+    counts[b.type] = (counts[b.type] || 0) + 1;
+    if (d.storage) for (const c in d.storage) caps[c] += d.storage[c];
+    house += d.housing || 0; armor += d.armor || 0;
+  }
+  G.counts = counts; G.caps = caps; G.housing = house; G.armor = armor;
+  G.buildVer = (G.buildVer || 0) + 1;
+  tilesChanged();
+}
+// 是否通电（带迟滞：电量在 0 附近抖动时不会让画面反复切换/重烘焙）
+let _pw = false, _pwOff = 0;
+function isPowered() {
+  const p = G.s ? G.s.res.power : 0, now = performance.now();
+  if (p > 5) { _pw = true; _pwOff = 0; }
+  else if (p <= 1 && _pw) { if (!_pwOff) _pwOff = now; else if (now - _pwOff > 4000) _pw = false; }
+  return _pw;
+}
+function tilesChanged() { G.bounds = null; G.tileVer = (G.tileVer || 0) + 1; }
+// 地块列表（按绘制深度排序，带边缘信息），有缓存
+function tileList() {
+  if (G._tl && G._tlVer === G.tileVer) return G._tl;
+  const t = G.s.base.tiles, list = [];
+  for (const k in t) { const i = k.indexOf(','); list.push({ x: +k.slice(0, i), y: +k.slice(i + 1), t: t[k], k }); }
+  list.sort((a, b) => (a.x + a.y) - (b.x + b.y));
+  for (const q of list) {
+    q.ex = !t[key(q.x + 1, q.y)]; q.ey = !t[key(q.x, q.y + 1)]; q.bx = !t[key(q.x - 1, q.y)]; q.by = !t[key(q.x, q.y - 1)];
+    q.edge = q.ex || q.ey || q.bx || q.by;
+    q.h = hash(q.x * 7 + 3, q.y * 13 + 1); q.h2 = hash(q.y * 5 + 11, q.x * 3 + 2);
+    // 甲板边缘的装饰小物
+    q.prop = null;
+    if (q.edge && list.length > 5) {
+      const r = hash(q.x * 17 + 5, q.y * 29 + 7), wood = q.t === 'w';
+      if (r < 0.07) q.prop = 'plant'; else if (r < 0.12) q.prop = 'lantern'; else if (r < 0.15) q.prop = 'crates';
+      else if (r < 0.19) q.prop = wood ? 'buoy' : 'neon';
+      else if (r < 0.205) q.prop = 'cat'; else if (r < 0.22) q.prop = 'stool'; else if (r < 0.235) q.prop = 'fishnet'; else if (r < 0.25) q.prop = 'laundry';
+    }
+  }
+  G._tl = list; G._tlVer = G.tileVer;
+  return list;
+}
+
+// ---------------------------------------------------------------- 资源
+function cap(r) { return r === 'rp' ? Infinity : G.caps[D.RES[r].cat]; }
+const capC = cap;
+function getR(r) { return r === 'rp' ? G.s.rp : G.s.res[r]; }
+function addR(r, n) {
+  if (r === 'rp') { G.s.rp += n; return n; }
+  const s = G.s;
+  const c = capC(r);
+  const before = s.res[r];
+  s.res[r] = Math.max(0, Math.min(c, before + n));
+  if (n > 0 && s.res[r] > 0) s.seen[r] = true;
+  return s.res[r] - before;
+}
+function canPay(cost) {
+  for (const r in cost) if (getR(r) + 1e-9 < cost[r]) return false;
+  return true;
+}
+function pay(cost) {
+  if (!canPay(cost)) return false;
+  for (const r in cost) { if (r === 'rp') G.s.rp -= cost[r]; else G.s.res[r] -= cost[r]; }
+  return true;
+}
+function costStr(cost) {
+  return Object.entries(cost).map(([r, n]) => {
+    const ok = getR(r) >= n;
+    const nm = r === 'rp' ? '🔬' : D.RES[r].icon;
+    return `<span class="${ok ? 'ok' : 'no'}">${nm}${fmt(n)}</span>`;
+  }).join(' ');
+}
+function foodTotal() {
+  let t = 0;
+  for (const f of D.FOODS) t += G.s.res[f] * D.RES[f].food;
+  return t;
+}
+
+// ---------------------------------------------------------------- 人口
+function popTotal() { const p = G.s.pop; return 1 + p.worker + p.soldier + p.scholar + p.scientist; }
+function housing() { return G.housing; } // 含主角
+function freeHousing() { return housing() - popTotal(); }
+function addPeople(type, n) {
+  const room = Math.max(0, freeHousing());
+  const k = Math.min(room, n);
+  G.s.pop[type] += k;
+  return k;
+}
+
+// ---------------------------------------------------------------- 科技
+function techOk(t) { return !t || !!G.s.tech[t]; }
+function techAvailable(id) {
+  const t = D.TECH[id];
+  return !G.s.tech[id] && t.pre.every(p => G.s.tech[p]);
+}
+
+// ---------------------------------------------------------------- 基地几何
+function tileCount() { return tileList().length; }
+function countB(type) { return G.counts[type] || 0; }
+function baseBounds() {
+  if (G.bounds) return G.bounds;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const q of tileList()) {
+    const x = q.x, y = q.y;
+    if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y;
+  }
+  G.bounds = { x0, y0, x1: x1 + 1, y1: y1 + 1, cx: (x0 + x1 + 1) / 2, cy: (y0 + y1 + 1) / 2 };
+  return G.bounds;
+}
+// 世界坐标中基地中心
+function baseCenter() {
+  const b = baseBounds();
+  return { x: G.s.base.x + b.cx, y: G.s.base.y + b.cy };
+}
+// 世界点到基地矩形的距离
+function distToBase(wx, wy) {
+  const b = baseBounds(), bx = G.s.base.x, by = G.s.base.y;
+  const dx = Math.max(bx + b.x0 - wx, 0, wx - (bx + b.x1));
+  const dy = Math.max(by + b.y0 - wy, 0, wy - (by + b.y1));
+  return Math.hypot(dx, dy);
+}
+function nearestTileWorld(wx, wy) {
+  let best = null, bd = 1e9;
+  const bx = G.s.base.x, by = G.s.base.y;
+  for (const q of tileList()) {
+    if (!q.edge) continue;
+    const d = (bx + q.x + 0.5 - wx) ** 2 + (by + q.y + 0.5 - wy) ** 2;
+    if (d < bd) { bd = d; best = { x: bx + q.x + 0.5, y: by + q.y + 0.5 }; }
+  }
+  return best;
+}
+function maxBaseHP() {
+  return 40 + tileCount() * 5 + G.armor;
+}
+
+// ---------------------------------------------------------------- 日志 / 时间
+function log(msg, type) {
+  const s = G.s;
+  s.log.push({ t: s.t, msg, type: type || 'info' });
+  if (s.log.length > 80) s.log.shift();
+  if (window.UI) UI.pushLog(msg, type);
+}
+function dayOf(t) { return Math.floor(t / D.DAY_SECONDS) + 1; }
+function clockStr(t) {
+  const m = Math.floor((t % D.DAY_SECONDS) / D.DAY_SECONDS * 1440);
+  const hh = Math.floor(m / 60) + 8; // 第一天从早上 8 点开始
+  return String(hh % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+// 0 = 午夜, 1 = 正午 亮度
+function daylight(t) {
+  const h = ((t % D.DAY_SECONDS) / D.DAY_SECONDS * 24 + 8) % 24;
+  // 6点日出 18点日落 平滑
+  const x = Math.cos((h - 13) / 24 * Math.PI * 2);
+  return clamp(0.5 + x * 0.75, 0, 1);
+}

@@ -1,0 +1,16 @@
+{
+  "id": "ent_base_ruin_blk_high",
+  "canvas": [
+    72,
+    75
+  ],
+  "anchor": [
+    36,
+    39
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "lights": []
+}

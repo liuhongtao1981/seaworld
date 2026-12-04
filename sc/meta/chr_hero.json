@@ -1,0 +1,32 @@
+{
+  "id": "chr_hero",
+  "canvas": [
+    26,
+    30
+  ],
+  "anchor": [
+    13,
+    25
+  ],
+  "visible_height_lp": 19,
+  "directional_order": [
+    "se",
+    "sw",
+    "ne",
+    "nw"
+  ],
+  "animations": [
+    "chr_hero_idle_se",
+    "chr_hero_idle_sw",
+    "chr_hero_idle_ne",
+    "chr_hero_idle_nw",
+    "chr_hero_walk_se",
+    "chr_hero_walk_sw",
+    "chr_hero_walk_ne",
+    "chr_hero_walk_nw",
+    "chr_hero_salvage_se",
+    "chr_hero_fish_se",
+    "chr_hero_craft_se"
+  ],
+  "priority": "P0"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "prop_lantern",
+  "canvas": [
+    24,
+    34
+  ],
+  "anchor": [
+    12,
+    27
+  ],
+  "lights": [
+    {
+      "x": 15.7,
+      "y": 15.2,
+      "r": 8,
+      "color": "#ffd98a",
+      "night": true
+    }
+  ],
+  "priority": "P0"
+}

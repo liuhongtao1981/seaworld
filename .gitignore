@@ -1,0 +1,10 @@
+# 临时与系统文件
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+node_modules/
+*.tgz
+*.log
+# 本机的 Claude 设置
+.claude/settings.local.json

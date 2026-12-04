@@ -1,0 +1,23 @@
+{
+  "id": "bld_fusion",
+  "name": "核聚变发电厂",
+  "orientations": [
+    {
+      "id": "bld_fusion_r0",
+      "base": "bld_fusion_r0_base",
+      "footprint": [
+        5,
+        2
+      ]
+    },
+    {
+      "id": "bld_fusion_r1",
+      "base": "bld_fusion_r1_base",
+      "footprint": [
+        2,
+        5
+      ]
+    }
+  ],
+  "priority": "P1"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "bld_barracks",
+  "name": "兵营",
+  "base": "bld_barracks_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 34,
+  "nominal_height": 22,
+  "canvas": [
+    136,
+    106
+  ],
+  "anchor": [
+    68,
+    38
+  ],
+  "priority": "P1",
+  "lights": [],
+  "smoke": [],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win",
+    "anim_flag_00",
+    "anim_flag_01",
+    "anim_flag_02",
+    "anim_flag_03"
+  ],
+  "animations": {
+    "flag": "bld_barracks_anim_flag"
+  },
+  "design": "棕色营房，锯齿屋顶，门口靶子与旗杆",
+  "activity": "窗光"
+}

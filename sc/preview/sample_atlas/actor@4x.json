@@ -1,0 +1,61 @@
+{
+  "frames": {
+    "chr_hero_idle_se_00": {
+      "frame": {
+        "x": 16,
+        "y": 16,
+        "w": 88,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 88,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 116
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8620689655172413
+      }
+    },
+    "ship_fish_d00": {
+      "frame": {
+        "x": 136,
+        "y": 16,
+        "w": 336,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 192
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.7291666666666666
+      }
+    }
+  },
+  "meta": {
+    "image": "actor@4x.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 488,
+      "h": 224
+    },
+    "scale": "4"
+  }
+}

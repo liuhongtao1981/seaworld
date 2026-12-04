@@ -1,0 +1,24 @@
+{
+  "id": "ent_base_trader_blk_mid",
+  "canvas": [
+    72,
+    75
+  ],
+  "anchor": [
+    36,
+    39
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "lights": [
+    {
+      "x": 26.08,
+      "y": 51.25,
+      "r": 5,
+      "color": "#ffd166",
+      "night": true
+    }
+  ]
+}

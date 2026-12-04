@@ -1,0 +1,58 @@
+{
+  "id": "bld_pp3_r0",
+  "name": "超临界火电厂",
+  "base": "bld_pp3_r0_base",
+  "footprint": [
+    4,
+    2
+  ],
+  "height": 67,
+  "nominal_height": 46,
+  "canvas": [
+    200,
+    171
+  ],
+  "anchor": [
+    68,
+    71
+  ],
+  "priority": "P1",
+  "lights": [
+    {
+      "x": 85.92,
+      "y": 32.67,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 148.64,
+      "y": 69.59,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    }
+  ],
+  "smoke": [
+    {
+      "x": 85.92,
+      "y": 32.52,
+      "scale": 1
+    },
+    {
+      "x": 148.64,
+      "y": 69.44,
+      "scale": 1
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_win"
+  ],
+  "animations": {},
+  "design": "钢结构外露，2 根烟囱 + 除尘塔",
+  "activity": "同上"
+}

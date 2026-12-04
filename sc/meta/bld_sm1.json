@@ -1,0 +1,53 @@
+{
+  "id": "bld_sm1",
+  "name": "吹转炉钢厂",
+  "base": "bld_sm1_base",
+  "footprint": [
+    2,
+    2
+  ],
+  "height": 45,
+  "nominal_height": 30,
+  "canvas": [
+    136,
+    117
+  ],
+  "anchor": [
+    68,
+    49
+  ],
+  "priority": "P0",
+  "lights": [
+    {
+      "x": 44.95,
+      "y": 11.88,
+      "r": 4,
+      "color": "#ff3030",
+      "fx": "blink",
+      "speed": 3
+    },
+    {
+      "x": 33.34,
+      "y": 81.05,
+      "r": 8,
+      "color": "#ff963c",
+      "fx": "pulse",
+      "speed": 2
+    }
+  ],
+  "smoke": [
+    {
+      "x": 44.37,
+      "y": 7.7299999999999995,
+      "scale": 1
+    }
+  ],
+  "parts": [],
+  "layers": [
+    "base",
+    "emis_fire"
+  ],
+  "animations": {},
+  "design": "砖红厂房，1 根烟囱，正面炉口",
+  "activity": "炉口橙光脉动、烟点"
+}

@@ -1,0 +1,962 @@
+// 海洋崛起 —— PixiJS (WebGL) 渲染器
+// 思路：静态的东西（建筑、甲板、海岛、船……）用 Canvas2D 画师 C2 各烘焙一次成贴图，
+// 之后每帧只是摆放精灵，由显卡批量绘制；水面是一段着色器；灯光是叠加混合的光斑精灵。
+'use strict';
+
+const BAKE_Z = 2;          // 烘焙倍率：贴图按 2 倍缩放绘制，放大镜头时依然清晰
+const ISO = (wx, wy, z) => ({ x: (wx - wy) * 32, y: (wx + wy) * 16 - (z || 0) });
+const hexInt = h => parseInt(h.slice(1), 16);
+
+const WATER_VERT = `
+in vec2 aPosition; in vec2 aUV; out vec2 vUV;
+uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
+void main() {
+  mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
+  gl_Position = vec4((mvp * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
+  vUV = aUV;
+}`;
+const WATER_FRAG = `
+precision highp float;
+in vec2 vUV; out vec4 finalColor;
+uniform vec2 uRes;      // 屏幕尺寸
+uniform vec2 uCam;      // 镜头的等距坐标 (U = wx - wy, V = wx + wy)
+uniform float uZoom;
+uniform float uTime;
+uniform vec3 uTop;
+uniform vec3 uBot;
+uniform vec4 uEnv;      // x 日照  y 夜晚  z 风浪  w 阴天
+uniform vec3 uGlow;     // 日/月光斑颜色
+uniform vec2 uGlowPos;
+uniform vec4 uIsl[6];   // xy 海岛的 (U,V)  z 半径  w 是否有效
+
+float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void main() {
+  vec2 s = vUV * uRes;
+  vec2 q = vec2((s.x - uRes.x * .5) / (32. * uZoom), (s.y - uRes.y * .5) / (16. * uZoom)) + uCam;
+  float t = uTime, amp = uEnv.z;
+  float swell = noise(q * .22 + vec2(t * .05, t * .02));
+  float mid = noise(q * .7 + vec2(-t * .09, t * .06) * amp);
+  float fine = noise(vec2(q.x * 2.3, q.y * 3.3) + vec2(t * .3, -t * .2) * amp + mid * 2.0);
+  vec3 col = mix(uTop, uBot, clamp(vUV.y * .8 + vUV.x * .2, 0., 1.));
+  col *= .9 + .2 * swell;                                     // 深浅水域
+  col += (mid - .5) * .12 * (.5 + uEnv.x * .5);
+  float crest = smoothstep(.66, .86, fine * .7 + mid * .3);    // 浪尖高光
+  vec3 hl = mix(vec3(.45, .9, 1.), vec3(1.), uEnv.x);
+  col += crest * hl * (.08 + .20 * uEnv.x) * (1. - uEnv.w * .4) * amp;
+  float cl = smoothstep(.56, .74, noise(q * .035 + vec2(t * .012, -t * .004)));
+  col *= 1. - .16 * cl * uEnv.x;                              // 云影
+  for (int i = 0; i < 6; i++) {                               // 海岛周围的浅滩与浪花
+    vec4 I = uIsl[i];
+    if (I.w < .5) continue;
+    vec2 d = q - I.xy;
+    float ang = atan(d.y, d.x);
+    float dist = length(d) * .7071;
+    float r = I.z * (1. + .07 * sin(ang * 5. + I.x) + .05 * sin(ang * 9. - I.y));
+    float sh = 1. - smoothstep(r * .9, r * 1.8, dist);
+    col = mix(col, mix(col, vec3(.42, .95, .86), .6), sh * (.35 + .65 * uEnv.x));
+    float foam = smoothstep(r * .98, r * 1.07, dist) * (1. - smoothstep(r * 1.10, r * 1.24 + .05 * sin(t * 1.4 + ang * 3.), dist));
+    col += foam * (.3 + .3 * fine) * (.35 + .65 * uEnv.x);
+  }
+  vec2 asp = vec2(1., uRes.y / uRes.x);
+  float g = 1. - clamp(distance(vUV * asp, uGlowPos * asp) / .55, 0., 1.);
+  col += uGlow * g * g;
+  finalColor = vec4(col, 1.);
+}`;
+
+window.PX = {
+  ok: false, app: null, cv: null, W: 0, H: 0, q: 1,
+  cam: { x: 1, y: 1, zoom: 1.8, offX: 0, offY: 0, follow: true },
+  T: 0, dl: 1, nightF: 0, dusk: 0, lift: 0,
+  recs: new Map(),      // 烘焙好的贴图记录
+  entRecs: new Map(),   // 按实体 id 的贴图记录
+  labels: new Map(),
+  parts: [], items: [], nItems: 0,
+
+  // ------------------------------------------------------------ 初始化
+  async init(cv) {
+    if (!window.PIXI) return false;
+    try {
+      const app = new PIXI.Application();
+      await app.init({
+        canvas: cv, width: window.innerWidth, height: window.innerHeight,
+        resolution: Math.min(window.devicePixelRatio || 1, 2) * PX.q, autoDensity: true,
+        antialias: false, preference: 'webgl', backgroundColor: 0x0b1a3d, autoStart: false,
+        powerPreference: 'high-performance',
+        eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
+      });
+      if (!app.renderer.gl) throw new Error('需要 WebGL');
+      PX.app = app; PX.cv = cv;
+      PX.W = window.innerWidth; PX.H = window.innerHeight;
+      PX.build();
+      window.addEventListener('resize', PX.resize);
+      PX.ok = true;
+      return true;
+    } catch (e) {
+      PX.initError = String((e && e.stack) || e);
+      console.warn('[海洋崛起] PixiJS 初始化失败，改用 Canvas2D：', e);
+      return false;
+    }
+  },
+  resize() {
+    PX.W = window.innerWidth; PX.H = window.innerHeight;
+    PX.app.renderer.resize(PX.W, PX.H, Math.min(window.devicePixelRatio || 1, 2) * PX.q);
+    PX.layout();
+  },
+  reset() {
+    C2.reset();
+    for (const r of PX.entRecs.values()) PX.freeRec(r);
+    PX.entRecs.clear();
+    for (const l of PX.labels.values()) l.c.destroy({ children: true });
+    PX.labels.clear();
+    PX.parts.length = 0;
+    PX.deckKey = null;
+  },
+  P(wx, wy, z) {
+    const c = PX.cam, k = c.zoom, dx = wx - c.x, dy = wy - c.y;
+    return { x: PX.W / 2 + (dx - dy) * TW / 2 * k, y: PX.H / 2 + (dx + dy) * TH / 2 * k - (z || 0) * k };
+  },
+  S2W(sx, sy) {
+    const c = PX.cam, k = c.zoom;
+    const a = (sx - PX.W / 2) / (TW / 2 * k), b = (sy - PX.H / 2) / (TH / 2 * k);
+    return { x: c.x + (a + b) / 2, y: c.y + (b - a) / 2 };
+  },
+  drawMinimap(cv) { C2.drawMinimap(cv); },
+
+  // ------------------------------------------------------------ 场景结构
+  pool(parent, blend, anchor) {
+    const c = new PIXI.Container(); parent.addChild(c);
+    return {
+      c, list: [], n: 0, prev: 0,
+      begin() { this.n = 0; },
+      get() {
+        let s = this.list[this.n];
+        if (!s) { s = new PIXI.Sprite(PIXI.Texture.WHITE); if (blend) s.blendMode = blend; if (anchor) s.anchor.set(anchor); c.addChild(s); this.list.push(s); }
+        this.n++; s.visible = true;
+        return s;
+      },
+      end() { for (let i = this.n; i < this.prev; i++) this.list[i].visible = false; this.prev = this.n; },
+    };
+  },
+  build() {
+    const st = PX.app.stage, mk = () => new PIXI.Container();
+    // 水面：着色器先画到低分辨率纹理，再放大铺满屏幕
+    const geo = new PIXI.Geometry({ attributes: { aPosition: [0, 0, 1, 0, 1, 1, 0, 1], aUV: [0, 0, 1, 0, 1, 1, 0, 1] }, indexBuffer: [0, 1, 2, 0, 2, 3] });
+    PX.wU = {
+      uRes: { value: new Float32Array([1, 1]), type: 'vec2<f32>' }, uCam: { value: new Float32Array(2), type: 'vec2<f32>' },
+      uZoom: { value: 1, type: 'f32' }, uTime: { value: 0, type: 'f32' },
+      uTop: { value: new Float32Array(3), type: 'vec3<f32>' }, uBot: { value: new Float32Array(3), type: 'vec3<f32>' },
+      uEnv: { value: new Float32Array(4), type: 'vec4<f32>' }, uGlow: { value: new Float32Array(3), type: 'vec3<f32>' },
+      uGlowPos: { value: new Float32Array(2), type: 'vec2<f32>' }, uIsl: { value: new Float32Array(24), type: 'vec4<f32>', size: 6 },
+    };
+    PX.waterShader = PIXI.Shader.from({ gl: { vertex: WATER_VERT, fragment: WATER_FRAG }, resources: { waterU: PX.wU } });
+    PX.waterMesh = new PIXI.Mesh({ geometry: geo, shader: PX.waterShader });
+    PX.waterSpr = new PIXI.Sprite(PIXI.Texture.WHITE);
+    st.addChild(PX.waterSpr);
+
+    PX.wLow = mk(); st.addChild(PX.wLow);            // 水面上、基地下：鱼群、投影、泡沫
+    PX.launchL = mk(); st.addChild(PX.launchL);      // 升空时的星空，插在海面与基地之间
+    PX.wHigh = mk(); st.addChild(PX.wHigh);          // 甲板、物体、特效
+    PX.atmo = new PIXI.Sprite(PIXI.Texture.WHITE); st.addChild(PX.atmo);
+    PX.rain = null; PX.rainL = mk(); st.addChild(PX.rainL);
+    PX.flash = new PIXI.Sprite(PIXI.Texture.WHITE); PX.flash.visible = false; st.addChild(PX.flash);
+    PX.wLight = mk(); st.addChild(PX.wLight);        // 灯光（叠加混合）
+    PX.cloudL = mk(); st.addChild(PX.cloudL);
+    PX.labelL = mk(); st.addChild(PX.labelL);
+    PX.uiG = new PIXI.Graphics(); st.addChild(PX.uiG); // 屏幕坐标的血条、进度条
+
+    PX.under = PX.pool(PX.wLow);
+    PX.deckUnder = new PIXI.Sprite(PIXI.Texture.EMPTY); // 基地在水面上的投影 + 泡沫（合成一张贴图）
+    PX.wLow.addChild(PX.deckUnder);
+    PX.deckDay = new PIXI.Sprite(PIXI.Texture.EMPTY); PX.deckNight = new PIXI.Sprite(PIXI.Texture.EMPTY);
+    PX.wHigh.addChild(PX.deckDay, PX.deckNight);
+    PX.ovG = new PIXI.Graphics(); PX.wHigh.addChild(PX.ovG);     // 扩建候选格、放置预览
+    PX.rings = PX.pool(PX.wHigh, null, 0.5);
+    PX.objs = PX.pool(PX.wHigh);
+    PX.ghost = new PIXI.Sprite(PIXI.Texture.EMPTY); PX.ghost.visible = false; PX.wHigh.addChild(PX.ghost);
+    PX.partP = PX.pool(PX.wHigh, null, 0.5);
+    PX.fxP = PX.pool(PX.wHigh, null, 0.5);
+    PX.fxG = new PIXI.Graphics(); PX.wHigh.addChild(PX.fxG);
+    PX.badges = PX.pool(PX.wHigh, null, 0.5);
+    PX.lights = PX.pool(PX.wLight, 'add', 0.5);
+    PX.fxTexts = []; PX.fxTextL = mk(); st.addChild(PX.fxTextL);
+
+    PX.makeTextures();
+    PX.stars = [];
+    PX.layout();
+  },
+  layout() {
+    const W = PX.W, H = PX.H;
+    PX.waterSpr.width = W; PX.waterSpr.height = H;
+    PX.atmo.width = W; PX.atmo.height = H;
+    PX.flash.width = W; PX.flash.height = H;
+    PX.ovKey = null; PX.waterKey = null;
+  },
+  makeTextures() {
+    const cvs = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return PX.tex(c); };
+    PX.tGlow = cvs(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,0.8)'); g.addColorStop(0.35, 'rgba(255,255,255,0.34)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+    PX.tDot = cvs(32, 32, x => { x.fillStyle = '#fff'; x.beginPath(); x.arc(16, 16, 15, 0, 7); x.fill(); });
+    PX.tSoft = cvs(64, 64, x => { const g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.6, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+    PX.tRing = cvs(256, 128, x => { x.strokeStyle = '#fff'; x.lineWidth = 3; x.setLineDash([14, 10]); x.beginPath(); x.ellipse(128, 64, 122, 59, 0, 0, 7); x.stroke(); });
+    PX.tRingSolid = cvs(128, 64, x => { x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.beginPath(); x.ellipse(64, 32, 60, 29, 0, 0, 7); x.stroke(); });
+    PX.tFish = cvs(16, 8, x => { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(8, 4, 7, 2.8, 0, 0, 7); x.fill(); });
+    PX.tPatch = cvs(128, 64, x => { const g = x.createRadialGradient(64, 32, 4, 64, 32, 64); g.addColorStop(0, 'rgba(10,50,80,0.4)'); g.addColorStop(1, 'rgba(10,50,80,0)'); x.fillStyle = g; x.save(); x.scale(1, 0.5); x.beginPath(); x.arc(64, 64, 64, 0, 7); x.restore(); x.fill(); });
+    PX.tSub = cvs(80, 40, x => { x.fillStyle = 'rgba(15,30,45,0.6)'; x.beginPath(); x.ellipse(40, 24, 36, 12, 0, 0, 7); x.fill(); x.fillRect(34, 6, 12, 10); });
+    PX.tRain = cvs(256, 256, x => { x.strokeStyle = 'rgba(205,225,255,0.55)'; x.lineWidth = 1; x.beginPath(); for (let i = 0; i < 46; i++) { const px = hash(i, 1) * 256, py = hash(i, 2) * 256; x.moveTo(px, py); x.lineTo(px - 6, py + 18); } x.stroke(); });
+    PX.tStars = cvs(512, 512, x => { for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${0.25 + hash(i, 7) * 0.75})`; const r = 0.6 + hash(i, 3) * 1.4; x.fillRect(hash(i, 1) * 512, hash(i, 2) * 512, r, r * (1 + hash(i, 4) * 3)); } });
+    PX.tBadge = {};
+    for (const [n, t, c] of [['off', '⏸', null], ['staff', '👷', '#ff8f3d'], ['power', '⚡', '#ff3d6b'], ['warn', '⚠', '#d8a800'], ['order', '🎯', 'rgba(0,120,140,0.9)']]) {
+      PX.tBadge[n] = PX.bake({ ix0: -11, iy0: -11, ix1: 11, iy1: 11 }, 2, () => { C2.ctx.scale(2, 2); const p = C2.P(0, 0, 0); C2.badge({ x: p.x / 2, y: p.y / 2 }, t, c); }, false).day;
+    }
+    // 小人
+    PX.tPerson = {};
+    for (const t of ['worker', 'soldier', 'scholar', 'scientist', 'hero', 'refugee']) PX.tPerson[t] = PX.bake({ ix0: -16, iy0: -30, ix1: 16, iy1: 8 }, 3, () => C2.figure(C2.P(0, 0, 0), t, 3), false);
+    if (!C2.cloudSprites) C2.makeClouds();
+    PX.clouds = C2.cloudSprites.map(c => PX.tex(c));
+    PX.cloudSpr = [];
+    for (let i = 0; i < 6; i++) { const s = new PIXI.Sprite(PX.clouds[i % 4]); PX.cloudL.addChild(s); PX.cloudSpr.push(s); }
+  },
+  tex(cv) {
+    if (cv instanceof HTMLImageElement) return PIXI.Texture.from(cv);
+    // 小贴图生成多级渐远纹理（缩小时不闪烁）；大贴图不生成，避免上传卡顿
+    try { return new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: cv, autoGenerateMipmaps: cv.width <= 1024 && cv.height <= 1024, scaleMode: 'linear' }) }); }
+    catch (e) { return PIXI.Texture.from(cv); }
+  },
+  // software = WebGL 实际由 CPU 模拟（没有显卡驱动）。这种环境下 Canvas2D 反而更快。
+  glInfo() {
+    try {
+      const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (!gl) return { ok: false, name: '' };
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      return { ok: true, name, software: /Basic Render|SwiftShader|llvmpipe|Software|WARP/i.test(name) };
+    } catch (e) { return { ok: false, name: '' }; }
+  },
+  // 是否通电（带迟滞，避免电量在 0 附近抖动时反复重烘焙甲板）
+  isPowered() { return isPowered(); },
+  // 图集里的一帧直接作为纹理（人物行走等逐帧动画用，不经过烘焙）
+  frameTex(id) {
+    let t = PX._ft[id];
+    if (t !== undefined) return t;
+    const f = A.fr[id];
+    if (!f) return PX._ft[id] = null;
+    if (!PX._pg[f[0]]) PX._pg[f[0]] = PIXI.Texture.from(A.pages[f[0]]).source;
+    t = new PIXI.Texture({ source: PX._pg[f[0]], frame: new PIXI.Rectangle(f[1], f[2], f[3], f[4]) });
+    t._f = f;
+    return PX._ft[id] = t;
+  },
+  putFrame(id, ix, iy, k, a) {
+    const t = PX.frameTex(id);
+    if (!t) return null;
+    const f = t._f, q = 1 / A.S;
+    return PX.item(t, ix + (f[5] - f[7]) * q, iy + (f[6] - f[8]) * q, q, a, k);
+  },
+  _ft: {}, _pg: [],
+
+  // ------------------------------------------------------------ 烘焙：借用 Canvas2D 画师把物体画进离屏画布
+  bakeRaw(b, Z, night, fn) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(2, Math.ceil((b.ix1 - b.ix0) * Z)); cv.height = Math.max(2, Math.ceil((b.iy1 - b.iy0) * Z));
+    const base = G.s ? G.s.base : { x: 0, y: 0 }; // 启动时还没有存档状态
+    const sv = { ctx: C2.ctx, W: C2.W, H: C2.H, cam: C2.cam, dl: C2.dl, nightF: C2.nightF, dusk: C2.dusk, T: C2.T, lights: C2.lights, bx: base.x, by: base.y, powered: C2.powered };
+    C2.ctx = cv.getContext('2d'); C2.W = -2 * b.ix0 * Z; C2.H = -2 * b.iy0 * Z; C2.cam = { x: 0, y: 0, zoom: Z };
+    C2.baking = true; C2.nightF = night ? 1 : 0; C2.dl = night ? 0 : 1; C2.dusk = 0; C2.T = 0; C2.lights = []; C2.smokes = []; C2._fx = null;
+    C2.powered = PX.isPowered();
+    base.x = 0; base.y = 0;
+    let lights, smokes;
+    try { fn(); } finally {
+      lights = C2.lights; smokes = C2.smokes;
+      base.x = sv.bx; base.y = sv.by;
+      C2.ctx = sv.ctx; C2.W = sv.W; C2.H = sv.H; C2.cam = sv.cam; C2.dl = sv.dl; C2.nightF = sv.nightF; C2.dusk = sv.dusk; C2.T = sv.T; C2.lights = sv.lights; C2.powered = sv.powered;
+      C2.baking = false; C2.smokes = []; C2._fx = null;
+    }
+    return { cv, lights, smokes };
+  },
+  // dn: 是否保留夜景贴图（窗户亮灯等）。灯光总是烘焙两遍，得到白天/夜晚两种亮度。
+  // 裁掉贴图四周的透明留白：精灵越小，显卡要填的像素越少
+  cropBox(cvs) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (const cv of cvs) {
+      const w = cv.width, h = cv.height;
+      const d = new Uint32Array(cv.getContext('2d').getImageData(0, 0, w, h).data.buffer);
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        let l = 0; while (l < w && !(d[row + l] >>> 24)) l++;
+        if (l === w) continue;
+        let r = w - 1; while (!(d[row + r] >>> 24)) r--;
+        if (l < x0) x0 = l; if (r > x1) x1 = r; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    if (x1 < 0) return null;
+    return { x: Math.max(0, x0 - 2), y: Math.max(0, y0 - 2), w: Math.min(cvs[0].width, x1 + 3) - Math.max(0, x0 - 2), h: Math.min(cvs[0].height, y1 + 3) - Math.max(0, y0 - 2) };
+  },
+  bake(b, Z, fn, dn, noCrop) {
+    const d = PX.bakeRaw(b, Z, false, fn), n = PX.bakeRaw(b, Z, true, fn);
+    if (!noCrop && d.cv.width * d.cv.height < 3e6) {
+      const c = PX.cropBox(dn ? [d.cv, n.cv] : [d.cv]);
+      if (c && (c.w < d.cv.width - 8 || c.h < d.cv.height - 8)) {
+        for (const o of dn ? [d, n] : [d]) {
+          const nc = document.createElement('canvas'); nc.width = c.w; nc.height = c.h;
+          nc.getContext('2d').drawImage(o.cv, -c.x, -c.y); o.cv = nc;
+        }
+        const k = 1 / Z;
+        for (const o of [d, n]) { for (const l of o.lights) { l.x -= c.x; l.y -= c.y; } }
+        for (const m of d.smokes) { m.x -= c.x; m.y -= c.y; }
+        b = { ix0: b.ix0 + c.x * k, iy0: b.iy0 + c.y * k, ix1: b.ix0 + (c.x + c.w) * k, iy1: b.iy0 + (c.y + c.h) * k };
+      }
+    }
+    const same = d.lights.length === n.lights.length;
+    const src = same ? d.lights : n.lights;
+    const lights = src.map((l, i) => ({
+      x: l.x / Z + b.ix0, y: l.y / Z + b.iy0, r: l.r / Z, ry: (l.ry || l.r) / Z, c: hexInt(l.c),
+      a0: same ? l.a : 0, a1: n.lights[i].a, fx: l.fx || n.lights[i].fx || null,
+    })).filter(l => l.a0 > 0.02 || l.a1 > 0.02);
+    return {
+      day: PX.tex(d.cv), night: dn ? PX.tex(n.cv) : null, x0: b.ix0, y0: b.iy0, s: 1 / Z, w: b.ix1 - b.ix0, h: b.iy1 - b.iy0,
+      lights, smokes: d.smokes.map(m => ({ x: m.x / Z + b.ix0, y: m.y / Z + b.iy0, scale: m.scale })),
+    };
+  },
+  freeRec(r) { if (r.day) r.day.destroy(true); if (r.night) r.night.destroy(true); },
+  rec(key, make) { let r = PX.recs.get(key); if (!r) PX.recs.set(key, r = make()); return r; },
+  buildingRec(type, rot, variant) {
+    return PX.rec('b:' + type + ':' + (rot ? 1 : 0) + ':' + variant, () => {
+      const d = rdef(type, rot);
+      const b = { ix0: -d.h * 32 - 28, ix1: d.w * 32 + 28, iy0: -(d.ht * 1.25 + 82), iy1: (d.w + d.h) * 16 + 16 };
+      if (A.ready) for (const kk of [type, type + '_r0', type + '_r1']) { // 素材画布可能比程序化估算的更高
+        const m = A.d.bld[kk];
+        if (m && m.fp[0] === d.w && m.fp[1] === d.h) { b.ix0 = Math.min(b.ix0, -m.a[0] - 8); b.ix1 = Math.max(b.ix1, m.cv[0] - m.a[0] + 8); b.iy0 = Math.min(b.iy0, -m.a[1] - 12); b.iy1 = Math.max(b.iy1, m.cv[1] - m.a[1] + 8); }
+      }
+      const fb = { id: variant, type, rot: rot ? 1 : 0, x: 0, y: 0, on: true, eff: 1, staff: d.workers || 0 };
+      return PX.bake(b, BAKE_Z, () => C2.drawBuilding(fb, 0, 0), true);
+    });
+  },
+  propRec(kind, v) {
+    return PX.rec('p:' + kind + ':' + v, () => PX.bake({ ix0: -22, ix1: 22, iy0: -34, iy1: 14 }, BAKE_Z,
+      () => C2.drawProp({ x: -0.3, y: -0.3, ex: false, ey: false, h: 0.5, h2: (v + 0.5) / 4, prop: kind, k: '' }, 0, 0), false));
+  },
+  debrisRec(sub, v) {
+    return PX.rec('d:' + sub + v, () => PX.bake({ ix0: -30, ix1: 30, iy0: -24, iy1: 18 }, BAKE_Z, () => C2.drawDebris({ id: v, sub, seed: 0, x: 0, y: 0 }, C2.P(0, 0, 0), 0, BAKE_Z), false));
+  },
+  survivorRec() {
+    return PX.rec('survivor', () => PX.bake({ ix0: -30, ix1: 30, iy0: -36, iy1: 18 }, BAKE_Z, () => {
+      const ctx = C2.ctx, k = BAKE_Z, p = C2.P(0, 0, 0);
+      if (A.ready && C2.artSurvivor({ x: 0, y: 0 }, p, 0, k)) return;
+      ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 16 * k, 7 * k, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#8a6a4a'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 12 * k, 6 * k, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x - 10 * k, p.y); ctx.lineTo(p.x + 10 * k, p.y); ctx.stroke();
+      C2.figure(p, 'refugee', k);
+      ctx.strokeStyle = '#f1d2b0'; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(p.x + 2 * k, p.y - 9 * k); ctx.lineTo(p.x + 8 * k, p.y - 19 * k); ctx.stroke();
+    }, false));
+  },
+  dirOf(a) { return ((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16; },
+  npcShipRec(sub, dir) {
+    return PX.rec('ns:' + sub + ':' + dir, () => {
+      const a = dir * Math.PI / 8;
+      const fe = { id: 0, kind: 'ship', sub, x: 0, y: 0, vx: Math.cos(a), vy: Math.sin(a), seed: 0, lvl: 1, data: { people: 3 } };
+      return PX.bake({ ix0: -110, ix1: 110, iy0: -100, iy1: 60 }, BAKE_Z, () => C2.drawNpcShip(fe, 0, BAKE_Z, 0), false);
+    });
+  },
+  fleetRec(type, dir, lvl) {
+    return PX.rec('fs:' + type + ':' + dir + ':' + lvl, () => {
+      const fs = { id: 0, type, x: 0, y: 0, dir: dir * Math.PI / 8, lvl, crewed: true, charge: 0, state: 'out' };
+      return PX.bake({ ix0: -80, ix1: 80, iy0: -80, iy1: 48 }, BAKE_Z, () => C2.drawShip(fs, 0), false);
+    });
+  },
+  // 按实体缓存（海岛、非玩家基地各不相同）；状态变化时重新烘焙
+  entityRec(e) {
+    const key = e.kind === 'island' ? (e.data.depleted ? 1 : 0) + ':' + (e.data.studied ? 1 : 0) : e.sub;
+    let r = PX.entRecs.get(e.id);
+    if (r && r.key === key) { r.used = G.frame; return r; }
+    if (r) PX.freeRec(r);
+    const fe = Object.assign({}, e, { x: 0, y: 0 });
+    if (e.kind === 'island') {
+      const rr = e.r * 1.3;
+      r = PX.bake({ ix0: -(rr * 45.3 + 30), ix1: rr * 45.3 + 30, iy0: -(rr * 22.7 + 110), iy1: rr * 22.7 + 30 }, 1.5, () => C2.drawIsland(fe, 0, 1.5, true), false);
+    } else {
+      let a0 = 0, a1 = 0, b0 = 0, b1 = 0;
+      for (const t of e.data.layout) { a0 = Math.min(a0, t[0] - t[1]); a1 = Math.max(a1, t[0] - t[1]); b0 = Math.min(b0, t[0] + t[1]); b1 = Math.max(b1, t[0] + t[1]); }
+      r = PX.bake({ ix0: a0 * 32 - 60, ix1: a1 * 32 + 60, iy0: b0 * 16 - 130, iy1: b1 * 16 + 48 }, BAKE_Z, () => C2.drawNpcBase(fe, 0, BAKE_Z), true);
+    }
+    r.key = key; r.used = G.frame;
+    PX.entRecs.set(e.id, r);
+    return r;
+  },
+  // 甲板：整块基地地板烘焙成两张贴图（白天/夜晚），外加投影与泡沫的蒙版
+  bakeDeck() {
+    const bb = baseBounds(), powered = PX.isPowered();
+    const key = G.tileVer + ':' + powered;
+    if (PX.deckKey === key) return;
+    const now = performance.now();
+    if (PX.deckKey && PX.deckAt && now - PX.deckAt < 140) return; // 连续铺设时限流
+    PX.deckAt = now; PX.deckKey = key;
+    if (PX.deckRec) { PX.freeRec(PX.deckRec); PX.deckUnderTex.destroy(true); }
+    const b = { ix0: (bb.x0 - bb.y1) * 32 - 20, ix1: (bb.x1 - bb.y0) * 32 + 20, iy0: (bb.x0 + bb.y0) * 16 - 8, iy1: (bb.x1 + bb.y1) * 16 + 30 };
+    const Z = Math.min(BAKE_Z, 4096 / (b.ix1 - b.ix0), 4096 / (b.iy1 - b.iy0));
+    PX.deckRec = PX.bake(b, Z, () => C2.drawTiles(0, 0), true, true);
+    // 蒙版：稍大一圈（泡沫外扩约半格）
+    const m = { ix0: b.ix0 - 36, ix1: b.ix1 + 36, iy0: b.iy0 - 20, iy1: b.iy1 + 20 };
+    const MZ = Math.min(1, 2048 / (m.ix1 - m.ix0), 2048 / (m.iy1 - m.iy0));
+    PX.deckUnderTex = PX.tex(PX.bakeRaw(m, MZ, false, () => {
+      const tp = C2.tilePaths(), ctx = C2.ctx, o = C2.P(0, 0, -3), sh = C2.P(0.3, 0.3, -6);
+      ctx.save(); ctx.translate(sh.x, sh.y); ctx.fillStyle = 'rgba(4,22,48,0.32)'; ctx.fill(tp.all); ctx.restore();
+      ctx.translate(o.x, o.y);
+      ctx.fillStyle = 'rgba(255,255,255,0.17)'; ctx.fill(tp.foamB);
+      ctx.fillStyle = 'rgba(255,255,255,0.26)'; ctx.fill(tp.foamA);
+    }).cv);
+    PX.deckM = { x0: m.ix0, y0: m.iy0, s: 1 / MZ };
+    PX.deckDay.texture = PX.deckRec.day; PX.deckNight.texture = PX.deckRec.night;
+    PX.deckUnder.texture = PX.deckUnderTex;
+    for (const s of [PX.deckDay, PX.deckNight]) s.scale.set(PX.deckRec.s);
+    PX.deckUnder.scale.set(PX.deckM.s);
+  },
+
+  // ------------------------------------------------------------ 每帧绘制
+  item(tex, x, y, s, a, k) {
+    let it = PX.items[PX.nItems];
+    if (!it) PX.items[PX.nItems] = it = {};
+    PX.nItems++;
+    it.tex = tex; it.x = x; it.y = y; it.s = s; it.a = a; it.k = k; it.tint = 0xffffff; it.rot = 0; it.ax = 0; it.ay = 0;
+    return it;
+  },
+  addLight(x, y, r, ry, c, a) {
+    if (a < 0.02) return;
+    const v = PX.vis;
+    if (x + r < v.x0 || x - r > v.x1 || y + ry < v.y0 || y - ry > v.y1) return;
+    const s = PX.lights.get();
+    s.texture = PX.tGlow; s.position.set(x, y); s.scale.set(r / 32, ry / 32); s.tint = c; s.alpha = a > 1 ? 1 : a;
+  },
+  recLights(r, x, y, mul) {
+    const nf = PX.nightF, T = PX.T;
+    for (const l of r.lights) {
+      let a = l.a0 + (l.a1 - l.a0) * nf;
+      if (l.fx) {
+        const sn = Math.sin(T * l.fx.spd + l.fx.ph);
+        a *= l.fx.m === 0 ? (sn > 0 ? 1 : l.fx.k) : l.fx.k + (1 - l.fx.k) * (0.5 + 0.5 * sn);
+      }
+      PX.addLight(x + l.x, y + l.y, l.r, l.ry, l.c, a * mul);
+    }
+  },
+  putRec(r, x, y, k, a) {
+    const nf = PX.nightF;
+    let it = null;
+    if (!r.night || nf < 0.98) { it = PX.item(r.day, x + r.x0, y + r.y0, r.s, a, k); }
+    if (r.night && nf > 0.02) { const n = PX.item(r.night, x + r.x0, y + r.y0, r.s, a * (it ? nf : 1), k + 0.0001); if (!it) it = n; else it.pair = n; }
+    return it;
+  },
+
+  draw(now) {
+    const s = G.s, app = PX.app;
+    if (!s || !app) return;
+    const c = PX.cam, bc = baseCenter();
+    if (c.follow) { c.x += (bc.x + c.offX - c.x) * 0.15; c.y += (bc.y + c.offY - c.y) * 0.15; }
+    const k = c.zoom, W = PX.W, H = PX.H;
+    const T = PX.T = now / 1000;
+    const dl = PX.dl = daylight(s.t);
+    const nightF = PX.nightF = clamp((0.62 - dl) / 0.45, 0, 1);
+    PX.dusk = Math.max(0, 1 - Math.abs(dl - 0.42) / 0.24);
+    C2.nightF = nightF; C2.dl = dl; C2.T = T; C2.cam.zoom = k;
+    const dt = G.paused ? 0 : (G.frameDt || 0.016);
+    const launch = G.launchT || 0;
+    const la = clamp((launch - 1.2) / 4, 0, 1);                       // 星空淡入
+    const lift = PX.lift = launch > 0 ? 150 * (1 - Math.exp(-launch * 0.5)) + Math.sin(T * 0.8) * 8 * la : 0;
+    const bob = Math.sin(T * 1.2) * 1.2;
+    const bz = bob + lift;
+    const bx = s.base.x, by = s.base.y;
+
+    // 镜头 = 世界容器的变换
+    const camI = ISO(c.x, c.y);
+    for (const w of [PX.wLow, PX.wHigh, PX.wLight]) { w.scale.set(k); w.position.set(W / 2 - camI.x * k, H / 2 - camI.y * k); }
+    const vis = PX.vis = { x0: camI.x - W / 2 / k - 40, x1: camI.x + W / 2 / k + 40, y0: camI.y - H / 2 / k - 40, y1: camI.y + H / 2 / k + 60 };
+    const seen = (x, y, w, h) => !(x > vis.x1 || x + w < vis.x0 || y > vis.y1 || y + h < vis.y0);
+
+    PX.lights.begin(); PX.under.begin(); PX.rings.begin(); PX.partP.begin(); PX.fxP.begin(); PX.badges.begin();
+    PX.nItems = 0;
+    PX.fxG.clear(); PX.uiG.clear();
+    const eAlpha = 1 - la; // 升空时海上的东西渐隐
+
+    PX.drawWater(T, dl, la);
+
+    // ---- 水面层：鱼群、采矿潜艇、基地投影与泡沫
+    if (eAlpha > 0.02) {
+      for (const e of s.world.entities) {
+        if (e.kind !== 'school') continue;
+        const p = ISO(e.x, e.y, -2);
+        const rw = e.r * 45;
+        if (!seen(p.x - rw, p.y - rw / 2, rw * 2, rw)) continue;
+        let sp = PX.under.get(); sp.texture = PX.tPatch; sp.anchor.set(0.5); sp.position.set(p.x, p.y); sp.scale.set(rw / 64, rw / 64); sp.alpha = 0.8 * eAlpha; sp.tint = 0xffffff; sp.rotation = 0;
+        const n = k < 0.6 ? 9 : 18;
+        for (let i = 0; i < n; i++) {
+          const a = T * (0.6 + hash(i, e.id) * 0.5) + i * 0.7, rr = e.r * (0.3 + hash(e.id, i) * 0.6);
+          const q = ISO(e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr, -2);
+          sp = PX.under.get(); sp.texture = PX.tFish; sp.anchor.set(0.5); sp.position.set(q.x, q.y); sp.scale.set(0.42); sp.alpha = 0.8 * eAlpha; sp.tint = 0xe6f6ff;
+          sp.rotation = Math.atan2((Math.cos(a) - Math.sin(a)) * 0.5, -(Math.sin(a) + Math.cos(a)));
+        }
+        const jt = (T * 0.5 + e.seed) % 3;
+        if (jt < 0.6) {
+          const ja = hash(Math.floor(T * 0.5 + e.seed), e.id) * 6.28;
+          const q = ISO(e.x + Math.cos(ja) * e.r * 0.5, e.y + Math.sin(ja) * e.r * 0.5, Math.sin(jt / 0.6 * Math.PI) * 14);
+          sp = PX.under.get(); sp.texture = PX.tFish; sp.anchor.set(0.5); sp.position.set(q.x, q.y); sp.scale.set(0.6); sp.alpha = eAlpha; sp.tint = 0xffffff; sp.rotation = -1 + jt / 0.6 * 2;
+        }
+        PX.addLight(p.x, p.y, e.r * 20, e.r * 10, 0x4ff0ff, 0.25 * nightF * eAlpha);
+      }
+      for (const sh of s.fleet) {
+        if (sh.type !== 'mine') continue;
+        const p = ISO(sh.x, sh.y, -3);
+        const sp = PX.under.get(); sp.texture = PX.tSub; sp.anchor.set(0.5); sp.position.set(p.x, p.y); sp.scale.set(0.5); sp.alpha = eAlpha; sp.tint = 0xffffff;
+        sp.rotation = Math.atan2(Math.sin(sh.dir || 0) * 0.5, Math.cos(sh.dir || 0));
+        PX.addLight(p.x, p.y, 13, 13, 0xffd23f, (0.4 + 0.3 * Math.sin(T * 3 + sh.id)) * eAlpha);
+        if (dt && Math.random() < 0.1) PX.parts.push({ x: p.x + rand(-10, 10), y: p.y + rand(-5, 5), vx: 0, vy: -6, life: 1, max: 1, size: 2, c: 0xdcfaff, type: 1 });
+      }
+    }
+    PX.under.end();
+
+    // ---- 甲板
+    PX.bakeDeck();
+    const bo = ISO(bx, by);
+    const dr = PX.deckRec, dm = PX.deckM;
+    PX.deckDay.position.set(bo.x + dr.x0, bo.y + dr.y0 - bz); PX.deckDay.visible = nightF < 0.98;
+    PX.deckNight.position.set(bo.x + dr.x0, bo.y + dr.y0 - bz); PX.deckNight.alpha = PX.deckDay.visible ? nightF : 1; PX.deckNight.visible = nightF > 0.02;
+    PX.deckUnder.position.set(bo.x + dm.x0, bo.y + dm.y0);
+    PX.deckUnder.alpha = (0.85 + 0.15 * Math.sin(T * 1.6)) * clamp(1 - lift / 60, 0, 1);
+    PX.deckUnder.visible = PX.deckUnder.alpha > 0.02;
+    // 夜晚灯火倒影
+    if (nightF > 0.05 && lift < 2) {
+      const powered = PX.isPowered();
+      for (const q of tileList()) {
+        if (!(q.ey || q.ex) || q.h > 0.55) continue;
+        const p = q.ey ? ISO(bx + q.x + 0.5, by + q.y + 1) : ISO(bx + q.x + 1, by + q.y + 0.5);
+        const wob = 1 + 0.15 * Math.sin(T * 3 + q.x + q.y * 2);
+        PX.addLight(p.x, p.y + 26, 9, 30 * wob, powered && q.t !== 'w' ? hexInt(NEONS[Math.floor(q.h * 40) % 3]) : 0xffb860, 0.34 * nightF * wob);
+      }
+    }
+
+    // ---- 建筑
+    const hov = (G.mode === 'demolish' || G.mode === 'movepick') && G.hover ? G.hover.b : 0;
+    const hovTint = G.mode === 'movepick' ? 0x80f4ff : 0xff6680;
+    for (const b of s.base.buildings) {
+      const d = bdef(b);
+      const r = PX.buildingRec(b.type, b.rot, b.id % 3);
+      const p = ISO(bx + b.x, by + b.y, bz);
+      if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
+      const it = PX.putRec(r, p.x, p.y, bx + b.x + d.w + by + b.y + d.h - 0.5, 1);
+      if (hov === b.id) { it.tint = hovTint; if (it.pair) it.pair.tint = hovTint; }
+      const active = (b.eff || 0) > 0.01 || (!d.workers && !d.in && !d.idle);
+      PX.recLights(r, p.x, p.y, active ? 1 : 0.35);
+      if (dt && active && PX.parts.length < 420) for (const m of r.smokes) {
+        if (Math.random() < 0.08 * m.scale) PX.parts.push({ x: p.x + m.x, y: p.y + m.y, vx: s.world.wind * 5, vy: -(18 + Math.random() * 10), life: 4, max: 4, size: 4 * m.scale + 2, c: 0xf5f5fa, type: 0 });
+      }
+      if (dt && d.thrust && G.moving && G.heading && b.on && Math.random() < 0.3) {
+        const q = ISO(bx + b.x + 0.5 - G.heading.x * 0.8, by + b.y + 0.5 - G.heading.y * 0.8);
+        PX.parts.push({ x: q.x, y: q.y, vx: rand(-6, 6), vy: rand(-3, 3), life: 1.4, max: 1.4, size: 3, c: 0xffffff, type: 2 });
+      }
+      // 状态徽标
+      const bn = !b.on ? 'off' : d.workers && b.staff < d.workers ? 'staff' : b.unpowered ? 'power' : (b.starved && (d.in || d.out)) ? 'warn' : null;
+      if (bn && k > 0.5) {
+        const q = ISO(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht + 18);
+        const sp = PX.badges.get(); sp.texture = PX.tBadge[bn]; sp.position.set(q.x, q.y); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff;
+      }
+    }
+    // ---- 甲板小物件
+    if (k > 0.6) for (const q of tileList()) {
+      if (!q.prop || G.occ.has(q.k) || q.k === C2._heroSpot) continue;
+      const r = PX.propRec(q.prop, Math.floor(q.h2 * 4));
+      const p = ISO(bx + q.x + (q.ex ? 0.72 : 0.3), by + q.y + (q.ey ? 0.72 : 0.3), bz);
+      if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
+      PX.putRec(r, p.x, p.y, bx + q.x + by + q.y + 1.2, 1);
+      PX.recLights(r, p.x, p.y, q.prop === 'neon' && !PX.isPowered() ? 0 : 1);
+    }
+    // ---- 居民与主角
+    C2.updateWalkers();
+    if (k >= 0.5) for (const w of C2.walkers) {
+      if (w.asleep) continue;
+      const dk = bx + w.x + by + w.y;
+      if (A.ready) { // 素材自带四向行走帧
+        const p = ISO(bx + w.x, by + w.y, bz);
+        if (w.moving) w.dir = dir4(w.tx - w.x, w.ty - w.y);
+        const d4 = w.dir || 'se';
+        PX.putFrame('chr_shadow', p.x, p.y, dk - 0.001, 0.55);
+        if (PX.putFrame(w.moving ? `chr_${w.type}_walk_${d4}_${pad2(Math.floor((T + w.ph) * 8) % 4)}` : `chr_${w.type}_idle_${d4}_00`, p.x, p.y, dk, 1)) continue;
+      }
+      const r = PX.tPerson[w.type];
+      const p = ISO(bx + w.x, by + w.y, bz + (w.moving ? Math.abs(Math.sin((T + w.ph) * 7)) * 1.4 : 0));
+      PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, dk);
+    }
+    const hero = C2.heroPos();
+    {
+      const r = PX.tPerson.hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy;
+      const hf = A.ready ? (hb && hb.type === 'salvage' ? A.anim('chr_hero_salvage_se', T) : hb && hb.type === 'fish' ? A.anim('chr_hero_fish_se', T) : 'chr_hero_idle_se_' + pad2(Math.floor(T * 2) % 2)) : null;
+      if (hf) PX.putFrame('chr_shadow', p.x, p.y, hero.x + hero.y - 0.001, 0.55);
+      if (!hf || !PX.putFrame(hf, p.x, p.y, hero.x + hero.y, 1)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hero.x + hero.y);
+      PX.addLight(p.x, p.y - 10, 16, 16, 0xffd98a, 0.5 * nightF);
+      PX.drawHeroAction(p, T);
+    }
+
+    // ---- 海上实体
+    const isl = PX.wU.uIsl.value; isl.fill(0); let ni = 0;
+    for (const e of s.world.entities) {
+      if (e.kind === 'school') continue;
+      const p = ISO(e.x, e.y);
+      if (e.kind === 'island' && ni < 6 && la < 0.9) { isl[ni * 4] = e.x - e.y; isl[ni * 4 + 1] = e.x + e.y; isl[ni * 4 + 2] = e.r; isl[ni * 4 + 3] = 1; ni++; }
+      const ext = (e.r + 3) * 46;
+      if (eAlpha < 0.02 || !seen(p.x - ext, p.y - ext * 0.6 - 80, ext * 2, ext * 1.2 + 80)) continue;
+      const ebob = Math.sin(T * 1.5 + e.seed) * 2;
+      const sel = G.selected && G.selected.kind === 'entity' && G.selected.id === e.id;
+      if (sel || (G.hover && G.hover.e === e.id)) {
+        const sp = PX.rings.get(); sp.texture = PX.tRing; sp.position.set(p.x, p.y + 2); sp.tint = e.hostile ? 0xff3b6b : 0x00f0ff; sp.alpha = 0.9 * eAlpha;
+        const rw = (e.r + 0.4) * 45.3; sp.scale.set(rw / 122, rw / 122);
+      }
+      let r, it;
+      if (e.kind === 'debris') {
+        r = PX.debrisRec(e.sub, e.id % 2);
+        it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, e.x + e.y + 0.5);
+        it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T + e.seed) * 0.2;
+        PX.recLights(r, p.x, p.y - ebob, eAlpha);
+        if (World.inRange(e) && k > 0.5) { const sp = PX.rings.get(); sp.texture = PX.tRingSolid; sp.position.set(p.x, p.y); sp.scale.set(14 / 60); sp.tint = 0xffe9a8; sp.alpha = (0.5 + 0.3 * Math.sin(T * 5)) * eAlpha; }
+      } else if (e.kind === 'survivor') {
+        r = PX.survivorRec();
+        it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, e.x + e.y + 0.5);
+        it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T * 2 + e.seed) * 0.08;
+        PX.addLight(p.x, p.y - 28, 18, 18, 0xff3b3b, Math.sin(T * 4) > 0 ? 0.6 * eAlpha : 0);
+      } else if (e.kind === 'island' || e.kind === 'base') {
+        r = PX.entityRec(e);
+        const zb = e.kind === 'base' ? Math.sin(T * 1.1 + e.seed) * 1.2 : 0;
+        PX.putRec(r, p.x, p.y - zb, e.x + e.y, eAlpha);
+        PX.recLights(r, p.x, p.y - zb, eAlpha);
+      } else if (e.kind === 'ship') {
+        const ang = Math.atan2(e.vy, e.vx) || e.seed;
+        r = PX.npcShipRec(e.sub, PX.dirOf(ang));
+        PX.putRec(r, p.x, p.y - ebob, e.x + e.y + 0.5, eAlpha);
+        PX.recLights(r, p.x, p.y - ebob, eAlpha);
+        if (dt && Math.hypot(e.vx, e.vy) > 0.05 && Math.random() < 0.2) { const q = ISO(e.x - Math.cos(ang) * 1.2, e.y - Math.sin(ang) * 1.2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.5, max: 1.5, size: 3, c: 0xffffff, type: 2 }); }
+      }
+      if (e.maxhp && s.battle && s.battle.eid === e.id) {
+        const q = PX.P(e.x, e.y, 60);
+        PX.uiG.rect(q.x - 31, q.y - 1, 62, 8).fill({ color: 0x000000, alpha: 0.6 }).rect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 6).fill({ color: 0xff3b6b });
+      }
+    }
+    PX.rings.end();
+    // ---- 我方船只
+    if (eAlpha > 0.02) for (const sh of s.fleet) {
+      if (sh.type === 'mine') continue;
+      const p = ISO(sh.x, sh.y);
+      if (!seen(p.x - 80, p.y - 60, 160, 110)) continue;
+      const sb = Math.sin(T * 1.8 + sh.id) * 2;
+      const r = PX.fleetRec(sh.type, PX.dirOf(sh.dir || 0), sh.type === 'fish' ? sh.lvl : 0);
+      PX.putRec(r, p.x, p.y - sb, sh.x + sh.y, eAlpha);
+      if (sh.type === 'fish') {
+        PX.addLight(p.x - 6, p.y - 14, 12, 12, 0xffd98a, 0.7 * nightF);
+        const bn = !sh.crewed ? 'staff' : sh.order ? 'order' : null;
+        if (bn) { const sp = PX.badges.get(); sp.texture = PX.tBadge[bn]; sp.position.set(p.x, p.y - 30); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff; }
+      } else {
+        const full = clamp(sh.charge / D.ENERGY_SHIP.cap, 0, 1), q = PX.P(sh.x, sh.y, 44);
+        PX.uiG.rect(q.x - 14, q.y, 28, 4).fill({ color: 0x000000, alpha: 0.5 }).rect(q.x - 14, q.y, 28 * full, 4).fill({ color: full >= 1 ? 0x7dff6a : 0x00f0ff });
+        if (full >= 1) PX.addLight(p.x, p.y - 44, 22 / k, 22 / k, 0x7dff6a, 0.5 + 0.4 * Math.sin(T * 5));
+      }
+      if (G.selected && G.selected.kind === 'ship' && G.selected.id === sh.id) {
+        PX.fxG.ellipse(p.x, p.y, 34, 17).stroke({ color: 0x00f0ff, width: 1.5 / k, alpha: 0.9 });
+        if (sh.order) { const o = ISO(sh.order.x, sh.order.y); PX.fxG.moveTo(p.x, p.y).lineTo(o.x, o.y).stroke({ color: 0x00f0ff, width: 1 / k, alpha: 0.45 }).ellipse(o.x, o.y, 10, 5).stroke({ color: 0x00f0ff, width: 1.5 / k, alpha: 0.8 }); }
+      }
+    }
+
+    // ---- 排序并摆放精灵
+    const items = PX.items, n = PX.nItems;
+    items.length = n;
+    items.sort((a, b) => a.k - b.k);
+    PX.objs.begin();
+    for (let i = 0; i < n; i++) {
+      const it = items[i], sp = PX.objs.get();
+      sp.texture = it.tex; sp.position.set(it.x, it.y); sp.scale.set(it.s); sp.alpha = it.a; sp.tint = it.tint; sp.rotation = it.rot; sp.anchor.set(it.ax, it.ay);
+      it.pair = null;
+    }
+    PX.objs.end();
+
+    PX.drawParticles(dt, nightF);
+    PX.drawFx(dt, T, k);
+    PX.drawOverlays(T, k, bz);
+    if (launch < 2) PX.drawSkyLife(T, dl, k, bc);
+    PX.badges.end(); PX.partP.end(); PX.fxP.end();
+    PX.drawAtmosphere(T, dl, dt);
+    PX.lights.end();
+    PX.drawClouds(T, dl, k);
+    PX.drawLabels(k, eAlpha);
+    PX.drawLaunch(launch, la, T);
+
+    // 定期清理不再出现的实体贴图
+    if (G.frame % 240 === 0) for (const [id, r] of PX.entRecs) if (G.frame - r.used > 200) { PX.freeRec(r); PX.entRecs.delete(id); }
+    app.renderer.render(app.stage);
+  },
+
+  // ------------------------------------------------------------ 水面
+  drawWater(T, dl, la) {
+    const s = G.s, W = PX.W, H = PX.H, c = PX.cam, u = PX.wU, rd = PX.app.renderer;
+    const WS = PX.q >= 1 ? 0.45 : 0.34;
+    const key = W + 'x' + H + ':' + WS;
+    if (PX.waterKey !== key) {
+      PX.waterKey = key;
+      if (PX.waterRT) PX.waterRT.destroy(true);
+      PX.waterRT = PIXI.RenderTexture.create({ width: Math.ceil(W * WS), height: Math.ceil(H * WS), resolution: 1 });
+      PX.waterMesh.scale.set(Math.ceil(W * WS), Math.ceil(H * WS));
+      PX.waterSpr.texture = PX.waterRT; PX.waterSpr.width = W; PX.waterSpr.height = H;
+    }
+    const w = s.world.weather;
+    const grey = w === 'storm' ? 0.5 : w === 'rain' ? 0.28 : w === 'cloudy' ? 0.1 : 0;
+    let top = mix('#0a1840', '#66d6de', dl), bot = mix('#150b3a', '#2590c4', dl);
+    top = mix(top, '#f3a877', PX.dusk * 0.38); bot = mix(bot, '#7d5aa6', PX.dusk * 0.3);
+    top = mix(top, '#5a727e', grey); bot = mix(bot, '#3a5260', grey);
+    const set3 = (arr, hex, m) => { const [r, g, b] = hexToRgb(hex); arr[0] = r / 255 * m; arr[1] = g / 255 * m; arr[2] = b / 255 * m; };
+    set3(u.uTop.value, top, 1); set3(u.uBot.value, bot, 1);
+    u.uRes.value[0] = W; u.uRes.value[1] = H;
+    u.uCam.value[0] = c.x - c.y; u.uCam.value[1] = c.x + c.y;
+    u.uZoom.value = c.zoom; u.uTime.value = T % 3600;
+    const e = u.uEnv.value; e[0] = dl; e[1] = PX.nightF; e[2] = w === 'storm' ? 1.7 : 1; e[3] = grey;
+    if (dl > 0.2) { set3(u.uGlow.value, PX.dusk > 0.3 ? '#ffc88c' : '#fffadc', (0.26 + PX.dusk * 0.2) * dl * (1 - grey)); u.uGlowPos.value[0] = 0.74; u.uGlowPos.value[1] = 0.22; }
+    else { set3(u.uGlow.value, '#be96ff', 0.16); u.uGlowPos.value[0] = 0.3; u.uGlowPos.value[1] = 0.2; }
+    PX.waterSpr.visible = la < 0.999;
+    if (PX.waterSpr.visible) rd.render({ container: PX.waterMesh, target: PX.waterRT });
+  },
+
+  // ------------------------------------------------------------ 粒子与特效
+  drawParticles(dt, nightF) {
+    const ps = PX.parts, v = PX.vis;
+    let n = 0;
+    const smoke = nightF > 0.5 ? 0x8264aa : 0xf5f5fa;
+    for (let i = 0; i < ps.length; i++) {
+      const p = ps[i];
+      if ((p.life -= dt) <= 0) continue;
+      ps[n++] = p;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
+      const a = p.life / p.max, sp = PX.partP.get();
+      sp.texture = PX.tSoft; sp.position.set(p.x, p.y);
+      if (p.type === 0) { const r = p.size * (1 + (1 - a) * 3); sp.scale.set(r / 26); sp.tint = smoke; sp.alpha = a * (nightF > 0.5 ? 0.4 : 0.6); }
+      else { const r = p.size * (2 - a); sp.scale.set(r / 26, r / 52); sp.tint = p.c; sp.alpha = a * 0.6; }
+    }
+    ps.length = Math.min(n, 500);
+  },
+  drawFx(dt, T, k) {
+    G.fx = G.fx.filter(f => (f.life -= dt) > 0);
+    let nt = 0;
+    for (const f of G.fx) {
+      if (f.type === 'text') {
+        let t = PX.fxTexts[nt];
+        if (!t) { t = new PIXI.Text({ text: '', style: { fontFamily: '"Noto Sans SC","Microsoft YaHei",sans-serif', fontSize: 13, fontWeight: 'bold', fill: 0xffffff, stroke: { color: 0x050a1e, width: 3, join: 'round' } } }); t.anchor.set(0.5); PX.fxTextL.addChild(t); PX.fxTexts.push(t); }
+        nt++;
+        if (t.text !== f.text) t.text = f.text;
+        const col = f.color[0] === '#' ? hexInt(f.color.length === 4 ? '#' + f.color[1] + f.color[1] + f.color[2] + f.color[2] + f.color[3] + f.color[3] : f.color) : 0xffffff;
+        if (t._col !== col) { t.style.fill = col; t._col = col; }
+        const p = PX.P(f.x, f.y, 30 + (2 - f.life) * 20);
+        t.position.set(p.x, p.y); t.alpha = clamp(f.life * 2, 0, 1); t.visible = true;
+      } else if (f.type === 'shot') {
+        const t = 1 - f.life / f.max;
+        const a = ISO(f.from.x, f.from.y, (f.from.z || 0) + PX.lift), b = ISO(f.to.x, f.to.y, 4);
+        const arc = f.kind === 'missile' || f.kind === 'cannon' ? 40 : 10;
+        const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * arc;
+        const t0 = Math.max(0, t - 0.12), x0 = a.x + (b.x - a.x) * t0, y0 = a.y + (b.y - a.y) * t0 - Math.sin(t0 * Math.PI) * arc;
+        const col = hexInt(f.color);
+        PX.fxG.moveTo(x0, y0).lineTo(x, y).stroke({ color: col, width: f.kind === 'plasma' ? 4 : 1.8, alpha: 0.6 });
+        const sp = PX.fxP.get(); sp.texture = PX.tDot; sp.position.set(x, y); sp.scale.set((f.kind === 'plasma' ? 5 : 2.5) / 15); sp.tint = col; sp.alpha = 1;
+        PX.addLight(x, y, 18, 18, col, 0.8);
+        if (f.life < 0.05 && !f.done) { f.done = true; G.fx.push({ type: 'boom', x: f.to.x, y: f.to.y, life: 0.4, max: 0.4, small: true }); }
+      } else if (f.type === 'boom') {
+        const t = 1 - f.life / f.max, p = ISO(f.x, f.y, 6);
+        const rr = (f.small ? 10 : 40) * (0.3 + t);
+        const sp = PX.fxP.get(); sp.texture = PX.tSoft; sp.position.set(p.x, p.y); sp.scale.set(rr / 22);
+        sp.tint = f.soft ? 0x00f0ff : (0xff0000 | (Math.round(180 - t * 120) << 8) | 0x3c); sp.alpha = (1 - t) * (f.soft ? 0.7 : 1);
+        const rg = PX.fxP.get(); rg.texture = PX.tRingSolid; rg.position.set(p.x, p.y + 4); rg.scale.set(rr * 1.5 / 60); rg.tint = 0xffffff; rg.alpha = (1 - t) * 0.8;
+        PX.addLight(p.x, p.y, rr * 2.2, rr * 2.2, f.soft ? 0x00f0ff : 0xff9a3d, 1 - t);
+      } else if (f.type === 'line') {
+        const a = ISO(f.from.x, f.from.y, 4), b = ISO(f.to.x, f.to.y, 2);
+        PX.fxG.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: hexInt(f.color), width: 1 / k, alpha: f.life / f.max });
+      }
+    }
+    for (let i = nt; i < PX.fxTexts.length; i++) PX.fxTexts[i].visible = false;
+  },
+  drawHeroAction(p, T) {
+    const h = G.s.hero.busy;
+    if (!h) return;
+    const g = PX.fxG, k = PX.cam.zoom;
+    if (h.type === 'salvage') {
+      const e = World.get(h.eid);
+      if (e) {
+        const prog = Math.min(1, (1 - h.t / h.max) * 2), ep = ISO(e.x, e.y, 2);
+        const hx = p.x + (ep.x - p.x) * prog, hy = p.y - 14 + (ep.y - p.y + 14) * prog;
+        g.moveTo(p.x + 3, p.y - 14).quadraticCurveTo((p.x + hx) / 2, Math.min(p.y, hy) - 20, hx, hy).stroke({ color: 0xe8d9a0, width: 1.2 / k });
+      }
+    } else if (h.type === 'fish') {
+      g.moveTo(p.x + 2, p.y - 10).lineTo(p.x + 18, p.y - 26).lineTo(p.x + 28, p.y + 14 + Math.sin(T * 5) * 2).stroke({ color: 0xd8c8a0, width: 1 / k });
+    }
+    const sp = PX.S2Screen(p.x, p.y - 36);
+    PX.uiG.rect(sp.x - 12, sp.y, 24, 4).fill({ color: 0x000000, alpha: 0.5 }).rect(sp.x - 12, sp.y, 24 * (1 - h.t / h.max), 4).fill({ color: 0x00f0ff });
+  },
+  // 等距像素坐标 → 屏幕坐标
+  S2Screen(ix, iy) { const w = PX.wHigh; return { x: w.position.x + ix * w.scale.x, y: w.position.y + iy * w.scale.y }; },
+  dia(g, wx, wy, w, h, z) {
+    const a = ISO(wx, wy, z), b = ISO(wx + w, wy, z), c = ISO(wx + w, wy + h, z), d = ISO(wx, wy + h, z);
+    return g.poly([a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y]);
+  },
+  drawOverlays(T, k, bz) {
+    const s = G.s, g = PX.ovG, bx = s.base.x, by = s.base.y;
+    g.clear();
+    if (G.mode === 'expand') {
+      const cand = expandCandidates(), a = 0.5 + 0.3 * Math.sin(T * 4);
+      for (const q of cand) { const i = q.indexOf(','); PX.dia(g, bx + +q.slice(0, i), by + +q.slice(i + 1), 1, 1, 0).fill({ color: 0x00f0ff, alpha: 0.08 }).stroke({ color: 0x00f0ff, width: 1 / k, alpha: a }); }
+      if (G.hover && G.hover.cell && cand.has(key(G.hover.cell.x, G.hover.cell.y))) PX.dia(g, bx + G.hover.cell.x, by + G.hover.cell.y, 1, 1, 0).fill({ color: 0x00f0ff, alpha: 0.45 });
+    }
+    if (G.mode === 'demolish' && G.hover && !G.hover.b && Input.last) {
+      const c = Input.cellAt(Input.last.x, Input.last.y);
+      if (s.base.tiles[key(c.x, c.y)]) PX.dia(g, bx + c.x, by + c.y, 1, 1, bz).fill({ color: canReclaim(c.x, c.y) ? 0xff3c5a : 0x78283c, alpha: 0.45 });
+    }
+    if ((G.mode === 'build' || G.mode === 'move') && G.buildType && G.hover && G.hover.cell) {
+      const d = rdef(G.buildType, G.buildRot), { x, y } = G.hover.cell;
+      const mv = G.mode === 'move' ? G.moveId : 0;
+      const ok = canPlace(G.buildType, x, y, G.buildRot, mv);
+      for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) {
+        const kk = key(x + i, y + j), good = cellFree(kk, mv);
+        PX.dia(g, bx + x + i + 0.04, by + y + j + 0.04, 0.92, 0.92, bz + 1).fill({ color: good ? 0x00ffaa : 0xff2850, alpha: good ? 0.32 : 0.4 });
+      }
+      const r = PX.buildingRec(G.buildType, G.buildRot, 0), p = ISO(bx + x, by + y, bz + 1);
+      const sp = PX.ghost; sp.visible = true; sp.texture = r.day; sp.position.set(p.x + r.x0, p.y + r.y0); sp.scale.set(r.s); sp.alpha = 0.6; sp.tint = ok ? 0xffffff : 0xff6680;
+    } else PX.ghost.visible = false;
+    // 选中的建筑
+    if (G.selected && G.selected.kind === 'building') {
+      const b = G.bmap.get(G.selected.id);
+      if (b) { const d = bdef(b); PX.dia(PX.fxG, bx + b.x, by + b.y, d.w, d.h, bz).stroke({ color: 0x00f0ff, width: 2 / k, alpha: 0.6 + 0.4 * Math.sin(T * 5) }); }
+    }
+    // 航线
+    if (s.base.nav && !G.launchT) {
+      const c = baseCenter(), a = ISO(c.x, c.y), b = ISO(s.base.nav.x, s.base.nav.y), fg = PX.fxG;
+      const len = Math.hypot(b.x - a.x, b.y - a.y), nseg = Math.min(60, Math.floor(len / 14)), off = (T * 1.4) % 1;
+      for (let i = 0; i < nseg; i++) { const t0 = (i + off) / nseg, t1 = Math.min(1, (i + off + 0.45) / nseg); fg.moveTo(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0).lineTo(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1); }
+      if (nseg) fg.stroke({ color: 0x00f0ff, width: 1.5 / k, alpha: 0.5 });
+      const r = 14 + Math.sin(T * 4) * 3;
+      fg.ellipse(b.x, b.y, r, r / 2).stroke({ color: 0x00f0ff, width: 2 / k }).ellipse(b.x, b.y, r * 0.4, r * 0.2).stroke({ color: 0x00f0ff, width: 2 / k });
+      PX.addLight(b.x, b.y, 30, 30, 0x00f0ff, 0.5);
+    }
+  },
+  drawSkyLife(T, dl, k, c) {
+    const s = G.s, g = PX.fxG;
+    if (k < 0.45) return;
+    if (!PX.skyC) PX.skyC = { x: c.x, y: c.y };
+    PX.skyC.x += (c.x - PX.skyC.x) * 0.02; PX.skyC.y += (c.y - PX.skyC.y) * 0.02;
+    const bb = baseBounds(), span = Math.max(4, (bb.x1 - bb.x0) * 0.6 + 3);
+    const ba = clamp((dl - 0.3) * 3, 0, 1) * (s.world.weather === 'storm' ? 0 : 1);
+    if (ba > 0.02) for (let i = 0; i < 6; i++) {
+      const sp = 0.25 + hash(i, 21) * 0.2, rad = span + 2 + hash(i, 22) * 6;
+      const a = T * sp * (i % 2 ? 1 : -1) + i * 1.9;
+      const wx = PX.skyC.x + Math.cos(a) * rad + Math.sin(T * 0.13 + i) * 3, wy = PX.skyC.y + Math.sin(a) * rad * 0.8;
+      const zz = 70 + hash(i, 23) * 50 + Math.sin(T * 0.7 + i) * 10;
+      const gp = ISO(wx, wy), p = ISO(wx, wy, zz);
+      const sh = PX.fxP.get(); sh.texture = PX.tDot; sh.position.set(gp.x, gp.y); sh.scale.set(5 / 15, 2 / 15); sh.tint = 0x0a2846; sh.alpha = 0.14 * ba;
+      const flap = Math.sin(T * 7 + i * 2) * 4;
+      g.moveTo(p.x - 8, p.y - flap).quadraticCurveTo(p.x - 3, p.y - 3 - flap * 0.3, p.x, p.y).quadraticCurveTo(p.x + 3, p.y - 3 - flap * 0.3, p.x + 8, p.y - flap).stroke({ color: 0xffffff, width: 1.8, alpha: ba, cap: 'round' });
+    }
+    if (PX.nightF > 0.3 && s.tech.coal1 && s.res.power > 1) for (let i = 0; i < 4; i++) {
+      const a = T * (0.35 + i * 0.07) * (i % 2 ? 1 : -1) + i * 1.6, rad = span + 1 + i * 1.5;
+      const p = ISO(c.x + Math.cos(a) * rad, c.y + Math.sin(a) * rad, 60 + i * 12 + Math.sin(T + i) * 5);
+      const sp = PX.fxP.get(); sp.texture = PX.tDot; sp.position.set(p.x, p.y); sp.scale.set(5 / 15, 1.5 / 15); sp.tint = 0x1a1f2c; sp.alpha = 1;
+      PX.addLight(p.x, p.y, 9, 9, i % 2 ? 0xff3df2 : 0x00f0ff, Math.sin(T * 6 + i * 2) > 0 ? 0.95 : 0.25);
+      PX.addLight(p.x, p.y + 26, 8, 26, 0xbfe8ff, 0.12);
+    }
+  },
+
+  // ------------------------------------------------------------ 大气、云、标签
+  drawAtmosphere(T, dl, dt) {
+    const W = PX.W, H = PX.H, w = G.s.world.weather;
+    const kk = W + 'x' + H + ':' + Math.round(dl * 80) + ':' + w + ':' + Math.round(PX.dusk * 20);
+    if (kk !== PX.ovKey) {
+      PX.ovKey = kk;
+      const S = 0.25;
+      if (!PX.ovCv) PX.ovCv = document.createElement('canvas');
+      const oc = PX.ovCv, cw = Math.ceil(W * S), ch = Math.ceil(H * S);
+      const resized = oc.width !== cw || oc.height !== ch;
+      if (resized) { oc.width = cw; oc.height = ch; }
+      const o = oc.getContext('2d');
+      o.setTransform(S, 0, 0, S, 0, 0); o.clearRect(0, 0, W, H);
+      const night = clamp((0.8 - dl) / 0.8, 0, 1);
+      if (night > 0.02) { o.fillStyle = `rgba(14,6,48,${night * 0.6})`; o.fillRect(0, 0, W, H); }
+      if (PX.dusk > 0.02) {
+        const g = o.createLinearGradient(W, 0, 0, H);
+        g.addColorStop(0, `rgba(255,170,90,${PX.dusk * 0.26})`); g.addColorStop(0.6, `rgba(255,110,130,${PX.dusk * 0.12})`); g.addColorStop(1, `rgba(120,80,200,${PX.dusk * 0.14})`);
+        o.fillStyle = g; o.fillRect(0, 0, W, H);
+      }
+      if (PX.nightF > 0.4) {
+        const g = o.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, `rgba(255,61,242,${0.07 * PX.nightF})`); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,240,255,${0.05 * PX.nightF})`);
+        o.fillStyle = g; o.fillRect(0, 0, W, H);
+      }
+      if (w === 'rain' || w === 'storm') { o.fillStyle = w === 'storm' ? 'rgba(30,40,60,0.25)' : 'rgba(60,80,100,0.12)'; o.fillRect(0, 0, W, H); }
+      const g = o.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(5,0,25,0.32)');
+      o.fillStyle = g; o.fillRect(0, 0, W, H);
+      if (!PX.ovTex || resized) { if (PX.ovTex) PX.ovTex.destroy(true); PX.ovTex = PIXI.Texture.from(oc); PX.atmo.texture = PX.ovTex; }
+      else PX.ovTex.source.update();
+      PX.atmo.width = W; PX.atmo.height = H;
+    }
+    const raining = (w === 'rain' || w === 'storm') && !G.launchT;
+    if (raining && !PX.rain) { PX.rain = new PIXI.TilingSprite({ texture: PX.tRain, width: W, height: H }); PX.rainL.addChild(PX.rain); }
+    if (PX.rain) {
+      PX.rain.visible = raining;
+      if (raining) { PX.rain.width = W; PX.rain.height = H; PX.rain.alpha = w === 'storm' ? 0.85 : 0.55; PX.rain.tilePosition.x -= 90 * dt * (w === 'storm' ? 2 : 1); PX.rain.tilePosition.y += 900 * dt; }
+    }
+    if (w === 'storm') {
+      G.flash = Math.max(0, (G.flash || 0) - dt * 3);
+      if (dt && Math.random() < 0.003) G.flash = 1;
+    } else G.flash = 0;
+    PX.flash.visible = G.flash > 0.01; PX.flash.alpha = G.flash * 0.5; PX.flash.tint = 0xe6f0ff;
+  },
+  drawClouds(T, dl, k) {
+    const show = k <= 1.2;
+    PX.cloudL.visible = show;
+    if (!show) return;
+    const alpha = clamp((1.25 - k) * 0.9, 0.04, 0.8) * (0.3 + 0.7 * dl);
+    const off = T * 6 * G.s.world.wind, SW = PX.W + 900, SH = PX.H + 500, c = PX.cam;
+    for (let i = 0; i < 6; i++) {
+      const x = hash(i, 9) * SW + off * (0.6 + hash(i, 3)) - (c.x - c.y) * 10 * k;
+      const y = hash(i, 4) * SH - (c.x + c.y) * 5 * k;
+      const sp = PX.cloudSpr[i], sc = 0.8 + hash(i, 5) * 1.1;
+      sp.position.set(((x % SW) + SW) % SW - 600, ((y % SH) + SH) % SH - 300); sp.scale.set(sc); sp.alpha = alpha;
+    }
+  },
+  drawLabels(k, eAlpha) {
+    const used = G.frame;
+    if (eAlpha > 0.3) for (const e of G.s.world.entities) {
+      if (e.kind === 'debris' || e.kind === 'school') continue;
+      const hov = G.hover && G.hover.e === e.id;
+      const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor';
+      if (!always && !hov && k < 0.9) continue;
+      const p = PX.P(e.x, e.y, e.kind === 'island' ? 60 : 50);
+      if (p.x < -100 || p.x > PX.W + 100 || p.y < -50 || p.y > PX.H + 50) continue;
+      const txt = e.kind === 'survivor' ? '🆘 ' + e.name : `${e.name}${e.kind !== 'island' || e.sub === 'natives' ? ' Lv' + e.lvl : ''}${e.data.depleted ? ' (已采尽)' : ''}`;
+      const stKey = txt + (e.hostile ? 'h' : '') + (hov ? 'v' : '');
+      let l = PX.labels.get(e.id);
+      if (!l) {
+        l = { c: new PIXI.Container(), bg: new PIXI.Graphics(), t: new PIXI.Text({ text: '', style: { fontFamily: '"Noto Sans SC","Microsoft YaHei",sans-serif', fontSize: 12, fill: 0xe8f8ff } }) };
+        l.t.anchor.set(0.5); l.t.position.set(0, -4.5); l.c.addChild(l.bg, l.t); PX.labelL.addChild(l.c); PX.labels.set(e.id, l);
+      }
+      if (l.key !== stKey) {
+        l.key = stKey; l.t.text = txt; l.t.style.fill = e.hostile ? 0xffb3c4 : 0xe8f8ff;
+        const w = l.t.width + 14;
+        l.bg.clear().roundRect(-w / 2, -14, w, 19, 9).fill({ color: e.hostile ? 0x50001e : 0x081028, alpha: e.hostile ? 0.75 : 0.65 }).stroke({ color: e.hostile ? 0xff3b6b : 0x00f0ff, width: 1, alpha: e.hostile || hov ? 1 : 0.3 });
+      }
+      l.c.position.set(Math.round(p.x), Math.round(p.y)); l.c.visible = true; l.c.alpha = eAlpha; l.used = used;
+    }
+    for (const [id, l] of PX.labels) {
+      if (l.used === used) continue;
+      l.c.visible = false;
+      if (used - (l.used || 0) > 600) { l.c.destroy({ children: true }); PX.labels.delete(id); }
+    }
+  },
+  drawLaunch(launch, la, T) {
+    if (launch <= 0) { if (PX.launchBg) { PX.launchBg.visible = false; for (const st of PX.stars) st.visible = false; } return; }
+    if (!PX.launchBg) {
+      PX.launchBg = new PIXI.Sprite(PIXI.Texture.WHITE); PX.launchBg.tint = 0x06021c; PX.launchL.addChild(PX.launchBg);
+      for (let i = 0; i < 2; i++) { const st = new PIXI.TilingSprite({ texture: PX.tStars, width: PX.W, height: PX.H }); PX.launchL.addChild(st); PX.stars.push(st); }
+    }
+    PX.launchBg.visible = true; PX.launchBg.width = PX.W; PX.launchBg.height = PX.H; PX.launchBg.alpha = la;
+    PX.stars.forEach((st, i) => { st.visible = true; st.width = PX.W; st.height = PX.H; st.alpha = la * (i ? 0.6 : 1); st.tilePosition.y = launch * (i ? 90 : 220); st.tileScale.set(i ? 1.7 : 1); });
+  },
+};

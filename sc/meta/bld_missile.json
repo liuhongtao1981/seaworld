@@ -1,0 +1,23 @@
+{
+  "id": "bld_missile",
+  "name": "导弹发射架",
+  "orientations": [
+    {
+      "id": "bld_missile_r0",
+      "base": "bld_missile_r0_base",
+      "footprint": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "bld_missile_r1",
+      "base": "bld_missile_r1_base",
+      "footprint": [
+        1,
+        2
+      ]
+    }
+  ],
+  "priority": "P1"
+}
