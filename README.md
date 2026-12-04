@@ -2,6 +2,12 @@
 
 单机 2.5D 海上求生建造游戏（赛博朋克 × 宫崎骏画风）。纯 HTML5 + Canvas，无需安装任何依赖。
 
+## 在线试玩
+
+<https://liuhongtao1981.github.io/seaworld/>（GitHub Pages，由 `gh-pages` 分支发布）
+
+更新线上版本：`git push origin main main:gh-pages`
+
 ## 运行
 
 - 直接双击 `index.html` 用浏览器打开即可；或
