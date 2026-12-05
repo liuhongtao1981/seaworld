@@ -7,7 +7,7 @@ const NEONS = ['#ff3df2', '#00f0ff', '#ffd23f', '#7dff6a', '#ff6b3d'];
 
 window.C2 = {
   cv: null, ctx: null, W: 0, H: 0, dpr: 1,
-  cam: { x: 1, y: 1, zoom: 1.8, offX: 0, offY: 0, follow: true },
+  cam: { x: 1, y: 1, zoom: 2, offX: 0, offY: 0, follow: true },
   lights: [], walkers: [], birds: [], _glow: {},
   dl: 1, nightF: 0, dusk: 0, T: 0, lift: 0,
 

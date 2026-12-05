@@ -69,7 +69,7 @@ void main() {
 
 window.PX = {
   ok: false, app: null, cv: null, W: 0, H: 0, q: 1,
-  cam: { x: 1, y: 1, zoom: 1.8, offX: 0, offY: 0, follow: true },
+  cam: { x: 1, y: 1, zoom: 2, offX: 0, offY: 0, follow: true },
   T: 0, dl: 1, nightF: 0, dusk: 0, lift: 0,
   recs: new Map(),      // 烘焙好的贴图记录
   entRecs: new Map(),   // 按实体 id 的贴图记录

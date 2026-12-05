@@ -287,3 +287,34 @@ input[type=range] { accent-color: var(--neon); width: 180px; }
 .loginform .err { margin: 0; min-height: 1.3em; font-size: 13px; color: #ff6b8b; }
 .loginform .hint { margin: 2px 0 0; max-width: 300px; font-size: 12px; line-height: 1.5; }
 #clock .wx .isl { color: var(--gold); }
+
+/* 画面缩放 1× / 2× / 4×（雷达左侧） */
+#zoombar { position: fixed; top: 124px; right: 192px; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
+#zoombar button { pointer-events: auto; display: flex; flex-direction: column; align-items: center; width: 44px; padding: 4px 0 2px; border-radius: 9px; color: var(--cream); }
+#zoombar button svg { display: block; }
+#zoombar button small { font-size: 10px; line-height: 12px; color: var(--dim); }
+#zoombar button.on { border-color: var(--pink); box-shadow: 0 0 12px rgba(255, 61, 242, .6); color: #fff; }
+#zoombar button.on small { color: #fff; }
+@media (max-width: 900px) {
+  #zoombar { top: 120px; right: 146px; gap: 3px; }
+  #zoombar button { width: 38px; padding: 2px 0 1px; }
+  #zoombar button svg { width: 20px; height: 20px; }
+}
+.modal.quitcard .modal-card { width: min(400px, 90vw); text-align: center; }
+.modal.quitcard .btns { justify-content: center; margin: 14px 0 8px; }
+
+/* 排行榜 */
+.ranktbl { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 14px; }
+.ranktbl th { white-space: nowrap; font-weight: 400; font-size: 12px; color: var(--dim); text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.ranktbl td { padding: 6px 8px; border-bottom: 1px dashed rgba(0, 240, 255, .12); text-align: left; }
+.ranktbl th:first-child, .ranktbl td:first-child { width: 3.2em; text-align: center; color: var(--dim); }
+.ranktbl th:last-child, .ranktbl td.sc { text-align: right; font-variant-numeric: tabular-nums; }
+.ranktbl td.sc { color: var(--gold); font-weight: 700; }
+.ranktbl td.nm { color: #fff; word-break: break-all; }
+.ranktbl td.ok { color: #7dffb0; }
+.ranktbl tr.me td { background: rgba(0, 240, 255, .09); }
+.ranktbl tr:nth-child(1) td:first-child { color: var(--gold); font-weight: 700; }
+.rankhint { font-size: 12px; line-height: 1.6; }
+.title.rank h2 { justify-content: center; }
+.title.rank .rankhint { text-align: left; }
+.title.rank .ranktbl { max-height: 40vh; }

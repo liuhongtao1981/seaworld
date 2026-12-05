@@ -19,11 +19,23 @@ window.G = {
 const SAVE_KEY = 'ocean_rise_save_v1'; // 旧版的单一存档；第一次运行新版时迁移成小岛「空之岛」
 function escHtml(v) { return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+// ---------------------------------------------------------------- 分数（排行榜用）
+// 直接从存档状态算，不依赖 G，这样没登录时也能给别的小岛补算分数
+const SCORE = { tech: 100, pop: 10, tile: 5, kill: 50, annex: 200, rescue: 20, clear: 10000, fastDays: 200, fastPerDay: 50 };
+function scoreOf(s) {
+  const st = s.stats || {};
+  const pop = 1 + s.pop.worker + s.pop.soldier + s.pop.scholar + s.pop.scientist;
+  let v = Object.keys(s.tech).length * SCORE.tech + pop * SCORE.pop + Object.keys(s.base.tiles).length * SCORE.tile
+    + (st.kills || 0) * SCORE.kill + (st.annexed || 0) * SCORE.annex + (st.rescued || 0) * SCORE.rescue;
+  if (s.launched) v += SCORE.clear + Math.max(0, SCORE.fastDays - (s.launchDay || dayOf(s.t))) * SCORE.fastPerDay;
+  return Math.round(v);
+}
+
 // ---------------------------------------------------------------- 小岛（存档档位）
 // 每座小岛一个存档，用小岛名字区分，登录要输 3 位密码。全部存在本机浏览器的 localStorage 里：
 // 名字只在这台设备的这个浏览器里不能重复，密码只是防误进别人的档，不是真正的安全措施。
 const Saves = {
-  INDEX: 'ocean_rise_islands',   // { 名字: { pw, saved, day, pop } }
+  INDEX: 'ocean_rise_islands',   // { 名字: { pw, saved, day, pop, score, cleared, best, clearedEver, clearDay } }
   PREFIX: 'ocean_rise_save::',   // + 名字 = 该小岛的存档
   LAST: 'ocean_rise_last',       // 上次登录的小岛，用来预选
   LEGACY_NAME: '空之岛', LEGACY_PW: 'aaa',
@@ -52,6 +64,33 @@ const Saves = {
         if (localStorage.getItem(Saves.PREFIX + n) === old) localStorage.removeItem(SAVE_KEY);
       }
     } catch (e) { console.error(e); }
+    // 还没有分数记录的小岛（旧版本留下的）：读它的存档补算一次
+    try {
+      let dirty = false;
+      for (const n in Saves.idx) {
+        if (Saves.idx[n].score !== undefined) continue;
+        try { const o = JSON.parse(localStorage.getItem(Saves.PREFIX + n)); if (o && o.ver === 1) { Saves.record(n, o); dirty = true; } } catch (e) { /* 存档读不了就先不计分 */ }
+      }
+      if (dirty) Saves.write();
+    } catch (e) { console.error(e); }
+  },
+  // 把一份存档状态的成绩记到小岛档案里。best 是历史最高分，重新开始也不会丢
+  record(n, st) {
+    const m = Saves.idx[n];
+    if (!m) return;
+    const sc = scoreOf(st), day = dayOf(st.t), cleared = !!st.launched;
+    Object.assign(m, { day, pop: 1 + st.pop.worker + st.pop.soldier + st.pop.scholar + st.pop.scientist, score: sc, cleared });
+    if (!m.best || sc > m.best.score) m.best = { score: sc, day, cleared };
+    if (cleared) {
+      const cd = st.launchDay || day;
+      m.clearedEver = true;
+      if (!m.clearDay || cd < m.clearDay) m.clearDay = cd;
+    }
+  },
+  // 排行榜：按历史最高分从高到低；同分时先通关的、通关更快的在前
+  rank() {
+    return Saves.list().map(i => ({ name: i.name, score: (i.best && i.best.score) || i.score || 0, cleared: !!i.clearedEver, clearDay: i.clearDay || 0, day: i.day || 1, pop: i.pop || 1 }))
+      .sort((a, b) => b.score - a.score || (b.cleared - a.cleared) || (a.clearDay - b.clearDay) || a.name.localeCompare(b.name));
   },
   write() { localStorage.setItem(Saves.INDEX, JSON.stringify(Saves.idx)); },
   // 名字不分大小写、不计首尾空格地查重
@@ -150,7 +189,8 @@ function save(silent) {
   try {
     G.s.island = n;
     localStorage.setItem(Saves.PREFIX + n, JSON.stringify(G.s));
-    Object.assign(Saves.idx[n], { saved: Date.now(), day: dayOf(G.s.t), pop: popTotal() });
+    Saves.idx[n].saved = Date.now();
+    Saves.record(n, G.s);
     Saves.write();
     localStorage.setItem(Saves.LAST, n);
     if (!silent) toast(`已保存到「${n}」`);

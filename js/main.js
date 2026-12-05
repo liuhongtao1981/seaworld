@@ -185,7 +185,8 @@ const Input = {
     cv.addEventListener('wheel', e => {
       e.preventDefault();
       const z = R.cam.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12);
-      R.cam.zoom = clamp(z, 0.3, 2.6);
+      R.cam.zoom = clamp(z, UI.ZOOMS[0][1], UI.ZOOMS[UI.ZOOMS.length - 1][1]);
+      UI.renderZoom();
     }, { passive: false });
     $('#minimap').addEventListener('click', e => {
       const r = e.target.getBoundingClientRect();
@@ -198,10 +199,15 @@ const Input = {
       if (!G.s || e.target.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
       Input.keys[k] = true;
+      // ESC：先关弹窗，再取消建造/搬迁等操作；什么都没有时询问是否退出到首页
       if (k === 'escape') {
-        if (UI.modalKey && UI.modalKey !== 'title' && UI.modalKey !== 'over' && UI.modalKey !== 'victory') UI.closeModal();
-        else { G.mode = null; G.moveId = null; G.selected = null; UI.renderActions(); UI.refreshSide(true); UI.renderBuild(true); }
+        const fixed = UI.modalKey === 'title' || UI.modalKey === 'over' || UI.modalKey === 'victory';
+        if (UI.modalKey && !fixed) UI.closeModal();
+        else if (!UI.modalKey && G.mode) { G.mode = null; G.moveId = null; G.buildType = null; UI.renderActions(); UI.refreshSide(true); UI.renderBuild(true); }
+        else if (!UI.modalKey) UI.showQuit();
+        return;
       }
+      if (k === 'enter' && UI.modalKey === 'quit') { UI.act('logout'); return; }
       if (UI.modalKey === 'title' || UI.modalKey === 'over' || UI.modalKey === 'intro') return;
       if (k === ' ') { R.cam.offX = R.cam.offY = 0; e.preventDefault(); }
       if (k === 'f') World.fish();
@@ -219,6 +225,7 @@ const Input = {
       if (k === 'p') UI.modalKey === 'pop' ? UI.closeModal() : UI.showPop();
       if (k === 'v') UI.modalKey === 'fleet' ? UI.closeModal() : UI.showFleet();
       if (k === 'h') UI.modalKey === 'help' ? UI.closeModal() : UI.showHelp();
+      if (k === 'l') UI.modalKey === 'rank' ? UI.closeModal() : UI.showRank();
       Input.updateSteer();
     });
     window.addEventListener('keyup', e => { Input.keys[e.key.toLowerCase()] = false; Input.updateSteer(); });
@@ -360,7 +367,7 @@ function frame(now) {
     if (G.s.over && UI.modalKey !== 'over') UI.showGameOver();
     if (G.launchT) {
       G.launchT += rdt;
-      if (G.launchT > 9 && !G.s.launched) { G.s.launched = true; save(true); UI.showVictory(); }
+      if (G.launchT > 9 && !G.s.launched) { G.s.launched = true; G.s.launchDay = dayOf(G.s.t); save(true); UI.showVictory(); }
     }
     saveT += rdt;
     if (saveT > 60 && !G.s.over) { saveT = 0; save(true); }

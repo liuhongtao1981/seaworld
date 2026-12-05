@@ -33,6 +33,17 @@ window.UI = {
     setInterval(() => { if (G.s) { UI.refreshSide(); UI.renderBuild(); UI.renderBattle(); UI.refreshModal(); } }, 700);
   },
 
+  // ------------------------------------------------------------ 画面缩放
+  // [显示的倍数, 镜头 zoom]。1× 是最小尺寸，4× 是最大；滚轮也只能在这个范围里缩放
+  ZOOMS: [[1, 0.5], [2, 1], [4, 2]],
+  setZoom(z) { R.cam.zoom = clamp(+z, UI.ZOOMS[0][1], UI.ZOOMS[UI.ZOOMS.length - 1][1]); UI.renderZoom(); Input.rehover(); },
+  renderZoom() {
+    const z = R.cam.zoom;
+    const h = UI.ZOOMS.map(([n, v]) => `<button class="${Math.abs(z - v) < v * 0.03 ? 'on' : ''}" data-act="zoom" data-arg="${v}" title="画面放大 ${n} 倍${n === 1 ? '（最小尺寸）' : ''}">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M15.6 15.6 21.5 21.5"/><text x="10" y="13.4" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none">${n}</text></svg><small>${n}×</small></button>`).join('');
+    if (h !== UI._zoom) { $('#zoombar').innerHTML = h; UI._zoom = h; }
+  },
+
   // ------------------------------------------------------------ 动作分发
   act(a, arg, el) {
     const s = G.s;
@@ -170,6 +181,10 @@ window.UI = {
         if (el.dataset.confirm === '1' || confirm(`重新开始会覆盖「${G.island}」现在的存档，确定吗？`)) { newGame(); save(true); UI.afterStart(); UI.showIntro(); }
         break;
       case 'titleView': UI.showTitle(arg); break;
+      case 'zoom': UI.setZoom(arg); break;
+      case 'quit': UI.showQuit(); break;
+      case 'rank': UI.showRank(); break;
+      case 'closeModal': UI.closeModal(); break;
       case 'createIsland': {
         const err = Saves.create($('#isl-new').value, $('#isl-newpw').value);
         if (err) { UI.titleErr(err); break; }
@@ -198,7 +213,7 @@ window.UI = {
     R.cam.x = baseCenter().x; R.cam.y = baseCenter().y; R.cam.offX = R.cam.offY = 0;
     $('#logbox').innerHTML = '';
     for (const l of G.s.log.slice(-6)) UI.pushLog(l.msg, l.type);
-    UI.renderBuild(true); UI.renderActions(); UI.refreshSide(true); UI.renderTop(true);
+    UI.renderBuild(true); UI.renderActions(); UI.refreshSide(true); UI.renderTop(true); UI.renderZoom();
   },
 
   // ------------------------------------------------------------ 顶栏
@@ -287,6 +302,7 @@ window.UI = {
       <button data-act="stop">⚓ 停船<small>${s.base.nav ? '航行中' : '漂泊中'}</small></button>
       ${canLaunch ? `<button class="launch" data-act="launch">${ai('launch', '🚀')} 升空</button>` : ''}
       <button class="sm" data-act="mute" title="音乐与环境声 开/关（M）">${Snd.cfg.mute ? '🔇' : '🔊'}</button>
+      <button class="sm" data-act="rank" title="排行榜（L）">🏆</button>
       <button class="sm" data-act="help" title="航海手册（H）">${ai('help', '❓')}</button>
       <button class="sm" data-act="save" title="保存">${ai('save', '💾')}</button>`;
   },
@@ -614,7 +630,9 @@ window.UI = {
         <li><b>左键</b>：点击漂浮物打捞 / 选择建筑、船只、海岛等</li>
         <li><b>右键海面</b>：设定航向（需要风帆或发动机）；<b>WASD</b>：手动驾驶</li>
         <li><b>拖动</b>：平移视角；<b>滚轮</b>：缩放；<b>空格</b>：回到基地</li>
-        <li><b>F</b> 捕鱼 · <b>E</b> 扩建 · <b>G</b> 搬迁 · <b>X</b> 拆除 · <b>T</b> 科技树 · <b>P</b> 人员 · <b>V</b> 船队 · <b>ESC</b> 取消</li>
+        <li><b>F</b> 捕鱼 · <b>E</b> 扩建 · <b>G</b> 搬迁 · <b>X</b> 拆除 · <b>T</b> 科技树 · <b>P</b> 人员 · <b>V</b> 船队 · <b>L</b> 排行榜</li>
+        <li><b>ESC</b> 取消当前操作；没有操作时弹出「退出到首页」，确认后保存并回到首页</li>
+        <li>雷达左边的 <b>1× / 2× / 4×</b> 放大镜切换画面大小（1× 最小），滚轮可以在这之间连续缩放</li>
         <li>放置建筑时按 <b>R</b> 旋转 90°</li>
         <li><b>双击建筑</b>或按 <b>G</b> 搬迁：再点新位置放下（免费，可旋转，不影响生产进度）</li>
         <li>选中建筑后按 <b>Del</b> 直接拆除（返还一半材料）</li>
@@ -660,12 +678,13 @@ window.UI = {
         <input id="isl-pw" type="password" maxlength="3" placeholder="登录密码（3 位）" autocomplete="off" aria-label="登录密码">
         <p class="err" id="isl-err"></p>
         <button class="big" data-act="login" data-primary>登录小岛</button>
-        <button class="big ghost" data-act="titleView" data-arg="create">创建新小岛</button>` : `
+        <button class="big ghost" data-act="titleView" data-arg="create">创建新小岛</button>
+        <button class="big ghost" data-act="rank">排行榜</button>` : `
         <input id="isl-new" type="text" maxlength="${Saves.NAME_MAX}" placeholder="小岛的名字（不能重复）" autocomplete="off" aria-label="小岛的名字">
         <input id="isl-newpw" type="password" maxlength="3" placeholder="登录密码（3 位数字或字母）" autocomplete="off" aria-label="登录密码">
         <p class="err" id="isl-err"></p>
         <button class="big" data-act="createIsland" data-primary>创建并启航</button>
-        ${list.length ? '<button class="big ghost" data-act="titleView" data-arg="login">返回登录</button>' : ''}
+        ${list.length ? '<button class="big ghost" data-act="titleView" data-arg="login">返回登录</button><button class="big ghost" data-act="rank">排行榜</button>' : ''}
         <p class="dim hint">存档以小岛名字保存在这台设备的浏览器里，密码之后登录要用，忘了无法找回。</p>`;
     UI.modal(`<div class="title">
       ${UA.on ? '<img class="logoimg" src="sc/ui/logo.png" alt="海洋崛起 OCEAN · RISE" draggable="false">' : '<div class="logo">海洋崛起</div><div class="sub">OCEAN · RISE</div>'}
@@ -675,10 +694,31 @@ window.UI = {
     const first = $(view === 'login' ? '#isl-pw' : '#isl-new');
     if (first) first.focus();
   },
+  // ------------------------------------------------------------ 排行榜
+  // 这台设备这个浏览器里所有小岛的历史最高分。没登录时显示在标题卡片里，游戏中是普通弹窗
+  showRank() {
+    if (G.island && !G.s.over) save(true); // 先把当前小岛的最新成绩记进去
+    const rows = Saves.rank();
+    const body = `<h2>🏆 排行榜</h2>
+      ${rows.length ? `<table class="ranktbl"><thead><tr><th>名次</th><th>小岛</th><th>通关了吗</th><th>分数</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr class="${r.name === G.island ? 'me' : ''}"><td>${i + 1}</td><td class="nm">${escHtml(r.name)}</td>
+        <td class="${r.cleared ? 'ok' : 'dim'}">${r.cleared ? `已通关 · 第 ${r.clearDay} 天` : '未通关'}</td><td class="sc">${r.score.toLocaleString('en-US')}</td></tr>`).join('')}
+      </tbody></table>` : '<p class="dim">还没有小岛。</p>'}
+      <p class="dim rankhint">分数 = 科技 ×${SCORE.tech} + 人口 ×${SCORE.pop} + 浮力单元 ×${SCORE.tile} + 击败敌人 ×${SCORE.kill} + 拼接基地 ×${SCORE.annex} + 救援 ×${SCORE.rescue}；通关再加 ${SCORE.clear}，${SCORE.fastDays} 天内每提前 1 天多加 ${SCORE.fastPerDay}。<br>每座小岛记历史最高分，只统计这台设备这个浏览器里的小岛。</p>`;
+    if (!G.island) UI.modal(`<div class="title rank">${body}<div class="btns col"><button class="big ghost" data-act="titleView">返回</button></div></div>`, 'titlecard', 'title', 'art_title');
+    else UI.modal(body, '', 'rank');
+  },
+  // ESC 弹出：确认后保存并回到首页（标题画面）
+  showQuit() {
+    UI.modal(`<h2>退出到首页？</h2>
+      <p>${G.island ? `当前进度会先保存到小岛「<b>${escHtml(G.island)}</b>」，再回到首页。` : '将回到首页。'}</p>
+      <div class="btns"><button class="danger" data-act="logout">保存并退出</button><button data-act="closeModal">继续游戏</button></div>
+      <p class="dim">按 <b>Enter</b> 确认，按 <b>ESC</b> 继续游戏。</p>`, 'quitcard', 'quit');
+  },
   titleErr(msg) { const el = $('#isl-err'); if (el) el.textContent = msg; },
   showGameOver() {
     UI.modal(`<div class="title"><div class="logo bad">漂流终结</div>
-      <p class="desc">你在第 ${dayOf(G.s.t)} 天倒下了。</p>
+      <p class="desc">你在第 ${dayOf(G.s.t)} 天倒下了。本次得分 <b>${scoreOf(G.s).toLocaleString('en-US')}</b></p>
       <div class="btns col"><button class="big" data-act="newgame" data-confirm="1">重新开始</button></div></div>`, 'titlecard', 'over', 'art_gameover');
   },
   showVictory() {
@@ -690,6 +730,7 @@ window.UI = {
       <div class="kv"><span>击败敌人</span><b>${s.stats.kills}</b></div>
       <div class="kv"><span>拼接基地</span><b>${s.stats.annexed}</b></div>
       <div class="kv"><span>打捞次数</span><b>${s.stats.salvaged}</b></div>
+      <div class="kv"><span>得分（已记入排行榜）</span><b>${scoreOf(s).toLocaleString('en-US')}</b></div>
       <div class="btns col"><button class="big" data-act="newgame">再次启航</button></div></div>`, 'titlecard', 'victory', 'art_victory');
   },
 
