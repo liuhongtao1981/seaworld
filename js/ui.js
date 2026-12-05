@@ -12,6 +12,7 @@ window.UI = {
       const el = e.target.closest('[data-act]');
       if (!el) return;
       e.stopPropagation();
+      UI.shift = e.shiftKey;
       UI.act(el.dataset.act, el.dataset.arg, el);
     });
     $('#build-list').addEventListener('mouseover', e => {
@@ -71,6 +72,7 @@ window.UI = {
       }
       case 'move': startMove(G.bmap.get(+arg)); break;
       case 'stop': s.base.nav = null; toast('已停船，随洋流漂泊'); break;
+      case 'rotate': rotateBase(UI.shift ? -1 : 1); break;
       case 'tech': UI.showTech(); break;
       case 'pop': UI.showPop(); break;
       case 'fleet': UI.showFleet(); break;
@@ -294,6 +296,7 @@ window.UI = {
       <button data-act="tech" title="快捷键 T">${ai('tech', '🧬')} 科技树<small>科研点 ${fmt(s.rp)}</small></button>
       <button data-act="pop" title="快捷键 P">${ai('crew', '👥')} 人员<small>${popTotal()} 人</small></button>
       <button data-act="fleet" title="快捷键 V">${ai('fleet', '⛵')} 船队<small>${s.fleet.length} 艘</small></button>
+      <button data-act="rotate" title="整座基地顺时针转 90°（快捷键 Q）；按住 Shift 逆时针">${UA.on ? '<span class="glyph">⟳</span>' : '⟳'} 转向<small>转 90°</small></button>
       <button data-act="stop">⚓ 停船<small>${s.base.nav ? '航行中' : '漂泊中'}</small></button>
       ${canLaunch ? `<button class="launch" data-act="launch">${ai('launch', '🚀')} 升空</button>` : ''}
       <button class="sm" data-act="mute" title="音乐与环境声 开/关（M）">${Snd.cfg.mute ? '🔇' : '🔊'}</button>
@@ -630,6 +633,8 @@ window.UI = {
         <li>雷达左边的 <b>1× / 2× / 4×</b> 放大镜切换画面大小（1× 最小），滚轮可以在这之间连续缩放</li>
         <li>放置建筑时按 <b>R</b> 旋转 90°</li>
         <li><b>双击建筑</b>或按 <b>G</b> 搬迁：再点新位置放下（免费，可旋转，不影响生产进度）</li>
+        <li>底部「转向」或按 <b>Q</b>：整座基地顺时针转 90°（<b>Shift+Q</b> 逆时针）；转完会撞上海岛或其他浮台时转不了</li>
+        <li>漂浮物、船只碰到基地会被挡在外面；基地也开不进海岛和其他浮台</li>
         <li>选中建筑后按 <b>Del</b> 直接拆除（返还一半材料）</li>
         <li>拆除模式下点击<b>空的浮力单元</b>可以把它收回库存，再用"扩建"铺到别处</li>
         <li>选中<b>捕鱼船</b>后右键海面/鱼群：亲自指挥它去捕鱼</li>

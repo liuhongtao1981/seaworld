@@ -123,7 +123,8 @@ window.World = {
     for (let tries = 0; tries < 8; tries++) {
       const d = rand(rmin, rmax);
       const x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d;
-      const clash = World.ents().some(e => (e.kind === 'island' || e.kind === 'base') && Math.hypot(e.x - x, e.y - y) < e.r + 8);
+      const clash = World.ents().some(e => (e.kind === 'island' || e.kind === 'base') && Math.hypot(e.x - x, e.y - y) < e.r + 8)
+        || ((kind === 'island' || kind === 'base') && distToBase(x, y) < 14);
       if (!clash) return World.make(kind, sub, x, y);
       a += 0.7;
     }
@@ -145,6 +146,19 @@ window.World = {
         if (e.stock <= 0) { World.remove(e); continue; }
       }
       if (e.kind === 'ship') World.shipAI(e, dt, d);
+      // 不能和主基地重叠：压到了就推出去。只改位置不改速度，漂浮物会贴着基地边缘滑过去
+      const hr = Hit.R[e.kind];
+      if (hr) {
+        const p = Hit.push(e.x, e.y, hr);
+        if (p) {
+          e.x = p.x; e.y = p.y;
+          // 闲逛的船撞上基地：掉头离开，免得一直顶着
+          if (e.kind === 'ship' && !isTarget && !e.leaving && !(e.sub === 'pirate' && e.hostile)) {
+            const dx = e.x - c.x, dy = e.y - c.y, l = Math.hypot(dx, dy) || 1, sp = Math.max(0.15, Math.hypot(e.vx, e.vy));
+            e.vx = dx / l * sp; e.vy = dy / l * sp;
+          }
+        }
+      }
       if (e.kind === 'base' && e.hostile && !e.defeated && !s.battle && !(e.calm > s.t)) {
         if (distToBase(e.x, e.y) - e.r < 4) Combat.start(e, true);
       }
@@ -411,6 +425,8 @@ window.World = {
     const l = Math.hypot(dir.x, dir.y) || 1; dir.x /= l; dir.y /= l;
     const tiles = s.base.tiles;
     const bc = baseBounds();
+    // 附近有没有别的海岛 / 浮台：有的话新地块要避开它们
+    const crowded = World.ents().some(o => o !== e && Hit.heavy(o) && distToBase(o.x, o.y) < (o.kind === 'island' ? o.r : Hit.ext(o)) + n + 2);
     for (let i = 0; i < n; i++) {
       let best = null, bs = -1e9;
       for (const k in tiles) {
@@ -418,6 +434,7 @@ window.World = {
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const nk = key(x + dx, y + dy);
           if (tiles[nk]) continue;
+          if (crowded && Hit.tileBlocked(x + dx, y + dy, e)) continue;
           const sc = (x + dx + 0.5 - bc.cx) * dir.x + (y + dy + 0.5 - bc.cy) * dir.y - Math.hypot(x + dx + 0.5 - bc.cx, y + dy + 0.5 - bc.cy) * 0.6 + Math.random() * 0.3;
           if (sc > bs) { bs = sc; best = nk; }
         }
@@ -430,6 +447,7 @@ window.World = {
     log(`${e.name} 的 ${n} 个浮力单元被拼接到了你的基地上！`, 'good');
     G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1, max: 1, soft: true });
     World.remove(e);
+    Hit.eject();
   },
   dismantle(e) {
     const n = e.data.tiles;

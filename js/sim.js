@@ -141,6 +141,7 @@ window.Sim = {
     const s = G.s;
     const c = baseCenter();
     const day = daylight(s.t);
+    const br = Hit.radius(); // 基地越大，船绕得越远，免得航线穿过基地
     for (const sh of s.fleet) {
       if (sh.x === undefined) { sh.x = c.x + rand(-2, 2); sh.y = c.y + rand(-2, 2); }
       let tx, ty, spd = 1.4;
@@ -162,8 +163,8 @@ window.Sim = {
           const a = sh.id * 1.7 + s.t * 0.05;
           tx = best.x + Math.cos(a) * 1.5; ty = best.y + Math.sin(a) * 1.5;
         } else {
-          const a = sh.id * 2.1 + s.t * 0.03;
-          tx = c.x + Math.cos(a) * 7; ty = c.y + Math.sin(a) * 7;
+          const a = sh.id * 2.1 + s.t * 0.03, rr = Math.max(7, br + 2.5);
+          tx = c.x + Math.cos(a) * rr; ty = c.y + Math.sin(a) * rr;
         }
         const inSchool = best && Math.hypot(sh.x - best.x, sh.y - best.y) < best.r + 1.5;
         sh.inSchool = inSchool;
@@ -172,7 +173,7 @@ window.Sim = {
           addR('fish', rate * m);
           if (inSchool && best) best.stock -= rate * m;
         }
-        if (!sh.crewed) { tx = c.x + 2; ty = c.y + 2; }
+        if (!sh.crewed) { const a = sh.id * 2.1; tx = c.x + Math.cos(a) * (br + 1.2); ty = c.y + Math.sin(a) * (br + 1.2); } // 没人开：停在基地边上
       } else if (sh.type === 'mine') {
         const a = sh.id * 1.3 + s.t * 0.02;
         tx = c.x + Math.cos(a) * 5; ty = c.y + Math.sin(a) * 5; spd = 0.8;
@@ -188,18 +189,21 @@ window.Sim = {
             sh.charge = 0; sh.state = 'out';
           }
         } else {
-          const a = sh.id * 2.7 + s.t * 0.015;
-          tx = c.x + Math.cos(a) * 14; ty = c.y + Math.sin(a) * 14;
+          const a = sh.id * 2.7 + s.t * 0.015, rr = Math.max(14, br + 6);
+          tx = c.x + Math.cos(a) * rr; ty = c.y + Math.sin(a) * rr;
           sh.charge = Math.min(D.ENERGY_SHIP.cap, (sh.charge || 0) + D.ENERGY_SHIP.rate * (0.4 + 0.6 * day) * G.s.world.wind * m);
           if (sh.charge >= D.ENERGY_SHIP.cap && !sh.fullNotified) { sh.fullNotified = true; log('一艘新能源收集发电船电池已满，点击它召回卸载。', 'tip'); }
         }
       }
+      // 水面上的船要绕开基地（采矿潜艇从底下过）
+      if (sh.type !== 'mine') { const wp = Hit.route(sh.x, sh.y, tx, ty); if (wp) { tx = wp.x; ty = wp.y; } }
       const dx = tx - sh.x, dy = ty - sh.y, d = Math.hypot(dx, dy);
       if (d > 0.05) {
         const step = Math.min(d, spd * dt);
         sh.x += dx / d * step; sh.y += dy / d * step;
         sh.dir = Math.atan2(dy, dx);
       }
+      if (sh.type !== 'mine') { const p = Hit.push(sh.x, sh.y, Hit.BOAT); if (p) { sh.x = p.x; sh.y = p.y; } }
     }
   },
 
@@ -279,7 +283,9 @@ window.Sim = {
         const src = (q === 'shipyard' ? D.SHIPYARD : D.MILITARY).find(x => x.id === it.id);
         if (src.give) for (const r in src.give) { const got = addR(r, src.give[r]); if (got < src.give[r]) log(`仓库已满，${D.RES[r].name}溢出损失。`, 'warn'); }
         if (src.ship) {
-          const c = baseCenter();
+          const yard = s.base.buildings.find(b => D.BUILD[b.type].queue === 'shipyard');
+          let c = yard ? { x: s.base.x + yard.x + bdef(yard).w / 2, y: s.base.y + yard.y + bdef(yard).h / 2 } : baseCenter();
+          c = Hit.push(c.x, c.y, Hit.BOAT) || c;
           s.fleet.push({ id: s.base.nextId++, type: src.ship, lvl: 0, x: c.x, y: c.y, charge: 0, state: 'out' });
           log(`${src.name} 下水了！`, 'good');
         } else log(`${src.name} 生产完成。`, 'good');
@@ -339,17 +345,18 @@ window.Sim = {
     const cur = s.world.current;
     base.x += cur.x * dt; base.y += cur.y * dt;
     moved += Math.hypot(cur.x, cur.y) * dt;
-    // 不能穿过海岛和其他浮城：搁浅时退回
-    for (const e of s.world.entities) {
-      if (e.kind !== 'island' && e.kind !== 'base') continue;
-      const before = (() => { const bx = base.x, by = base.y; base.x = x0; base.y = y0; const d = distToBase(e.x, e.y); base.x = bx; base.y = by; return d; })();
-      const after = distToBase(e.x, e.y);
-      const lim = e.r * (e.kind === 'island' ? 0.95 : 0.8);
-      if (after < lim && after < before) {
-        base.x = x0; base.y = y0; moved = 0;
-        if (base.nav && !G.beachWarn) { G.beachWarn = true; setTimeout(() => G.beachWarn = false, 8000); log(`基地靠上了${e.name}，无法继续前进。`, 'info'); }
-        break;
+    // 不能和海岛、其他浮台重叠：被挡住时先试着只走一个方向（贴着滑过去），都不行才停下
+    const hit = Hit.blockedBy(x0, y0);
+    if (hit) {
+      const nx = base.x, ny = base.y, want = Math.hypot(nx - x0, ny - y0);
+      base.y = y0;
+      if (Hit.blockedBy(x0, y0)) {
+        base.x = x0; base.y = ny;
+        if (Hit.blockedBy(x0, y0)) base.y = y0;
       }
+      moved = Math.hypot(base.x - x0, base.y - y0);
+      // 基本走不动了：停船，免得白烧燃料
+      if (base.nav && moved < want * 0.2) { base.nav = null; G.moving = false; log(`基地靠上了${hit.name}，已停船。`, 'info'); }
     }
     s.world.dist += moved;
   },

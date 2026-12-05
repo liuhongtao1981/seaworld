@@ -119,10 +119,62 @@ function placeTile(x, y) {
   if (s.base.tiles[k]) return false;
   if (!expandCandidates().has(k)) return false;
   if (s.res.floats < 1) { toast('浮力单元不足'); return false; }
+  const blk = Hit.tileBlocked(x, y);
+  if (blk) { toast(`这里被${blk.name}挡住了`); return false; }
   s.res.floats -= 1;
   s.base.tiles[k] = countB('shipyard') ? 's' : 'w';
   tilesChanged();
+  Hit.eject();
   UI.renderActions();
+  return true;
+}
+// ---------------------------------------------------------------- 主基地转向
+// 整座基地绕中心转 90°（dir：1 顺时针，-1 逆时针，都是屏幕上看到的方向），瞬间完成。
+// 转完会压到海岛或其他浮台就不能转；漂浮物、求救者、船只会被挤到基地外面。
+function rotateBase(dir) {
+  const s = G.s, base = s.base;
+  if (!s || s.over || s.launched || G.launchT) return false;
+  if (s.battle) { toast('战斗中不能转向'); return false; }
+  const cw = !(dir < 0);
+  const c = baseCenter();
+  const old = { x: base.x, y: base.y, tiles: base.tiles, b: base.buildings.map(b => [b.x, b.y, b.rot]) };
+  // 本地坐标的点：顺时针 (x, y) → (−y, x)，逆时针 (x, y) → (y, −x)。占 w×h 格的东西要再减去转过去之后的宽度
+  const tiles = {};
+  for (const k in base.tiles) {
+    const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1);
+    tiles[cw ? key(-y - 1, x) : key(y, -x - 1)] = base.tiles[k];
+  }
+  for (const b of base.buildings) {
+    const d = bdef(b), d0 = D.BUILD[b.type], x = b.x, y = b.y;
+    if (cw) { b.x = -y - d.h; b.y = x; } else { b.x = y; b.y = -x - d.w; }
+    if (d0.w !== d0.h) { if (b.rot) delete b.rot; else b.rot = 1; }
+  }
+  base.tiles = tiles;
+  tilesChanged();
+  const bb = baseBounds();
+  base.x = c.x - bb.cx; base.y = c.y - bb.cy; // 基地中心在海上的位置不变
+  const hit = Hit.heavyHit();
+  if (hit) {
+    base.x = old.x; base.y = old.y; base.tiles = old.tiles;
+    base.buildings.forEach((b, i) => { b.x = old.b[i][0]; b.y = old.b[i][1]; if (old.b[i][2]) b.rot = old.b[i][2]; else delete b.rot; });
+    tilesChanged();
+    toast(`转不过去：会撞上${hit.name}`);
+    return false;
+  }
+  rebuildMaps();
+  // 甲板上的人跟着一起转
+  const pt = (x, y) => cw ? [-y, x] : [y, -x];
+  for (const w of C2.walkers) { [w.x, w.y] = pt(w.x, w.y); [w.tx, w.ty] = pt(w.tx, w.ty); }
+  if (C2._heroSpot) {
+    const i = C2._heroSpot.indexOf(','), x = +C2._heroSpot.slice(0, i), y = +C2._heroSpot.slice(i + 1);
+    C2._heroSpot = cw ? key(-y - 1, x) : key(y, -x - 1);
+  }
+  G.mode = null; G.moveId = null; G.buildType = null;
+  Hit.eject();
+  G.fx.push({ type: 'boom', x: c.x, y: c.y, life: 0.8, max: 0.8, soft: true });
+  toast(`基地已${cw ? '顺' : '逆'}时针转过 90°`);
+  Input.rehover();
+  UI.renderActions(); UI.refreshSide(true); UI.renderBuild(true);
   return true;
 }
 function startLaunch() {
@@ -215,6 +267,7 @@ const Input = {
       if (k === 'g') UI.act('movepick');
       if (k === 'r' && (G.mode === 'build' || G.mode === 'move')) { G.buildRot = G.buildRot ? 0 : 1; Input.rehover(); }
       if (k === 'e') UI.act('expand');
+      if (k === 'q' && !UI.modalKey) rotateBase(e.shiftKey ? -1 : 1);
       if (k === 'x') UI.act('demolish');
       // Del：拆除当前选中的建筑（Mac 键盘的 Delete 报告为 Backspace）
       if ((k === 'delete' || k === 'backspace') && !UI.modalKey && G.selected && G.selected.kind === 'building') {
