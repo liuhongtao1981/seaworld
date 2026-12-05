@@ -106,12 +106,12 @@ const Saves = {
     return '';
   },
   checkPw(pw) { return /^[A-Za-z0-9]{3}$/.test(pw || '') ? '' : '密码必须是 3 位数字或字母'; },
-  // 创建小岛并开始新游戏；成功返回 ''，失败返回原因
-  create(name, pw) {
+  // 创建小岛并开始新游戏；成功返回 ''，失败返回原因。extra：在线排行榜的口令和登记结果
+  create(name, pw, extra) {
     const err = Saves.checkName(name) || Saves.checkPw(pw);
     if (err) return err;
     const n = Saves.norm(name);
-    Saves.idx[n] = { pw: Saves.hash(n, pw), saved: Date.now(), day: 1, pop: 1 };
+    Saves.idx[n] = Object.assign({ pw: Saves.hash(n, pw), saved: Date.now(), day: 1, pop: 1 }, extra || {});
     try { Saves.write(); } catch (e) { delete Saves.idx[n]; return '浏览器存储空间不足，无法创建'; }
     G.island = n;
     newGame();
@@ -192,6 +192,7 @@ function save(silent) {
     Saves.idx[n].saved = Date.now();
     Saves.record(n, G.s);
     Saves.write();
+    if (window.Online) Online.sync(n); // 成绩有变化时上传到在线排行榜（没配置服务地址时什么都不做）
     localStorage.setItem(Saves.LAST, n);
     if (!silent) toast(`已保存到「${n}」`);
     return true;

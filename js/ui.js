@@ -183,14 +183,9 @@ window.UI = {
       case 'titleView': UI.showTitle(arg); break;
       case 'zoom': UI.setZoom(arg); break;
       case 'quit': UI.showQuit(); break;
-      case 'rank': UI.showRank(); break;
+      case 'rank': UI.showRank(arg); break;
       case 'closeModal': UI.closeModal(); break;
-      case 'createIsland': {
-        const err = Saves.create($('#isl-new').value, $('#isl-newpw').value);
-        if (err) { UI.titleErr(err); break; }
-        UI.afterStart(); UI.showIntro();
-        break;
-      }
+      case 'createIsland': UI.createIsland(); break;
       case 'login': {
         const err = Saves.login($('#isl-name').value, $('#isl-pw').value);
         if (err) { UI.titleErr(err); $('#isl-pw').value = ''; $('#isl-pw').focus(); break; }
@@ -696,17 +691,78 @@ window.UI = {
   },
   // ------------------------------------------------------------ 排行榜
   // 这台设备这个浏览器里所有小岛的历史最高分。没登录时显示在标题卡片里，游戏中是普通弹窗
-  showRank() {
-    if (G.island && !G.s.over) save(true); // 先把当前小岛的最新成绩记进去
-    const rows = Saves.rank();
-    const body = `<h2>🏆 排行榜</h2>
-      ${rows.length ? `<table class="ranktbl"><thead><tr><th>名次</th><th>小岛</th><th>通关了吗</th><th>分数</th></tr></thead><tbody>
-      ${rows.map((r, i) => `<tr class="${r.name === G.island ? 'me' : ''}"><td>${i + 1}</td><td class="nm">${escHtml(r.name)}</td>
+  // 创建小岛。开了在线排行榜时先去登记名字：全网不能重名；连不上服务器就只在本机创建
+  async createIsland() {
+    if (UI.creating) return;
+    const name = $('#isl-new').value, pw = $('#isl-newpw').value;
+    let err = Saves.checkName(name) || Saves.checkPw(pw);
+    if (err) { UI.titleErr(err); return; }
+    let extra = null;
+    await Online.ready; // 等“有没有排行榜服务器”的探测结束
+    if (Online.on()) {
+      const n = Saves.norm(name), token = Online.token();
+      UI.creating = true; UI.titleErr('正在登记小岛名字……');
+      const res = await Online.register(n, token);
+      UI.creating = false;
+      if (!$('#isl-new') || G.island) return; // 等待期间界面已经切走
+      if (res === 'taken') { UI.titleErr(`「${n}」已被服务器上的其他玩家使用，换个名字`); return; }
+      extra = { token };
+      if (res === 'ok') extra.online = 'ok';
+    }
+    err = Saves.create(name, pw, extra);
+    if (err) { UI.titleErr(err); return; }
+    UI.afterStart(); UI.showIntro();
+  },
+
+  // ------------------------------------------------------------ 排行榜
+  // view：'online' 在线榜（连得上游戏服务器时的默认）| 'local' 本机的小岛。
+  // 没登录时显示在标题卡片里，游戏中是普通弹窗
+  rankTable(rows, mine) {
+    if (!rows.length) return '<p class="dim">还没有小岛上榜。</p>';
+    return `<div class="rankscroll"><table class="ranktbl"><thead><tr><th>名次</th><th>小岛</th><th>通关了吗</th><th>分数</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr class="${mine && r.name === mine ? 'me' : ''}"><td>${i + 1}</td><td class="nm">${escHtml(r.name)}</td>
         <td class="${r.cleared ? 'ok' : 'dim'}">${r.cleared ? `已通关 · 第 ${r.clearDay} 天` : '未通关'}</td><td class="sc">${r.score.toLocaleString('en-US')}</td></tr>`).join('')}
-      </tbody></table>` : '<p class="dim">还没有小岛。</p>'}
-      <p class="dim rankhint">分数 = 科技 ×${SCORE.tech} + 人口 ×${SCORE.pop} + 浮力单元 ×${SCORE.tile} + 击败敌人 ×${SCORE.kill} + 拼接基地 ×${SCORE.annex} + 救援 ×${SCORE.rescue}；通关再加 ${SCORE.clear}，${SCORE.fastDays} 天内每提前 1 天多加 ${SCORE.fastPerDay}。<br>每座小岛记历史最高分，只统计这台设备这个浏览器里的小岛。</p>`;
-    if (!G.island) UI.modal(`<div class="title rank">${body}<div class="btns col"><button class="big ghost" data-act="titleView">返回</button></div></div>`, 'titlecard', 'title', 'art_title');
-    else UI.modal(body, '', 'rank');
+      </tbody></table></div>`;
+  },
+  showRank(view) {
+    if (G.island && !G.s.over) save(true); // 先把当前小岛的最新成绩记进去
+    const online = Online.on();
+    view = online && view !== 'local' ? 'online' : 'local';
+    const inTitle = !G.island, seq = UI._rankSeq = (UI._rankSeq || 0) + 1;
+    const formula = `分数 = 科技 ×${SCORE.tech} + 人口 ×${SCORE.pop} + 浮力单元 ×${SCORE.tile} + 击败敌人 ×${SCORE.kill} + 拼接基地 ×${SCORE.annex} + 救援 ×${SCORE.rescue}；通关再加 ${SCORE.clear}，${SCORE.fastDays} 天内每提前 1 天多加 ${SCORE.fastPerDay}。每座小岛记历史最高分。`;
+    const tabs = online ? `<div class="ranktabs"><button class="${view === 'online' ? 'on' : ''}" data-act="rank" data-arg="online">在线榜</button><button class="${view === 'local' ? 'on' : ''}" data-act="rank" data-arg="local">本机</button></div>` : '';
+    const render = (inner, note) => {
+      const body = `<div class="rankbox"><h2>🏆 排行榜</h2>${tabs}${inner}<p class="dim rankhint">${formula}<br>${note}</p></div>`;
+      if (inTitle) UI.modal(`<div class="title rank">${body}<div class="btns col"><button class="big ghost" data-act="titleView">返回</button></div></div>`, 'titlecard', 'title', 'art_title');
+      else UI.modal(body, '', 'rank');
+    };
+    const localNote = online ? '「本机」只统计这台设备这个浏览器里的小岛。' : '只统计这台设备这个浏览器里的小岛。';
+    if (view === 'local') {
+      render(UI.rankTable(Saves.rank(), G.island), localNote);
+      // 刚打开页面、服务器还没探测完：探测到了就换成在线榜
+      if (!Online.checked) Online.ready.then(ok => { if (ok && seq === UI._rankSeq && $('#modal .rankbox') && !$('#modal').classList.contains('hidden')) UI.showRank(); });
+      return;
+    }
+    const onlineNote = `在线榜是连到这台游戏服务器的所有玩家的小岛，显示前 ${Online.TOP} 名。提交的只有小岛名字和成绩，密码和存档不会提交。`;
+    render('<p class="dim rankload">正在读取在线排行榜……</p>', onlineNote);
+    const still = () => seq === UI._rankSeq && !!$('#modal .rankbox') && !$('#modal').classList.contains('hidden');
+    (async () => {
+      const me = G.island, meta = me && Saves.idx[me];
+      // 先把自己的最新成绩传上去，再读榜
+      const mine = meta && meta.online !== 'taken' ? await Online.submit(me) : (meta ? 'taken' : 'off');
+      let rows;
+      try { rows = await Online.top(); } catch (e) {
+        if (still()) render(`<p class="warn">连不上排行榜服务器，先显示本机的小岛。</p>${UI.rankTable(Saves.rank(), G.island)}`, localNote);
+        return;
+      }
+      let extra = '';
+      if (me && mine === 'taken') extra = `<p class="warn">「${escHtml(me)}」这个名字在在线榜上已被其他玩家占用，这座小岛的成绩无法上榜。</p>`;
+      else if (me && mine === 'ok' && !rows.some(r => r.name === me)) {
+        const pos = await Online.myRank(me);
+        if (pos) extra = `<p class="rankme">你的小岛「${escHtml(me)}」目前排第 <b>${pos}</b> 名。</p>`;
+      } else if (me && mine !== 'ok') extra = '<p class="warn">这次没能上传你的成绩，榜上显示的可能是之前的分数。</p>';
+      if (still()) render(UI.rankTable(rows, mine === 'ok' ? me : null) + extra, onlineNote);
+    })();
   },
   // ESC 弹出：确认后保存并回到首页（标题画面）
   showQuit() {

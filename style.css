@@ -318,3 +318,13 @@ input[type=range] { accent-color: var(--neon); width: 180px; }
 .title.rank h2 { justify-content: center; }
 .title.rank .rankhint { text-align: left; }
 .title.rank .ranktbl { max-height: 40vh; }
+.ranktabs { display: flex; gap: 6px; margin: 4px 0 2px; }
+.title.rank .ranktabs { justify-content: center; }
+.ranktabs button { padding: 3px 14px; font-size: 13px; }
+.ranktabs button.on { border-color: var(--pink); box-shadow: 0 0 8px rgba(255, 61, 242, .6); color: #fff; }
+.rankload { padding: 18px 0; text-align: center; }
+.rankme { margin: 0 0 8px; color: var(--cream); }
+.rankme b { color: var(--gold); }
+.rankscroll { max-height: 46vh; overflow-y: auto; margin: 8px 0 10px; }
+.rankscroll .ranktbl { margin: 0; }
+.rankscroll .ranktbl th { position: sticky; top: 0; background: #0d1434; }

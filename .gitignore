@@ -8,3 +8,5 @@ node_modules/
 *.log
 # 本机的 Claude 设置
 .claude/settings.local.json
+# 排行榜数据（serve.py 运行时生成）
+data/
