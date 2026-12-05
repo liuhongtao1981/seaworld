@@ -19,6 +19,12 @@ window.UI = {
       if (el && el.dataset.act === 'pickBuild') { UI.hoverBuild = el.dataset.arg; UI.renderBuildInfo(); }
     });
     $('#logbox').addEventListener('click', () => UI.showLog());
+    // 登录/创建表单里按回车 = 点主按钮
+    $('#modal').addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || !e.target.closest('.loginform')) return;
+      const btn = $('.loginform [data-primary]');
+      if (btn) { e.preventDefault(); btn.click(); }
+    });
     // 按下鼠标时暂停面板刷新，避免按钮在点击过程中被替换
     window.addEventListener('mousedown', () => UI.down = true, true);
     window.addEventListener('mouseup', () => setTimeout(() => UI.down = false, 0), true);
@@ -158,12 +164,29 @@ window.UI = {
         break;
       }
       case 'doLaunch': startLaunch(); break;
-      case 'newgame': if (!hasSave() || el.dataset.confirm === '1' || confirm('开始新游戏会覆盖当前存档，确定吗？')) { localStorage.removeItem(SAVE_KEY); newGame(); UI.afterStart(); UI.showIntro(); } break;
+      // 在当前小岛上重新开始（结局画面的按钮）
+      case 'newgame':
+        if (!G.island) { UI.showTitle(); break; }
+        if (el.dataset.confirm === '1' || confirm(`重新开始会覆盖「${G.island}」现在的存档，确定吗？`)) { newGame(); save(true); UI.afterStart(); UI.showIntro(); }
+        break;
+      case 'titleView': UI.showTitle(arg); break;
+      case 'createIsland': {
+        const err = Saves.create($('#isl-new').value, $('#isl-newpw').value);
+        if (err) { UI.titleErr(err); break; }
+        UI.afterStart(); UI.showIntro();
+        break;
+      }
+      case 'login': {
+        const err = Saves.login($('#isl-name').value, $('#isl-pw').value);
+        if (err) { UI.titleErr(err); $('#isl-pw').value = ''; $('#isl-pw').focus(); break; }
+        UI.inTitle = false; UI.closeModal(); UI.afterStart(); log(`欢迎回到「${G.island}」，舰长。`, 'story');
+        break;
+      }
+      case 'logout': save(true); Saves.logout(); newGame(); UI.afterStart(); UI.showTitle(); break;
       case 'introDone': UI.closeModal(); break;
       case 'autoShip': { const sh = s.fleet.find(x => x.id === +arg); if (sh) { sh.order = null; UI.refreshSide(true); } break; }
       case 'toggleLeft': $('#left').classList.toggle('collapsed'); break;
       case 'center': R.cam.offX = R.cam.offY = 0; break;
-      case 'continue': if (load()) { UI.inTitle = false; UI.closeModal(); UI.afterStart(); log('欢迎回来，舰长。', 'story'); } break;
       case 'deselect': G.selected = null; UI.refreshSide(true); break;
     }
   },
@@ -210,7 +233,7 @@ window.UI = {
     let era = D.ERAS[0][1], eraT = D.ERAS[0][0];
     for (const [t, n] of D.ERAS) if (s.tech[t]) { era = n; eraT = t; }
     const nt = Object.keys(s.tech).length, tt = Object.keys(D.TECH).length;
-    const clk = `<div class="day">第 ${dayOf(s.t)} 天 <b>${clockStr(s.t)}</b> ${night ? '🌙' : ''}</div><div class="wx">${W} · 风力 ${s.world.wind.toFixed(1)}</div>
+    const clk = `<div class="day">第 ${dayOf(s.t)} 天 <b>${clockStr(s.t)}</b> ${night ? '🌙' : ''}</div><div class="wx">${G.island ? `<span class="isl" title="当前小岛">${escHtml(G.island)}</span> · ` : ''}${W} · 风力 ${s.world.wind.toFixed(1)}</div>
       <div class="era" data-act="tech" title="打开科技树">${UA.on ? UA.ico('ico_era_' + UA.ERA[eraT]) : '◈'} ${era}<span>科技 ${nt}/${tt}</span><div class="bar"><i style="width:${nt / tt * 100}%"></i></div></div><div class="spds">${sp}</div>`;
     if (force || clk !== UI._clk) { $('#clock').innerHTML = UA.html(clk); UI._clk = clk; }
   },
@@ -615,6 +638,9 @@ window.UI = {
       <p class="dim">背景音乐与环境声由程序实时合成，会随昼夜、天气、战斗变化。按 <b>M</b> 或底部的 🔊 可以静音。</p>
       <div class="kv"><span>音乐</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.music * 100)}" oninput="Snd.setMusic(this.value / 100)"></div>
       <div class="kv"><span>海浪与风</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.amb * 100)}" oninput="Snd.setAmb(this.value / 100)"></div>
+      <h4>小岛与存档</h4>
+      <p class="dim">当前小岛：<b>${escHtml(G.island || '未登录')}</b>。每 60 秒和关闭页面时自动保存到这座小岛的档位，也可点底部的保存按钮。</p>
+      <div class="btns"><button data-act="logout">保存并切换小岛</button></div>
       <h4>画面</h4>
       <p class="dim">渲染器：${G.renderer || ''}<br>显卡：${G.gpuName || '未知'}<br>
       有显卡加速时使用 PixiJS (WebGL)；没有时自动改用 Canvas2D。地址后加 <b>?pixi</b> 或 <b>?canvas</b> 可强制指定。</p>
@@ -623,18 +649,33 @@ window.UI = {
   showLog() {
     UI.modal(`<h2>📜 航海日志</h2><div class="loglist">${G.s.log.slice().reverse().map(l => `<div class="l ${l.type}"><span class="dim">D${dayOf(l.t)} ${clockStr(l.t)}</span> ${l.msg}</div>`).join('')}</div>`, '', 'log');
   },
-  showTitle() {
+  // view：'login' 登录已有小岛 | 'create' 创建新小岛。没有任何小岛时只能创建
+  showTitle(view) {
     UI.inTitle = true;
-    const has = hasSave();
+    const list = Saves.list();
+    if (!list.length || (view !== 'create' && view !== 'login')) view = list.length ? 'login' : 'create';
+    const last = Saves.last();
+    const form = view === 'login' ? `
+        <select id="isl-name" aria-label="选择小岛">${list.map(i => `<option value="${escHtml(i.name)}" ${i.name === last ? 'selected' : ''}>${escHtml(i.name)}（第 ${i.day || 1} 天 · ${i.pop || 1} 人）</option>`).join('')}</select>
+        <input id="isl-pw" type="password" maxlength="3" placeholder="登录密码（3 位）" autocomplete="off" aria-label="登录密码">
+        <p class="err" id="isl-err"></p>
+        <button class="big" data-act="login" data-primary>登录小岛</button>
+        <button class="big ghost" data-act="titleView" data-arg="create">创建新小岛</button>` : `
+        <input id="isl-new" type="text" maxlength="${Saves.NAME_MAX}" placeholder="小岛的名字（不能重复）" autocomplete="off" aria-label="小岛的名字">
+        <input id="isl-newpw" type="password" maxlength="3" placeholder="登录密码（3 位数字或字母）" autocomplete="off" aria-label="登录密码">
+        <p class="err" id="isl-err"></p>
+        <button class="big" data-act="createIsland" data-primary>创建并启航</button>
+        ${list.length ? '<button class="big ghost" data-act="titleView" data-arg="login">返回登录</button>' : ''}
+        <p class="dim hint">存档以小岛名字保存在这台设备的浏览器里，密码之后登录要用，忘了无法找回。</p>`;
     UI.modal(`<div class="title">
       ${UA.on ? '<img class="logoimg" src="sc/ui/logo.png" alt="海洋崛起 OCEAN · RISE" draggable="false">' : '<div class="logo">海洋崛起</div><div class="sub">OCEAN · RISE</div>'}
       <p class="desc">失去记忆的你，在一座漂泊的小平台上醒来……</p>
-      <div class="btns col">
-        ${has ? '<button class="big" data-act="continue">继续航行</button>' : ''}
-        <button class="big ${has ? 'ghost' : ''}" data-act="newgame" ${has ? '' : 'data-confirm="1"'}>新的旅程</button>
-      </div>
+      <div class="loginform">${form}</div>
       <p class="dim">单机 · 2.5D · 赛博朋克 × 宫崎骏</p></div>`, 'titlecard', 'title', 'art_title');
+    const first = $(view === 'login' ? '#isl-pw' : '#isl-new');
+    if (first) first.focus();
   },
+  titleErr(msg) { const el = $('#isl-err'); if (el) el.textContent = msg; },
   showGameOver() {
     UI.modal(`<div class="title"><div class="logo bad">漂流终结</div>
       <p class="desc">你在第 ${dayOf(G.s.t)} 天倒下了。</p>

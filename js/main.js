@@ -392,8 +392,9 @@ window.addEventListener('load', async () => {
   UI.init();
   Input.init(cv);
   Snd.init();
-  // 标题画面背景：先建一个临时世界
-  if (!load()) newGame();
+  // 标题画面背景：一个临时世界。登录小岛之前不读任何存档
+  Saves.init();
+  newGame();
   UI.afterStart();
   UI.showTitle();
   requestAnimationFrame(frame);

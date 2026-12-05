@@ -275,3 +275,15 @@ h3 .bldico { width: 28px; height: 28px; }
 input[type=range] { accent-color: var(--neon); width: 180px; }
 
 #actions button .glyph { font-size: 20px; line-height: 22px; color: var(--cream); }
+
+/* 标题画面：创建小岛 / 登录 */
+.loginform { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 16px 0 6px; }
+.loginform input, .loginform select { width: 264px; max-width: 100%; box-sizing: border-box; padding: 9px 12px; font: inherit; font-size: 16px; text-align: center; text-align-last: center;
+  color: var(--cream); background: rgba(4, 8, 30, .78); border: 1px solid var(--line); border-radius: 6px; outline: none; }
+.loginform input::placeholder { color: rgba(246, 236, 214, .45); font-size: 14px; }
+.loginform input:focus, .loginform select:focus { border-color: var(--neon); box-shadow: 0 0 10px rgba(0, 240, 255, .35); }
+.loginform select option { background: #0a0e26; color: var(--cream); }
+.loginform button.big { width: 264px; max-width: 100%; min-width: 0; padding-left: 0; padding-right: 0; }
+.loginform .err { margin: 0; min-height: 1.3em; font-size: 13px; color: #ff6b8b; }
+.loginform .hint { margin: 2px 0 0; max-width: 300px; font-size: 12px; line-height: 1.5; }
+#clock .wx .isl { color: var(--gold); }

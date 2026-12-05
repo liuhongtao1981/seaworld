@@ -13,9 +13,84 @@ window.G = {
   buildType: null,
   hover: null,
   battleFx: [],
+  island: null,     // 当前登录的小岛名字；没登录时不存档
 };
 
-const SAVE_KEY = 'ocean_rise_save_v1';
+const SAVE_KEY = 'ocean_rise_save_v1'; // 旧版的单一存档；第一次运行新版时迁移成小岛「空之岛」
+function escHtml(v) { return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// ---------------------------------------------------------------- 小岛（存档档位）
+// 每座小岛一个存档，用小岛名字区分，登录要输 3 位密码。全部存在本机浏览器的 localStorage 里：
+// 名字只在这台设备的这个浏览器里不能重复，密码只是防误进别人的档，不是真正的安全措施。
+const Saves = {
+  INDEX: 'ocean_rise_islands',   // { 名字: { pw, saved, day, pop } }
+  PREFIX: 'ocean_rise_save::',   // + 名字 = 该小岛的存档
+  LAST: 'ocean_rise_last',       // 上次登录的小岛，用来预选
+  LEGACY_NAME: '空之岛', LEGACY_PW: 'aaa',
+  NAME_MAX: 12,
+  idx: {},
+  hash(name, pw) {
+    const str = 'ocean-rise|' + name + '|' + pw;
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  },
+  init() {
+    try { Saves.idx = JSON.parse(localStorage.getItem(Saves.INDEX) || '{}') || {}; } catch (e) { Saves.idx = {}; }
+    // 旧版存档 → 「空之岛」
+    try {
+      const old = localStorage.getItem(SAVE_KEY);
+      if (old && !Saves.find(Saves.LEGACY_NAME)) {
+        const n = Saves.LEGACY_NAME;
+        let day = 1, pop = 1;
+        try { const o = JSON.parse(old); day = dayOf(o.t); pop = 1 + o.pop.worker + o.pop.soldier + o.pop.scholar + o.pop.scientist; } catch (e) { /* 存档损坏也照样搬过去 */ }
+        localStorage.setItem(Saves.PREFIX + n, old);
+        Saves.idx[n] = { pw: Saves.hash(n, Saves.LEGACY_PW), saved: Date.now(), day, pop };
+        Saves.write();
+        if (localStorage.getItem(Saves.PREFIX + n) === old) localStorage.removeItem(SAVE_KEY);
+      }
+    } catch (e) { console.error(e); }
+  },
+  write() { localStorage.setItem(Saves.INDEX, JSON.stringify(Saves.idx)); },
+  // 名字不分大小写、不计首尾空格地查重
+  norm(name) { return String(name || '').trim().replace(/\s+/g, ' '); },
+  find(name) { const k = Saves.norm(name).toLowerCase(); return Object.keys(Saves.idx).find(n => n.toLowerCase() === k) || null; },
+  list() { return Object.keys(Saves.idx).map(n => ({ name: n, ...Saves.idx[n] })).sort((a, b) => (b.saved || 0) - (a.saved || 0)); },
+  last() { try { return Saves.find(localStorage.getItem(Saves.LAST)); } catch (e) { return null; } },
+  checkName(name) {
+    const n = Saves.norm(name);
+    if (!n) return '请给小岛起个名字';
+    if ([...n].length > Saves.NAME_MAX) return `名字最多 ${Saves.NAME_MAX} 个字`;
+    if (Saves.find(n)) return `已经有一座叫「${n}」的小岛了，换个名字`;
+    return '';
+  },
+  checkPw(pw) { return /^[A-Za-z0-9]{3}$/.test(pw || '') ? '' : '密码必须是 3 位数字或字母'; },
+  // 创建小岛并开始新游戏；成功返回 ''，失败返回原因
+  create(name, pw) {
+    const err = Saves.checkName(name) || Saves.checkPw(pw);
+    if (err) return err;
+    const n = Saves.norm(name);
+    Saves.idx[n] = { pw: Saves.hash(n, pw), saved: Date.now(), day: 1, pop: 1 };
+    try { Saves.write(); } catch (e) { delete Saves.idx[n]; return '浏览器存储空间不足，无法创建'; }
+    G.island = n;
+    newGame();
+    save(true);
+    return '';
+  },
+  // 登录并读档；成功返回 ''，失败返回原因
+  login(name, pw) {
+    const n = Saves.find(name);
+    if (!n) return '没有这座小岛';
+    if (Saves.idx[n].pw !== Saves.hash(n, pw || '')) return '密码不对';
+    G.island = n;
+    if (!load()) { newGame(); save(true); }
+    try { localStorage.setItem(Saves.LAST, n); } catch (e) { /* 忽略 */ }
+    return '';
+  },
+  logout() { G.island = null; },
+};
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 function randi(a, b) { return Math.floor(rand(a, b + 1)); }
@@ -68,25 +143,35 @@ function newGame() {
   log('提示：点击海面上的漂浮物进行打捞，点击底部「捕鱼」获取食物。右键海面设置航向。', 'tip');
 }
 
+// 存到当前登录小岛的档位里；没登录（标题画面的临时世界）时什么都不做
 function save(silent) {
+  const n = G.island;
+  if (!n || !G.s || !Saves.idx[n]) return false;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(G.s));
-    if (!silent) toast('已保存');
-  } catch (e) { console.error(e); toast('保存失败'); }
+    G.s.island = n;
+    localStorage.setItem(Saves.PREFIX + n, JSON.stringify(G.s));
+    Object.assign(Saves.idx[n], { saved: Date.now(), day: dayOf(G.s.t), pop: popTotal() });
+    Saves.write();
+    localStorage.setItem(Saves.LAST, n);
+    if (!silent) toast(`已保存到「${n}」`);
+    return true;
+  } catch (e) { console.error(e); toast('保存失败'); return false; }
 }
 function load() {
+  const n = G.island;
+  if (!n) return false;
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(Saves.PREFIX + n);
     if (!raw) return false;
     const s = JSON.parse(raw);
     if (!s || s.ver !== 1) return false;
     for (const r in D.RES) if (s.res[r] === undefined) s.res[r] = 0;
+    s.island = n;
     G.s = s;
     rebuildMaps();
     return true;
   } catch (e) { console.error(e); return false; }
 }
-function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
 
 // 建筑可旋转 90°：返回（可能旋转后的）建筑定义
 const _rotDefs = {};
