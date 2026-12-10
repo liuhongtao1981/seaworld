@@ -24,7 +24,7 @@ window.C2 = {
     C2.cv.style.width = C2.W + 'px'; C2.cv.style.height = C2.H + 'px';
   },
 
-  reset() { C2._heroSpot = null; C2.walkers.length = 0; C2.skyC = null; },
+  reset() { C2._heroSpot = null; G.hero = null; C2.walkers.length = 0; C2.skyC = null; },
 
   // ------------------------------------------------------------ 坐标
   P(wx, wy, z) {
@@ -89,6 +89,7 @@ window.C2 = {
       objs.push({ k: e.kind === 'island' || e.kind === 'base' ? e.x + e.y : e.x + e.y + 0.5, f: C2.drawEntity, a: e });
     }
     if (launch < 2) for (const sh of s.fleet) if (sh.type !== 'mine') objs.push({ k: sh.x + sh.y, f: C2.drawShip, a: sh });
+    if (launch < 2 && s.expeditions) for (const ex of s.expeditions) { const e = World.get(ex.eid); if (e) objs.push({ k: e.x + e.y + 0.02, f: C2.drawExpedition, a: ex }); }
     C2.updateWalkers(T);
     for (const w of C2.walkers) if (!w.asleep) objs.push({ k: bx + w.x + by + w.y, f: C2.drawPerson, a: w });
     const hero = C2.heroPos();
@@ -458,6 +459,7 @@ window.C2 = {
     const cx = x + w / 2, cy = y + h / 2;
     const cp = C2.P(cx, cy, bob);
     if (!C2.baking && (cp.x < -260 * k || cp.x > C2.W + 260 * k || cp.y < -80 * k || cp.y > C2.H + 260 * k)) return;
+    if (b.build > 0 && !C2.baking) { C2.drawConstruct(b, d, T, lift); return; }
     const night = C2.nightF > 0.35;
     const active = C2.baking || (b.eff || 0) > 0.01 || (!d.workers && !d.in && !d.idle);
     const moving = G.moving && !C2.baking;
@@ -810,6 +812,8 @@ window.C2 = {
     // 状态指示
     const top = C2.P(cx, cy, bob + d.ht + 18);
     if (!b.on) C2.badge(top, '⏸');
+    else if (b.nopath) C2.badge(top, '🚧', '#b8651f');
+    else if (b.resting) C2.badge(top, '💤', 'rgba(50,60,110,0.85)');
     else if (d.workers && b.staff < d.workers) C2.badge(top, '👷', '#ff8f3d');
     else if (b.unpowered) C2.badge(top, '⚡', '#ff3d6b');
     else if (b.starved && (d.in || d.out)) C2.badge(top, '⚠', '#d8a800');
@@ -822,6 +826,30 @@ window.C2 = {
     }
     if (G.mode === 'demolish' && G.hover && G.hover.b === b.id) {
       ctx.fillStyle = 'rgba(255,40,80,0.35)'; C2.diamond(s.base.x + b.x, s.base.y + b.y, d.w, d.h, bob + d.ht, true);
+    }
+  },
+  // 施工中：成品半透明 + 每格一圈脚手架（随进度加高）+ 进度条
+  drawConstruct(b, d, T, lift) {
+    const ctx = C2.ctx, s = G.s, k = C2.cam.zoom, prog = clamp(1 - b.build / (b.bt || 1), 0, 1), bob = C2.bob(T) + lift;
+    const nl = C2.lights.length;
+    C2.smokes = C2.smokes || [];
+    ctx.save(); ctx.globalAlpha = 0.2 + 0.5 * prog;
+    C2.baking = true; // 借用烘焙模式画一张不带动画、不带徽标的成品
+    try { C2.drawBuilding(b, T, lift); } finally { C2.baking = false; ctx.restore(); }
+    C2.lights.length = nl; C2.smokes.length = 0;
+    const fid = 'bld_construct_0' + Math.min(3, Math.floor(prog * 4));
+    for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
+      const p = C2.P(s.base.x + b.x + i, s.base.y + b.y + j, bob);
+      if (A.ready && A.draw(ctx, fid, p.x, p.y, k)) continue;
+      ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); C2.diamond(s.base.x + b.x + i + 0.08, s.base.y + b.y + j + 0.08, 0.84, 0.84, bob + 6 + prog * 10); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const top = C2.P(s.base.x + b.x + d.w / 2, s.base.y + b.y + d.h / 2, bob + d.ht * 0.6 + 26);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(top.x - 15, top.y, 30, 5);
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(top.x - 14, top.y + 1, 28 * prog, 3);
+    if (b.nopath) C2.badge({ x: top.x, y: top.y - 14 }, '🚧', '#b8651f');
+    if (G.selected && G.selected.kind === 'building' && G.selected.id === b.id) {
+      ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]); ctx.lineDashOffset = -T * 12; C2.diamond(s.base.x + b.x, s.base.y + b.y, d.w, d.h, bob); ctx.stroke(); ctx.setLineDash([]);
     }
   },
   badge(p, t, c) {
@@ -880,27 +908,23 @@ window.C2 = {
   },
 
   // ------------------------------------------------------------ 人物
+  // 主角的世界坐标。位置由 World.hero() 维护（沿通路走），这里只读
   heroPos() {
-    const s = G.s;
-    const h = s.hero.busy;
-    let tgt = null;
-    if (h && h.type === 'salvage') { const e = World.get(h.eid); if (e) tgt = nearestTileWorld(e.x, e.y); }
-    if (!tgt) {
-      if (!C2._heroSpot || !s.base.tiles[C2._heroSpot] || G.occ.has(C2._heroSpot)) {
-        const q = tileList().find(q => !G.occ.has(q.k)) || tileList()[0];
-        C2._heroSpot = q.k;
-      }
-      const i = C2._heroSpot.indexOf(',');
-      tgt = { x: s.base.x + +C2._heroSpot.slice(0, i) + 0.5, y: s.base.y + +C2._heroSpot.slice(i + 1) + 0.5 };
-    }
-    return tgt;
+    const s = G.s, H = World.hero();
+    C2._heroSpot = key(Math.floor(H.x), Math.floor(H.y));
+    return { x: s.base.x + H.x, y: s.base.y + H.y };
+  },
+  // 钓鱼线的三个点（相对脚下，逻辑像素）：竿梢、落水点。朝上两个方向没有钓鱼帧，竿子也要自己画
+  fishLine(dir) {
+    const sx = dir[1] === 'e' ? 1 : -1, sy = dir[0] === 's' ? 1 : -1;
+    return { hand: [sx * 3, -11], tip: [sx * (sy > 0 ? 9 : 12), sy > 0 ? -21 : -24], water: [sx * 27, sy * 13.5 + 3], rod: sy < 0 || !A.ready };
   },
   drawHero(p, T, lift) {
-    const ctx = C2.ctx, k = C2.cam.zoom, s = G.s;
+    const ctx = C2.ctx, k = C2.cam.zoom, s = G.s, H = G.hero;
     const bob = C2.bob(T) + lift;
     const q = C2.P(p.x, p.y, bob);
-    const h = s.hero.busy;
-    C2.figure(q, 'hero', k, 'se', false, h ? h.type : null);
+    const h = s.hero.busy && s.hero.busy.at ? s.hero.busy : null; // 走到位了才算开始干活
+    C2.figure(q, 'hero', k, H.dir, H.moving, h ? h.type : null);
     C2.light(q.x, q.y - 10 * k, 16 * k, '#ffd98a', 0.5 * C2.nightF);
     if (h && h.type === 'salvage') {
       const e = World.get(h.eid);
@@ -911,10 +935,13 @@ window.C2 = {
         ctx.strokeStyle = '#e8d9a0'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(q.x + 3 * k, q.y - 14 * k); ctx.quadraticCurveTo((q.x + hx) / 2, Math.min(q.y, hy) - 20 * k, hx, hy); ctx.stroke();
       }
-    } else if (h && h.type === 'fish' && !A.ready) {
-      ctx.strokeStyle = '#d8c8a0'; ctx.lineWidth = 1;
-      const tip = { x: q.x + 18 * k, y: q.y - 26 * k };
-      ctx.beginPath(); ctx.moveTo(q.x + 2 * k, q.y - 10 * k); ctx.lineTo(tip.x, tip.y); ctx.lineTo(tip.x + 10 * k, q.y + 14 * k + Math.sin(T * 5) * 2); ctx.stroke();
+    } else if (h && h.type === 'fish') {
+      const L = C2.fishLine(H.dir), wy = q.y + L.water[1] * k + Math.sin(T * 5) * 1.5 * k, wx = q.x + L.water[0] * k;
+      if (L.rod) { ctx.strokeStyle = '#8a6a40'; ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(q.x + L.hand[0] * k, q.y + L.hand[1] * k); ctx.lineTo(q.x + L.tip[0] * k, q.y + L.tip[1] * k); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(236,228,200,0.9)'; ctx.lineWidth = Math.max(1, 0.7 * k);
+      ctx.beginPath(); ctx.moveTo(q.x + L.tip[0] * k, q.y + L.tip[1] * k); ctx.quadraticCurveTo(wx, q.y + L.tip[1] * k, wx, wy); ctx.stroke();
+      ctx.fillStyle = '#ff5470'; ctx.beginPath(); ctx.arc(wx, wy, 1.6 * k, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(wx, wy + 1.5 * k, (3 + (T * 2 % 1) * 4) * k, (1.5 + (T * 2 % 1) * 2) * k, 0, 0, 7); ctx.stroke();
     }
     if (h) {
       const prog = 1 - h.t / h.max;
@@ -946,21 +973,41 @@ window.C2 = {
     ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(q.x, q.y - 6 * k, 3 * k, 5.5 * k, 0, 0, 7); ctx.fill();
     ctx.fillStyle = head; ctx.beginPath(); ctx.arc(q.x, q.y - 13.5 * k, 2.8 * k, 0, 7); ctx.fill();
   },
-  // 居民：白天去各自的建筑工作/学习，夜里回住处休息
+  // 居民：工人按班次上下班（上班走到岗位门口，下班回住处休息，其余时间闲逛），其他人白天在各自的建筑附近、夜里回家。
+  // 所有人只走通路（空的浮力块）。经济是按人数汇总算的，这里的小人只是抽样展示，最多 48 个。
   walkerSpots() {
-    const s = G.s, ver = G.buildVer + ':' + G.tileVer;
+    const s = G.s, ver = Path.net() && Path._ver;
     if (C2._spots && C2._spotVer === ver && C2._spotRef === s.base) return C2._spots;
-    const free = tileList().filter(q => !G.occ.has(q.k));
-    const sp = { free, worker: [], soldier: [], scholar: [], scientist: [], home: [] };
+    const sp = { soldier: [], scholar: [], scientist: [], home: [] };
     for (const b of s.base.buildings) {
-      const d = bdef(b);
-      const role = d.housing ? 'home' : d.seats ? 'scholar' : (d.research || d.computeBoost) ? 'scientist' : (d.weapon || d.trainer) ? 'soldier' : d.workers ? 'worker' : null;
-      if (!role) continue;
-      const near = free.filter(q => q.x >= b.x - 1 && q.x <= b.x + d.w && q.y >= b.y - 1 && q.y <= b.y + d.h);
-      if (near.length) sp[role].push(near);
+      const d = bdef(b), door = Path.door(b);
+      const role = d.housing ? 'home' : d.seats ? 'scholar' : (d.research || d.computeBoost) ? 'scientist' : (d.weapon || d.trainer) ? 'soldier' : null;
+      if (role && door) sp[role].push(door);
     }
     C2._spots = sp; C2._spotVer = ver; C2._spotRef = s.base;
     return sp;
+  },
+  // 第 idx 号工人的岗位：{ sea } 出海的船员，{ b, sh } 某座建筑的某一班，null = 闲着。顺序和 Sim.staff 的排班一致
+  jobOf(idx) {
+    const s = G.s, tk = Math.floor(s.t);
+    if (C2._segT !== tk || C2._segRef !== s.base) {
+      const segs = [];
+      let end = 0;
+      for (const sh of s.fleet) if (sh.type === 'fish' && sh.crewed) segs.push({ sea: true, end: end += 2 });
+      const list = Sim.ordered().staff;
+      for (let sh = 0; sh < 3; sh++) for (const b of list) if (b.staffed && b.crew && b.crew[sh]) segs.push({ b, sh, end: end += b.crew[sh] });
+      C2._segs = segs; C2._segT = tk; C2._segRef = s.base;
+    }
+    for (const g of C2._segs) if (idx < g.end) return g;
+    return null;
+  },
+  // 让小人沿通路走到格 (tx, ty) 里随机的一点
+  walkerGo(w, tx, ty) {
+    const r = Path.route(Math.floor(w.x), Math.floor(w.y), tx, ty);
+    if (!r) { w.lost = true; return; }
+    w.path = r.map(([x, y]) => [x + 0.5, y + 0.5]);
+    const end = [tx + rand(0.22, 0.78), ty + rand(0.22, 0.78)];
+    if (w.path.length) w.path[w.path.length - 1] = end; else w.path.push(end);
   },
   updateWalkers() {
     const s = G.s;
@@ -968,36 +1015,59 @@ window.C2 = {
     while (C2.walkers.length < want) C2.walkers.push({ x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, type: 'worker', ph: Math.random() * 10, wait: 0, lost: true });
     C2.walkers.length = want;
     if (!want) return;
+    const net = Path.net();
+    if (!net.list.length) { for (const w of C2.walkers) w.asleep = true; return; } // 一块空地都没有：都待在屋里
     const sp = C2.walkerSpots();
     const tot = popTotal() - 1;
     const p = s.pop, cuts = [p.worker, p.worker + p.soldier, p.worker + p.soldier + p.scholar];
     const dt = (G.frameDt || 0.016) * (G.paused ? 0 : Math.min(4, s.speed || 1));
-    const night = C2.nightF > 0.75;
+    const night = C2.nightF > 0.75, now = Sim.shiftNow();
     C2.walkers.forEach((w, i) => {
       const idx = Math.floor(i * tot / want);
       w.type = idx < cuts[0] ? 'worker' : idx < cuts[1] ? 'soldier' : idx < cuts[2] ? 'scholar' : 'scientist';
-      const onTile = s.base.tiles[key(Math.floor(w.x), Math.floor(w.y))];
-      const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy);
-      w.moving = false;
-      if (w.lost || !onTile) {
-        const q = pick(sp.free.length ? sp.free : tileList());
-        w.x = w.tx = q.x + 0.5; w.y = w.ty = q.y + 0.5; w.lost = false; w.wait = 0; w.asleep = false;
-      } else if (d > 0.05) {
-        const step = Math.min(d, 0.75 * dt);
-        w.x += dx / d * step; w.y += dy / d * step; w.moving = true; w.asleep = false;
-      } else if ((w.wait -= dt) <= 0) {
-        // 夜里到家后就寝（士兵和少数夜猫子继续走动）
-        if (night && w.goHome && w.type !== 'soldier') { w.asleep = true; w.wait = 3; return; }
-        let pool = null;
-        w.goHome = false;
-        if (night && sp.home.length && w.type !== 'soldier' && i % 6) { pool = pick(sp.home); w.goHome = true; }
-        else if (sp[w.type].length && Math.random() < 0.8) pool = pick(sp[w.type]);
-        const q = pick(pool || (sp.free.length ? sp.free : tileList()));
-        w.tx = q.x + rand(0.2, 0.8); w.ty = q.y + rand(0.2, 0.8);
-        w.wait = rand(1.5, 6);
-        w.asleep = false;
+      const cur = net.free.get(key(Math.floor(w.x), Math.floor(w.y))), off = !cur || cur.c !== net.main;
+      if (w.lost || off || w.ver !== Path._ver) { // 脚下不是通路了，或者基地变了：重新安排
+        if (w.lost || off) { const q = pick(net.list); w.x = w.tx = q.x + 0.5; w.y = w.ty = q.y + 0.5; }
+        w.path = null; w.plan = null; w.lost = false; w.wait = 0; w.ver = Path._ver;
       }
-      if (!night) w.asleep = false;
+      w.moving = false;
+      // 现在该干什么
+      let plan = 'roam', tgt = null;
+      if (w.type === 'worker') {
+        const job = C2.jobOf(idx);
+        if (job && job.sea) plan = 'sea';
+        else if (job) {
+          const rel = (now - job.sh + 3) % 3; // 0 上班，1 刚下班回去休息，2 休息够了出来走走
+          if (rel === 0) { tgt = Path.door(job.b); if (tgt) plan = 'work' + job.b.id; }
+          else if (rel === 1) plan = 'home';
+        } else if (night) plan = 'home';
+      } else if (night && w.type !== 'soldier' && i % 6) plan = 'home';
+      if (plan === 'home') { if (sp.home.length) tgt = sp.home[(i * 7 + 3) % sp.home.length]; else plan = 'roam'; }
+      if (plan === 'sea') { w.asleep = true; w.plan = plan; return; }
+      if (plan !== w.plan) { w.plan = plan; w.path = null; w.asleep = false; w.wait = 0; if (tgt) C2.walkerGo(w, tgt.x, tgt.y); }
+      if (w.path && w.path.length) { // 在路上
+        let left = 0.8 * dt;
+        w.asleep = false;
+        while (w.path.length && left > 0) {
+          const [tx, ty] = w.path[0], dx = tx - w.x, dy = ty - w.y, d = Math.hypot(dx, dy);
+          w.tx = tx; w.ty = ty;
+          if (d <= left) { w.x = tx; w.y = ty; left -= d; w.path.shift(); } else { w.x += dx / d * left; w.y += dy / d * left; left = 0; }
+        }
+        w.moving = dt > 0;
+        return;
+      }
+      if (plan === 'home') { w.asleep = true; return; } // 到家，进屋休息
+      w.asleep = false;
+      if ((w.wait -= dt) > 0) return;
+      if (plan !== 'roam') { // 在岗位门口：偶尔挪一挪
+        if (tgt && Math.random() < 0.3) C2.walkerGo(w, tgt.x, tgt.y);
+        w.wait = rand(3, 8);
+        return;
+      }
+      const pool = sp[w.type] && sp[w.type].length && Math.random() < 0.7 ? sp[w.type] : net.list;
+      const q = pick(pool);
+      C2.walkerGo(w, q.x, q.y);
+      w.wait = rand(1.5, 6);
     });
   },
   drawPerson(w, T, lift) {
@@ -1009,6 +1079,42 @@ window.C2 = {
     if (C2.off(q, 20)) return;
     if (w.moving) w.dir = dir4(w.tx - w.x, w.ty - w.y);
     C2.figure(q, w.type, k, w.dir, w.moving);
+  },
+
+  // ------------------------------------------------------------ 登岛的探索队：木筏、绕岛走一圈的人、运输车
+  drawExpedition(ex, T) {
+    const k = C2.cam.zoom;
+    for (const a of World.expeditionActors(ex)) {
+      const q = C2.P(a.x, a.y, a.kind === 'boat' ? Math.sin(T * 2 + a.x) * 1.2 : 5);
+      if (C2.off(q, 40)) continue;
+      const dir = Path.dir(Math.cos(a.ang), Math.sin(a.ang));
+      if (a.kind === 'person') C2.figure(q, 'worker', k * 0.9, dir, a.moving);
+      else if (a.kind === 'boat') C2.drawSkiff(q, k, a.crew);
+      else C2.drawTruck(q, k, dir);
+    }
+  },
+  drawSkiff(q, k, crew) {
+    const ctx = C2.ctx;
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 1.5 * k, 13 * k, 6 * k, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#7a5230'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 11 * k, 5 * k, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#b98952'; ctx.beginPath(); ctx.ellipse(q.x, q.y - k, 8.5 * k, 3.4 * k, 0, 0, 7); ctx.fill();
+    for (let i = 0; i < crew; i++) {
+      const x = q.x + (i - (crew - 1) / 2) * 5 * k;
+      ctx.fillStyle = '#f5c46b'; ctx.fillRect(x - 2 * k, q.y - 6 * k, 4 * k, 5 * k);
+      ctx.fillStyle = '#f1d2b0'; ctx.beginPath(); ctx.arc(x, q.y - 8 * k, 2.2 * k, 0, 7); ctx.fill();
+    }
+  },
+  drawTruck(q, k, dir) {
+    const ctx = C2.ctx;
+    ctx.save(); ctx.translate(q.x, q.y); ctx.scale((dir[1] === 'e' ? 1 : -1) * k, k);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(0, 0.5, 12, 4, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c98f3a'; ctx.fillRect(-10, -11, 13, 8);
+    ctx.fillStyle = '#e3b25a'; ctx.fillRect(-10, -12, 13, 2);
+    ctx.fillStyle = '#3f7fb5'; ctx.fillRect(3, -9, 7, 6);
+    ctx.fillStyle = '#bfe9ff'; ctx.fillRect(6, -8, 3, 3);
+    ctx.fillStyle = '#3a3f4a'; ctx.fillRect(-10, -3, 20, 2);
+    ctx.fillStyle = '#1c1f26'; ctx.beginPath(); ctx.arc(-6, -1, 2.2, 0, 7); ctx.arc(6, -1, 2.2, 0, 7); ctx.fill();
+    ctx.restore();
   },
 
   // ------------------------------------------------------------ 海上实体
@@ -1393,7 +1499,7 @@ window.C2 = {
     G.fx = G.fx.filter(f => (f.life -= dt) > 0);
     for (const f of G.fx) {
       if (f.type === 'text') {
-        const p = C2.P(f.x, f.y, 30 + (2 - f.life) * 20);
+        const p = C2.P(f.x, f.y, 30 + (f.h || 0) + (2 - f.life) * 20);
         ctx.font = 'bold 13px "Noto Sans SC","Microsoft YaHei",sans-serif'; ctx.textAlign = 'center';
         ctx.globalAlpha = clamp(f.life * 2, 0, 1);
         ctx.strokeStyle = 'rgba(5,10,30,0.8)'; ctx.lineWidth = 3; ctx.strokeText(f.text, p.x, p.y);

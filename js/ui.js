@@ -29,9 +29,34 @@ window.UI = {
     // 按下鼠标时暂停面板刷新，避免按钮在点击过程中被替换
     window.addEventListener('mousedown', () => UI.down = true, true);
     window.addEventListener('mouseup', () => setTimeout(() => UI.down = false, 0), true);
+    UI.tipInit();
     UI.renderBuild();
     setInterval(() => { if (G.s) { UI.renderTop(); } }, 250);
     setInterval(() => { if (G.s) { UI.refreshSide(); UI.renderBuild(); UI.renderBattle(); UI.refreshModal(); } }, 700);
+  },
+
+  // ------------------------------------------------------------ 提示框
+  // 带 data-tip 的元素，鼠标停在上面就显示。浏览器自带的 title 提示在元素被重画时会消失
+  // （顶栏每秒重画好几次），所以自己画一个：按鼠标位置找元素，重画之后再找一次。
+  tipInit() {
+    const tip = document.createElement('div');
+    tip.id = 'tip'; tip.className = 'hidden';
+    document.body.appendChild(tip);
+    UI._mx = -1; UI._my = -1; UI._tipTxt = null;
+    UI.tipRefresh = () => {
+      const el = UI._mx < 0 ? null : document.elementFromPoint(UI._mx, UI._my);
+      const t = el && el.closest ? el.closest('[data-tip]') : null;
+      if (!t || !t.dataset.tip) { if (UI._tipTxt !== null) { tip.className = 'hidden'; UI._tipTxt = null; } return; }
+      if (t.dataset.tip !== UI._tipTxt) { tip.textContent = UI._tipTxt = t.dataset.tip; tip.className = ''; }
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let x = UI._mx + 14, y = UI._my + 18;
+      if (x + w > innerWidth - 6) x = innerWidth - 6 - w;
+      if (y + h > innerHeight - 6) y = UI._my - h - 10;
+      tip.style.left = Math.max(6, x) + 'px'; tip.style.top = Math.max(6, y) + 'px';
+    };
+    window.addEventListener('mousemove', e => { UI._mx = e.clientX; UI._my = e.clientY; UI.tipRefresh(); });
+    document.addEventListener('mouseleave', () => { UI._mx = -1; UI.tipRefresh(); });
+    window.addEventListener('blur', () => { UI._mx = -1; UI.tipRefresh(); });
   },
 
   // ------------------------------------------------------------ 画面缩放
@@ -61,9 +86,9 @@ window.UI = {
       case 'fish': World.fish(); break;
       case 'expand':
         G.mode = G.mode === 'expand' ? null : 'expand'; G.moveId = null;
-        if (G.mode && s.res.floats < 1) toast('没有浮力单元：在工作台制作，或由造船厂生产');
+        if (G.mode && s.res.floats < 1) toast('没有浮力块：在工作台制作，或由造船厂生产');
         UI.renderActions(); break;
-      case 'demolish': G.mode = G.mode === 'demolish' ? null : 'demolish'; G.moveId = null; if (G.mode) toast('拆除：点击建筑拆掉它；点击空的浮力单元把它收回库存'); UI.renderActions(); break;
+      case 'demolish': G.mode = G.mode === 'demolish' ? null : 'demolish'; G.moveId = null; if (G.mode) toast('拆除：点击建筑拆掉它；点击空的浮力块把它收回库存'); UI.renderActions(); break;
       case 'movepick': {
         const on = G.mode === 'movepick' || G.mode === 'move';
         G.mode = on ? null : 'movepick'; G.moveId = null; G.buildType = null;
@@ -120,6 +145,7 @@ window.UI = {
         break;
       }
       case 'toggle': { const b = G.bmap.get(+arg); if (b) { b.on = !b.on; UI.refreshSide(true); } break; }
+      case 'shifts': { const [id, n] = arg.split(':'), b = G.bmap.get(+id); if (b) { b.shifts = clamp(+n, 1, 3); Sim.staff(); UI.refreshSide(true); } break; }
       case 'raze': { const b = G.bmap.get(+arg); if (b) demolish(b); break; }
       case 'train': {
         const n = +arg;
@@ -182,6 +208,8 @@ window.UI = {
         if (!G.island) { UI.showTitle(); break; }
         if (el.dataset.confirm === '1' || confirm(`重新开始会覆盖「${G.island}」现在的存档，确定吗？`)) { newGame(); save(true); UI.afterStart(); UI.showIntro(); }
         break;
+      case 'restartAsk': if (G.island) UI.showRestart(); break;
+      case 'techGo': UI.showTech(arg); break;
       case 'titleView': UI.showTitle(arg); break;
       case 'zoom': UI.setZoom(arg); break;
       case 'quit': UI.showQuit(); break;
@@ -236,6 +264,7 @@ window.UI = {
     }
     if (force || html !== UI._top) {
       $('#res').innerHTML = UA.html(html); UI._top = html;
+      UI.tipRefresh();
       const h = Math.max(60, $('#res').offsetHeight + 16);
       if (h !== UI._topH) { UI._topH = h; document.documentElement.style.setProperty('--top', h + 'px'); }
     }
@@ -245,7 +274,7 @@ window.UI = {
     let era = D.ERAS[0][1], eraT = D.ERAS[0][0];
     for (const [t, n] of D.ERAS) if (s.tech[t]) { era = n; eraT = t; }
     const nt = Object.keys(s.tech).length, tt = Object.keys(D.TECH).length;
-    const clk = `<div class="day">第 ${dayOf(s.t)} 天 <b>${clockStr(s.t)}</b> ${night ? '🌙' : ''}</div><div class="wx">${G.island ? `<span class="isl" title="当前小岛">${escHtml(G.island)}</span> · ` : ''}${W} · 风力 ${s.world.wind.toFixed(1)}</div>
+    const clk = `<div class="day">第 ${dayOf(s.t)} 天 <b>${clockStr(s.t)}</b> ${night ? '🌙' : ''}</div><div class="wx">${G.island ? `<span class="isl" title="当前小岛">${escHtml(G.island)}</span> · ` : ''}${W} · 风力 ${s.world.wind.toFixed(1)} · <span data-tip="现在的班次：${D.SHIFTS[Sim.shiftNow()].hours}。建筑只在自己开的班次里工作">${D.SHIFTS[Sim.shiftNow()].name}</span></div>
       <div class="era" data-act="tech" title="打开科技树">${UA.on ? UA.ico('ico_era_' + UA.ERA[eraT]) : '◈'} ${era}<span>科技 ${nt}/${tt}</span><div class="bar"><i style="width:${nt / tt * 100}%"></i></div></div><div class="spds">${sp}</div>`;
     if (force || clk !== UI._clk) { $('#clock').innerHTML = UA.html(clk); UI._clk = clk; }
   },
@@ -279,7 +308,7 @@ window.UI = {
     let io = '';
     if (d.in) io += '输入 ' + Object.entries(d.in).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ') + '/分　';
     if (d.out) io += '产出 ' + Object.entries(d.out).map(([r, n]) => `${r === 'rp' ? '🔬' : D.RES[r].icon}${n}`).join(' ') + '/分';
-    $('#build-info').innerHTML = UA.html(`<b>${d.name}</b> <span class="dim">占地 ${d.w * d.h}${d.workers ? ` · 工人 ${d.workers}` : ''}</span><br>${d.desc}${io ? '<br><span class="io">' + io + '</span>' : ''}`);
+    $('#build-info').innerHTML = UA.html(`<b>${d.name}</b> <span class="dim">占地 ${d.w * d.h}${d.workers ? ` · 工人 ${d.workers}/班` : ''} · 建造 ${gameDur(buildTime(id))}</span><br>${d.desc}${io ? '<br><span class="io">' + io + '</span>' : ''}`);
   },
 
   // ------------------------------------------------------------ 底部动作栏
@@ -290,7 +319,7 @@ window.UI = {
     const ai = (n, e) => (UA.on ? UA.ico('ico_action_' + n, 'big') : e);
     $('#actions').innerHTML = `
       <button data-act="fish" title="快捷键 F">${ai('fish', '🎣')} 捕鱼<small>${D.TOOLS[s.hero.tool].name}</small></button>
-      <button class="${m === 'expand' ? 'on' : ''}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>浮力单元 ×${Math.floor(s.res.floats)}</small></button>
+      <button class="${m === 'expand' ? 'on' : ''}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>浮力块 ×${Math.floor(s.res.floats)}</small></button>
       <button class="${m === 'movepick' || m === 'move' ? 'on' : ''}" data-act="movepick" title="快捷键 G">${UA.on ? '<span class="glyph">✥</span>' : '✥'} 搬迁<small>${m === 'move' ? '选新位置' : '免费'}</small></button>
       <button class="${m === 'demolish' ? 'on' : ''}" data-act="demolish" title="快捷键 X">${ai('demolish', '🔨')} 拆除<small>返还 50%</small></button>
       <button data-act="tech" title="快捷键 T">${ai('tech', '🧬')} 科技树<small>科研点 ${fmt(s.rp)}</small></button>
@@ -333,7 +362,7 @@ window.UI = {
     const thr = Sim.thrust(true);
     const hp = s.base.hp, mhp = maxBaseHP();
     return `<h3>⚓ 海上基地</h3>
-      <div class="kv"><span>浮力单元</span><b>${tileCount()} 块（库存 ${Math.floor(s.res.floats)}）</b></div>
+      <div class="kv"><span>浮力块</span><b>${tileCount()} 块（库存 ${Math.floor(s.res.floats)}）</b></div>
       <div class="kv"><span>耐久</span><b>${Math.round(hp)} / ${mhp}</b></div>
       ${bar(hp / mhp, '#7dff6a')}
       <div class="kv"><span>推力 / 航速</span><b>${thr.toFixed(1)} / ${sp.toFixed(2)} 格/秒</b></div>
@@ -346,11 +375,13 @@ window.UI = {
   },
   hint() {
     const s = G.s;
+    const lost = Path.blocked();
+    if (lost) return `🚧 有 <b>${lost}</b> 座建筑没有通路，已经停工。每座建筑至少要有一边挨着连成片的空浮力块：用「搬迁」把它挪到路边，或者扩建出新的空地。`;
     if (!countB('workbench')) return '💡 打捞木材和废料，在「求生」分类里建造<b>工作台</b>——它会慢慢产出科研点。';
     if (!countB('rain')) return '💡 淡水很宝贵。建造<b>集雨器</b>，下雨时就能收集淡水。';
     if (s.hero.tool === 'stick') return '💡 选中工作台，制作<b>鱼叉</b>提高捕鱼成功率。';
     if (!countB('shelter') && !s.pop.worker) return '💡 建造<b>草棚</b>，才能收留海上的求救者。';
-    if (tileCount() < 8) return '💡 在工作台制作<b>简易浮力单元</b>，再点「扩建」把平台变大。';
+    if (tileCount() < 8) return '💡 在工作台制作<b>简易浮力块</b>，再点「扩建」把平台变大。';
     if (!s.tech.sailing) return '💡 打开<b>科技树</b>研究「航海术」，建造风帆，主动驶向远方的岛屿。';
     if (!s.tech.coal1) return '💡 登上岛屿收集资源。研究「高压火电」，开启工业时代。';
     if (!countB('pp1') && !countB('pp2')) return '💡 矿脉岛和油桶能提供煤。建造<b>高压火电厂</b>获得电力。';
@@ -361,14 +392,23 @@ window.UI = {
   buildingHTML(b) {
     const s = G.s, d = D.BUILD[b.type];
     let h = `<h3>${UA.on ? UA.bld(b.type) : d.icon} ${d.name}<button class="x" data-act="deselect">✕</button></h3><p class="desc">${d.desc}</p>`;
-    if (d.workers) h += `<div class="kv"><span>工人</span><b class="${b.staff < d.workers ? 'no' : ''}">${b.staff || 0} / ${d.workers}</b></div>`;
+    if (b.build > 0) h += `<div class="kv"><span>🔨 施工中</span><b>${Math.round((1 - b.build / b.bt) * 100)}% · 还要 ${gameDur(b.build)}</b></div>${bar(1 - b.build / b.bt, '#ffd23f')}
+      <p class="dim">建好之前不提供产出、容量和住房${b.nopath ? '；没有通路时也不会施工' : ''}。现在拆除会全额退回材料。</p>`;
+    if (d.workers) {
+      const n = b.shifts || 1, c = b.crew || [0, 0, 0], now = Sim.shiftNow();
+      h += `<div class="kv"><span>到岗工人（${D.SHIFTS[now].name}）</span><b class="${b.resting ? 'dim' : b.staff < d.workers ? 'no' : ''}">${b.resting ? '休息中' : (b.staff || 0) + ' / ' + d.workers}</b></div>
+        <div class="shifts">${D.SHIFTS.map((sh, i) => `<span class="${i >= n ? 'off' : c[i] >= d.workers ? 'ok' : 'short'}${i === now ? ' now' : ''}" data-tip="${sh.name} ${sh.hours}${i >= n ? '：没开这一班' : `：排了 ${c[i]} 人，需要 ${d.workers} 人`}"><i>${sh.name}</i><b>${i >= n ? '—' : c[i] + '/' + d.workers}</b></span>`).join('')}</div>
+        <div class="btns shiftbtn">${[1, 2, 3].map(k => `<button class="${k === n ? 'on' : ''}" data-act="shifts" data-arg="${b.id}:${k}" data-tip="${['只在早班（8–16 点）开工', '早班和中班（8–24 点）开工，需要 2 倍工人', '全天开工，需要 3 倍工人'][k - 1]}">${['只开早班', '早 + 中', '三班全天'][k - 1]}</button>`).join('')}</div>`;
+    }
     if (d.in || d.out || d.workers) h += `<div class="kv"><span>运转效率</span><b>${Math.round((b.eff || 0) * 100)}%</b></div>${bar(b.eff || 0, '#00f0ff')}`;
     if (d.in) h += `<div class="kv"><span>输入/分</span><b>${Object.entries(d.in).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ')}</b></div>`;
     if (d.out) h += `<div class="kv"><span>产出/分</span><b>${Object.entries(d.out).map(([r, n]) => `${r === 'rp' ? '🔬' : D.RES[r].icon}${n}`).join(' ')}</b></div>`;
     if (d.idle) h += `<div class="kv"><span>常驻耗电/分</span><b>⚡${d.idle.power}</b></div>`;
+    if (b.nopath) h += `<p class="no">🚧 没有通路，已停工：四周要留一块空的浮力块，并且能从那里走到别的空地。把它搬到路边，或者挪开挡路的建筑。</p>`;
     if (b.unpowered) h += `<p class="no">⚡ 电力不足，停止运转！</p>`;
     else if (b.starved && d.in) h += `<p class="warn">⚠ 原料不足或仓库已满。</p>`;
-    if (d.workers && b.staff < d.workers) h += `<p class="warn">👷 工人不足：救援求救者、征召土著或俘虏敌人。</p>`;
+    if (b.resting) h += `<p class="dim">💤 现在是${D.SHIFTS[Sim.shiftNow()].name}，这座建筑没开这一班，工人回去休息了。想多干几个小时就加开班次（每多一班要多配 ${d.workers} 名工人）。</p>`;
+    else if (d.workers && !b.nopath && b.on && b.staff < d.workers) h += `<p class="warn">👷 这一班工人不足：救援求救者、征召土著或俘虏敌人，或者少开几班。</p>`;
     if (d.thrust) h += `<div class="kv"><span>推力</span><b>${d.thrust}${d.wind ? ' × 风力' : ''}</b></div>`;
     if (d.fuel) h += `<div class="kv"><span>航行燃料/分</span><b>${Object.entries(d.fuel).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ')}</b></div>`;
     if (d.weapon) {
@@ -423,7 +463,7 @@ window.UI = {
     if (e.lvl && e.kind !== 'debris' && e.kind !== 'school') h += `<div class="kv"><span>等级</span><b>Lv ${e.lvl}</b></div>`;
     const go = inR ? '' : `<button data-act="goto" data-arg="${e.id}">🧭 驶向这里</button>`;
     if (e.kind === 'debris') {
-      h += `<p class="desc">漂浮的${e.name}。用你的${['木棍', '打捞钩', '机械臂'][s.hero.hook]}把它勾过来（${D.HOOK_RANGE[s.hero.hook]} 格内）。</p><div class="btns"><button data-act="salvage" data-arg="${e.id}">⛓️ 打捞</button>${go}</div>`;
+      h += `<p class="desc">漂浮的${e.name}。用你的${['钓竿', '打捞钩', '机械臂'][s.hero.hook]}把它勾过来（${D.HOOK_RANGE[s.hero.hook]} 格内）。</p><div class="btns"><button data-act="salvage" data-arg="${e.id}">⛓️ 打捞</button>${go}</div>`;
     } else if (e.kind === 'survivor') {
       h += `<p class="desc">有人在海上挥手求救！（${e.data.people} 人）</p><div class="btns"><button data-act="rescue" data-arg="${e.id}">⚓ 救援</button>${go}</div>`;
     } else if (e.kind === 'school') {
@@ -441,13 +481,13 @@ window.UI = {
           <div class="btns"><button data-act="gift" data-arg="${e.id}">🎁 赠礼征召（🍽️${n * 3}）</button><button class="danger" data-act="force" data-arg="${e.id}">⚔ 武力征召</button>${go}</div>` : '<p class="dim">土著已全部离开了这座岛。</p>';
       }
       if (e.sub === 'relic') {
-        h += e.data.studied ? '<p class="dim">遗迹已经考察完毕。</p>' : `<p class="desc">霓虹灯管仍在闪烁的旧文明废墟。科学家越多，能破译的文明知识越多。</p>
+        h += e.data.studied ? '<p class="dim">遗迹已经考察完毕。</p>' : `<p class="desc">霓虹灯管仍在闪烁的旧文明废墟。科学家越多，能破译的文明知识越多。${World.nextRelic() ? '<br>废墟深处似乎还压着一件<b>旧世界的手稿</b>。' : ''}</p>
           <div class="btns"><button data-act="relic" data-arg="${e.id}">📜 考察遗迹（约 🔬${Math.round(e.data.rp * (1 + s.pop.scientist * 0.25 + s.pop.scholar * 0.005))}）</button>${go}</div>`;
       }
     } else if (e.kind === 'ship' || e.kind === 'base') {
       if (!e.maxhp) Combat.arm(e);
       if (e.sub !== 'ruin') h += `<div class="kv"><span>战力</span><b>耐久 ${Math.round(e.hp)} · 伤害 ${e.atk.toFixed(1)}/秒</b></div><div class="kv"><span>我方火力</span><b>${Combat.dps()}/秒 · 耐久 ${Math.round(s.base.hp)}</b></div>`;
-      if (e.kind === 'base') h += `<div class="kv"><span>浮力单元</span><b>${e.data.tiles} 块</b></div>`;
+      if (e.kind === 'base') h += `<div class="kv"><span>浮力块</span><b>${e.data.tiles} 块</b></div>`;
       if (e.data.offers) {
         h += `<h4>🤝 交易</h4>`;
         e.data.offers.forEach((o, i) => {
@@ -518,7 +558,7 @@ window.UI = {
   },
   showIntro() {
     UI.inTitle = true;
-    const lines = ['海浪声。咸涩的风。', '你睁开眼，发现自己躺在一座漂泊的小平台上。', '你不记得自己是谁，也不记得这是哪里。', '身边只有一瓶淡水，和一根带尖的木棍。', '远处的海面上，漂着旧世界的残骸……'];
+    const lines = ['海浪声。咸涩的风。', '你睁开眼，发现自己躺在一座漂泊的小平台上。', '你不记得自己是谁，也不记得这是哪里。', '身边只有一瓶淡水，和一把钓竿。', '远处的海面上，漂着旧世界的残骸……'];
     const step = UA.on ? 2.4 : 1.3;
     const pics = UA.on ? `<div class="introbg">${lines.map((l, i) => `<img src="${UA.art('art_intro_0' + (i + 1))}" style="animation-delay:${0.2 + i * step}s" alt="">`).join('')}</div>` : '';
     UI.modal(`${pics}<div class="title intro">${lines.map((l, i) => `<p style="animation-delay:${0.4 + i * step}s">${l}</p>`).join('')}
@@ -531,32 +571,100 @@ window.UI = {
     else if (UI.modalKey === 'fleet') UI.showFleet(true);
     else if (UI.modalKey === 'launch') UI.showLaunch(true);
   },
-  showTech() {
+  // 一项科技解锁的东西：[{ html, tip }]。建筑用缩略图，其余（制作、造船、军工、渔具、采矿船型号）用小标签
+  techUnlocks(id) {
+    const out = [];
+    for (const k in D.BUILD) {
+      const d = D.BUILD[k];
+      if ((d.tech || 'survival') !== id) continue;
+      out.push({ html: UA.on ? UA.bld(k) : `<span class="tu">${d.icon}</span>`, tip: `${d.name}：${d.desc}` });
+    }
+    const tag = (name, tip) => out.push({ html: `<span class="tu">${name}</span>`, tip });
+    for (const c of D.CRAFT) if (c.tech === id) tag(c.name, `工作台制作 · ${c.name}：${c.desc}`);
+    for (const c of D.SHIPYARD) if (c.tech === id) tag(c.name, `造船厂 · ${c.name}：${c.desc || ''}`);
+    for (const c of D.MILITARY) if (c.tech === id) tag(c.name, `军用工业中心 · ${c.name}`);
+    for (const c of D.FISH_GEAR) if (c.tech === id) tag(c.name, `捕鱼船升级 · ${c.name}（${c.rate}/分）`);
+    for (const c of D.MINE_LVL) if (c.tech === id) tag(c.name.split(' ')[0], `采矿船升级 · ${c.name}`);
+    return out;
+  },
+  showTech(focus) {
     const s = G.s;
+    const keep = UI.modalKey === 'tech' && $('.techwrap') ? [$('.techwrap').scrollLeft, $('.techwrap').scrollTop] : null; // 研究完重画时留在原地
     const cols = {};
     for (const id in D.TECH) { const t = D.TECH[id]; (cols[t.col] = cols[t.col] || []).push(id); }
     const pos = {};
-    const CW = 200, RH = 96;
-    let maxRows = 0;
-    for (const c in cols) { cols[c].forEach((id, i) => pos[id] = { x: 20 + c * CW, y: 20 + i * RH }); maxRows = Math.max(maxRows, cols[c].length); }
+    const CW = 214, RH = 124, NW = 184, NH = 108, TOP = 44, MID = NH / 2;
+    let maxRows = 0, maxCol = 0;
+    for (const c in cols) { cols[c].forEach((id, i) => pos[id] = { x: 20 + c * CW, y: TOP + i * RH }); maxRows = Math.max(maxRows, cols[c].length); maxCol = Math.max(maxCol, +c); }
+    const W = 40 + (maxCol + 1) * CW, H = TOP + 20 + maxRows * RH;
+    // 顶上的时代标尺：每个时代从它的标志科技那一列开始
+    let eras = '';
+    D.ERAS.forEach(([tid, name], i) => {
+      const c0 = D.TECH[tid].col, c1 = i + 1 < D.ERAS.length ? D.TECH[D.ERAS[i + 1][0]].col : maxCol + 1;
+      const cur = s.tech[tid] && !(i + 1 < D.ERAS.length && s.tech[D.ERAS[i + 1][0]]);
+      eras += `<div class="tera${s.tech[tid] ? ' in' : ''}${cur ? ' cur' : ''}" style="left:${14 + c0 * CW}px;width:${(c1 - c0) * CW - 8}px">${UA.on && UA.ERA[tid] ? UA.ico('ico_era_' + UA.ERA[tid]) : ''}${name}</div>`;
+    });
     let svg = '';
     for (const id in D.TECH) for (const p of D.TECH[id].pre) {
       const a = pos[p], b = pos[id];
-      const done = s.tech[p];
-      svg += `<path d="M${a.x + 170} ${a.y + 38} C ${a.x + 190} ${a.y + 38}, ${b.x - 20} ${b.y + 38}, ${b.x} ${b.y + 38}" stroke="${done ? '#00f0ff' : '#3a4a6a'}" stroke-width="${done ? 2 : 1.5}" fill="none" opacity="${done ? 0.8 : 0.5}"/>`;
+      const st = s.tech[id] ? 'done' : s.tech[p] ? 'open' : 'shut';
+      svg += `<path class="tl ${st}" data-a="${p}" data-b="${id}" d="M${a.x + NW} ${a.y + MID} C ${a.x + NW + 18} ${a.y + MID}, ${b.x - 18} ${b.y + MID}, ${b.x} ${b.y + MID}"/>`;
     }
     let nodes = '';
+    const avail = [];
     for (const id in D.TECH) {
-      const t = D.TECH[id], p = pos[id];
+      const t = D.TECH[id], p = pos[id], miss = techMissing(id);
       const st = s.tech[id] ? 'done' : techAvailable(id) ? 'avail' : 'locked';
-      nodes += `<div class="tnode ${st}" style="left:${p.x}px;top:${p.y}px" title="${t.desc}">
-        <div class="tn">${UA.on && UA.TECH[id] ? UA.ico('ico_' + UA.TECH[id]) : ''}${t.name}</div><div class="td">${t.desc}</div>
-        ${st === 'done' ? '<div class="tc">✔ 已掌握</div>' : st === 'avail' ? `<button class="tc ${s.rp >= t.cost ? '' : 'poor'}" data-act="research" data-arg="${id}">🔬 ${fmt(t.cost)} 研究</button>` : `<div class="tc">🔒 🔬${fmt(t.cost)}</div>`}
-      </div>`;
+      if (st === 'avail') avail.push(id);
+      const relicOnly = st === 'locked' && !miss.pre.length && miss.need;
+      const un = UI.techUnlocks(id).map(u => `<span data-tip="${escHtml(u.tip)}">${u.html}</span>`).join('');
+      let foot;
+      if (st === 'done') foot = '<div class="tc ok">✔ 已掌握</div>';
+      else if (st === 'avail') {
+        const lack = t.cost - s.rp, rate = Sim.researchRate();
+        foot = `<button class="tc ${lack > 0 ? 'poor' : ''}" data-act="research" data-arg="${id}">🔬 ${fmt(t.cost)} 研究</button>${lack > 0 ? `<small class="tw">还差 ${fmt(lack)}${rate > 0 ? `，约 ${Math.ceil(lack / rate)} 分钟` : ''}</small>` : ''}`;
+      } else {
+        const need = [];
+        if (miss.pre.length) need.push('还需：' + miss.pre.map(q => D.TECH[q].name).join('、'));
+        if (miss.need) need.push(`${D.RELICS[miss.need].icon} 要先找到「${D.RELICS[miss.need].name}」`);
+        foot = `<div class="tneed">${need.join('<br>')}</div><div class="tc">🔒 🔬${fmt(t.cost)}</div>`;
+      }
+      const tip = `${t.name}（🔬 ${fmt(t.cost)}）\n解锁：${t.desc}${t.need ? `\n需要遗物：${D.RELICS[t.need].name}（${s.relics[t.need] ? '已找到' : '到遗迹岛考察，或登岛采集时碰运气'}）` : ''}`;
+      nodes += `<div class="tnode ${st}${relicOnly ? ' relic' : ''}" data-id="${id}" style="left:${p.x}px;top:${p.y}px">
+        <div class="tn" data-tip="${escHtml(tip)}">${UA.on && UA.TECH[id] ? UA.ico('ico_' + UA.TECH[id]) : ''}${t.name}${t.need ? `<i class="trel${s.relics[t.need] ? ' got' : ''}">${D.RELICS[t.need].icon}</i>` : ''}</div>
+        <div class="tun">${un}</div>${foot}</div>`;
     }
-    const W = 20 + 15 * CW, H = 40 + maxRows * RH;
+    const relics = Object.entries(D.RELICS).map(([id, r]) => `<span class="${s.relics[id] ? 'got' : ''}" data-tip="${escHtml(`${r.name}${s.relics[id] ? '（已找到）' : '（还没找到）'}\n解开科技「${D.TECH[r.tech].name}」\n${s.relics[id] ? r.story : '考察遗迹岛必得一件；登岛采集、打捞数据胶囊偶尔也能捡到。'}`)}">${r.icon}</span>`).join('');
+    const quick = avail.length ? avail.map(id => `<button class="tq${s.rp >= D.TECH[id].cost ? ' can' : ''}" data-act="techGo" data-arg="${id}">${D.TECH[id].name} <small>🔬${fmt(D.TECH[id].cost)}</small></button>`).join('') : '<span class="dim">暂时没有可研究的科技——看看哪些还缺前置科技或遗物。</span>';
     UI.modal(`<h2>🧬 科技树 <span class="dim">科研点 🔬 ${fmt(s.rp)} · ${fmt(Sim.researchRate())}/分</span></h2>
-      <div class="techwrap"><div class="techcanvas" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}">${svg}</svg>${nodes}</div></div>`, 'wide', 'tech');
+      <div class="techbar"><div class="tquick"><b>可研究 ${avail.length} 项</b>${quick}</div>
+        <div class="trelics" data-tip="旧世界的遗物：有几项科技要先找到对应的手稿才能研究">遗物 ${relics}</div></div>
+      <div class="tlegend"><span class="lg done">已掌握</span><span class="lg avail">可以研究</span><span class="lg locked">还缺前置科技</span><span class="lg relic">只差一件遗物</span><i>鼠标移到科技上：高亮它的来龙去脉；移到小图上：看解锁的内容</i></div>
+      <div class="techwrap"><div class="techcanvas" style="width:${W}px;height:${H}px"><div class="teras">${eras}</div><svg width="${W}" height="${H}">${svg}</svg>${nodes}</div></div>`, 'wide', 'tech');
+    // 定位：重画时留在原地；否则滚到要看的那一项（默认第一个可研究的）
+    const wrap = $('.techwrap'), go = focus || avail[0];
+    if (keep && !focus) { wrap.scrollLeft = keep[0]; wrap.scrollTop = keep[1]; }
+    else if (go && pos[go]) { wrap.scrollLeft = Math.max(0, pos[go].x - 120); wrap.scrollTop = Math.max(0, pos[go].y - 140); }
+    if (focus) { const el = wrap.querySelector(`.tnode[data-id="${focus}"]`); if (el) { el.classList.add('flash'); } }
+    // 鼠标移到某项科技上：高亮它的所有前置和后续，其余变暗
+    const canvas = $('.techcanvas');
+    const chain = id => {
+      const set = new Set([id]), up = [id], down = [id];
+      while (up.length) for (const p of D.TECH[up.pop()].pre) if (!set.has(p)) { set.add(p); up.push(p); }
+      while (down.length) { const c = down.pop(); for (const k in D.TECH) if (D.TECH[k].pre.includes(c) && !set.has(k)) { set.add(k); down.push(k); } }
+      return set;
+    };
+    let cur = null;
+    const light = id => {
+      if (id === cur) return;
+      cur = id;
+      canvas.classList.toggle('focus', !!id);
+      const set = id ? chain(id) : null;
+      canvas.querySelectorAll('.tnode').forEach(n => n.classList.toggle('hl', !!set && set.has(n.dataset.id)));
+      canvas.querySelectorAll('.tl').forEach(l => l.classList.toggle('hl', !!set && set.has(l.dataset.a) && set.has(l.dataset.b)));
+    };
+    canvas.addEventListener('mouseover', e => { const n = e.target.closest('.tnode'); light(n ? n.dataset.id : null); });
+    canvas.addEventListener('mouseleave', () => light(null));
   },
   showPop(refresh) {
     const s = G.s;
@@ -564,7 +672,7 @@ window.UI = {
     const seats = Sim.universitySeats();
     const hasBarracks = s.base.buildings.some(b => D.BUILD[b.type].trainer);
     let needWorkers = 0;
-    for (const b of s.base.buildings) if (b.on) needWorkers += D.BUILD[b.type].workers || 0;
+    for (const b of s.base.buildings) if (b.on && !b.nopath) needWorkers += (D.BUILD[b.type].workers || 0) * (b.shifts || 1);
     needWorkers += s.fleet.filter(x => x.type === 'fish').length * 2;
     const nextSci = (Math.floor((dayOf(s.t) - 1) / 10) + 1) * 10 + 1;
     const html = `<h2>👥 人员管理</h2>
@@ -573,7 +681,9 @@ window.UI = {
         ${Object.entries(D.PEOPLE).map(([k, v]) => `<div class="pcard" style="--c:${v.color}"><div class="pi">${UA.on ? UA.avatar(k) : v.icon}</div><b>${p[k]}</b><small>${v.name}</small></div>`).join('')}
       </div>
       <div class="kv"><span>住房</span><b>${popTotal()} / ${housing()}</b></div>
-      <div class="kv"><span>工人需求（建筑 + 船员）</span><b class="${needWorkers > p.worker ? 'no' : ''}">${needWorkers} / ${p.worker}</b></div>
+      <div class="kv"><span>工人需求（建筑各班 + 船员）</span><b class="${needWorkers > p.worker ? 'no' : ''}">${needWorkers} / ${p.worker}</b></div>
+      <div class="kv"><span>现在的班次</span><b>${D.SHIFTS[Sim.shiftNow()].name}（${D.SHIFTS[Sim.shiftNow()].hours}）</b></div>
+      <p class="dim">每名工人每天只上一班（8 小时），下班回住处休息。建筑默认只开早班；在建筑面板里加开中班、夜班，就要多配一倍、两倍的工人。</p>
       <div class="kv"><span>每分钟消耗</span><b>💧${(popTotal() * D.PER_CAPITA.water).toFixed(1)} 🍽️${(popTotal() * D.PER_CAPITA.food).toFixed(1)}</b></div>
       <div class="kv"><span>健康度</span><b>${Math.round(s.health)}%</b></div>${bar(s.health / 100, s.health > 50 ? '#7dff6a' : '#ff3b6b')}
       <h4>💂 兵营训练（工人 → 战士）</h4>
@@ -600,10 +710,10 @@ window.UI = {
   showLaunch(refresh) {
     const s = G.s, L = D.LAUNCH;
     const checks = [
-      ['反重力引擎', countB('agrav'), L.agrav],
-      ['空天母舰舰桥', countB('bridge'), L.bridge],
+      ['反重力引擎', countDone('agrav'), L.agrav],
+      ['空天母舰舰桥', countDone('bridge'), L.bridge],
       ['储存电力', Math.floor(s.res.power), L.power],
-      ['浮力单元', tileCount(), L.tiles],
+      ['浮力块', tileCount(), L.tiles],
       ['人口', popTotal(), L.pop],
     ];
     const ok = checks.every(c => c[1] >= c[2]);
@@ -614,8 +724,18 @@ window.UI = {
     if (refresh && UI.modalKey !== 'launch') return;
     UI.modal(h, '', 'launch');
   },
+  // 捡到遗物时的小故事
+  showRelic(id, rp, where) {
+    const R = D.RELICS[id], t = D.TECH[R.tech], miss = techMissing(R.tech);
+    UI.modal(`<div class="relic"><div class="ri">${R.icon}</div><small>在${escHtml(where)}发现</small><h2>${R.name}</h2>
+      <p class="desc">${R.story}</p>
+      <div class="kv"><span>科研点</span><b class="ok">+${rp}</b></div>
+      <div class="kv"><span>解开的科技</span><b>${t.name}</b></div>
+      <p class="dim">${miss.pre.length ? `研究「${t.name}」还需要先掌握：${miss.pre.map(p => D.TECH[p].name).join('、')}。` : `现在可以去科技树研究「${t.name}」了。`}</p>
+      <div class="btns"><button data-act="tech">打开科技树</button><button data-act="closeModal">收好</button></div></div>`, 'reliccard', 'relic');
+  },
   showAnnex(e) {
-    UI.modal(`<h2>🧩 ${e.name}</h2><p class="desc">敌方基地已被击溃。你可以把它的 ${e.data.tiles} 个浮力单元拼接到自己的基地上，或者拆解成材料。（需在 6 格内）</p>
+    UI.modal(`<h2>🧩 ${e.name}</h2><p class="desc">敌方基地已被击溃。你可以把它的 ${e.data.tiles} 个浮力块拼接到自己的基地上，或者拆解成材料。（需在 6 格内）</p>
       <div class="btns"><button data-act="annex" data-arg="${e.id}">🧩 拼接到基地</button><button data-act="dismantle" data-arg="${e.id}">🔨 拆解</button><button data-act="close">稍后决定</button></div>`, '', 'annex');
   },
   showHelp() {
@@ -629,14 +749,14 @@ window.UI = {
         <li><b>右键海面</b>：设定航向（需要风帆或发动机）；<b>WASD</b>：手动驾驶</li>
         <li><b>拖动</b>：平移视角；<b>滚轮</b>：缩放；<b>空格</b>：回到基地</li>
         <li><b>F</b> 捕鱼 · <b>E</b> 扩建 · <b>G</b> 搬迁 · <b>X</b> 拆除 · <b>T</b> 科技树 · <b>P</b> 人员 · <b>V</b> 船队 · <b>L</b> 排行榜</li>
-        <li><b>ESC</b> 取消当前操作；没有操作时弹出「退出到首页」，确认后保存并回到首页</li>
+        <li><b>ESC</b> 取消当前操作；没有操作时弹出「退出到首页」，确认后保存并回到首页；那里也可以<b>重新开始</b>这座小岛</li>
         <li>雷达左边的 <b>1× / 2× / 4×</b> 放大镜切换画面大小（1× 最小），滚轮可以在这之间连续缩放</li>
         <li>放置建筑时按 <b>R</b> 旋转 90°</li>
         <li><b>双击建筑</b>或按 <b>G</b> 搬迁：再点新位置放下（免费，可旋转，不影响生产进度）</li>
         <li>底部「转向」或按 <b>Q</b>：整座基地顺时针转 90°（<b>Shift+Q</b> 逆时针）；转完会撞上海岛或其他浮台时转不了</li>
         <li>漂浮物、船只碰到基地会被挡在外面；基地也开不进海岛和其他浮台</li>
         <li>选中建筑后按 <b>Del</b> 直接拆除（返还一半材料）</li>
-        <li>拆除模式下点击<b>空的浮力单元</b>可以把它收回库存，再用"扩建"铺到别处</li>
+        <li>拆除模式下点击<b>空的浮力块</b>可以把它收回库存，再用"扩建"铺到别处</li>
         <li>选中<b>捕鱼船</b>后右键海面/鱼群：亲自指挥它去捕鱼</li>
         <li>点击右上角雷达可以直接设定航向</li>
       </ul>
@@ -646,10 +766,18 @@ window.UI = {
       <h4>人员</h4>
       <ul><li>人员来自救援求救者、击败敌人俘虏、登岛征召土著，最初都是工人。</li>
       <li>兵营：工人 → 战士（操纵武器）。大学：工人 → 学者；每 10 游戏天，每 100 名学者产生 1 名科学家。</li>
-      <li>居民白天在各自的建筑旁工作、学习，夜里回住处休息。</li>
+      <li><b>三班制</b>：一天分早班（8–16 点）、中班（16–24 点）、夜班（0–8 点）。每名工人每天只上一班，下班走回住处休息。建筑默认只开早班；选中建筑可以加开中班、夜班，每多一班要多配一批工人。捕鱼船船员、战士、学者、科学家不轮班。</li>
       <li>研发中心的科研速度、遗迹岛获得的文明知识，都与科学家数量正相关。</li></ul>
+      <h4>建造与通路</h4>
+      <ul><li>建筑放下后要<b>施工一段时间</b>才建好（越大越久，最长一个游戏日），期间不提供产出、容量和住房；这时拆除会全额退回材料。</li>
+      <li>人只能走<b>没有建筑的浮力块</b>。每座建筑至少要有一边挨着连成片的空地（通路），否则头顶出现 🚧 并停工——搬迁它，或者挪开挡路的建筑。仓库和住房的容量不受影响，装甲板不需要通路。</li>
+      <li>至少要留一块空的浮力块；钓鱼时你会走到通路边缘，面朝大海。</li></ul>
+      <h4>遗物</h4>
+      <ul><li>有几项科技要先找到旧世界的手稿才能研究（达·芬奇手稿、牛顿的《原理》……），科技树里会写明还缺哪一件。</li>
+      <li><b>考察遗迹岛</b>必得一件；登岛采集、打捞数据胶囊偶尔也能捡到。每次找到还会随机得到一些科研点。</li>
+      <li>登岛采集时探索队会划木筏上岛走一圈；研究「内燃机」后带上运输车，每次多带回一半。</li></ul>
       <h4>产业链</h4>
-      <ul><li>采矿船（海底）→ 煤、铁矿石 → 炼钢厂 → 钢材 → 造船厂 → 浮力单元 → 扩建基地</li>
+      <ul><li>采矿船（海底）→ 煤、铁矿石 → 炼钢厂 → 钢材 → 造船厂 → 浮力块 → 扩建基地</li>
       <li>煤 / 核燃料 → 发电厂 → 电力 → 几乎一切</li>
       <li>击败敌方浮城后可将其拼接到你的基地上。</li></ul>
       <h4>声音</h4>
@@ -658,7 +786,7 @@ window.UI = {
       <div class="kv"><span>海浪与风</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.amb * 100)}" oninput="Snd.setAmb(this.value / 100)"></div>
       <h4>小岛与存档</h4>
       <p class="dim">当前小岛：<b>${escHtml(G.island || '未登录')}</b>。每 60 秒和关闭页面时自动保存到这座小岛的档位，也可点底部的保存按钮。</p>
-      <div class="btns"><button data-act="logout">保存并切换小岛</button></div>
+      <div class="btns"><button data-act="logout">保存并切换小岛</button>${G.island ? '<button data-act="restartAsk">↺ 重新开始</button>' : ''}</div>
       <h4>画面</h4>
       <p class="dim">渲染器：${G.renderer || ''}<br>显卡：${G.gpuName || '未知'}<br>
       有显卡加速时使用 PixiJS (WebGL)；没有时自动改用 Canvas2D。地址后加 <b>?pixi</b> 或 <b>?canvas</b> 可强制指定。</p>
@@ -687,7 +815,7 @@ window.UI = {
         ${list.length ? '<button class="big ghost" data-act="titleView" data-arg="login">返回登录</button><button class="big ghost" data-act="rank">排行榜</button>' : ''}
         <p class="dim hint">存档以小岛名字保存在这台设备的浏览器里，密码之后登录要用，忘了无法找回。</p>`;
     UI.modal(`<div class="title">
-      ${UA.on ? '<img class="logoimg" src="sc/ui/logo.png" alt="海洋崛起 OCEAN · RISE" draggable="false">' : '<div class="logo">海洋崛起</div><div class="sub">OCEAN · RISE</div>'}
+      ${UA.on ? '<img class="logoimg" src="sc/ui/logo.png" alt="海洋崛起 RISE FROM THE OCEAN" draggable="false">' : '<div class="logo">海洋崛起</div><div class="sub">RISE FROM THE OCEAN</div>'}
       <p class="desc">失去记忆的你，在一座漂泊的小平台上醒来……</p>
       <div class="loginform">${form}</div>
       <p class="dim">单机 · 2.5D · 赛博朋克 × 宫崎骏</p></div>`, 'titlecard', 'title', 'art_title');
@@ -734,7 +862,7 @@ window.UI = {
     const online = Online.on();
     view = online && view !== 'local' ? 'online' : 'local';
     const inTitle = !G.island, seq = UI._rankSeq = (UI._rankSeq || 0) + 1;
-    const formula = `分数 = 科技 ×${SCORE.tech} + 人口 ×${SCORE.pop} + 浮力单元 ×${SCORE.tile} + 击败敌人 ×${SCORE.kill} + 拼接基地 ×${SCORE.annex} + 救援 ×${SCORE.rescue}；通关再加 ${SCORE.clear}，${SCORE.fastDays} 天内每提前 1 天多加 ${SCORE.fastPerDay}。每座小岛记历史最高分。`;
+    const formula = `分数 = 科技 ×${SCORE.tech} + 人口 ×${SCORE.pop} + 浮力块 ×${SCORE.tile} + 击败敌人 ×${SCORE.kill} + 拼接基地 ×${SCORE.annex} + 救援 ×${SCORE.rescue}；通关再加 ${SCORE.clear}，${SCORE.fastDays} 天内每提前 1 天多加 ${SCORE.fastPerDay}。每座小岛记历史最高分。`;
     const tabs = online ? `<div class="ranktabs"><button class="${view === 'online' ? 'on' : ''}" data-act="rank" data-arg="online">在线榜</button><button class="${view === 'local' ? 'on' : ''}" data-act="rank" data-arg="local">本机</button></div>` : '';
     const render = (inner, note) => {
       const body = `<div class="rankbox"><h2>🏆 排行榜</h2>${tabs}${inner}<p class="dim rankhint">${formula}<br>${note}</p></div>`;
@@ -774,7 +902,15 @@ window.UI = {
     UI.modal(`<h2>退出到首页？</h2>
       <p>${G.island ? `当前进度会先保存到小岛「<b>${escHtml(G.island)}</b>」，再回到首页。` : '将回到首页。'}</p>
       <div class="btns"><button class="danger" data-act="logout">保存并退出</button><button data-act="closeModal">继续游戏</button></div>
-      <p class="dim">按 <b>Enter</b> 确认，按 <b>ESC</b> 继续游戏。</p>`, 'quitcard', 'quit');
+      <p class="dim">按 <b>Enter</b> 确认，按 <b>ESC</b> 继续游戏。</p>
+      ${G.island ? '<hr><div class="btns"><button data-act="restartAsk">↺ 重新开始</button></div><p class="dim">对现在这一局不满意？可以在这座小岛上从头再来。</p>' : ''}`, 'quitcard', 'quit');
+  },
+  // 重新开始前再确认一次
+  showRestart() {
+    UI.modal(`<h2>重新开始？</h2>
+      <p>小岛「<b>${escHtml(G.island || '')}</b>」现在的进度会被清空，从第 1 天重新醒来。</p>
+      <p class="dim">小岛的名字、登录密码和排行榜上的历史最高分都会保留。</p>
+      <div class="btns"><button class="danger" data-act="newgame" data-confirm="1">确定重新开始</button><button data-act="closeModal">算了，继续游戏</button></div>`, 'quitcard', 'restart');
   },
   titleErr(msg) { const el = $('#isl-err'); if (el) el.textContent = msg; },
   showGameOver() {
@@ -785,7 +921,7 @@ window.UI = {
   showVictory() {
     const s = G.s;
     UI.modal(`<div class="title"><div class="logo">飞向群星</div><div class="sub">THE SKY CARRIER HAS RISEN</div>
-      <p class="desc">第 ${dayOf(s.t)} 天，曾经只有一瓶淡水和一根木棍的小平台，化作 ${tileCount()} 块浮力单元组成的空天母舰，载着 ${popTotal()} 人冲破云层。<br>
+      <p class="desc">第 ${dayOf(s.t)} 天，曾经只有一瓶淡水和一根木棍的小平台，化作 ${tileCount()} 块浮力块组成的空天母舰，载着 ${popTotal()} 人冲破云层。<br>
       你终于想起了自己是谁——你是星辰的旅人。</p>
       <div class="kv"><span>救援人数</span><b>${s.stats.rescued}</b></div>
       <div class="kv"><span>击败敌人</span><b>${s.stats.kills}</b></div>
@@ -824,7 +960,7 @@ window.UI = {
 
 function chip(icon, val, title, cls, rate) {
   const arrow = rate === undefined || Math.abs(rate) < 0.05 ? '' : rate > 0 ? '<i class="up">▲</i>' : '<i class="dn">▼</i>';
-  return `<div class="chip ${cls || ''}" title="${title}"><span>${icon}</span>${val}${arrow}</div>`;
+  return `<div class="chip ${cls || ''}" data-tip="${escHtml(title)}"><span>${icon}</span>${val}${arrow}</div>`;
 }
 function bar(f, c) { return `<div class="bar"><i style="width:${clamp(f, 0, 1) * 100}%;background:${c}"></i></div>`; }
 let _toastT = null;

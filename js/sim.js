@@ -11,6 +11,7 @@ window.Sim = {
     const m = dt / 60;
     Sim.weather(dt);
     Sim.staff();
+    Sim.construct(dt);
     Sim.produce(m);
     Sim.fleet(dt, m);
     Sim.people(dt, m);
@@ -58,8 +59,12 @@ window.Sim = {
   },
 
   // ------------------------------------------------------------ 工人分配
+  // 现在是第几班：0 早班、1 中班、2 夜班
+  shiftNow() { return Math.floor((G.s.t % D.DAY_SECONDS) / (D.DAY_SECONDS / 3)); },
+  // 每名工人每天只上一班。先按优先级排满所有建筑的早班，再排中班，最后排夜班；
+  // b.crew[班次] = 这一班排了几个人，b.staff = 现在这一班到岗的人数，b.resting = 现在这一班没开
   staff() {
-    const s = G.s;
+    const s = G.s, now = Sim.shiftNow();
     let avail = s.pop.worker;
     // 捕鱼船优先占用 2 名船员
     for (const sh of s.fleet) {
@@ -67,13 +72,50 @@ window.Sim = {
       sh.crewed = avail >= 2;
       if (sh.crewed) avail -= 2;
     }
-    for (const b of Sim.ordered().staff) {
-      const d = D.BUILD[b.type];
-      if (!b.on || !d.workers) { b.staff = 0; continue; }
-      const k = Math.min(d.workers, avail);
-      b.staff = k; avail -= k;
+    for (const b of s.base.buildings) b.nopath = !D.BUILD[b.type].armor && !Path.reach(b);
+    const list = Sim.ordered().staff;
+    for (const b of list) {
+      const d = D.BUILD[b.type], c = b.crew || (b.crew = [0, 0, 0]);
+      c[0] = c[1] = c[2] = 0;
+      b.down = !b.on || b.nopath || b.build > 0; // 现在不能用：停工、没通路、还在施工
+      b.staffed = !!d.workers && !b.down;
+      if (!b.staffed) { b.staff = 0; b.resting = false; }
     }
-    G.idleWorkers = avail;
+    for (let sh = 0; sh < 3; sh++) for (const b of list) {
+      if (!b.staffed || sh >= (b.shifts || 1)) continue;
+      const k = Math.min(D.BUILD[b.type].workers, avail);
+      b.crew[sh] = k; avail -= k;
+    }
+    for (const b of list) if (b.staffed) { b.resting = now >= (b.shifts || 1); b.staff = b.resting ? 0 : b.crew[now]; }
+    G.idleWorkers = avail; G.shift = now;
+  },
+
+  // ------------------------------------------------------------ 施工
+  // 建筑放下后要过一段时间才建好；没有通路时人过不去，不施工
+  construct(dt) {
+    const s = G.s;
+    let done = false;
+    for (const b of s.base.buildings) {
+      if (!(b.build > 0) || b.nopath) continue;
+      b.build -= dt;
+      if (b.build > 0) continue;
+      delete b.build; b.down = !b.on;
+      done = true;
+      const d = bdef(b);
+      G.fx.push({ type: 'boom', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, life: 0.7, max: 0.7, soft: true });
+      G.fx.push({ type: 'text', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, h: d.ht, text: '✔ 建成', life: 2, color: '#7dff6a' });
+      log(`${d.name}建好了。`, 'good');
+    }
+    if (done) { rebuildMaps(); if (window.UI) { UI.refreshSide(true); UI.renderBuild(true); } }
+  },
+  // 产出动画：正在出货的建筑每隔几秒在头顶飘一个图标。建筑多了就放慢，免得满屏都是
+  puff(b, icon, sec) {
+    b.pt = (b.pt || 0) + sec;
+    if (b.pt < 5 + G.s.base.buildings.length * 0.12) return;
+    b.pt = (b.id * 0.37) % 1.5;
+    if (G.fx.length > 50) return;
+    const d = bdef(b);
+    G.fx.push({ type: 'text', x: G.s.base.x + b.x + d.w / 2, y: G.s.base.y + b.y + d.h / 2, h: d.ht * 0.6, text: '+' + icon, life: 1.5, color: '#eaffd0' });
   },
 
   // ------------------------------------------------------------ 生产
@@ -84,7 +126,7 @@ window.Sim = {
     let rndEff = 0, computeEff = 0, rndBase = 0;
     for (const b of blds) {
       const d = D.BUILD[b.type];
-      if (!b.on) { b.eff = 0; continue; }
+      if (b.down) { b.eff = 0; b.unpowered = false; b.starved = false; continue; }
       let ratio = d.workers ? b.staff / d.workers : 1;
       // 常驻耗电
       if (d.idle) {
@@ -109,12 +151,14 @@ window.Sim = {
         if (d.out) for (const r in d.out) addR(r, d.out[r] * m * f);
         b.eff = f;
         b.starved = f < ratio - 0.01;
+        if (d.out && f > 0.01) { const r0 = Object.keys(d.out)[0]; Sim.puff(b, r0 === 'rp' ? '🔬' : D.RES[r0].icon, m * 60); }
       } else {
         b.eff = ratio;
       }
-      if (d.research) { rndBase += d.research * b.eff; rndEff = Math.max(rndEff, b.eff); }
+      if (d.research) { rndBase += d.research * b.eff; rndEff = Math.max(rndEff, b.eff); if (b.eff > 0.01) Sim.puff(b, '🔬', m * 60); }
+      if (d.queue && b.eff > 0.01 && s.queues[d.queue].length) Sim.puff(b, '⚙️', m * 60);
       if (d.computeBoost) computeEff += d.computeBoost * b.eff;
-      if (d.rain && Sim.raining()) addR('water', d.rain * (s.world.weather === 'storm' ? 2 : 1) * m);
+      if (d.rain && Sim.raining()) { addR('water', d.rain * (s.world.weather === 'storm' ? 2 : 1) * m); Sim.puff(b, '💧', m * 60); }
     }
     // 研发：与科学家数量正相关
     if (rndEff > 0) {
@@ -182,7 +226,7 @@ window.Sim = {
       } else if (sh.type === 'energy') {
         if (sh.state === 'return') {
           tx = c.x; ty = c.y; spd = 2;
-          if (distToBase(sh.x, sh.y) < 1.2) {
+          if (distToBase(sh.x, sh.y) < Hit.BOAT + 0.7) {
             const got = addR('power', sh.charge);
             G.fx.push({ type: 'text', x: sh.x, y: sh.y, text: '⚡+' + fmt(got), life: 2, color: '#7df9ff' });
             if (got < sh.charge - 1) log(`新能源船卸载 ${fmt(got)} 电力（电池组已满，浪费 ${fmt(sh.charge - got)}）`, 'warn');
@@ -250,7 +294,7 @@ window.Sim = {
     if (s.world.sciPeriod === undefined) s.world.sciPeriod = period;
     if (period > s.world.sciPeriod) {
       s.world.sciPeriod = period;
-      const univOk = s.base.buildings.some(b => D.BUILD[b.type].seats && b.eff > 0);
+      const univOk = s.base.buildings.some(b => D.BUILD[b.type].seats && b.staffed && !b.unpowered && b.crew[0] + b.crew[1] + b.crew[2] > 0); // 看有没有排上班，不看结算这一刻
       const k = Math.floor(s.pop.scholar / D.SCHOLARS_PER_SCIENTIST);
       if (univOk && k > 0) {
         s.pop.scholar -= k; s.pop.scientist += k;
@@ -263,7 +307,7 @@ window.Sim = {
   },
   universitySeats() {
     let n = 0;
-    for (const b of G.s.base.buildings) if (D.BUILD[b.type].seats) n += D.BUILD[b.type].seats;
+    for (const b of G.s.base.buildings) if (D.BUILD[b.type].seats && !(b.build > 0)) n += D.BUILD[b.type].seats;
     return n;
   },
 
@@ -299,7 +343,7 @@ window.Sim = {
     let t = 0;
     for (const b of s.base.buildings) {
       const d = D.BUILD[b.type];
-      if (!d.thrust || !b.on) continue;
+      if (!d.thrust || b.down !== false) continue;
       if (d.workers && b.staff < d.workers) continue;
       let ok = true;
       if (d.fuel && !dry) for (const r in d.fuel) if (getR(r) < d.fuel[r] / 60) ok = false;
@@ -327,7 +371,7 @@ window.Sim = {
       let thr = 0;
       for (const b of base.buildings) {
         const d = D.BUILD[b.type];
-        if (!d.thrust || !b.on) continue;
+        if (!d.thrust || b.down !== false) continue;
         if (d.workers && b.staff < d.workers) continue;
         let ok = true;
         if (d.fuel) {
@@ -405,7 +449,7 @@ window.Combat = {
     // 分配战士给炮塔（主角可以操纵一座）
     const s = G.s;
     let crew = s.pop.soldier + 1;
-    const list = s.base.buildings.filter(b => D.BUILD[b.type].weapon && b.on)
+    const list = s.base.buildings.filter(b => D.BUILD[b.type].weapon && b.down === false)
       .sort((a, b) => D.BUILD[b.type].weapon.dmg - D.BUILD[a.type].weapon.dmg);
     const res = [];
     for (const b of list) {

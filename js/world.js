@@ -193,7 +193,26 @@ window.World = {
     // 登岛探索
     World.expeditionTick(dt);
   },
+  // 下一件该找到的遗物（按科技先后）；都找齐了返回 null
+  nextRelic() { for (const id in D.RELICS) if (!G.s.relics[id]) return id; return null; },
+  // 捡到一件遗物：随机加科研点，弹出一段小故事。没有可捡的了返回 false
+  findRelic(where) {
+    const s = G.s, id = World.nextRelic();
+    if (!id) return false;
+    const R = D.RELICS[id], rp = randi(20, 60) + D.TECH[R.tech].col * 10;
+    s.relics[id] = true;
+    addR('rp', rp);
+    log(`在${where}找到了「${R.name}」！科研点 +${rp}。有了它才能研究「${D.TECH[R.tech].name}」。`, 'story');
+    if (window.UI) UI.showRelic(id, rp, where);
+    return true;
+  },
+  // 眼下是不是只差一件遗物就能研究某项科技（是的话多刷一些遗迹岛，免得卡住）
+  relicWanted() {
+    const id = World.nextRelic();
+    return !!id && D.TECH[D.RELICS[id].tech].pre.every(p => G.s.tech[p]);
+  },
   pickIsland() {
+    if (World.relicWanted() && Math.random() < 0.35) return 'relic';
     const r = Math.random();
     if (r < 0.25) return 'forest';
     if (r < 0.42) return 'ore';
@@ -240,29 +259,74 @@ window.World = {
     if (s.hero.busy) { toast('你正忙着……'); return; }
     s.hero.busy = { type: 'fish', t: 3, max: 3 };
   },
+  // 主角在基地上的位置（本地坐标，不存档）。只站在通路上；脚下没地方站了就挪到最近的空地
+  hero() {
+    const s = G.s;
+    let H = G.hero;
+    if (!H || H.ref !== s.base) H = G.hero = { ref: s.base, x: 0, y: 0, path: [], dir: 'se', moving: false, goal: null, lost: true };
+    const net = Path.net(), here = net.free.get(key(Math.floor(H.x), Math.floor(H.y)));
+    if (H.lost || !here || here.c !== net.main) {
+      const b = baseBounds(), q = Path.nearest(H.lost ? b.cx : H.x, H.lost ? b.cy : H.y) || tileList()[0];
+      H.x = q.x + 0.5; H.y = q.y + 0.5; H.path.length = 0; H.goal = null; H.lost = false; H.moving = false;
+    }
+    return H;
+  },
+  // 让主角走向一个站位 { x, y: 格, px, py: 格里的落脚点 }
+  heroGo(H, sp) {
+    const g = sp.x + ',' + sp.y + ',' + sp.px.toFixed(2) + ',' + sp.py.toFixed(2);
+    if (H.goal === g) return;
+    H.goal = g;
+    const r = Path.route(Math.floor(H.x), Math.floor(H.y), sp.x, sp.y);
+    if (!r) { H.x = sp.px; H.y = sp.py; H.path = []; return; }
+    H.path = r.map(([x, y]) => [x + 0.5, y + 0.5]);
+    if (H.path.length) H.path[H.path.length - 1] = [sp.px, sp.py]; else H.path.push([sp.px, sp.py]);
+  },
+  // 沿路走一步；走到头返回 true
+  heroStep(H, dt) {
+    let left = 1.9 * dt;
+    H.moving = false;
+    while (H.path.length && left > 0) {
+      const [tx, ty] = H.path[0], dx = tx - H.x, dy = ty - H.y, d = Math.hypot(dx, dy);
+      if (d <= left) { H.x = tx; H.y = ty; left -= d; H.path.shift(); if (d > 1e-4) H.dir = Path.dir(dx, dy); }
+      else { H.x += dx / d * left; H.y += dy / d * left; left = 0; H.dir = Path.dir(dx, dy); }
+      H.moving = true;
+    }
+    return !H.path.length;
+  },
   heroTick(dt) {
-    const s = G.s, h = s.hero.busy;
-    if (!h) return;
-    h.t -= dt;
+    const s = G.s, h = s.hero.busy, H = World.hero();
+    if (H.ver !== Path._ver) { H.ver = Path._ver; H.goal = null; if (h && !h.at) delete h.spot; } // 基地变了：重新找路
+    if (!h) { World.heroStep(H, dt); return; }
+    let e = null;
     if (h.type === 'salvage') {
-      const e = World.get(h.eid);
+      e = World.get(h.eid);
       if (!e) { s.hero.busy = null; return; }
       e.vx *= 0.9; e.vy *= 0.9;
-      if (h.t <= 0) { s.hero.busy = null; World.collect(e, false); }
-    } else if (h.type === 'fish' && h.t <= 0) {
-      s.hero.busy = null;
-      const tool = D.TOOLS[s.hero.tool];
-      // 附近有鱼群加成
-      const c = baseCenter();
-      const near = World.ents().some(e => e.kind === 'school' && Math.hypot(e.x - c.x, e.y - c.y) < e.r + 6);
-      if (Math.random() < tool.chance + (near ? 0.15 : 0)) {
-        const n = randi(...tool.catch) + (near ? 1 : 0);
-        const got = addR('fish', n);
-        G.fx.push({ type: 'text', x: c.x, y: c.y, text: '🐟+' + got, life: 1.6, color: '#9ff' });
-        if (got < n) toast('食物仓库满了');
-      } else {
-        G.fx.push({ type: 'text', x: c.x, y: c.y, text: '鱼跑了…', life: 1.4, color: '#ccc' });
-      }
+    }
+    // 先走到位：钓鱼去通路边缘面朝大海，打捞去离目标最近的空地
+    if (!h.spot) {
+      h.spot = h.type === 'fish' ? Path.fishSpot(H.x, H.y) : Path.reachSpot(e.x - s.base.x, e.y - s.base.y);
+      if (!h.spot) h.spot = { x: Math.floor(H.x), y: Math.floor(H.y), px: H.x, py: H.y, dir: H.dir };
+    }
+    World.heroGo(H, h.spot);
+    if (!World.heroStep(H, dt)) return;
+    H.dir = h.type === 'salvage' ? Path.dir(e.x - s.base.x - H.x, e.y - s.base.y - H.y) : h.spot.dir;
+    if (!h.at) { h.at = true; return; }
+    h.t -= dt;
+    if (h.t > 0) return;
+    s.hero.busy = null;
+    if (h.type === 'salvage') { World.collect(e, false); return; }
+    const tool = D.TOOLS[s.hero.tool];
+    // 附近有鱼群加成
+    const c = baseCenter(), fx = s.base.x + H.x, fy = s.base.y + H.y;
+    const near = World.ents().some(e => e.kind === 'school' && Math.hypot(e.x - c.x, e.y - c.y) < e.r + 6);
+    if (Math.random() < tool.chance + (near ? 0.15 : 0)) {
+      const n = randi(...tool.catch) + (near ? 1 : 0);
+      const got = addR('fish', n);
+      G.fx.push({ type: 'text', x: fx, y: fy, text: '🐟+' + got, life: 1.6, color: '#9ff' });
+      if (got < n) toast('食物仓库满了');
+    } else {
+      G.fx.push({ type: 'text', x: fx, y: fy, text: '鱼跑了…', life: 1.4, color: '#ccc' });
     }
   },
   collect(e, byNet) {
@@ -278,13 +342,14 @@ window.World = {
     s.stats.salvaged++;
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: got.join(' ') || '仓库满了', life: 1.8, color: '#ffe9a8' });
     if (e.sub === 'capsule' && !s.capsLogged) { s.capsLogged = true; log('数据胶囊里存着旧世界的碎片记忆……科研点增加了。', 'good'); }
+    if (e.sub === 'capsule' && Math.random() < D.EXPEDITION.capsuleChance) World.findRelic('数据胶囊里');
     World.remove(e);
   },
   autoSalvage(dt) {
     const s = G.s;
     for (const b of s.base.buildings) {
       const d = D.BUILD[b.type];
-      if (!d.autoSalvage || !b.on) continue;
+      if (!d.autoSalvage || b.down !== false) continue;
       b.cool = (b.cool || 0) - dt;
       if (b.cool > 0) continue;
       const wx = s.base.x + b.x + 0.5, wy = s.base.y + b.y + 0.5;
@@ -319,9 +384,35 @@ window.World = {
     if (e.data.busy) return;
     s.expeditions = s.expeditions || [];
     e.data.busy = true;
-    s.expeditions.push({ eid: e.id, t: 6, max: 6 });
-    log(`探索队登上了 ${e.name}……`, 'info');
+    const X = D.EXPEDITION, truck = !!s.tech[X.truckTech];
+    s.expeditions.push({ eid: e.id, t: X.time, max: X.time, truck, n: clamp(s.pop.worker, 1, 3) });
+    log(truck ? `探索队带着运输车登上了 ${e.name}……` : `探索队划着木筏登上了 ${e.name}……`, 'info');
     UI.refreshSide();
+  },
+  // 探索队此刻在哪（两套渲染器共用）：木筏从基地划到岛边，人下船沿岛走一圈，再划回来
+  // 返回 [{ kind: 'boat' | 'person' | 'truck', x, y, ang, moving }]，坐标是世界坐标
+  expeditionActors(ex) {
+    const e = World.get(ex.eid);
+    if (!e) return [];
+    const u = clamp(1 - ex.t / ex.max, 0, 1), from = nearestTileWorld(e.x, e.y) || baseCenter();
+    const a0 = Math.atan2(from.y - e.y, from.x - e.x), R = e.r * 0.5;
+    const shore = { x: e.x + Math.cos(a0) * e.r * 0.98, y: e.y + Math.sin(a0) * e.r * 0.98 };
+    const dock = { x: from.x - Math.cos(a0) * 0.9, y: from.y - Math.sin(a0) * 0.9 }; // 基地边上、朝着岛的水面
+    const lerp = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+    const out = [], GO = 0.16, BACK = 0.84;
+    if (u < GO || u > BACK) { // 在船上
+      const f = u < GO ? u / GO : 1 - (u - BACK) / (1 - BACK), p = lerp(dock, shore, f);
+      out.push({ kind: 'boat', x: p.x, y: p.y, ang: u < GO ? a0 + Math.PI : a0, moving: true, crew: ex.n || 1 });
+      return out;
+    }
+    out.push({ kind: 'boat', x: shore.x, y: shore.y, ang: a0 + Math.PI, moving: false, crew: 0 });
+    const turn = (u - GO) / (BACK - GO) * Math.PI * 2, n = ex.n || 1;
+    for (let i = 0; i < n + (ex.truck ? 1 : 0); i++) {
+      const a = a0 + Math.max(0, turn - i * 0.42), back = turn - i * 0.42 < 0 || a >= a0 + Math.PI * 2;
+      const p = back ? { x: e.x + Math.cos(a0) * R, y: e.y + Math.sin(a0) * R } : { x: e.x + Math.cos(a) * R, y: e.y + Math.sin(a) * R };
+      out.push({ kind: i < n ? 'person' : 'truck', x: p.x, y: p.y, ang: a + Math.PI / 2, moving: !back });
+    }
+    return out;
   },
   expeditionTick(dt) {
     const s = G.s;
@@ -338,7 +429,7 @@ window.World = {
         const got = [];
         let empty = true;
         for (const r in I.per) {
-          const want = Math.min(randi(...I.per[r]), e.data.pool[r]);
+          const want = Math.min(Math.round(randi(...I.per[r]) * (ex.truck ? D.EXPEDITION.truckBonus : 1)), e.data.pool[r]);
           if (want > 0) empty = false;
           const g = addR(r, want);
           e.data.pool[r] -= g;
@@ -347,6 +438,7 @@ window.World = {
         if (empty) log(`${e.name} 的资源已被采集殆尽。`, 'info');
         else log(`探索队从 ${e.name} 带回了 ${got.join(' ') || '……什么都没带回（仓库满了）'}`, 'good');
         if (Object.values(e.data.pool).every(v => v <= 0)) e.data.depleted = true;
+        if (!empty && Math.random() < D.EXPEDITION.relicChance) World.findRelic(e.name + ' 上');
       }
       UI.refreshSide();
     }
@@ -384,6 +476,7 @@ window.World = {
     e.data.studied = true; e.data.depleted = true;
     log(`你在 ${e.name} 的霓虹废墟中破译了旧文明的档案，科研点 +${rp}（科学家越多，收获越多）。`, 'good');
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: '🔬+' + rp, life: 2.5, color: '#c88bff' });
+    World.findRelic(e.name + ' 的废墟里');
     UI.refreshSide();
   },
   trade(e, i) {
@@ -444,7 +537,7 @@ window.World = {
     if (e.data.loot) World.scavengeRuin(e);
     s.stats.annexed++;
     tilesChanged();
-    log(`${e.name} 的 ${n} 个浮力单元被拼接到了你的基地上！`, 'good');
+    log(`${e.name} 的 ${n} 个浮力块被拼接到了你的基地上！`, 'good');
     G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1, max: 1, soft: true });
     World.remove(e);
     Hit.eject();

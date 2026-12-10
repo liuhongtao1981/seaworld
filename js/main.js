@@ -10,7 +10,18 @@ function canPlace(type, x, y, rot, moveId) {
     if (d.unique && countB(type) > 0) return false;
   }
   for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) if (!cellFree(key(x + i, y + j), moveId)) return false;
+  if (!roomLeft(type, rot, moveId)) return false;
   return moveId ? true : canPay(d.cost);
+}
+// 建完之后还剩不剩空的浮力块：至少要留一块给人站
+function roomLeft(type, rot, moveId) {
+  const d = rdef(type, rot), mb = moveId ? G.bmap.get(moveId) : null, own = mb ? bdef(mb).w * bdef(mb).h : 0;
+  return tileCount() - G.occ.size + own - d.w * d.h >= 1;
+}
+// 放下或搬动建筑之后：没有通路的要提醒（before = 动之前没有通路的建筑数）
+function pathWarn(b, before) {
+  if (!D.BUILD[b.type].armor && !Path.reach(b)) toast('这里没有通路，它没法工作：四周要留一块能走到的空浮力块');
+  else { const n = Path.blocked() - before; if (n > 0) toast(`这样摆挡住了 ${n} 座建筑的通路，它们会停工`); }
 }
 function cellFree(k, moveId) {
   if (!G.s.base.tiles[k]) return false;
@@ -30,18 +41,19 @@ function startMove(b) {
 function moveBuilding(x, y) {
   const s = G.s, b = G.bmap.get(G.moveId);
   if (!b) { G.mode = null; G.moveId = null; return false; }
-  if (!canPlace(b.type, x, y, G.buildRot, b.id)) { toast('这里放不下（需要空的浮力单元）'); return false; }
-  const d0 = D.BUILD[b.type];
+  if (!canPlace(b.type, x, y, G.buildRot, b.id)) { toast(roomLeft(b.type, G.buildRot, b.id) ? '这里放不下（需要空的浮力块）' : '至少要留一块空的浮力块给人站'); return false; }
+  const d0 = D.BUILD[b.type], lost = Path.blocked();
   b.x = x; b.y = y;
   if (G.buildRot && d0.w !== d0.h) b.rot = 1; else delete b.rot;
   rebuildMaps();
+  pathWarn(b, lost);
   const d = bdef(b);
   G.fx.push({ type: 'boom', x: s.base.x + x + d.w / 2, y: s.base.y + y + d.h / 2, life: 0.6, max: 0.6, soft: true });
   G.mode = null; G.moveId = null; G.buildType = null;
   UI.renderActions(); UI.refreshSide(true); UI.renderBuild(true);
   return true;
 }
-// 回收一块空的浮力单元（放回库存，可以重新铺到别处）。不能把基地拆成两半。
+// 回收一块空的浮力块（放回库存，可以重新铺到别处）。不能把基地拆成两半。
 function canReclaim(x, y) {
   const tiles = G.s.base.tiles, k = key(x, y);
   if (!tiles[k] || G.occ.has(k)) return false;
@@ -63,8 +75,8 @@ function reclaimTile(x, y) {
   const s = G.s, k = key(x, y);
   if (!s.base.tiles[k]) return false;
   if (G.occ.has(k)) return false;
-  if (!canReclaim(x, y)) { toast(tileCount() <= 1 ? '这是最后一块浮力单元' : '拆掉这块会让基地断成两半'); return false; }
-  if (s.res.floats + 1 > cap('floats')) { toast('仓库放不下更多浮力单元'); return false; }
+  if (!canReclaim(x, y)) { toast(tileCount() <= 1 ? '这是最后一块浮力块' : '拆掉这块会让基地断成两半'); return false; }
+  if (s.res.floats + 1 > cap('floats')) { toast('仓库放不下更多浮力块'); return false; }
   delete s.base.tiles[k];
   s.res.floats += 1; s.seen.floats = true;
   tilesChanged();
@@ -75,14 +87,19 @@ function placeBuilding(type, x, y, rot) {
   const s = G.s, d = rdef(type, rot);
   if (!canPlace(type, x, y, rot)) {
     if (d.unique && countB(type) > 0) toast(`${d.name}只能建造一座`);
-    else if (!canPay(d.cost)) toast('材料不足'); else toast('这里放不下（需要空的浮力单元）');
+    else if (!canPay(d.cost)) toast('材料不足');
+    else if (!roomLeft(type, rot)) toast('至少要留一块空的浮力块给人站，先扩建');
+    else toast('这里放不下（需要空的浮力块）');
     return false;
   }
+  const lost = Path.blocked();
   pay(d.cost);
-  const b = { id: s.base.nextId++, type, x, y, on: true, staff: 0, eff: 0 };
+  const bt = buildTime(type);
+  const b = { id: s.base.nextId++, type, x, y, on: true, staff: 0, eff: 0, bt, build: bt, down: true };
   if (rot && d.w !== d.h) b.rot = 1;
   s.base.buildings.push(b);
   rebuildMaps();
+  pathWarn(b, lost);
   G.fx.push({ type: 'boom', x: s.base.x + x + d.w / 2, y: s.base.y + y + d.h / 2, life: 0.6, max: 0.6, soft: true });
   if (d.housing && !s.flags_housing) { s.flags_housing = true; }
   if (!canPay(d.cost)) { G.mode = null; UI.renderActions(); }
@@ -94,10 +111,11 @@ function demolish(b) {
   const i = s.base.buildings.indexOf(b);
   if (i < 0) return;
   s.base.buildings.splice(i, 1);
-  for (const r in d.cost) addR(r, Math.floor(d.cost[r] * 0.5));
+  const half = !(b.build > 0); // 还没建好就取消：材料全额退回
+  for (const r in d.cost) addR(r, half ? Math.floor(d.cost[r] * 0.5) : d.cost[r]);
   rebuildMaps();
   if (G.selected && G.selected.id === b.id) G.selected = null;
-  log(`拆除了${d.name}，返还一半材料。`, 'info');
+  log(half ? `拆除了${d.name}，返还一半材料。` : `取消建造${d.name}，材料全部退回。`, 'info');
   UI.refreshSide(true); UI.renderBuild(true);
 }
 function expandCandidates() {
@@ -118,7 +136,7 @@ function placeTile(x, y) {
   const s = G.s, k = key(x, y);
   if (s.base.tiles[k]) return false;
   if (!expandCandidates().has(k)) return false;
-  if (s.res.floats < 1) { toast('浮力单元不足'); return false; }
+  if (s.res.floats < 1) { toast('浮力块不足'); return false; }
   const blk = Hit.tileBlocked(x, y);
   if (blk) { toast(`这里被${blk.name}挡住了`); return false; }
   s.res.floats -= 1;
@@ -164,11 +182,9 @@ function rotateBase(dir) {
   rebuildMaps();
   // 甲板上的人跟着一起转
   const pt = (x, y) => cw ? [-y, x] : [y, -x];
-  for (const w of C2.walkers) { [w.x, w.y] = pt(w.x, w.y); [w.tx, w.ty] = pt(w.tx, w.ty); }
-  if (C2._heroSpot) {
-    const i = C2._heroSpot.indexOf(','), x = +C2._heroSpot.slice(0, i), y = +C2._heroSpot.slice(i + 1);
-    C2._heroSpot = cw ? key(-y - 1, x) : key(y, -x - 1);
-  }
+  for (const w of C2.walkers) { [w.x, w.y] = pt(w.x, w.y); w.tx = w.x; w.ty = w.y; w.path = null; w.plan = null; }
+  if (G.hero && G.hero.ref === base) { const H = G.hero; [H.x, H.y] = pt(H.x, H.y); H.path.length = 0; H.goal = null; }
+  if (s.hero.busy) { delete s.hero.busy.spot; s.hero.busy.at = false; }
   G.mode = null; G.moveId = null; G.buildType = null;
   Hit.eject();
   G.fx.push({ type: 'boom', x: c.x, y: c.y, life: 0.8, max: 0.8, soft: true });
@@ -179,7 +195,7 @@ function rotateBase(dir) {
 }
 function startLaunch() {
   const s = G.s, L = D.LAUNCH;
-  if (countB('agrav') < L.agrav || countB('bridge') < L.bridge || s.res.power < L.power || tileCount() < L.tiles || popTotal() < L.pop) { toast('升空条件尚未满足'); return; }
+  if (countDone('agrav') < L.agrav || countDone('bridge') < L.bridge || s.res.power < L.power || tileCount() < L.tiles || popTotal() < L.pop) { toast('升空条件尚未满足'); return; }
   s.res.power -= L.power;
   UI.closeModal();
   log('全体就位。反重力引擎点火——空天母舰，升空！', 'story');

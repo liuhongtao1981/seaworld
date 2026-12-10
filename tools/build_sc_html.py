@@ -35,7 +35,7 @@ BUILD = {'workbench': '工作台', 'rain': '集雨器', 'shelter': '草棚', 'cr
          'plasma': '等离子炮', 'armor': '装甲板', 'agrav': '反重力引擎', 'bridge': '空天母舰舰桥'}
 RES = {'water': '淡水', 'fish': '鱼肉', 'meat': '肉类', 'veg': '蔬菜', 'grain': '谷物', 'fruit': '水果', 'meal': '餐食', 'wood': '木材', 'scrap': '废料', 'gas': '汽油',
        'coal': '煤', 'ore': '铁矿石', 'steel': '钢材', 'power': '电力', 'rare_ore': '稀土矿', 'rare': '稀土', 'uranium': '铀矿', 'fuel': '核燃料', 'seed': '植物种子',
-       'animal': '驯化动物', 'float': '浮力单元', 'cannon_part': '火炮组件', 'missile_part': '导弹组件', 'drone_part': '无人机组件', 'plasma_part': '等离子组件'}
+       'animal': '驯化动物', 'float': '浮力块', 'cannon_part': '火炮组件', 'missile_part': '导弹组件', 'drone_part': '无人机组件', 'plasma_part': '等离子组件'}
 TECH = {'survival': '求生本能', 'sail': '航海术', 'woodwork': '木工建筑', 'military': '军事训练', 'ranching': '畜牧', 'salvage': '渔具改良', 'coal1': '高压火电',
         'coal2': '亚临界火电', 'coal3': '超临界火电', 'coal4': '超超临界火电', 'steel1': '冶金学', 'steel2': '平炉炼钢', 'steel3': '碱性转炉', 'steel4': '氧气转炉',
         'steel5': '电弧炉', 'steel6': '一体化钢厂', 'desal': '海水淡化', 'shipyard': '造船工业', 'hydroponics': '无土栽培', 'diesel': '内燃机', 'science': '科学方法',
@@ -70,7 +70,7 @@ ICO = {
     'action': ('按钮', {'crew': '人员', 'demolish': '拆除', 'expand': '扩建', 'fish': '捕鱼', 'fleet': '船队', 'help': '帮助', 'launch': '升空', 'save': '保存', 'tech': '科技'}),
     'badge': ('状态徽标', BADGE),
     'cat': ('建筑分类', CAT),
-    'craft': ('制作', {'arm': '机械打捞臂', 'float': '简易浮力单元', 'hook': '打捞钩', 'rod': '钓竿', 'spear': '鱼叉'}),
+    'craft': ('制作', {'arm': '机械打捞臂', 'float': '简易浮力块', 'hook': '打捞钩', 'rod': '钓竿', 'spear': '鱼叉'}),
     'entity': ('雷达标记', {'distress': '求救者', 'hostile': '敌对目标', 'island': '海岛', 'pirate': '海盗', 'refugee': '难民', 'ruin': '废弃平台', 'school': '鱼群', 'trader': '商队'}),
     'equip': ('主角装备', {'rod': '钓竿', 'spear': '鱼叉', 'stick': '带尖的木棍'}),
     'era': ('时代', ERA),
@@ -81,7 +81,7 @@ ICO = {
     'speed': ('游戏速度', {'1x': '1 倍', '2x': '2 倍', '4x': '4 倍', '8x': '8 倍', 'pause': '暂停'}),
     'tech': ('科技', TECH),
     'weather': ('天气', {'clear': '晴', 'cloudy': '多云', 'rain': '雨', 'storm': '风暴'}),
-    'yard': ('造船厂', {'energy': '能源船', 'fish': '捕鱼船', 'float': '浮力单元', 'float10': '浮力单元 ×10', 'mine': '采矿潜艇'}),
+    'yard': ('造船厂', {'energy': '能源船', 'fish': '捕鱼船', 'float': '浮力块', 'float10': '浮力块 ×10', 'mine': '采矿潜艇'}),
 }
 ICO_ORDER = ['action', 'speed', 'res', 'rp', 'pop', 'weather', 'badge', 'cat', 'bld', 'tech', 'era', 'craft', 'equip', 'fishgear', 'yard', 'mine', 'entity']
 ICO_TITLE = {'action': '操作按钮', 'speed': '游戏速度', 'res': '资源', 'rp': '科研点', 'pop': '人员', 'weather': '天气', 'badge': '状态徽标', 'cat': '建筑分类', 'bld': '建筑缩略图',
@@ -370,7 +370,7 @@ def main():
 
     A = {
         'bld': cat('bld', '建筑', '每座建筑一组：底图 + 灯光层 + 活动部件 + 动画帧，同一组画布相同、可直接叠放。'),
-        'tile': cat('tile', '甲板地块', '基地的浮力单元：顶面和左右两个侧面。'),
+        'tile': cat('tile', '甲板地块', '基地的浮力块：顶面和左右两个侧面。'),
         'prop': cat('prop', '甲板摆设', '空地块上的小装饰。'),
         'chr': cat('chr', '人物与动物', '四个朝向：右下、左下、右上、左上。'),
         'ship': cat('ship', '船只', '方向 00–15 = 一圈 16 等分（每档 22.5°）；采矿潜艇 8 向，木筏 4 向。'),

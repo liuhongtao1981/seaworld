@@ -208,7 +208,7 @@ window.PX = {
     PX.tRain = cvs(256, 256, x => { x.strokeStyle = 'rgba(205,225,255,0.55)'; x.lineWidth = 1; x.beginPath(); for (let i = 0; i < 46; i++) { const px = hash(i, 1) * 256, py = hash(i, 2) * 256; x.moveTo(px, py); x.lineTo(px - 6, py + 18); } x.stroke(); });
     PX.tStars = cvs(512, 512, x => { for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${0.25 + hash(i, 7) * 0.75})`; const r = 0.6 + hash(i, 3) * 1.4; x.fillRect(hash(i, 1) * 512, hash(i, 2) * 512, r, r * (1 + hash(i, 4) * 3)); } });
     PX.tBadge = {};
-    for (const [n, t, c] of [['off', '⏸', null], ['staff', '👷', '#ff8f3d'], ['power', '⚡', '#ff3d6b'], ['warn', '⚠', '#d8a800'], ['order', '🎯', 'rgba(0,120,140,0.9)']]) {
+    for (const [n, t, c] of [['off', '⏸', null], ['nopath', '🚧', '#b8651f'], ['rest', '💤', 'rgba(50,60,110,0.85)'], ['staff', '👷', '#ff8f3d'], ['power', '⚡', '#ff3d6b'], ['warn', '⚠', '#d8a800'], ['order', '🎯', 'rgba(0,120,140,0.9)']]) {
       PX.tBadge[n] = PX.bake({ ix0: -11, iy0: -11, ix1: 11, iy1: 11 }, 2, () => { C2.ctx.scale(2, 2); const p = C2.P(0, 0, 0); C2.badge({ x: p.x / 2, y: p.y / 2 }, t, c); }, false).day;
     }
     // 小人
@@ -249,11 +249,13 @@ window.PX = {
     t._f = f;
     return PX._ft[id] = t;
   },
-  putFrame(id, ix, iy, k, a) {
+  putFrame(id, ix, iy, k, a, flip) {
     const t = PX.frameTex(id);
     if (!t) return null;
     const f = t._f, q = 1 / A.S;
-    return PX.item(t, ix + (f[5] - f[7]) * q, iy + (f[6] - f[8]) * q, q, a, k);
+    const it = PX.item(t, ix + (flip ? f[7] - f[5] : f[5] - f[7]) * q, iy + (f[6] - f[8]) * q, q, a, k);
+    it.flip = !!flip; // 左右镜像：从锚点往左画
+    return it;
   },
   _ft: {}, _pg: [],
 
@@ -419,7 +421,7 @@ window.PX = {
     let it = PX.items[PX.nItems];
     if (!it) PX.items[PX.nItems] = it = {};
     PX.nItems++;
-    it.tex = tex; it.x = x; it.y = y; it.s = s; it.a = a; it.k = k; it.tint = 0xffffff; it.rot = 0; it.ax = 0; it.ay = 0;
+    it.tex = tex; it.x = x; it.y = y; it.s = s; it.a = a; it.k = k; it.tint = 0xffffff; it.rot = 0; it.ax = 0; it.ay = 0; it.flip = false;
     return it;
   },
   addLight(x, y, r, ry, c, a) {
@@ -542,6 +544,17 @@ window.PX = {
       const r = PX.buildingRec(b.type, b.rot, b.id % 3);
       const p = ISO(bx + b.x, by + b.y, bz);
       if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
+      if (b.build > 0) { // 施工中：成品半透明 + 每格一圈脚手架（随进度加高）+ 进度条
+        const prog = clamp(1 - b.build / (b.bt || 1), 0, 1), dk = bx + b.x + d.w + by + b.y + d.h - 0.5;
+        const ci = PX.putRec(r, p.x, p.y, dk, 0.2 + 0.5 * prog);
+        if (hov === b.id) { ci.tint = hovTint; if (ci.pair) ci.pair.tint = hovTint; }
+        const fid = 'bld_construct_0' + Math.min(3, Math.floor(prog * 4));
+        if (A.ready) for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) { const q = ISO(bx + b.x + i, by + b.y + j, bz); PX.putFrame(fid, q.x, q.y, dk + 0.002 + (i + j) * 0.0001, 1); }
+        const q = PX.P(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht * 0.6 + 26);
+        PX.uiG.rect(q.x - 15, q.y, 30, 5).fill({ color: 0x000000, alpha: 0.55 }).rect(q.x - 14, q.y + 1, 28 * prog, 3).fill({ color: 0xffd23f });
+        if (b.nopath && k > 0.5) { const c = ISO(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht * 0.6 + 40); const sp = PX.badges.get(); sp.texture = PX.tBadge.nopath; sp.position.set(c.x, c.y); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff; }
+        continue;
+      }
       const it = PX.putRec(r, p.x, p.y, bx + b.x + d.w + by + b.y + d.h - 0.5, 1);
       if (hov === b.id) { it.tint = hovTint; if (it.pair) it.pair.tint = hovTint; }
       const active = (b.eff || 0) > 0.01 || (!d.workers && !d.in && !d.idle);
@@ -554,7 +567,7 @@ window.PX = {
         PX.parts.push({ x: q.x, y: q.y, vx: rand(-6, 6), vy: rand(-3, 3), life: 1.4, max: 1.4, size: 3, c: 0xffffff, type: 2 });
       }
       // 状态徽标
-      const bn = !b.on ? 'off' : d.workers && b.staff < d.workers ? 'staff' : b.unpowered ? 'power' : (b.starved && (d.in || d.out)) ? 'warn' : null;
+      const bn = !b.on ? 'off' : b.nopath ? 'nopath' : b.resting ? 'rest' : d.workers && b.staff < d.workers ? 'staff' : b.unpowered ? 'power' : (b.starved && (d.in || d.out)) ? 'warn' : null;
       if (bn && k > 0.5) {
         const q = ISO(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht + 18);
         const sp = PX.badges.get(); sp.texture = PX.tBadge[bn]; sp.position.set(q.x, q.y); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff;
@@ -587,10 +600,10 @@ window.PX = {
     }
     const hero = C2.heroPos();
     {
-      const r = PX.tPerson.hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy;
-      const hf = A.ready ? (hb && hb.type === 'salvage' ? A.anim('chr_hero_salvage_se', T) : hb && hb.type === 'fish' ? A.anim('chr_hero_fish_se', T) : 'chr_hero_idle_se_' + pad2(Math.floor(T * 2) % 2)) : null;
+      const H = G.hero, r = PX.tPerson.hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy && s.hero.busy.at ? s.hero.busy : null;
+      const [hf, flip] = A.ready ? C2.figFrame('hero', H.dir, H.moving, hb ? hb.type : null, T) : [null, false];
       if (hf) PX.putFrame('chr_shadow', p.x, p.y, hero.x + hero.y - 0.001, 0.55);
-      if (!hf || !PX.putFrame(hf, p.x, p.y, hero.x + hero.y, 1)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hero.x + hero.y);
+      if (!hf || !PX.putFrame(hf, p.x, p.y, hero.x + hero.y, 1, flip)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hero.x + hero.y);
       PX.addLight(p.x, p.y - 10, 16, 16, 0xffd98a, 0.5 * nightF);
       PX.drawHeroAction(p, T);
     }
@@ -639,6 +652,8 @@ window.PX = {
       }
     }
     PX.rings.end();
+    // ---- 登岛的探索队
+    if (s.expeditions && eAlpha > 0.02) for (const ex of s.expeditions) PX.drawExpedition(ex, T, eAlpha);
     // ---- 我方船只
     if (eAlpha > 0.02) for (const sh of s.fleet) {
       if (sh.type === 'mine') continue;
@@ -669,7 +684,7 @@ window.PX = {
     PX.objs.begin();
     for (let i = 0; i < n; i++) {
       const it = items[i], sp = PX.objs.get();
-      sp.texture = it.tex; sp.position.set(it.x, it.y); sp.scale.set(it.s); sp.alpha = it.a; sp.tint = it.tint; sp.rotation = it.rot; sp.anchor.set(it.ax, it.ay);
+      sp.texture = it.tex; sp.position.set(it.x, it.y); sp.scale.set(it.flip ? -it.s : it.s, it.s); sp.alpha = it.a; sp.tint = it.tint; sp.rotation = it.rot; sp.anchor.set(it.ax, it.ay);
       it.pair = null;
     }
     PX.objs.end();
@@ -748,7 +763,7 @@ window.PX = {
         if (t.text !== f.text) t.text = f.text;
         const col = f.color[0] === '#' ? hexInt(f.color.length === 4 ? '#' + f.color[1] + f.color[1] + f.color[2] + f.color[2] + f.color[3] + f.color[3] : f.color) : 0xffffff;
         if (t._col !== col) { t.style.fill = col; t._col = col; }
-        const p = PX.P(f.x, f.y, 30 + (2 - f.life) * 20);
+        const p = PX.P(f.x, f.y, 30 + (f.h || 0) + (2 - f.life) * 20);
         t.position.set(p.x, p.y); t.alpha = clamp(f.life * 2, 0, 1); t.visible = true;
       } else if (f.type === 'shot') {
         const t = 1 - f.life / f.max;
@@ -775,9 +790,34 @@ window.PX = {
     }
     for (let i = nt; i < PX.fxTexts.length; i++) PX.fxTexts[i].visible = false;
   },
+  // 登岛的探索队：木筏、绕岛走一圈的人、运输车（木筏和车用矢量画在特效层）
+  drawExpedition(ex, T, al) {
+    const e = World.get(ex.eid), g = PX.fxG;
+    if (!e) return;
+    for (const a of World.expeditionActors(ex)) {
+      const p = ISO(a.x, a.y, a.kind === 'boat' ? Math.sin(T * 2 + a.x) * 1.2 : 5);
+      const dir = Path.dir(Math.cos(a.ang), Math.sin(a.ang)), sx = dir[1] === 'e' ? 1 : -1;
+      if (a.kind === 'person') {
+        const dk = e.x + e.y + 0.5 + (a.x + a.y - e.x - e.y) * 0.01; // 始终画在岛的上面，彼此按远近排
+        const [id, flip] = A.ready ? C2.figFrame('worker', dir, a.moving, null, T) : [null, false];
+        if (id) PX.putFrame('chr_shadow', p.x, p.y, dk - 0.0005, 0.55 * al);
+        if (!id || !PX.putFrame(id, p.x, p.y, dk, al, flip)) { const r = PX.tPerson.worker; PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, al, dk); }
+      } else if (a.kind === 'boat') {
+        g.ellipse(p.x, p.y + 1.5, 13, 6).fill({ color: 0xffffff, alpha: 0.25 * al }).ellipse(p.x, p.y, 11, 5).fill({ color: 0x7a5230, alpha: al }).ellipse(p.x, p.y - 1, 8.5, 3.4).fill({ color: 0xb98952, alpha: al });
+        for (let i = 0; i < a.crew; i++) { const x = p.x + (i - (a.crew - 1) / 2) * 5; g.rect(x - 2, p.y - 6, 4, 5).fill({ color: 0xf5c46b, alpha: al }).circle(x, p.y - 8, 2.2).fill({ color: 0xf1d2b0, alpha: al }); }
+      } else {
+        const X = v => p.x + v * sx, W = (x0, w) => sx > 0 ? X(x0) : X(x0 + w); // 朝左时左右镜像
+        g.ellipse(p.x, p.y + 0.5, 12, 4).fill({ color: 0x000000, alpha: 0.22 * al });
+        g.rect(W(-10, 13), p.y - 11, 13, 8).fill({ color: 0xc98f3a, alpha: al }).rect(W(-10, 13), p.y - 12, 13, 2).fill({ color: 0xe3b25a, alpha: al });
+        g.rect(W(3, 7), p.y - 9, 7, 6).fill({ color: 0x3f7fb5, alpha: al }).rect(W(6, 3), p.y - 8, 3, 3).fill({ color: 0xbfe9ff, alpha: al });
+        g.rect(W(-10, 20), p.y - 3, 20, 2).fill({ color: 0x3a3f4a, alpha: al });
+        g.circle(X(-6), p.y - 1, 2.2).fill({ color: 0x1c1f26, alpha: al }).circle(X(6), p.y - 1, 2.2).fill({ color: 0x1c1f26, alpha: al });
+      }
+    }
+  },
   drawHeroAction(p, T) {
     const h = G.s.hero.busy;
-    if (!h) return;
+    if (!h || !h.at) return;
     const g = PX.fxG, k = PX.cam.zoom;
     if (h.type === 'salvage') {
       const e = World.get(h.eid);
@@ -787,7 +827,11 @@ window.PX = {
         g.moveTo(p.x + 3, p.y - 14).quadraticCurveTo((p.x + hx) / 2, Math.min(p.y, hy) - 20, hx, hy).stroke({ color: 0xe8d9a0, width: 1.2 / k });
       }
     } else if (h.type === 'fish') {
-      g.moveTo(p.x + 2, p.y - 10).lineTo(p.x + 18, p.y - 26).lineTo(p.x + 28, p.y + 14 + Math.sin(T * 5) * 2).stroke({ color: 0xd8c8a0, width: 1 / k });
+      const L = C2.fishLine(G.hero.dir), wx = p.x + L.water[0], wy = p.y + L.water[1] + Math.sin(T * 5) * 1.5, ph = T * 2 % 1;
+      if (L.rod) g.moveTo(p.x + L.hand[0], p.y + L.hand[1]).lineTo(p.x + L.tip[0], p.y + L.tip[1]).stroke({ color: 0x8a6a40, width: 1.6 });
+      g.moveTo(p.x + L.tip[0], p.y + L.tip[1]).quadraticCurveTo(wx, p.y + L.tip[1], wx, wy).stroke({ color: 0xece4c8, width: Math.max(1 / k, 0.7), alpha: 0.9 });
+      g.circle(wx, wy, 1.6).fill({ color: 0xff5470 });
+      g.ellipse(wx, wy + 1.5, 3 + ph * 4, 1.5 + ph * 2).stroke({ color: 0xffffff, width: 1 / k, alpha: 0.45 });
     }
     const sp = PX.S2Screen(p.x, p.y - 36);
     PX.uiG.rect(sp.x - 12, sp.y, 24, 4).fill({ color: 0x000000, alpha: 0.5 }).rect(sp.x - 12, sp.y, 24 * (1 - h.t / h.max), 4).fill({ color: 0x00f0ff });

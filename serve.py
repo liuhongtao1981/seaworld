@@ -227,10 +227,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             sys.stderr.write('%s - %s\n' % (self.address_string(), line))
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # 默认只排 5 个：浏览器一下子并发几十个请求时，多出来的连接会被直接拒绝，页面就加载不全
+    daemon_threads = True
+
+
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     public = '--public' in sys.argv[1:]
     port = int(args[0]) if args else 8642
     host = '0.0.0.0' if public else '127.0.0.1'
     print('海洋崛起 服务器：http://localhost:%d/  （%s）' % (port, '已对局域网/外网开放' if public else '仅本机可访问；加 --public 让其他玩家连进来'))
-    http.server.ThreadingHTTPServer((host, port), Handler).serve_forever()
+    Server((host, port), Handler).serve_forever()

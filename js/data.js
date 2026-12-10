@@ -32,7 +32,7 @@ D.RES = {
   nuke:    { name: '核燃料', icon: '☢️', cat: 'general' },
   seeds:   { name: '植物种子', icon: '🌱', cat: 'general' },
   animals: { name: '驯化动物', icon: '🐐', cat: 'general' },
-  floats:  { name: '浮力单元', icon: '🧱', cat: 'general' },
+  floats:  { name: '浮力块', icon: '🧱', cat: 'general' },
   w_cannon:  { name: '火炮组件', icon: '💣', cat: 'general' },
   w_missile: { name: '导弹组件', icon: '🚀', cat: 'general' },
   w_drone:   { name: '无人机组件', icon: '🛸', cat: 'general' },
@@ -49,8 +49,17 @@ D.PEOPLE = {
   scientist: { name: '科学家', icon: '🧪', color: '#c88bff' },
 };
 
+// ---------------------------------------------------------------- 班次
+// 一天三班，每名工人每天只上一班（8 小时），下班回住处休息。建筑默认只开早班，想全天开工要开三班、配三倍工人。
+// 游戏从早上 8 点开始，所以 t = 0 正好是早班开始。
+D.SHIFTS = [
+  { name: '早班', hours: '8–16 点' },
+  { name: '中班', hours: '16–24 点' },
+  { name: '夜班', hours: '0–8 点' },
+];
+
 // ---------------------------------------------------------------- 建筑
-// w,h: 占地（浮力单元）；in/out: 每分钟；workers: 需要工人数
+// w,h: 占地（浮力块）；in/out: 每分钟；workers: 每一班需要的工人数
 // style: 渲染风格；color: 主色；ht: 高度(px)
 D.CATS = [
   { id: 'survive', name: '求生' },
@@ -68,7 +77,7 @@ D.BUILD = {
   // ---- 求生
   workbench: { name: '工作台', icon: '🛠️', cat: 'survive', w: 1, h: 1, ht: 14, color: '#b07a4a', style: 'bench',
     cost: { wood: 5, scrap: 2 }, hero: true, unique: true, out: { rp: 4 },
-    desc: '失忆的你在这里摸索旧世界的知识（科研点 +4/分）。可制作工具和简易浮力单元。' },
+    desc: '失忆的你在这里摸索旧世界的知识（科研点 +4/分）。可制作工具和简易浮力块。' },
   rain: { name: '集雨器', icon: '☔', cat: 'survive', w: 1, h: 1, ht: 10, color: '#6fa8c9', style: 'rain',
     cost: { wood: 4, scrap: 2 }, rain: 2.5, storage: { water: 10 },
     desc: '下雨时收集淡水（雨天 2.5/分，暴雨 5/分）。' },
@@ -115,7 +124,7 @@ D.BUILD = {
     cost: { steel: 1200, rare: 120 }, workers: 6, in: { power: 100, iron: 600 }, out: { steel: 300 }, desc: '占地 8，电 100 + 铁矿石 600 → 钢 300 /分。' },
   shipyard: { name: '造船厂', icon: '⚓', cat: 'industry', w: 3, h: 3, ht: 26, color: '#4c8a8f', style: 'crane', tech: 'shipyard',
     cost: { steel: 30, wood: 30, scrap: 20 }, workers: 4, idle: { power: 2 }, queue: 'shipyard',
-    desc: '生产浮力单元、捕鱼船、采矿船、新能源收集发电船。' },
+    desc: '生产浮力块、捕鱼船、采矿船、新能源收集发电船。' },
   military: { name: '军用工业中心', icon: '🎖️', cat: 'industry', w: 3, h: 2, ht: 30, color: '#6b6f45', style: 'factory', tech: 'cannon',
     cost: { steel: 80, scrap: 40 }, workers: 4, idle: { power: 4 }, queue: 'military', desc: '生产火炮、导弹、无人机、等离子炮组件。' },
   refinery: { name: '稀土提炼中心', icon: '💠', cat: 'industry', w: 2, h: 2, ht: 30, color: '#7a5fa6', style: 'tank', tech: 'deepmine',
@@ -216,7 +225,7 @@ D.LAUNCH = { agrav: 4, bridge: 1, power: 50000, tiles: 120, pop: 60 };
 
 // ---------------------------------------------------------------- 工作台制作
 D.CRAFT = [
-  { id: 'float', name: '简易浮力单元', icon: '🧱', cost: { wood: 6, scrap: 3 }, give: { floats: 1 }, desc: '木板与旧油桶捆成的浮块，用于扩建平台。' },
+  { id: 'float', name: '简易浮力块', icon: '🧱', cost: { wood: 6, scrap: 3 }, give: { floats: 1 }, desc: '木板与旧油桶捆成的浮块，用于扩建平台。' },
   { id: 'spear', name: '鱼叉', icon: '🔱', cost: { wood: 3, scrap: 2 }, tool: 'spear', desc: '捕鱼成功率与收获提升。' },
   { id: 'rod',   name: '钓竿', icon: '🎣', cost: { wood: 4, scrap: 4 }, tool: 'rod', tech: 'sailing', desc: '更稳定的捕鱼工具。' },
   { id: 'hook',  name: '打捞钩', icon: '⛓️', cost: { wood: 3, scrap: 6 }, hook: 1, desc: '打捞距离 4 → 7 格。' },
@@ -231,8 +240,8 @@ D.HOOK_RANGE = [4, 7, 11];
 
 // ---------------------------------------------------------------- 船坞 / 军工 生产
 D.SHIPYARD = [
-  { id: 'float', name: '浮力单元', icon: '🧱', cost: { steel: 5, power: 5 }, time: 10, give: { floats: 1 }, desc: '钢制浮力单元（电力+钢材）。' },
-  { id: 'float10', name: '浮力单元 ×10', icon: '🧱', cost: { steel: 50, power: 50 }, time: 80, give: { floats: 10 }, desc: '批量生产。' },
+  { id: 'float', name: '浮力块', icon: '🧱', cost: { steel: 5, power: 5 }, time: 10, give: { floats: 1 }, desc: '钢制浮力块（电力+钢材）。' },
+  { id: 'float10', name: '浮力块 ×10', icon: '🧱', cost: { steel: 50, power: 50 }, time: 80, give: { floats: 10 }, desc: '批量生产。' },
   { id: 'fishboat', name: '捕鱼船', icon: '🚤', cost: { steel: 20, wood: 15 }, time: 40, ship: 'fish', desc: '需 2 名工人驾驶，自动寻找鱼群捕鱼。' },
   { id: 'minesub', name: '采矿船', icon: '🛥️', cost: { steel: 40, power: 20 }, time: 60, ship: 'mine', desc: '自动潜艇，下潜海底开采煤和铁矿石。' },
   { id: 'energyship', name: '新能源收集发电船', icon: '🔆', cost: { steel: 30, rare: 5 }, time: 60, ship: 'energy', tech: 'newenergy', desc: '收集风能和太阳能存入电池，需要召回基地卸载。' },
@@ -301,6 +310,26 @@ D.TECH = {
   antigrav:  { name: '反重力', cost: 18000, col: 13, pre: ['fusion'], desc: '反重力引擎。' },
   skycarrier:{ name: '空天母舰', cost: 25000, col: 14, pre: ['antigrav', 'steel6'], desc: '空天母舰舰桥。升空，飞向群星！' },
 };
+
+// ---------------------------------------------------------------- 遗物
+// 旧世界留下的手稿和书，每件是一项科技的前提（顺序 = 科技的先后）。要到海岛上去找：
+// 考察遗迹岛必得一件；登岛采集、打捞数据胶囊偶尔也能捡到。找到时还会随机加一些科研点。
+D.RELICS = {
+  davinci:  { name: '达·芬奇手稿', icon: '📜', tech: 'shipyard',
+    story: '泛黄的纸页上画满了齿轮、螺旋桨和船体的剖面。五百多年前的一个人，已经把会动的机器想了个遍。' },
+  newton:   { name: '牛顿《自然哲学的数学原理》', icon: '📕', tech: 'research',
+    story: '一本被海水泡皱的厚书。三条定律加上万有引力——世界第一次可以被算出来。' },
+  faraday:  { name: '法拉第的实验日记', icon: '📓', tech: 'newenergy',
+    story: '线圈、磁铁和密密麻麻的手写记录：让磁场动起来，导线里就有了电。' },
+  curie:    { name: '居里夫人的实验记录', icon: '📗', tech: 'nuke1',
+    story: '铅盒里的笔记本到今天还带着微弱的放射性。她从几吨矿渣里，提炼出了会自己发光的元素。' },
+  turing:   { name: '图灵的论文手稿', icon: '📘', tech: 'ai',
+    story: '《论可计算数》。一台只会读写纸带的、想象中的机器，后来变成了所有的计算机。' },
+  einstein: { name: '爱因斯坦的相对论手稿', icon: '📙', tech: 'antigrav',
+    story: '质量让时空弯曲，弯曲的时空告诉物体怎样运动。读懂它，也许就能让一座城市离开海面。' },
+};
+for (const id in D.RELICS) D.TECH[D.RELICS[id].tech].need = id;
+D.EXPEDITION = { time: 10, relicChance: 0.12, capsuleChance: 0.05, truckTech: 'engine', truckBonus: 1.5 };
 
 // ---------------------------------------------------------------- 海上事物
 D.DEBRIS = [

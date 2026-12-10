@@ -153,7 +153,7 @@ function newGame() {
     speed: 1,
     res: {}, rp: 0,
     seen: { water: true },
-    hero: { tool: 'stick', hook: 0, busy: null },
+    hero: { tool: 'rod', hook: 0, busy: null },
     pop: { worker: 0, soldier: 0, scholar: 0, scientist: 0 },
     health: 100,
     base: { x: 0, y: 0, tiles: {}, buildings: [], nextId: 1, hp: 60, nav: null, steer: null },
@@ -169,6 +169,8 @@ function newGame() {
     stats: { rescued: 0, kills: 0, annexed: 0, salvaged: 0 },
     battle: null,
     launched: false,
+    relics: {},
+    rules: 2,
     log: [],
   };
   for (const r in D.RES) s.res[r] = 0;
@@ -178,7 +180,7 @@ function newGame() {
   G.s = s;
   rebuildMaps();
   World.initSpawn();
-  log('你在一座漂泊的小平台上醒来。脑海一片空白，身边只有一瓶淡水和一根带尖的木棍。', 'story');
+  log('你在一座漂泊的小平台上醒来。脑海一片空白，身边只有一瓶淡水和一把钓竿。', 'story');
   log('提示：点击海面上的漂浮物进行打捞，点击底部「捕鱼」获取食物。右键海面设置航向。', 'tip');
 }
 
@@ -208,8 +210,14 @@ function load() {
     if (!s || s.ver !== 1) return false;
     for (const r in D.RES) if (s.res[r] === undefined) s.res[r] = 0;
     s.island = n;
+    s.relics = s.relics || {};
+    for (const id in D.RELICS) if (s.tech[D.RELICS[id].tech]) s.relics[id] = true; // 旧存档里已经研究过的科技：对应的遗物直接补上
     G.s = s;
     rebuildMaps();
+    if (!s.rules) {
+      s.rules = 2;
+      log('规则更新：① 建筑要挨着空的浮力块（通路）才能工作；② 工人每天只上一班 8 小时，建筑默认只开早班，在建筑面板里可以加开中班、夜班。', 'tip');
+    }
     return true;
   } catch (e) { console.error(e); return false; }
 }
@@ -223,20 +231,34 @@ function rdef(type, rot) {
 }
 function bdef(b) { return rdef(b.type, b.rot); }
 
+// 建造用时（现实秒 = 游戏分钟）：占地越大、用料越多越久，最长一个游戏日
+function buildTime(type) {
+  const d = D.BUILD[type];
+  let n = 0;
+  for (const r in d.cost) n += d.cost[r];
+  return Math.min(D.DAY_SECONDS, Math.round(20 + 12 * d.w * d.h + 3 * Math.pow(n, 0.6)));
+}
+// 把秒数写成游戏里的时间（1 现实秒 = 1 游戏分钟）
+function gameDur(sec) {
+  const m = Math.max(1, Math.ceil(sec));
+  return m < 60 ? m + ' 分钟' : Math.floor(m / 60) + ' 小时' + (m % 60 ? ' ' + (m % 60) + ' 分' : '');
+}
 // 建筑或地块变化后调用，使各类缓存失效
 function rebuildMaps() {
   G.occ.clear(); G.bmap.clear();
-  const counts = {}, caps = { ...D.BASE_CAP };
+  const counts = {}, done = {}, caps = { ...D.BASE_CAP };
   let house = 1, armor = 0;
   for (const b of G.s.base.buildings) {
     G.bmap.set(b.id, b);
     const d = bdef(b);
     for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) G.occ.set(key(b.x + i, b.y + j), b.id);
     counts[b.type] = (counts[b.type] || 0) + 1;
+    if (b.build > 0) continue; // 施工中：占着地，但还不提供容量、住房、装甲
+    done[b.type] = (done[b.type] || 0) + 1;
     if (d.storage) for (const c in d.storage) caps[c] += d.storage[c];
     house += d.housing || 0; armor += d.armor || 0;
   }
-  G.counts = counts; G.caps = caps; G.housing = house; G.armor = armor;
+  G.counts = counts; G.done = done; G.caps = caps; G.housing = house; G.armor = armor;
   G.buildVer = (G.buildVer || 0) + 1;
   tilesChanged();
 }
@@ -322,12 +344,18 @@ function addPeople(type, n) {
 function techOk(t) { return !t || !!G.s.tech[t]; }
 function techAvailable(id) {
   const t = D.TECH[id];
-  return !G.s.tech[id] && t.pre.every(p => G.s.tech[p]);
+  return !G.s.tech[id] && t.pre.every(p => G.s.tech[p]) && (!t.need || !!G.s.relics[t.need]);
+}
+// 一项科技还缺什么：{ pre: [没研究的前置科技], need: 没找到的遗物 id 或 null }
+function techMissing(id) {
+  const t = D.TECH[id];
+  return { pre: t.pre.filter(p => !G.s.tech[p]), need: t.need && !G.s.relics[t.need] ? t.need : null };
 }
 
 // ---------------------------------------------------------------- 基地几何
 function tileCount() { return tileList().length; }
-function countB(type) { return G.counts[type] || 0; }
+function countB(type) { return G.counts[type] || 0; }       // 含施工中的
+function countDone(type) { return G.done[type] || 0; }      // 只算建好的
 function baseBounds() {
   if (G.bounds) return G.bounds;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;

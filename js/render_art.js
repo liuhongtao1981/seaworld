@@ -175,18 +175,24 @@ Object.assign(C2, {
   },
 
   // ------------------------------------------------------------ 人物
-  artFigure(q, type, k, dir, moving, act) {
-    const ctx = C2.ctx, T = C2.baking ? 0 : C2.T, d = dir || 'se';
-    let id;
-    if (act === 'salvage') id = A.anim('chr_hero_salvage_se', T);
-    else if (act === 'fish') id = A.anim('chr_hero_fish_se', T);
+  // 选一帧：返回 [帧 id, 要不要左右镜像]。打捞、钓鱼只有朝右下的帧：朝左用镜像，钓鱼朝上两个方向用站立帧（鱼线另画）
+  figFrame(type, dir, moving, act, T) {
+    const d = dir || 'se';
+    let id, flip = false;
+    if (act === 'salvage') { id = A.anim('chr_hero_salvage_se', T); flip = d[1] === 'w'; }
+    else if (act === 'fish' && d[0] === 's') { id = A.anim('chr_hero_fish_se', T); flip = d === 'sw'; }
     else if (act === 'wave') id = A.anim('chr_refugee_wave_se', T);
-    else if (moving) id = `chr_${type}_walk_${d}_${pad2(Math.floor(T * 8) % 4)}`;
+    else if (moving && !act) id = `chr_${type}_walk_${d}_${pad2(Math.floor(T * 8) % 4)}`;
     else id = `chr_${type}_idle_${d}_${type === 'hero' ? pad2(Math.floor(T * 2) % 2) : '00'}`;
-    if (!id || !A.fr[id]) id = `chr_${type}_idle_se_00`;
+    if (!id || !A.fr[id]) { id = `chr_${type}_idle_se_00`; flip = false; }
+    return [id, flip];
+  },
+  artFigure(q, type, k, dir, moving, act) {
+    const ctx = C2.ctx, [id, flip] = C2.figFrame(type, dir, moving, act, C2.baking ? 0 : C2.T);
     if (!A.fr[id]) return false;
     A.draw(ctx, 'chr_shadow', q.x, q.y, k, 0.55);
-    A.draw(ctx, id, q.x, q.y, k);
+    if (flip) { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(-1, 1); A.draw(ctx, id, 0, 0, k); ctx.restore(); }
+    else A.draw(ctx, id, q.x, q.y, k);
     return true;
   },
 
