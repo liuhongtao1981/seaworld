@@ -99,4 +99,5 @@ python serve.py 8642 --public
 - `js/render_art.js` —— 用素材绘制甲板、建筑、人物、船只、海岛、敌方基地（素材缺失时返回给程序化画法）
 - `js/ui_art.js` —— 界面图标、缩略图、头像、插画的映射
 - `sc/` —— 美术素材；`tools/build_assets.py` —— 素材索引打包脚本
+- `sc.html` —— 素材清单：每个素材的缩略图、文件名、尺寸格式、中文意思，链接到 `imgs/` 下的单张文件（图集已拆成一帧一个 PNG）；由 `python tools/build_sc_html.py` 生成
 - `js/ui.js` / `js/main.js` —— 界面面板、输入、主循环
