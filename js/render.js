@@ -74,6 +74,7 @@ window.C2 = {
       C2.drawBaseUnder(T, lift);
     }
     C2.drawTiles(T, lift);
+    if (!C2._deckAo) C2.drawContact(T, lift);   // 甲板有缓存时，墙根暗影已经画在缓存里了
     C2.drawModeOverlay(T);
 
     // 深度排序的物体
@@ -253,7 +254,7 @@ window.C2 = {
     const hw = TW / 2 * k, hh = TH / 2 * k, thick = 8 * k;
     const P2 = () => new Path2D();
     const tp = { tops: new Map(), sideL: new Map(), sideR: new Map(), wood: P2(), steel: P2(), inner: P2(), hi: P2(), neonL: [P2(), P2()], neonR: [P2(), P2()],
-      tire: P2(), tireHole: P2(), knot: P2(), rust: P2(), hazard: P2(), all: P2(), foamA: P2(), foamB: P2(), reflect: [] };
+      tire: P2(), tireHole: P2(), knot: P2(), rust: P2(), hazard: P2(), all: P2(), reflect: [] };
     const add = (map, col) => { let p = map.get(col); if (!p) map.set(col, p = P2()); return p; };
     const dia = (p, x, y, s) => { p.moveTo(x, y - hh * s); p.lineTo(x + hw * s, y); p.lineTo(x, y + hh * s); p.lineTo(x - hw * s, y); p.closePath(); };
     for (const q of tileList()) {
@@ -262,7 +263,6 @@ window.C2 = {
       const wood = q.t === 'w';
       const base = wood ? '#b98a5a' : q.t === 'n' ? '#7d8790' : '#5f8796';
       dia(tp.all, ax, ay + hh, 1);
-      if (q.edge) { dia(tp.foamA, ax, ay + hh, 1.26); dia(tp.foamB, ax, ay + hh, 1.44); }
       if (q.ey) {
         const p = add(tp.sideL, shade(base, 0.52));
         p.moveTo(dX, dY); p.lineTo(cX, cY); p.lineTo(cX, cY + thick); p.lineTo(dX, dY + thick); p.closePath();
@@ -302,19 +302,19 @@ window.C2 = {
   drawBaseUnder(T, lift) {
     const ctx = C2.ctx, s = G.s, k = C2.cam.zoom;
     const tp = C2.tilePaths();
-    // 投影（留在水面上）
-    const sh = C2.P(s.base.x + 0.3, s.base.y + 0.3, -6);
-    ctx.save(); ctx.translate(sh.x, sh.y);
-    ctx.fillStyle = `rgba(4,22,48,${0.32 * clamp(1 - lift / 500, 0, 1)})`;
-    ctx.fill(tp.all);
-    ctx.restore();
-    if (lift > 2) return;
-    // 泡沫：两圈交替呼吸
-    const o = C2.P(s.base.x, s.base.y, -3);
-    const ph = 0.5 + 0.5 * Math.sin(T * 1.6);
+    // 压在海面上的暗影、一截越深越淡的水下船体、三圈泡沫（路径由 render_deck.js 生成，地块或缩放变了才重做）
+    const up = C2.underPaths(), o = C2.P(s.base.x, s.base.y, 0), fade = clamp(1 - lift / 300, 0, 1);
     ctx.save(); ctx.translate(o.x, o.y);
-    ctx.fillStyle = `rgba(255,255,255,${0.1 + 0.14 * ph})`; ctx.fill(tp.foamB);
-    ctx.fillStyle = `rgba(255,255,255,${0.3 - 0.1 * ph})`; ctx.fill(tp.foamA);
+    ctx.fillStyle = `rgba(3,18,42,${0.3 * fade})`;
+    ctx.translate(6 * k, 13 * k); ctx.fill(up.front);
+    if (lift > 2) { ctx.restore(); return; }
+    ctx.fillStyle = 'rgba(10,53,80,0.3)';
+    ctx.translate(-6 * k, 0); ctx.fill(up.front);
+    ctx.translate(0, 9 * k); ctx.fill(up.front);
+    ctx.translate(0, -14 * k);   // 回到水面（甲板底下 8 像素）
+    ctx.fillStyle = '#fff';
+    for (let j = 0; j < 3; j++) { ctx.globalAlpha = C2.foamAlpha(T, j) * [0.7, 0.48, 0.34][j]; ctx.fill(up.foam[j]); }
+    ctx.globalAlpha = 0.45; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, 1.5 * k); ctx.translate(0, k); ctx.stroke(up.line);
     ctx.restore();
     // 夜晚：灯火在水面上的倒影
     if (C2.nightF > 0.05) {
@@ -357,6 +357,7 @@ window.C2 = {
       ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = Math.max(0.5, k * 0.7); ctx.stroke(tp.hi);
     }
     ctx.restore();
+    if (C2.baking) C2.deckDetail(0);   // 磨损、拼板缝、包边：只在烘焙时画，逐帧画太费
   },
   diamond(x, y, w, h, z, fillOnly) {
     const ctx = C2.ctx;
@@ -467,8 +468,6 @@ window.C2 = {
     const sel = G.selected && G.selected.kind === 'building' && G.selected.id === b.id;
     const st = d.style;
     const neon = NEONS[b.id % 5];
-    // 落在甲板上的影子
-    if (d.ht > 6) { ctx.fillStyle = 'rgba(8,16,40,0.2)'; C2.diamond(x + 0.2, y + 0.2, w, h, bob, true); }
     let f;
     if (!(A.ready && C2.artBuilding(b, d, T, bob, active, moving))) switch (st) {
       case 'house': {

@@ -94,7 +94,7 @@ Object.assign(C2, {
 
   // ------------------------------------------------------------ 甲板
   // 直接逐块绘制（烘焙与离屏缓存时使用）
-  artTilesDirect(z) {
+  artTilesDirect(z, plain) {
     const s = G.s, ctx = C2.ctx, k = C2.cam.zoom, bx = s.base.x, by = s.base.y;
     const tp = C2.tilePaths(), o = C2.P(bx, by, z), pw = isPowered();
     // 先铺一层底色，盖住贴图之间抗锯齿产生的细缝
@@ -120,18 +120,23 @@ Object.assign(C2, {
       A.draw(ctx, `tile_${t}_top_0${1 + Math.min(t === 'rust' ? 2 : 3, Math.floor(q.h * (t === 'rust' ? 3 : 4)))}`, nx, ny, k);
       if (t !== 'wood' && q.edge && q.h2 < 0.18) A.draw(ctx, 'tile_hazard', nx, ny, k);
     }
+    if (!plain) C2.deckDetail(z);   // 磨损、拼板缝、包边（render_deck.js）
   },
   // 整块甲板缓存在离屏画布里：地块、缩放、昼夜档位或供电变化时才重画
   artTiles(T, lift) {
     if (!A.fr.tile_wood_top_01) return false;
     const s = G.s, k = C2.cam.zoom, z = C2.bob(T) + lift;
     if (C2.baking) { C2.artTilesDirect(0); return true; }
+    C2._deckAo = false;
     const bb = baseBounds();
     const b = { ix0: (bb.x0 - bb.y1) * 32 - 8, ix1: (bb.x1 - bb.y0) * 32 + 8, iy0: (bb.x0 + bb.y0) * 16 - 8, iy1: (bb.x1 + bb.y1) * 16 + 26 };
     const Zc = k * C2.dpr;
     const cw = Math.ceil((b.ix1 - b.ix0) * Zc), ch = Math.ceil((b.iy1 - b.iy0) * Zc);
-    if (cw > 4096 || ch > 4096 || cw * ch > 9e6) { C2.artTilesDirect(z); return true; }
-    const nb = Math.round(C2.nightF * 4), key = G.tileVer + ':' + Zc.toFixed(3) + ':' + nb + ':' + isPowered();
+    if (cw > 4096 || ch > 4096 || cw * ch > 9e6) { C2.artTilesDirect(z, true); return true; }   // 太大缓存不下，逐帧画：不带细节
+    // 墙根暗影也一起画进这张缓存（逐帧一座座画在没有显卡的机器上太费），所以建筑有变动也要重画
+    let sig = s.base.buildings.length;
+    for (const q of s.base.buildings) sig = (sig * 33 + q.id * 7 + q.x * 13 + q.y * 17 + (q.rot ? 3 : 0) + (q.build > 0 ? 1 : 0)) | 0;
+    const nb = Math.round(C2.nightF * 4), key = G.tileVer + ':' + Zc.toFixed(3) + ':' + nb + ':' + isPowered() + ':' + sig;
     if (C2._deckKey !== key) {
       C2._deckKey = key;
       if (!C2._deckCv) C2._deckCv = document.createElement('canvas');
@@ -139,7 +144,7 @@ Object.assign(C2, {
       const sv = { ctx: C2.ctx, W: C2.W, H: C2.H, cam: C2.cam, nightF: C2.nightF, bx: s.base.x, by: s.base.y };
       C2.ctx = cv.getContext('2d'); C2.W = -2 * b.ix0 * Zc; C2.H = -2 * b.iy0 * Zc; C2.cam = { x: 0, y: 0, zoom: Zc }; C2.nightF = nb / 4;
       s.base.x = 0; s.base.y = 0;
-      try { C2.artTilesDirect(0); } finally {
+      try { C2.artTilesDirect(0); C2.drawContact(0, 0, true); } finally {
         s.base.x = sv.bx; s.base.y = sv.by;
         C2.ctx = sv.ctx; C2.W = sv.W; C2.H = sv.H; C2.cam = sv.cam; C2.nightF = sv.nightF;
       }
@@ -147,6 +152,7 @@ Object.assign(C2, {
     }
     const o = C2.P(s.base.x, s.base.y, z);
     C2.ctx.drawImage(C2._deckCv, o.x + b.ix0 * k, o.y + b.iy0 * k, cw / C2.dpr, ch / C2.dpr);
+    C2._deckAo = true;
     return true;
   },
 

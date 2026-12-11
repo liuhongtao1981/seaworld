@@ -200,10 +200,13 @@ window.PX = {
     PX.uiG = new PIXI.Graphics(); stage.addChild(PX.uiG); // 屏幕坐标的血条、进度条
 
     PX.under = PX.pool(PX.wLow);
-    PX.deckUnder = new PIXI.Sprite(PIXI.Texture.EMPTY); // 基地在水面上的投影 + 泡沫（合成一张贴图）
+    PX.deckUnder = new PIXI.Sprite(PIXI.Texture.EMPTY); // 水下船体 + 压在海面上的暗影 + 贴身的一圈泡沫
     PX.wLow.addChild(PX.deckUnder);
+    PX.deckFoam = [0, 1].map(() => new PIXI.Sprite(PIXI.Texture.EMPTY));   // 外面两圈泡沫，轮流亮起
+    PX.wLow.addChild(...PX.deckFoam);
     PX.deckDay = new PIXI.Sprite(PIXI.Texture.EMPTY); PX.deckNight = new PIXI.Sprite(PIXI.Texture.EMPTY);
     PX.wHigh.addChild(PX.deckDay, PX.deckNight);
+    PX.aoP = PX.pool(PX.wHigh);                                  // 建筑墙根的接触暗影（垫在所有物体下面）
     PX.ovG = new PIXI.Graphics(); PX.wHigh.addChild(PX.ovG);     // 扩建候选格、放置预览
     PX.rings = PX.pool(PX.wHigh, null, 0.5);
     PX.objs = PX.pool(PX.wHigh);
@@ -427,25 +430,18 @@ window.PX = {
     const now = performance.now();
     if (PX.deckKey && PX.deckAt && now - PX.deckAt < 140) return; // 连续铺设时限流
     PX.deckAt = now; PX.deckKey = key;
-    if (PX.deckRec) { PX.freeRec(PX.deckRec); PX.deckUnderTex.destroy(true); }
+    if (PX.deckRec) { PX.freeRec(PX.deckRec); for (const t of PX.deckUnderTex) t.destroy(true); }
     const b = { ix0: (bb.x0 - bb.y1) * 32 - 20, ix1: (bb.x1 - bb.y0) * 32 + 20, iy0: (bb.x0 + bb.y0) * 16 - 8, iy1: (bb.x1 + bb.y1) * 16 + 30 };
     const Z = Math.min(BAKE_Z, 4096 / (b.ix1 - b.ix0), 4096 / (b.iy1 - b.iy0));
     PX.deckRec = PX.bake(b, Z, () => C2.drawTiles(0, 0), true, true);
-    // 蒙版：稍大一圈（泡沫外扩约半格）
-    const m = { ix0: b.ix0 - 36, ix1: b.ix1 + 36, iy0: b.iy0 - 20, iy1: b.iy1 + 20 };
-    const MZ = Math.min(1, 2048 / (m.ix1 - m.ix0), 2048 / (m.iy1 - m.iy0));
-    PX.deckUnderTex = PX.tex(PX.bakeRaw(m, MZ, false, () => {
-      const tp = C2.tilePaths(), ctx = C2.ctx, o = C2.P(0, 0, -3), sh = C2.P(0.3, 0.3, -6);
-      ctx.save(); ctx.translate(sh.x, sh.y); ctx.fillStyle = 'rgba(4,22,48,0.32)'; ctx.fill(tp.all); ctx.restore();
-      ctx.translate(o.x, o.y);
-      ctx.fillStyle = 'rgba(255,255,255,0.17)'; ctx.fill(tp.foamB);
-      ctx.fillStyle = 'rgba(255,255,255,0.26)'; ctx.fill(tp.foamA);
-    }).cv);
-    PX.deckM = { x0: m.ix0, y0: m.iy0, s: 1 / MZ };
+    // 水线：水下船体、海面暗影和泡沫（画布由 render_deck.js 生成）
+    const ul = C2.underLayers();
+    C2._ul = null;   // 画布交给下面的贴图了，贴图销毁时一并释放
+    PX.deckUnderTex = [ul.hull, ...ul.foam].map(c => PX.tex(c));
+    PX.deckM = { x0: ul.box.ix0, y0: ul.box.iy0, sx: ul.w / ul.hull.width, sy: ul.h / ul.hull.height };
     PX.deckDay.texture = PX.deckRec.day; PX.deckNight.texture = PX.deckRec.night;
-    PX.deckUnder.texture = PX.deckUnderTex;
     for (const s of [PX.deckDay, PX.deckNight]) s.scale.set(PX.deckRec.s);
-    PX.deckUnder.scale.set(PX.deckM.s);
+    [PX.deckUnder, ...PX.deckFoam].forEach((s, i) => { s.texture = PX.deckUnderTex[i]; s.scale.set(PX.deckM.sx, PX.deckM.sy); });
   },
 
   // ------------------------------------------------------------ 每帧绘制
@@ -556,8 +552,9 @@ window.PX = {
     PX.deckDay.position.set(bo.x + dr.x0, bo.y + dr.y0 - bz); PX.deckDay.visible = nightF < 0.98;
     PX.deckNight.position.set(bo.x + dr.x0, bo.y + dr.y0 - bz); PX.deckNight.alpha = PX.deckDay.visible ? nightF : 1; PX.deckNight.visible = nightF > 0.02;
     PX.deckUnder.position.set(bo.x + dm.x0, bo.y + dm.y0);
-    PX.deckUnder.alpha = (0.85 + 0.15 * Math.sin(T * 1.6)) * clamp(1 - lift / 60, 0, 1);
+    PX.deckUnder.alpha = clamp(1 - lift / 60, 0, 1);
     PX.deckUnder.visible = PX.deckUnder.alpha > 0.02;
+    PX.deckFoam.forEach((sp, j) => { sp.position.set(bo.x + dm.x0, bo.y + dm.y0); sp.alpha = C2.foamAlpha(T, j + 1); sp.visible = lift < 2; });
     // 夜晚灯火倒影
     if (nightF > 0.05 && lift < 2) {
       const powered = PX.isPowered();
@@ -572,6 +569,7 @@ window.PX = {
     if (FX.live && dt && nightF > 0.3 && G.moving && lift < 2) FX.wake(bx, by);
 
     // ---- 建筑
+    PX.aoP.begin(); C2._aoBudget = 2;
     const hov = (G.mode === 'demolish' || G.mode === 'movepick') && G.hover ? G.hover.b : 0;
     const hovTint = G.mode === 'movepick' ? 0x80f4ff : 0xff6680;
     for (const b of s.base.buildings) {
@@ -579,6 +577,8 @@ window.PX = {
       const r = PX.buildingRec(b.type, b.rot, b.id % 3);
       const p = ISO(bx + b.x, by + b.y, bz);
       if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
+      const ao = k > 0.45 ? C2.contactRec(b) : null;   // 墙根的接触暗影
+      if (ao) { const sp = PX.aoP.get(); sp.texture = ao.tex || (ao.tex = PX.tex(ao.cv)); sp.position.set(p.x + ao.x0, p.y + ao.y0); sp.scale.set(1); sp.alpha = b.build > 0 ? 0.4 : 1; sp.tint = 0xffffff; }
       if (b.build > 0) { // 施工中：成品半透明 + 每格一圈脚手架（随进度加高）+ 进度条
         const prog = clamp(1 - b.build / (b.bt || 1), 0, 1), dk = bx + b.x + d.w + by + b.y + d.h - 0.5;
         const ci = PX.putRec(r, p.x, p.y, dk, 0.2 + 0.5 * prog);
@@ -611,6 +611,7 @@ window.PX = {
         const sp = PX.badges.get(); sp.texture = PX.tBadge[bn]; sp.position.set(q.x, q.y); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff;
       }
     }
+    PX.aoP.end();
     // ---- 甲板小物件
     if (k > 0.6) for (const q of tileList()) {
       if (!q.prop || G.occ.has(q.k) || q.k === C2._heroSpot) continue;
