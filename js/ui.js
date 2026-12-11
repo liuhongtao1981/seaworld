@@ -739,6 +739,8 @@ window.UI = {
       <div class="btns"><button data-act="annex" data-arg="${e.id}">🧩 拼接到基地</button><button data-act="dismantle" data-arg="${e.id}">🔨 拆解</button><button data-act="close">稍后决定</button></div>`, '', 'annex');
   },
   showHelp() {
+    const fxRow = R !== PX ? '<b>只在 PixiJS 模式下可用</b>' : FX.err ? '<b>这台设备上用不了</b>'
+      : `<input type="checkbox" ${FX.live ? 'checked' : ''} onchange="FX.set(this.checked)">`;
     UI.modal(`<h2>❓ 航海手册</h2>
       <div class="help">
       <p><b>目标：</b>从一座漂流的小平台起步，打捞、捕鱼、作战、开采、生产，获取足够电力，升级科技，最终把基地改造成腾空而起的<b>空天母舰</b>飞向太空。</p>
@@ -790,6 +792,7 @@ window.UI = {
       <h4>画面</h4>
       <p class="dim">渲染器：${G.renderer || ''}<br>显卡：${G.gpuName || '未知'}<br>
       有显卡加速时使用 PixiJS (WebGL)；没有时自动改用 Canvas2D。地址后加 <b>?pixi</b> 或 <b>?canvas</b> 可强制指定。</p>
+      <div class="kv"><span>光影特效：泛光、调色、水面倒影${FX.autoOff ? '（帧率偏低，已自动关闭）' : ''}</span>${fxRow}</div>
       </div>`, '', 'help');
   },
   showLog() {

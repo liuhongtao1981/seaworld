@@ -414,13 +414,17 @@ function frame(now) {
   const raw = (now - last) / 1000;
   const rdt = Math.min(0.1, raw);
   last = now;
-  // 自适应画质：连续几秒帧率偏低时，降低渲染分辨率
+  // 自适应画质：连续几秒帧率偏低时，先降一档渲染分辨率，再关掉光影特效，还不够就继续降分辨率
   if (raw < 0.5 && document.visibilityState === 'visible') {
     perf.ema = perf.ema * 0.95 + raw * 0.05;
     if (++perf.n >= 90) {
       perf.n = 0;
       perf.bad = perf.ema > 0.036 ? perf.bad + 1 : 0;
-      if (perf.bad >= 2 && R.q > 0.55) { R.q = Math.max(0.5, R.q - 0.17); R.resize(); perf.bad = 0; perf.ema = 0.02; console.info('[海洋崛起] 帧率偏低，渲染质量降至', R.q.toFixed(2)); }
+      if (perf.bad >= 2 && (R.q > 0.55 || (FX.live && !FX.force))) {
+        if (FX.live && !FX.force && R.q < 0.9) { FX.set(false, true); FX.autoOff = true; toast('帧率偏低，已自动关闭光影特效（按 H 可以在帮助里重新打开）'); console.info('[海洋崛起] 帧率偏低，已关闭光影特效'); }
+        else { R.q = Math.max(0.5, R.q - 0.17); R.resize(); console.info('[海洋崛起] 帧率偏低，渲染质量降至', R.q.toFixed(2)); }
+        perf.bad = 0; perf.ema = 0.02;
+      }
     }
   }
   G.frame = (G.frame || 0) + 1;

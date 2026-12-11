@@ -8,6 +8,8 @@
 
 更新线上版本：`git push origin main main:gh-pages`
 
+每次更新改了什么，见 [更新日志](更新日志.md)。
+
 ## 运行
 
 - 直接双击 `index.html` 用浏览器打开即可；或
@@ -31,6 +33,15 @@
 - 有显卡加速 → **PixiJS (WebGL)**
 - WebGL 只是由 CPU 模拟（例如显卡显示为 "Microsoft Basic Render Driver"）→ **Canvas2D**，这种环境下它实测更快
 - 地址后加 `?pixi` 或 `?canvas` 可强制指定；帧率持续偏低时两种渲染器都会自动降低渲染分辨率
+
+### 光影特效（只在 PixiJS 下）
+
+- **泛光**：灯光、亮着的窗、霓虹会向四周溢出光晕，夜晚明显，白天很淡。
+- **全屏调色**：夜晚偏蓝紫的月光色（灯火保留暖色）、黄昏暖橙、阴雨褪色，外加暗角和轻微颗粒。
+- **水面受光**：水面以上发光的东西会在海面拉出随波浪晃动的倒影；太阳和月亮在海面上有一条粼粼光带。
+- 帮助（H）最下面的「画面」里可以开关，选择会记住；地址后加 `?nofx` 强制关闭。帧率持续偏低时，降一档分辨率之后会自动关掉它。
+- 没有显卡加速的机器想看一眼效果：地址用 `?pixi&fx`（强制 PixiJS、强制开特效且不自动关），帧率会很低。
+- Canvas2D 模式没有这些效果，画面和以前一样。
 
 ## 小岛与存档
 
@@ -102,6 +113,7 @@ python serve.py 8642 --public
 - `js/sim.js` —— 经济生产、人口生存、舰队、航行、战斗
 - `js/world.js` —— 海上世界：漂浮物、求救者、海岛、商船、海盗、非玩家基地、交易与拼接
 - `js/render_pixi.js` —— PixiJS (WebGL) 渲染器：水面着色器、烘焙精灵、叠加灯光、粒子
+- `js/render_fx.js` —— PixiJS 下的光影后期：泛光、全屏调色、暗角、水面倒影的来源（调效果强弱改这里的 `FX.update`）
 - `js/render.js` —— Canvas2D 画师：为 PixiJS 烘焙贴图（建筑、甲板、海岛、船），同时是没有显卡加速时的备用渲染器
 - `lib/pixi.min.js` —— PixiJS 8.23.0（MIT 许可，见 `lib/pixi.LICENSE`）
 - `js/assets.js` / `js/assets_data.js` —— 素材加载器与图集索引（后者由 `tools/build_assets.py` 生成）

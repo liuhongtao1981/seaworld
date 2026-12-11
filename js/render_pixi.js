@@ -28,6 +28,8 @@ uniform vec4 uEnv;      // x 日照  y 夜晚  z 风浪  w 阴天
 uniform vec3 uGlow;     // 日/月光斑颜色
 uniform vec2 uGlowPos;
 uniform vec4 uIsl[6];   // xy 海岛的 (U,V)  z 半径  w 是否有效
+uniform sampler2D uLight; // 发光的东西：灯光、亮窗、霓虹（光影特效开着时才有内容）
+uniform vec4 uFx;       // x 灯光倒影强度  y 日月光带强度
 
 float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float noise(vec2 p) {
@@ -64,6 +66,22 @@ void main() {
   vec2 asp = vec2(1., uRes.y / uRes.x);
   float g = 1. - clamp(distance(vUV * asp, uGlowPos * asp) / .55, 0., 1.);
   col += uGlow * g * g;
+  if (uFx.y > 0.) {                                           // 日/月在海面上拉出的粼粼光带
+    vec2 gp = vUV - uGlowPos;
+    float band = exp(-pow(gp.x / (.045 + .14 * max(gp.y, 0.)), 2.)) * smoothstep(-.02, .18, gp.y) * (1. - smoothstep(.45, .85, gp.y));
+    float sp = noise(q * vec2(5., 8.) + vec2(t * .8, -t * .5) * amp) * noise(q * vec2(2.3, 3.7) - vec2(t * .3, t * .45));
+    col += uGlow * 1.5 * smoothstep(.34, .56, sp) * band * uFx.y;
+  }
+  if (uFx.x > 0.) {                                           // 灯光倒影：往屏幕上方找灯光，随波浪左右晃
+    float jit = hash(s);
+    vec3 rf = vec3(0.);
+    for (int i = 0; i < 12; i++) {
+      float f = (float(i) + jit) / 12.;
+      vec2 o = vec2((mid - .5 + (fine - .5) * .7) * (6. + 36. * f), -(4. + 200. * f)) * uZoom;
+      rf += texture(uLight, vUV + o / uRes).rgb * (1. - f) * sqrt(1. - f);
+    }
+    col += rf * .5 * uFx.x * (.3 + 1.5 * smoothstep(.3, .7, fine));   // 被细浪打碎成一段一段
+  }
   finalColor = vec4(col, 1.);
 }`;
 
@@ -142,17 +160,20 @@ window.PX = {
     };
   },
   build() {
-    const st = PX.app.stage, mk = () => new PIXI.Container();
+    // 世界层（水面、基地、物体、云）单独放一个容器：开着光影特效时它先画到离屏贴图再做后期（见 render_fx.js）
+    const stage = PX.app.stage, mk = () => new PIXI.Container(), st = PX.world = mk();
+    stage.addChild(st);
     // 水面：着色器先画到低分辨率纹理，再放大铺满屏幕
-    const geo = new PIXI.Geometry({ attributes: { aPosition: [0, 0, 1, 0, 1, 1, 0, 1], aUV: [0, 0, 1, 0, 1, 1, 0, 1] }, indexBuffer: [0, 1, 2, 0, 2, 3] });
+    const geo = PX.quadGeo = new PIXI.Geometry({ attributes: { aPosition: [0, 0, 1, 0, 1, 1, 0, 1], aUV: [0, 0, 1, 0, 1, 1, 0, 1] }, indexBuffer: [0, 1, 2, 0, 2, 3] });
     PX.wU = {
       uRes: { value: new Float32Array([1, 1]), type: 'vec2<f32>' }, uCam: { value: new Float32Array(2), type: 'vec2<f32>' },
       uZoom: { value: 1, type: 'f32' }, uTime: { value: 0, type: 'f32' },
       uTop: { value: new Float32Array(3), type: 'vec3<f32>' }, uBot: { value: new Float32Array(3), type: 'vec3<f32>' },
       uEnv: { value: new Float32Array(4), type: 'vec4<f32>' }, uGlow: { value: new Float32Array(3), type: 'vec3<f32>' },
       uGlowPos: { value: new Float32Array(2), type: 'vec2<f32>' }, uIsl: { value: new Float32Array(24), type: 'vec4<f32>', size: 6 },
+      uFx: { value: new Float32Array(4), type: 'vec4<f32>' },
     };
-    PX.waterShader = PIXI.Shader.from({ gl: { vertex: WATER_VERT, fragment: WATER_FRAG }, resources: { waterU: PX.wU } });
+    PX.waterShader = PIXI.Shader.from({ gl: { vertex: WATER_VERT, fragment: WATER_FRAG }, resources: { waterU: PX.wU, uLight: PIXI.Texture.EMPTY.source } });
     PX.waterMesh = new PIXI.Mesh({ geometry: geo, shader: PX.waterShader });
     PX.waterSpr = new PIXI.Sprite(PIXI.Texture.WHITE);
     st.addChild(PX.waterSpr);
@@ -165,8 +186,8 @@ window.PX = {
     PX.flash = new PIXI.Sprite(PIXI.Texture.WHITE); PX.flash.visible = false; st.addChild(PX.flash);
     PX.wLight = mk(); st.addChild(PX.wLight);        // 灯光（叠加混合）
     PX.cloudL = mk(); st.addChild(PX.cloudL);
-    PX.labelL = mk(); st.addChild(PX.labelL);
-    PX.uiG = new PIXI.Graphics(); st.addChild(PX.uiG); // 屏幕坐标的血条、进度条
+    PX.labelL = mk(); stage.addChild(PX.labelL);
+    PX.uiG = new PIXI.Graphics(); stage.addChild(PX.uiG); // 屏幕坐标的血条、进度条
 
     PX.under = PX.pool(PX.wLow);
     PX.deckUnder = new PIXI.Sprite(PIXI.Texture.EMPTY); // 基地在水面上的投影 + 泡沫（合成一张贴图）
@@ -182,11 +203,12 @@ window.PX = {
     PX.fxG = new PIXI.Graphics(); PX.wHigh.addChild(PX.fxG);
     PX.badges = PX.pool(PX.wHigh, null, 0.5);
     PX.lights = PX.pool(PX.wLight, 'add', 0.5);
-    PX.fxTexts = []; PX.fxTextL = mk(); st.addChild(PX.fxTextL);
+    PX.fxTexts = []; PX.fxTextL = mk(); stage.addChild(PX.fxTextL);
 
     PX.makeTextures();
     PX.stars = [];
     PX.layout();
+    FX.init();
   },
   layout() {
     const W = PX.W, H = PX.H;
@@ -702,12 +724,13 @@ window.PX = {
 
     // 定期清理不再出现的实体贴图
     if (G.frame % 240 === 0) for (const [id, r] of PX.entRecs) if (G.frame - r.used > 200) { PX.freeRec(r); PX.entRecs.delete(id); }
-    app.renderer.render(app.stage);
+    if (FX.live) { FX.update(dl); FX.render(); }
+    else { PX.renderWater(); app.renderer.render(app.stage); }
   },
 
   // ------------------------------------------------------------ 水面
   drawWater(T, dl, la) {
-    const s = G.s, W = PX.W, H = PX.H, c = PX.cam, u = PX.wU, rd = PX.app.renderer;
+    const s = G.s, W = PX.W, H = PX.H, c = PX.cam, u = PX.wU;
     const WS = PX.q >= 1 ? 0.45 : 0.34;
     const key = W + 'x' + H + ':' + WS;
     if (PX.waterKey !== key) {
@@ -726,12 +749,16 @@ window.PX = {
     set3(u.uTop.value, top, 1); set3(u.uBot.value, bot, 1);
     u.uRes.value[0] = W; u.uRes.value[1] = H;
     u.uCam.value[0] = c.x - c.y; u.uCam.value[1] = c.x + c.y;
-    u.uZoom.value = c.zoom; u.uTime.value = T % 3600;
+    // 单个数字的 uniform 在建着色器时就被按值拷走了，之后改 u.xxx.value 不起作用，要改 uniforms 里的那一份
+    const us = PX.waterShader.resources.waterU.uniforms;
+    us.uZoom = c.zoom; us.uTime = T % 3600;
     const e = u.uEnv.value; e[0] = dl; e[1] = PX.nightF; e[2] = w === 'storm' ? 1.7 : 1; e[3] = grey;
     if (dl > 0.2) { set3(u.uGlow.value, PX.dusk > 0.3 ? '#ffc88c' : '#fffadc', (0.26 + PX.dusk * 0.2) * dl * (1 - grey)); u.uGlowPos.value[0] = 0.74; u.uGlowPos.value[1] = 0.22; }
     else { set3(u.uGlow.value, '#be96ff', 0.16); u.uGlowPos.value[0] = 0.3; u.uGlowPos.value[1] = 0.2; }
     PX.waterSpr.visible = la < 0.999;
-    if (PX.waterSpr.visible) rd.render({ container: PX.waterMesh, target: PX.waterRT });
+  },
+  renderWater() {
+    if (PX.waterSpr.visible) PX.app.renderer.render({ container: PX.waterMesh, target: PX.waterRT });
   },
 
   // ------------------------------------------------------------ 粒子与特效
@@ -911,7 +938,7 @@ window.PX = {
   drawAtmosphere(T, dl, dt) {
     const W = PX.W, H = PX.H, w = G.s.world.weather;
     const kk = W + 'x' + H + ':' + Math.round(dl * 80) + ':' + w + ':' + Math.round(PX.dusk * 20);
-    if (kk !== PX.ovKey) {
+    if (kk !== PX.ovKey && !FX.live) {   // 光影特效开着时，夜色、黄昏、暗角都由后期着色器负责
       PX.ovKey = kk;
       const S = 0.25;
       if (!PX.ovCv) PX.ovCv = document.createElement('canvas');
@@ -950,7 +977,7 @@ window.PX = {
       G.flash = Math.max(0, (G.flash || 0) - dt * 3);
       if (dt && Math.random() < 0.003) G.flash = 1;
     } else G.flash = 0;
-    PX.flash.visible = G.flash > 0.01; PX.flash.alpha = G.flash * 0.5; PX.flash.tint = 0xe6f0ff;
+    PX.flash.visible = G.flash > 0.01 && !FX.live; PX.flash.alpha = G.flash * 0.5; PX.flash.tint = 0xe6f0ff;
   },
   drawClouds(T, dl, k) {
     const show = k <= 1.2;
