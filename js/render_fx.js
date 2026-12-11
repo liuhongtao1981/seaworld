@@ -1,10 +1,12 @@
 // 海洋崛起 —— 光影后期（只在 PixiJS 渲染器下生效）
 // 每帧的流程：
-//   1) 灯光层单独画到一张半分辨率贴图
-//   2) 世界层（基地、物体、云；不含水面）画到带透明度的离屏贴图
-//   3) 从 1)、2) 里取出发光的东西（灯光、亮窗、霓虹）→ 水面着色器拿它做倒影，然后画水面
-//   4) 水面 + 世界层调色后取亮部，做三级高斯模糊，得到泛光
-//   5) 合成到屏幕：调色 + 灯光 + 泛光 + 暗角 + 颗粒；文字标签和血条不受影响，照常画在最上面
+//   1) 灯光层（含闪电）单独画到一张半分辨率贴图
+//   2) 建筑投影：按太阳方向把每座建筑的占地"推"出去，画到半分辨率贴图再模糊，贴在甲板上
+//   3) 世界层（基地、物体、云；不含水面）画到带透明度的离屏贴图
+//   4) 从 1)、3) 里取出发光的东西（灯光、亮窗、霓虹）→ 水面着色器拿它做倒影，然后画水面
+//   5) 水面 + 世界层调色后取亮部，做三级高斯模糊，得到泛光
+//   6) 合成到屏幕：云影 + 调色 + 雾气 + 灯光 + 泛光 + 光束 + 暗角 + 颗粒；文字标签和血条照常画在最上面
+// 另外负责几种发光粒子（烟囱火星、焊花、夜里航行时的荧光尾迹），它们画在灯光层里。
 // 关掉之后（帮助面板里的开关、地址加 ?nofx、或帧率太低时自动关闭）回到原来的直接绘制。
 'use strict';
 
@@ -79,23 +81,57 @@ void main() {
   c += (texture(uTex, vUV + uDir * 3.230769).rgb + texture(uTex, vUV - uDir * 3.230769).rgb) * .070270;
   finalColor = vec4(c, 1.);
 }`;
+// 投影的第二遍模糊：顺便把"有没有影子"换成带透明度的影子颜色
+const FX_SHADE = `
+precision highp float;
+in vec2 vUV; out vec4 finalColor;
+uniform sampler2D uTex;
+uniform vec2 uDir;
+uniform vec4 uShade;  // rgb 影子的颜色  a 浓度
+void main() {
+  float v = texture(uTex, vUV).r * .227027;
+  v += (texture(uTex, vUV + uDir * 1.384615).r + texture(uTex, vUV - uDir * 1.384615).r) * .316216;
+  v += (texture(uTex, vUV + uDir * 3.230769).r + texture(uTex, vUV - uDir * 3.230769).r) * .070270;
+  float a = v * uShade.a;
+  finalColor = vec4(uShade.rgb * a, a);
+}`;
 const FX_FINAL = FX_HEAD + FX_SCENE + `
 uniform sampler2D uBloomA;
 uniform sampler2D uBloomB;
 uniform sampler2D uBloomC;
+uniform vec4 uCamA;   // xy 镜头的等距坐标  z 缩放  w 时间（和水面着色器一致，云影才对得上）
+uniform vec4 uWxA;    // x 云影浓度  y 雾气浓度
+uniform vec4 uMistA;  // rgb 雾气的颜色
+uniform vec4 uRayA;   // rgb 光束的颜色  a 强度
 float hash1(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float noise1(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash1(i), hash1(i + vec2(1, 0)), f.x), mix(hash1(i + vec2(0, 1)), hash1(i + vec2(1, 1)), f.x), f.y);
+}
 void main() {
-  vec3 c = grade(sceneAt(vUV), vUV);
-  c = mix(c, vec3(.9, .94, 1.), uFxB.y * .5);                               // 闪电
+  vec2 sp = vUV * uResA.xy;
+  vec2 q = vec2((sp.x - uResA.x * .5) / (32. * uCamA.z), (sp.y - uResA.y * .5) / (16. * uCamA.z)) + uCamA.xy;
+  float t = uCamA.w;
+  vec4 s = texture(uScene, vUV);
+  float cl = smoothstep(.56, .74, noise1(q * .035 + vec2(t * .012, -t * .004)));
+  s.rgb *= 1. - uWxA.x * cl;                                                 // 云影落在甲板和建筑上（水面自己已经有）
+  vec3 c = grade(s.rgb + texture(uWater, vUV).rgb * (1. - s.a) * uFxB.w, vUV);
+  float mist = uWxA.y * (.3 + .7 * noise1(q * .09 + vec2(t * .02, t * .008)));
+  c = mix(c, uMistA.rgb, mist);                                              // 晨雾、雨雾：一团一团地飘
+  c = c * (1. + uFxB.y * .55) + vec3(.06, .08, .14) * uFxB.y;                   // 闪电：瞬间照亮
   c += texture(uLight, vUV).rgb * uFxB.z;                                    // 灯光（叠加）
   vec3 bl = texture(uBloomA, vUV).rgb * .55 + texture(uBloomB, vUV).rgb * .75 + texture(uBloomC, vUV).rgb * .9;
   c += bl * uFxA.x;                                                          // 泛光
+  vec2 rd = (vUV - vec2(1.05, -.2)) * vec2(uResA.x / uResA.y, 1.);           // 光束：从右上角屏幕外斜射进来
+  float ang = atan(rd.y, rd.x);
+  float ray = noise1(vec2(ang * 9., t * .05)) * noise1(vec2(ang * 23. + 3., -t * .035));
+  c += uRayA.rgb * smoothstep(.1, .45, ray) * exp(-length(rd) * 1.2) * uRayA.a;
   vec2 p = (vUV - .5) * uResA.xy;
   float v = smoothstep(min(uResA.x, uResA.y) * .35, max(uResA.x, uResA.y) * .75, length(p));
   c = mix(c, vec3(.02, 0., .1), v * uFxA.z);                                 // 暗角
   vec3 hi = .85 + .15 * (1. - exp(-(c - .85) / .15));
   c = mix(c, hi, step(.85, c));                                              // 高光柔和收尾，不直接削成纯白
-  c += (hash1(vUV * uResA.xy + fract(uEnvA.w) * vec2(37., 91.)) - .5) * uFxA.w;  // 颗粒（顺便消除暗部色带）
+  c += (hash1(sp + fract(uEnvA.w) * vec2(37., 91.)) - .5) * uFxA.w;          // 颗粒（顺便消除暗部色带）
   finalColor = vec4(c, 1.);
 }`;
 
@@ -106,8 +142,13 @@ window.FX = {
   err: null,       // 出过错就不再启用
   autoOff: false,  // 因为帧率低被自动关掉
   force: false,    // 地址里带 ?fx：不自动关
-  key: null, list: [], passes: [],
-  u: { envA: new Float32Array(4), tint: new Float32Array(4), fxA: new Float32Array(4), fxB: new Float32Array(4), resA: new Float32Array(4) },
+  key: null, list: [], passes: [], shPasses: [],
+  u: {
+    envA: new Float32Array(4), tint: new Float32Array(4), fxA: new Float32Array(4), fxB: new Float32Array(4), resA: new Float32Array(4),
+    camA: new Float32Array(4), wxA: new Float32Array(4), mistA: new Float32Array(4), rayA: new Float32Array(4), shade: new Float32Array(4),
+  },
+  sun: { x: 0, y: 1, len: 0.5, a: 0 },   // 影子的方向（世界格）、每 40 像素高度拉多长、浓度
+  bolt: null,
 
   // PX.build() 的最后调用
   init() {
@@ -127,8 +168,16 @@ window.FX = {
     if (on) {
       // 世界层从舞台上拿下来，改成每帧自己画到离屏贴图；灯光层再从世界层里拿出来单独画
       st.removeChild(wd); wd.removeChild(PX.wLight);
+      // 常驻的几样东西：闪电（画在灯光层）、投影的画板（不上舞台，单独画到贴图）、贴在甲板上的投影
+      FX.boltG = new PIXI.Graphics(); FX.boltG.blendMode = 'add'; PX.wLight.addChild(FX.boltG);
+      FX.shC = new PIXI.Container(); FX.shG = new PIXI.Graphics(); FX.shC.addChild(FX.shG);
+      FX.shSpr = new PIXI.Sprite(PIXI.Texture.EMPTY); FX.shSpr.visible = false;
+      PX.wHigh.addChildAt(FX.shSpr, PX.wHigh.getChildIndex(PX.deckNight) + 1);
     } else {
       FX.free();
+      PX.wHigh.removeChild(FX.shSpr); FX.shSpr.destroy(); FX.shSpr = null;
+      FX.shC.destroy({ children: true }); FX.shC = FX.shG = null;
+      PX.wLight.removeChild(FX.boltG); FX.boltG.destroy(); FX.boltG = null; FX.bolt = null;
       PX.wLight.isRenderGroup = false; wd.isRenderGroup = false;
       wd.addChildAt(PX.wLight, wd.getChildIndex(PX.cloudL));
       st.addChildAt(wd, 0);
@@ -138,11 +187,12 @@ window.FX = {
   },
   free() {
     FX.key = null;
-    if (PX.waterShader) { PX.waterShader.resources.uLight = PIXI.Texture.EMPTY.source; PX.wU.uFx.value[0] = 0; PX.wU.uFx.value[1] = 0; }
+    if (PX.waterShader) { PX.waterShader.resources.uLight = PIXI.Texture.EMPTY.source; PX.wU.uFx.value.fill(0); }
+    if (FX.shSpr) { FX.shSpr.texture = PIXI.Texture.EMPTY; FX.shSpr.visible = false; }
     if (FX.post) { PX.app.stage.removeChild(FX.post); FX.post = null; }
     for (const m of FX.list) { const sh = m.shader; m.destroy(); if (sh) sh.destroy(); }
-    FX.list.length = 0; FX.passes.length = 0; FX.refl = null;
-    for (const n of ['lightRT', 'sceneRT', 'r1', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2']) if (FX[n]) { FX[n].destroy(true); FX[n] = null; }
+    FX.list.length = 0; FX.passes.length = 0; FX.shPasses.length = 0; FX.refl = null;
+    for (const n of ['lightRT', 'sceneRT', 'r1', 's1', 's2', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2']) if (FX[n]) { FX[n].destroy(true); FX[n] = null; }
   },
   // 贴图和着色器跟着窗口尺寸、渲染分辨率、水面贴图走，变了就重建
   ensure() {
@@ -151,34 +201,41 @@ window.FX = {
     if (FX.key === key) return;
     FX.free(); FX.key = key;
     const rt = r => PIXI.RenderTexture.create({ width: W, height: H, resolution: r, antialias: false });
-    FX.lightRT = rt(0.5); FX.sceneRT = rt(res); FX.r1 = rt(0.25);
+    FX.lightRT = rt(0.5); FX.sceneRT = rt(res); FX.r1 = rt(0.25); FX.s1 = rt(0.5); FX.s2 = rt(0.5);
     FX.a1 = rt(0.25); FX.a2 = rt(0.25); FX.b1 = rt(0.125); FX.b2 = rt(0.125); FX.c1 = rt(0.0625); FX.c2 = rt(0.0625);
-    const u = FX.u;
-    const env = () => ({ uEnvA: { value: u.envA, type: 'vec4<f32>' }, uTint: { value: u.tint, type: 'vec4<f32>' }, uFxA: { value: u.fxA, type: 'vec4<f32>' }, uFxB: { value: u.fxB, type: 'vec4<f32>' }, uResA: { value: u.resA, type: 'vec4<f32>' } });
+    const u = FX.u, v4 = a => ({ value: a, type: 'vec4<f32>' });
+    const env = () => ({ uEnvA: v4(u.envA), uTint: v4(u.tint), uFxA: v4(u.fxA), uFxB: v4(u.fxB), uResA: v4(u.resA) });
     const mesh = (fragment, resources) => {
       const m = new PIXI.Mesh({ geometry: PX.quadGeo, shader: PIXI.Shader.from({ gl: { vertex: WATER_VERT, fragment }, resources }) });
       m.scale.set(W, H); FX.list.push(m);
       return m;
     };
-    const blur = (src, dst, dx, dy) => FX.passes.push({
-      rt: dst,
-      mesh: mesh(FX_BLUR, { uTex: src.source, blurU: { uDir: { value: new Float32Array([dx / dst.source.pixelWidth, dy / dst.source.pixelHeight]), type: 'vec2<f32>' } } }),
-    });
+    const dir = (dst, dx, dy) => ({ value: new Float32Array([dx / dst.source.pixelWidth, dy / dst.source.pixelHeight]), type: 'vec2<f32>' });
+    const blur = (list, src, dst, dx, dy) => list.push({ rt: dst, mesh: mesh(FX_BLUR, { uTex: src.source, blurU: { uDir: dir(dst, dx, dy) } }) });
     const scene = FX.sceneRT.source, light = FX.lightRT.source, water = PX.waterRT.source;
+    // 投影：s1 里画白色的影子形状 → 横向模糊到 s2 → 纵向模糊并上色回 s1
+    blur(FX.shPasses, FX.s1, FX.s2, 1.6, 0);
+    FX.shPasses.push({ rt: FX.s1, mesh: mesh(FX_SHADE, { uTex: FX.s2.source, shadeU: { uDir: dir(FX.s1, 0, 1.6), uShade: v4(u.shade) } }) });
+    FX.shSpr.texture = FX.s1;
     FX.refl = mesh(FX_REFL, { uScene: scene, uLight: light, fxU: env() });
     FX.passes.push({ rt: FX.a1, mesh: mesh(FX_BRIGHT, { uScene: scene, uLight: light, uWater: water, fxU: env() }) });
-    blur(FX.a1, FX.a2, 1, 0); blur(FX.a2, FX.a1, 0, 1);
-    blur(FX.a1, FX.b2, 1, 0); blur(FX.b2, FX.b1, 0, 1);
-    blur(FX.b1, FX.c2, 1, 0); blur(FX.c2, FX.c1, 0, 1);
-    FX.post = mesh(FX_FINAL, { uScene: scene, uLight: light, uWater: water, uBloomA: FX.a1.source, uBloomB: FX.b1.source, uBloomC: FX.c1.source, fxU: env() });
+    blur(FX.passes, FX.a1, FX.a2, 1, 0); blur(FX.passes, FX.a2, FX.a1, 0, 1);
+    blur(FX.passes, FX.a1, FX.b2, 1, 0); blur(FX.passes, FX.b2, FX.b1, 0, 1);
+    blur(FX.passes, FX.b1, FX.c2, 1, 0); blur(FX.passes, FX.c2, FX.c1, 0, 1);
+    FX.post = mesh(FX_FINAL, {
+      uScene: scene, uLight: light, uWater: water, uBloomA: FX.a1.source, uBloomB: FX.b1.source, uBloomC: FX.c1.source, fxU: env(),
+      finU: { uCamA: v4(u.camA), uWxA: v4(u.wxA), uMistA: v4(u.mistA), uRayA: v4(u.rayA) },
+    });
     PX.app.stage.addChildAt(FX.post, 0);
     u.resA[0] = W; u.resA[1] = H; u.resA[2] = 0.25 / FX.a1.source.pixelWidth; u.resA[3] = 0.25 / FX.a1.source.pixelHeight;
     PX.waterShader.resources.uLight = FX.r1.source;
   },
-  // 每帧的环境参数（由 PX.draw 在算出昼夜之后调用）
+  // 每帧的环境参数（由 PX.draw 在算出昼夜之后、摆放物体之前调用）
   update(dl) {
-    const u = FX.u, w = G.s.world.weather, nf = PX.nightF;
-    u.envA[0] = clamp((0.8 - dl) / 0.8, 0, 1); u.envA[1] = nf; u.envA[2] = PX.dusk; u.envA[3] = (PX.T % 97) / 97;
+    const u = FX.u, s = G.s, w = s.world.weather, nf = PX.nightF, c = PX.cam, flash = G.flash || 0;
+    const grey = w === 'storm' ? 0.5 : w === 'rain' ? 0.28 : w === 'cloudy' ? 0.1 : 0;
+    const hour = ((s.t % D.DAY_SECONDS) / D.DAY_SECONDS * 24 + 8) % 24;
+    u.envA[0] = clamp((0.8 - dl) / 0.8, 0, 1) * (1 - 0.5 * flash); u.envA[1] = nf; u.envA[2] = PX.dusk; u.envA[3] = (PX.T % 97) / 97;
     const t = u.tint;
     if (w === 'storm') { t[0] = 0.118; t[1] = 0.157; t[2] = 0.235; t[3] = 0.25; }
     else if (w === 'rain') { t[0] = 0.235; t[1] = 0.314; t[2] = 0.392; t[3] = 0.12; }
@@ -187,17 +244,148 @@ window.FX = {
     u.fxA[1] = 0.9 - 0.2 * nf;         // 阈值：白天只有接近纯白的高光，夜晚放宽到亮着的窗
     u.fxA[2] = 0.32 + 0.1 * nf;        // 暗角
     u.fxA[3] = 0.018 + 0.014 * nf;     // 颗粒
-    u.fxB[0] = 0.55; u.fxB[1] = G.flash || 0; u.fxB[2] = 1; u.fxB[3] = PX.waterSpr.visible ? 1 : 0;
+    u.fxB[0] = 0.55; u.fxB[1] = flash; u.fxB[2] = 1; u.fxB[3] = PX.waterSpr.visible ? 1 : 0;
     const f = PX.wU.uFx.value;
     f[0] = (0.25 + 0.75 * nf) * clamp(1 - PX.lift / 40, 0, 1);   // 灯光倒影：夜晚明显，白天只剩一点
-    f[1] = 1 + 2.5 * nf;                                           // 日月光带（月光暗，要多给一些才看得见）
+    f[1] = 1 + 2.5 * nf;                                          // 日月光带（月光暗，要多给一些才看得见）
+    f[2] = nf * (1 - grey);                                       // 夜里海面的荧光浮游生物
+    // 云影、雾气、光束
+    u.camA[0] = c.x - c.y; u.camA[1] = c.x + c.y; u.camA[2] = c.zoom; u.camA[3] = PX.T % 3600;
+    u.wxA[0] = 0.2 * dl * (w === 'cloudy' ? 1.3 : w === 'rain' ? 0.6 : w === 'storm' ? 0.4 : 1);
+    // 游戏里的白天以 13 点为中心，大约 6:40 日出、19:20 日落（见 state.js 的 daylight）
+    const dawn = Math.max(0, 1 - Math.abs(hour - 6.8) / 1.9);    // 清晨 5–8 点多有晨雾
+    u.wxA[1] = Math.max(dawn * 0.24 * (1 - grey), w === 'storm' ? 0.17 : w === 'rain' ? 0.11 : 0) * clamp(1 - PX.lift / 60, 0, 1);
+    const mb = 0.34 + 0.6 * dl;
+    u.mistA[0] = (0.8 + 0.12 * PX.dusk) * mb; u.mistA[1] = 0.84 * mb; u.mistA[2] = 0.92 * mb;
+    const low = Math.max(0, 1 - Math.abs(hour - (hour < 13 ? 7.7 : 18.3)) / 1.8);   // 太阳低的时候才有成束的光
+    u.rayA[0] = 1; u.rayA[1] = 0.74 + 0.16 * (1 - low); u.rayA[2] = 0.46 + 0.34 * (1 - low);
+    u.rayA[3] = (0.03 * dl + 0.16 * low) * (1 - grey * 1.8 < 0 ? 0 : 1 - grey * 1.8);
+    // 影子：白天跟太阳走（上午偏下、傍晚偏左且拉长），夜里是很淡的月影
+    const sun = FX.sun, up = clamp((dl - 0.25) / 0.35, 0, 1);
+    if (up > 0.02) {
+      const tt = clamp((hour - 6.6) / 12.8, 0, 1), el = Math.sin(Math.PI * tt);
+      sun.x = 0.45 - tt; sun.y = 1; sun.len = Math.min(2.3, 0.75 / Math.max(el, 0.3));
+      sun.a = 0.58 * up * clamp(1 - grey * 1.6, 0.15, 1);
+    } else { sun.x = 0.9; sun.y = 0.35; sun.len = 0.9; sun.a = 0.24 * clamp((0.25 - dl) / 0.2, 0, 1) * (1 - grey); }
+    const sl = Math.hypot(sun.x, sun.y); sun.x /= sl; sun.y /= sl;
+    u.shade[0] = 0.02 + 0.03 * dl; u.shade[1] = 0.03 + 0.05 * dl; u.shade[2] = 0.1 + 0.09 * dl; u.shade[3] = sun.a;
+    if (FX.shG) FX.shG.clear();
+    FX.shN = 0;
   },
+
+  // ------------------------------------------------------------ 建筑投影
+  // 占地矩形和它沿影子方向平移后的矩形，取凸包，就是一个长方体落在地上的影子
+  shadow(wx, wy, w, h, ht, z) {
+    const sun = FX.sun, g = FX.shG;
+    if (!g || sun.a < 0.02 || ht < 8) return;
+    const L = sun.len * ht / 40, ox = sun.x * L, oy = sun.y * L, m = 0.1;
+    const x0 = wx + m, y0 = wy + m, x1 = wx + w - m, y1 = wy + h - m;
+    const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0 + ox, y0 + oy], [x1 + ox, y0 + oy], [x1 + ox, y1 + oy], [x0 + ox, y1 + oy]];
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], hi = [];
+    for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length > 1 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+    lo.pop(); hi.pop();
+    const flat = [];
+    for (const p of lo.concat(hi)) { const q = ISO(p[0], p[1], z); flat.push(q.x, q.y); }
+    g.poly(flat).fill({ color: 0xffffff });
+    FX.shN++;
+  },
+
+  // ------------------------------------------------------------ 发光粒子（都画在灯光层，所以会有泛光和水面倒影）
+  // 建筑：烧东西的冒火星，造东西的偶尔闪一下焊花。p 是建筑原点的等距坐标
+  buildingFx(d, r, p, active) {
+    const ps = PX.parts, st = d.style;
+    if (!active || ps.length > 440) return;
+    if (st === 'chimney' || st === 'furnace' || st === 'arc' || st === 'bench') {
+      const rate = 0.05 * (0.3 + 0.7 * PX.nightF);
+      for (const m of r.smokes) if (Math.random() < rate * m.scale) {
+        const life = 1.4 + Math.random() * 1.2;
+        ps.push({ x: p.x + m.x + rand(-2, 2), y: p.y + m.y, vx: G.s.world.wind * 6 + rand(-5, 5), vy: -(14 + Math.random() * 14), life, max: life, size: 1.5 + Math.random() * 1.2, c: 0xffa040, type: 3 });
+      }
+    }
+    if (st === 'crane' || st === 'factory' || st === 'furnace' || st === 'arc') FX.weld(d, p, 0.006);
+  },
+  // 焊花：一下蓝白色的闪光，溅出几颗往下掉的火星。施工中的建筑也用它
+  weld(d, p, chance) {
+    const ps = PX.parts;
+    if (Math.random() > chance || ps.length > 440) return;
+    const i = Math.random() * d.w, j = Math.random() * d.h, z = d.ht * (0.15 + 0.4 * Math.random());
+    const x = p.x + (i - j) * 32, y = p.y + (i + j) * 16 - z;
+    ps.push({ x, y, vx: 0, vy: 0, life: 0.14, max: 0.14, size: 15, c: 0xcfe6ff, type: 6 });
+    for (let n = 0; n < 5; n++) {
+      const life = 0.4 + Math.random() * 0.4;
+      ps.push({ x, y, vx: rand(-26, 26), vy: rand(-42, -8), life, max: life, size: 1.3, c: 0xffe9a0, type: 4 });
+    }
+  },
+  // 夜里航行：基地后缘在海里搅起一串发蓝光的浮游生物，留在原地慢慢熄灭
+  wake(bx, by) {
+    const ps = PX.parts, hd = G.heading, list = tileList();
+    if (!hd || !list.length || ps.length > 440) return;
+    for (let n = 0; n < 3; n++) {
+      const q = list[Math.floor(Math.random() * list.length)];
+      const back = (hd.x > 0.3 && q.bx) || (hd.x < -0.3 && q.ex) || (hd.y > 0.3 && q.by) || (hd.y < -0.3 && q.ey);
+      if (!back) continue;
+      const p = ISO(bx + q.x + Math.random() - hd.x * 0.7, by + q.y + Math.random() - hd.y * 0.7, -2);
+      const life = 2 + Math.random() * 1.6;
+      ps.push({ x: p.x, y: p.y, vx: rand(-2, 2), vy: rand(-1, 1), life, max: life, size: 4 + Math.random() * 5, c: 0x38e8ff, type: 5 });
+    }
+  },
+  // 由 PX.drawParticles 调用：type 3 火星  4 焊花火星  5 荧光  6 焊接闪光。返回 true 表示已经画了
+  particle(p, a, dt) {
+    if (p.type === 3) { PX.addLight(p.x, p.y, p.size * 2.4, p.size * 2.4, a > 0.5 ? 0xffb050 : 0xff5a28, Math.min(1, a * 1.6) * (0.7 + 0.3 * Math.sin(p.life * 23))); return true; }
+    if (p.type === 4) { p.vy += 150 * dt; PX.addLight(p.x, p.y, p.size * 2.2, p.size * 2.2, p.c, Math.min(1, a * 2)); return true; }
+    if (p.type === 5) { const r = p.size * (2.6 - a); PX.addLight(p.x, p.y, r, r * 0.5, p.c, Math.min(1, (1 - a) * 5) * Math.sqrt(a) * 0.85 * PX.nightF); return true; }
+    if (p.type === 6) { PX.addLight(p.x, p.y, p.size * (1.5 - 0.5 * a), p.size * (1.5 - 0.5 * a), p.c, a); return true; }
+    return false;
+  },
+
+  // ------------------------------------------------------------ 闪电
+  // 暴风雨里打闪时调用：从屏幕上方劈到海面上某一点，带一两条分叉
+  strike() {
+    const v = PX.vis, jag = (x0, y0, x1, y1, n, amp) => {
+      const pts = [x0, y0];
+      for (let i = 1; i < n; i++) { const t = i / n; pts.push(x0 + (x1 - x0) * t + rand(-amp, amp), y0 + (y1 - y0) * t + rand(-amp, amp) * 0.4); }
+      pts.push(x1, y1);
+      return pts;
+    };
+    const x = v.x0 + (0.12 + 0.76 * Math.random()) * (v.x1 - v.x0), y = v.y0 + (0.3 + 0.55 * Math.random()) * (v.y1 - v.y0);
+    const len = y - v.y0 + 30, main = jag(x + rand(-0.25, 0.25) * len, v.y0 - 30, x, y, 12, len * 0.035), br = [];
+    for (let n = 0; n < 2; n++) {
+      const i = 2 * (3 + Math.floor(Math.random() * 6)), bl = len * (0.15 + 0.2 * Math.random());
+      br.push(jag(main[i], main[i + 1], main[i] + rand(-0.6, 0.6) * bl, main[i + 1] + bl * 0.8, 5, bl * 0.06));
+    }
+    FX.bolt = { life: 0.24, max: 0.24, main, br, x, y, len };
+  },
+  drawBolt(dt, k) {
+    const g = FX.boltG, b = FX.bolt;
+    if (!g) return;
+    g.clear();
+    if (!b) return;
+    if ((b.life -= dt || 0.016) <= 0) { FX.bolt = null; return; }
+    const a = (b.life / b.max) * (0.55 + 0.45 * Math.random());
+    g.poly(b.main, false).stroke({ color: 0x9db8ff, width: 7 / k, alpha: 0.3 * a, join: 'round' });
+    g.poly(b.main, false).stroke({ color: 0xf2f6ff, width: 2.2 / k, alpha: a, join: 'round' });
+    for (const p of b.br) g.poly(p, false).stroke({ color: 0xdfe8ff, width: 1.3 / k, alpha: 0.7 * a });
+    PX.addLight(b.x, b.y, 110, 55, 0xbfd4ff, a);
+  },
+
   // 代替 app.renderer.render(app.stage)
   render() {
     const rd = PX.app.renderer;
     try {
       FX.ensure();
       rd.render({ container: PX.wLight, target: FX.lightRT, clearColor: [0, 0, 0, 0] });
+      // 投影：没有影子可画时整张贴图不用更新，直接隐藏
+      const sh = FX.shSpr, wh = PX.wHigh, k = wh.scale.x;
+      sh.visible = FX.shN > 0;
+      if (sh.visible) {
+        FX.shC.scale.set(k); FX.shC.position.copyFrom(wh.position);
+        rd.render({ container: FX.shC, target: FX.s1, clearColor: [0, 0, 0, 1] });
+        for (const p of FX.shPasses) rd.render({ container: p.mesh, target: p.rt, clearColor: [0, 0, 0, 0] });
+        sh.scale.set(1 / k); sh.position.set(-wh.position.x / k, -wh.position.y / k);   // 贴图是屏幕坐标的，抵消掉镜头变换
+      }
       rd.render({ container: PX.world, target: FX.sceneRT, clearColor: [0, 0, 0, 0] });
       rd.render({ container: FX.refl, target: FX.r1, clearColor: [0, 0, 0, 1] });
       PX.renderWater();

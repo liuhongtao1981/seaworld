@@ -29,7 +29,7 @@ uniform vec3 uGlow;     // 日/月光斑颜色
 uniform vec2 uGlowPos;
 uniform vec4 uIsl[6];   // xy 海岛的 (U,V)  z 半径  w 是否有效
 uniform sampler2D uLight; // 发光的东西：灯光、亮窗、霓虹（光影特效开着时才有内容）
-uniform vec4 uFx;       // x 灯光倒影强度  y 日月光带强度
+uniform vec4 uFx;       // x 灯光倒影强度  y 日月光带强度  z 夜里的荧光浮游生物
 
 float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float noise(vec2 p) {
@@ -71,6 +71,16 @@ void main() {
     float band = exp(-pow(gp.x / (.045 + .14 * max(gp.y, 0.)), 2.)) * smoothstep(-.02, .18, gp.y) * (1. - smoothstep(.45, .85, gp.y));
     float sp = noise(q * vec2(5., 8.) + vec2(t * .8, -t * .5) * amp) * noise(q * vec2(2.3, 3.7) - vec2(t * .3, t * .45));
     col += uGlow * 1.5 * smoothstep(.34, .56, sp) * band * uFx.y;
+  }
+  if (uFx.z > 0.) {                                           // 荧光浮游生物：一片一片的海域里有明灭的小光点
+    float patch = smoothstep(.5, .78, noise(q * .1 + vec2(t * .008, -t * .006)));
+    vec2 pg = q * vec2(3., 4.5);
+    vec2 pid = floor(pg);
+    float ph = hash(pid);
+    vec2 pc = fract(pg) - .5 - (vec2(hash(pid + 7.3), hash(pid + 3.1)) - .5) * .6;
+    float tw = .5 + .5 * sin(t * (1. + ph * 2.) + ph * 40.);
+    float pk = (1. - smoothstep(0., .17, length(pc))) * step(.7, ph) * tw * tw;
+    col += vec3(.15, .85, 1.) * (pk * .6 + .04) * patch * uFx.z;
   }
   if (uFx.x > 0.) {                                           // 灯光倒影：往屏幕上方找灯光，随波浪左右晃
     float jit = hash(s);
@@ -502,6 +512,7 @@ window.PX = {
     PX.fxG.clear(); PX.uiG.clear();
     const eAlpha = 1 - la; // 升空时海上的东西渐隐
 
+    if (FX.live) FX.update(dl);   // 光影特效：这一帧的环境参数、太阳方向（下面摆建筑时要用）
     PX.drawWater(T, dl, la);
 
     // ---- 水面层：鱼群、采矿潜艇、基地投影与泡沫
@@ -558,6 +569,8 @@ window.PX = {
       }
     }
 
+    if (FX.live && dt && nightF > 0.3 && G.moving && lift < 2) FX.wake(bx, by);
+
     // ---- 建筑
     const hov = (G.mode === 'demolish' || G.mode === 'movepick') && G.hover ? G.hover.b : 0;
     const hovTint = G.mode === 'movepick' ? 0x80f4ff : 0xff6680;
@@ -565,6 +578,7 @@ window.PX = {
       const d = bdef(b);
       const r = PX.buildingRec(b.type, b.rot, b.id % 3);
       const p = ISO(bx + b.x, by + b.y, bz);
+      if (FX.live && !(b.build > 0)) FX.shadow(bx + b.x, by + b.y, d.w, d.h, d.ht, bz);
       if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
       if (b.build > 0) { // 施工中：成品半透明 + 每格一圈脚手架（随进度加高）+ 进度条
         const prog = clamp(1 - b.build / (b.bt || 1), 0, 1), dk = bx + b.x + d.w + by + b.y + d.h - 0.5;
@@ -575,6 +589,7 @@ window.PX = {
         const q = PX.P(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht * 0.6 + 26);
         PX.uiG.rect(q.x - 15, q.y, 30, 5).fill({ color: 0x000000, alpha: 0.55 }).rect(q.x - 14, q.y + 1, 28 * prog, 3).fill({ color: 0xffd23f });
         if (b.nopath && k > 0.5) { const c = ISO(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht * 0.6 + 40); const sp = PX.badges.get(); sp.texture = PX.tBadge.nopath; sp.position.set(c.x, c.y); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff; }
+        if (FX.live && dt && !b.nopath) FX.weld(d, p, 0.012);   // 工地上的焊花
         continue;
       }
       const it = PX.putRec(r, p.x, p.y, bx + b.x + d.w + by + b.y + d.h - 0.5, 1);
@@ -584,6 +599,7 @@ window.PX = {
       if (dt && active && PX.parts.length < 420) for (const m of r.smokes) {
         if (Math.random() < 0.08 * m.scale) PX.parts.push({ x: p.x + m.x, y: p.y + m.y, vx: s.world.wind * 5, vy: -(18 + Math.random() * 10), life: 4, max: 4, size: 4 * m.scale + 2, c: 0xf5f5fa, type: 0 });
       }
+      if (FX.live && dt) FX.buildingFx(d, r, p, active);
       if (dt && d.thrust && G.moving && G.heading && b.on && Math.random() < 0.3) {
         const q = ISO(bx + b.x + 0.5 - G.heading.x * 0.8, by + b.y + 0.5 - G.heading.y * 0.8);
         PX.parts.push({ x: q.x, y: q.y, vx: rand(-6, 6), vy: rand(-3, 3), life: 1.4, max: 1.4, size: 3, c: 0xffffff, type: 2 });
@@ -724,7 +740,7 @@ window.PX = {
 
     // 定期清理不再出现的实体贴图
     if (G.frame % 240 === 0) for (const [id, r] of PX.entRecs) if (G.frame - r.used > 200) { PX.freeRec(r); PX.entRecs.delete(id); }
-    if (FX.live) { FX.update(dl); FX.render(); }
+    if (FX.live) FX.render();
     else { PX.renderWater(); app.renderer.render(app.stage); }
   },
 
@@ -772,7 +788,9 @@ window.PX = {
       ps[n++] = p;
       p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
-      const a = p.life / p.max, sp = PX.partP.get();
+      const a = p.life / p.max;
+      if (p.type > 2) { FX.particle(p, a, dt); continue; }   // 发光粒子画在灯光层
+      const sp = PX.partP.get();
       sp.texture = PX.tSoft; sp.position.set(p.x, p.y);
       if (p.type === 0) { const r = p.size * (1 + (1 - a) * 3); sp.scale.set(r / 26); sp.tint = smoke; sp.alpha = a * (nightF > 0.5 ? 0.4 : 0.6); }
       else { const r = p.size * (2 - a); sp.scale.set(r / 26, r / 52); sp.tint = p.c; sp.alpha = a * 0.6; }
@@ -975,8 +993,9 @@ window.PX = {
     }
     if (w === 'storm') {
       G.flash = Math.max(0, (G.flash || 0) - dt * 3);
-      if (dt && Math.random() < 0.003) G.flash = 1;
+      if (dt && Math.random() < 0.003) { G.flash = 1; if (FX.live) FX.strike(); }
     } else G.flash = 0;
+    if (FX.live) FX.drawBolt(dt, PX.cam.zoom);
     PX.flash.visible = G.flash > 0.01 && !FX.live; PX.flash.alpha = G.flash * 0.5; PX.flash.tint = 0xe6f0ff;
   },
   drawClouds(T, dl, k) {
