@@ -453,7 +453,7 @@ window.PX = {
     let it = PX.items[PX.nItems];
     if (!it) PX.items[PX.nItems] = it = {};
     PX.nItems++;
-    it.tex = tex; it.x = x; it.y = y; it.s = s; it.a = a; it.k = k; it.tint = 0xffffff; it.rot = 0; it.ax = 0; it.ay = 0; it.flip = false;
+    it.tex = tex; it.x = x; it.y = y; it.s = s; it.a = a; it.k = k; it.tint = 0xffffff; it.rot = 0; it.ax = 0; it.ay = 0; it.flip = false; it.nrm = null;
     return it;
   },
   addLight(x, y, r, ry, c, a) {
@@ -578,7 +578,6 @@ window.PX = {
       const d = bdef(b);
       const r = PX.buildingRec(b.type, b.rot, b.id % 3);
       const p = ISO(bx + b.x, by + b.y, bz);
-      if (FX.live && !(b.build > 0)) FX.shadow(bx + b.x, by + b.y, d.w, d.h, d.ht, bz);
       if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
       if (b.build > 0) { // 施工中：成品半透明 + 每格一圈脚手架（随进度加高）+ 进度条
         const prog = clamp(1 - b.build / (b.bt || 1), 0, 1), dk = bx + b.x + d.w + by + b.y + d.h - 0.5;
@@ -593,6 +592,7 @@ window.PX = {
         continue;
       }
       const it = PX.putRec(r, p.x, p.y, bx + b.x + d.w + by + b.y + d.h - 0.5, 1);
+      if (FX.live) { const inf = FX.info(r, d); if (inf) it.nrm = inf.nrm; }   // 朝向图：按朝向受光用
       if (hov === b.id) { it.tint = hovTint; if (it.pair) it.pair.tint = hovTint; }
       const active = (b.eff || 0) > 0.01 || (!d.workers && !d.in && !d.idle);
       PX.recLights(r, p.x, p.y, active ? 1 : 0.35);
@@ -726,6 +726,7 @@ window.PX = {
       it.pair = null;
     }
     PX.objs.end();
+    if (FX.live) FX.normals(items, n);
 
     PX.drawParticles(dt, nightF);
     PX.drawFx(dt, T, k);

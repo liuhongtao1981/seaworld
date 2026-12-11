@@ -792,7 +792,7 @@ window.UI = {
       <h4>画面</h4>
       <p class="dim">渲染器：${G.renderer || ''}<br>显卡：${G.gpuName || '未知'}<br>
       有显卡加速时使用 PixiJS (WebGL)；没有时自动改用 Canvas2D。地址后加 <b>?pixi</b> 或 <b>?canvas</b> 可强制指定。</p>
-      <div class="kv"><span>光影特效：泛光、调色、倒影、投影、天气光效${FX.autoOff ? '（帧率偏低，已自动关闭）' : ''}</span>${fxRow}</div>
+      <div class="kv"><span>光影特效：泛光、调色、倒影、投影、朝向受光、天气光效${FX.autoOff ? '（帧率偏低，已自动关闭）' : ''}</span>${fxRow}</div>
       </div>`, '', 'help');
   },
   showLog() {

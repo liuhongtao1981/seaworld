@@ -1,7 +1,8 @@
 // 海洋崛起 —— 光影后期（只在 PixiJS 渲染器下生效）
 // 每帧的流程：
 //   1) 灯光层（含闪电）单独画到一张半分辨率贴图
-//   2) 建筑投影：按太阳方向把每座建筑的占地"推"出去，画到半分辨率贴图再模糊，贴在甲板上
+//   2) 建筑投影：按太阳方向把每座建筑的主体和高出去的部分（烟囱、塔、屋脊）"推"出去，画到半分辨率贴图再模糊，贴在甲板上
+//      建筑朝向：每座建筑一张自动推算的朝向图（朝右的墙 / 朝左的墙 / 朝上的面），画到半分辨率贴图，合成时按朝向受光
 //   3) 世界层（基地、物体、云；不含水面）画到带透明度的离屏贴图
 //   4) 从 1)、3) 里取出发光的东西（灯光、亮窗、霓虹）→ 水面着色器拿它做倒影，然后画水面
 //   5) 水面 + 世界层调色后取亮部，做三级高斯模糊，得到泛光
@@ -103,6 +104,9 @@ uniform vec4 uCamA;   // xy 镜头的等距坐标  z 缩放  w 时间（和水�
 uniform vec4 uWxA;    // x 云影浓度  y 雾气浓度
 uniform vec4 uMistA;  // rgb 雾气的颜色
 uniform vec4 uRayA;   // rgb 光束的颜色  a 强度
+uniform sampler2D uNormal;   // 建筑的朝向：r 朝右的墙  g 朝左的墙  b 朝上的面
+uniform vec4 uNrmA;   // x 往朝向那边多远去找灯光（像素）  y 墙面受光的强度  z 建筑上平铺的光晕减掉多少  w 墙面最低反光
+uniform vec4 uSunF;   // xyz 太阳给三种朝向加减多少亮度
 float hash1(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float noise1(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -113,13 +117,18 @@ void main() {
   vec2 q = vec2((sp.x - uResA.x * .5) / (32. * uCamA.z), (sp.y - uResA.y * .5) / (16. * uCamA.z)) + uCamA.xy;
   float t = uCamA.w;
   vec4 s = texture(uScene, vUV);
+  vec4 nb = texture(uNormal, vUV);
+  vec3 N = nb.rgb / max(nb.a, .001);
   float cl = smoothstep(.56, .74, noise1(q * .035 + vec2(t * .012, -t * .004)));
   s.rgb *= 1. - uWxA.x * cl;                                                 // 云影落在甲板和建筑上（水面自己已经有）
+  s.rgb *= 1. + dot(N, uSunF.xyz) * nb.a;                                    // 朝着太阳的面亮一点，背着的暗一点
   vec3 c = grade(s.rgb + texture(uWater, vUV).rgb * (1. - s.a) * uFxB.w, vUV);
   float mist = uWxA.y * (.3 + .7 * noise1(q * .09 + vec2(t * .02, t * .008)));
   c = mix(c, uMistA.rgb, mist);                                              // 晨雾、雨雾：一团一团地飘
   c = c * (1. + uFxB.y * .55) + vec3(.06, .08, .14) * uFxB.y;                   // 闪电：瞬间照亮
-  c += texture(uLight, vUV).rgb * uFxB.z;                                    // 灯光（叠加）
+  c += texture(uLight, vUV).rgb * uFxB.z * (1. - uNrmA.z * nb.a);            // 灯光（叠加）；建筑上少叠一些，留给下一行按朝向算
+  vec2 fo = (N.r * vec2(1., .5) + N.g * vec2(-1., .5) + N.b * vec2(0., -1.)) * uNrmA.x / uResA.xy;
+  c += min(s.rgb * uNrmA.y + uNrmA.w, vec3(.8)) * texture(uLight, vUV + fo).rgb * nb.a;   // 墙面受光：朝着灯的那一面被照亮，带上灯光的颜色（封顶，白墙不至于过曝）
   vec3 bl = texture(uBloomA, vUV).rgb * .55 + texture(uBloomB, vUV).rgb * .75 + texture(uBloomC, vUV).rgb * .9;
   c += bl * uFxA.x;                                                          // 泛光
   vec2 rd = (vUV - vec2(1.05, -.2)) * vec2(uResA.x / uResA.y, 1.);           // 光束：从右上角屏幕外斜射进来
@@ -146,9 +155,12 @@ window.FX = {
   u: {
     envA: new Float32Array(4), tint: new Float32Array(4), fxA: new Float32Array(4), fxB: new Float32Array(4), resA: new Float32Array(4),
     camA: new Float32Array(4), wxA: new Float32Array(4), mistA: new Float32Array(4), rayA: new Float32Array(4), shade: new Float32Array(4),
+    nrmA: new Float32Array(4), sunF: new Float32Array(4),
   },
   sun: { x: 0, y: 1, len: 0.5, a: 0 },   // 影子的方向（世界格）、每 40 像素高度拉多长、浓度
   bolt: null,
+  budget: 0,       // 这一帧还能分析几座建筑的贴图（见 info）
+  shKey: null, shN: 0,
 
   // PX.build() 的最后调用
   init() {
@@ -173,10 +185,13 @@ window.FX = {
       FX.shC = new PIXI.Container(); FX.shG = new PIXI.Graphics(); FX.shC.addChild(FX.shG);
       FX.shSpr = new PIXI.Sprite(PIXI.Texture.EMPTY); FX.shSpr.visible = false;
       PX.wHigh.addChildAt(FX.shSpr, PX.wHigh.getChildIndex(PX.deckNight) + 1);
+      FX.nC = new PIXI.Container(); FX.nPool = PX.pool(FX.nC);   // 建筑朝向图的精灵，和建筑一一对应
+      FX.shKey = null;
     } else {
       FX.free();
       PX.wHigh.removeChild(FX.shSpr); FX.shSpr.destroy(); FX.shSpr = null;
       FX.shC.destroy({ children: true }); FX.shC = FX.shG = null;
+      FX.nC.destroy({ children: true }); FX.nC = FX.nPool = null;
       PX.wLight.removeChild(FX.boltG); FX.boltG.destroy(); FX.boltG = null; FX.bolt = null;
       PX.wLight.isRenderGroup = false; wd.isRenderGroup = false;
       wd.addChildAt(PX.wLight, wd.getChildIndex(PX.cloudL));
@@ -192,7 +207,7 @@ window.FX = {
     if (FX.post) { PX.app.stage.removeChild(FX.post); FX.post = null; }
     for (const m of FX.list) { const sh = m.shader; m.destroy(); if (sh) sh.destroy(); }
     FX.list.length = 0; FX.passes.length = 0; FX.shPasses.length = 0; FX.refl = null;
-    for (const n of ['lightRT', 'sceneRT', 'r1', 's1', 's2', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2']) if (FX[n]) { FX[n].destroy(true); FX[n] = null; }
+    for (const n of ['lightRT', 'sceneRT', 'r1', 's1', 's2', 'n1', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2']) if (FX[n]) { FX[n].destroy(true); FX[n] = null; }
   },
   // 贴图和着色器跟着窗口尺寸、渲染分辨率、水面贴图走，变了就重建
   ensure() {
@@ -201,7 +216,7 @@ window.FX = {
     if (FX.key === key) return;
     FX.free(); FX.key = key;
     const rt = r => PIXI.RenderTexture.create({ width: W, height: H, resolution: r, antialias: false });
-    FX.lightRT = rt(0.5); FX.sceneRT = rt(res); FX.r1 = rt(0.25); FX.s1 = rt(0.5); FX.s2 = rt(0.5);
+    FX.lightRT = rt(0.5); FX.sceneRT = rt(res); FX.r1 = rt(0.25); FX.s1 = rt(0.5); FX.s2 = rt(0.5); FX.n1 = rt(0.5);
     FX.a1 = rt(0.25); FX.a2 = rt(0.25); FX.b1 = rt(0.125); FX.b2 = rt(0.125); FX.c1 = rt(0.0625); FX.c2 = rt(0.0625);
     const u = FX.u, v4 = a => ({ value: a, type: 'vec4<f32>' });
     const env = () => ({ uEnvA: v4(u.envA), uTint: v4(u.tint), uFxA: v4(u.fxA), uFxB: v4(u.fxB), uResA: v4(u.resA) });
@@ -223,8 +238,8 @@ window.FX = {
     blur(FX.passes, FX.a1, FX.b2, 1, 0); blur(FX.passes, FX.b2, FX.b1, 0, 1);
     blur(FX.passes, FX.b1, FX.c2, 1, 0); blur(FX.passes, FX.c2, FX.c1, 0, 1);
     FX.post = mesh(FX_FINAL, {
-      uScene: scene, uLight: light, uWater: water, uBloomA: FX.a1.source, uBloomB: FX.b1.source, uBloomC: FX.c1.source, fxU: env(),
-      finU: { uCamA: v4(u.camA), uWxA: v4(u.wxA), uMistA: v4(u.mistA), uRayA: v4(u.rayA) },
+      uScene: scene, uLight: light, uWater: water, uBloomA: FX.a1.source, uBloomB: FX.b1.source, uBloomC: FX.c1.source, uNormal: FX.n1.source, fxU: env(),
+      finU: { uCamA: v4(u.camA), uWxA: v4(u.wxA), uMistA: v4(u.mistA), uRayA: v4(u.rayA), uNrmA: v4(u.nrmA), uSunF: v4(u.sunF) },
     });
     PX.app.stage.addChildAt(FX.post, 0);
     u.resA[0] = W; u.resA[1] = H; u.resA[2] = 0.25 / FX.a1.source.pixelWidth; u.resA[3] = 0.25 / FX.a1.source.pixelHeight;
@@ -262,18 +277,141 @@ window.FX = {
     u.rayA[3] = (0.03 * dl + 0.16 * low) * (1 - grey * 1.8 < 0 ? 0 : 1 - grey * 1.8);
     // 影子：白天跟太阳走（上午偏下、傍晚偏左且拉长），夜里是很淡的月影
     const sun = FX.sun, up = clamp((dl - 0.25) / 0.35, 0, 1);
+    const tt = clamp((hour - 6.6) / 12.8, 0, 1), el = Math.sin(Math.PI * tt);
     if (up > 0.02) {
-      const tt = clamp((hour - 6.6) / 12.8, 0, 1), el = Math.sin(Math.PI * tt);
       sun.x = 0.45 - tt; sun.y = 1; sun.len = Math.min(2.3, 0.75 / Math.max(el, 0.3));
       sun.a = 0.58 * up * clamp(1 - grey * 1.6, 0.15, 1);
     } else { sun.x = 0.9; sun.y = 0.35; sun.len = 0.9; sun.a = 0.24 * clamp((0.25 - dl) / 0.2, 0, 1) * (1 - grey); }
     const sl = Math.hypot(sun.x, sun.y); sun.x /= sl; sun.y /= sl;
     u.shade[0] = 0.02 + 0.03 * dl; u.shade[1] = 0.03 + 0.05 * dl; u.shade[2] = 0.1 + 0.09 * dl; u.shade[3] = sun.a;
-    if (FX.shG) FX.shG.clear();
-    FX.shN = 0;
+    // 按朝向受光。太阳：影子朝哪边倒，光就从反方向来——朝右的墙上午背光、傍晚受光，顶面正午最亮；朝左的墙一整天变化不大，不动它
+    const amp = 0.17 * up * clamp(1 - grey * 1.6, 0, 1);
+    u.sunF[0] = clamp(-sun.x * 1.6, -1, 1) * amp; u.sunF[1] = 0; u.sunF[2] = (el * 2 - 1) * 0.55 * amp;
+    u.nrmA[0] = 26 * c.zoom; u.nrmA[1] = 3.4; u.nrmA[2] = 0.55; u.nrmA[3] = 0.16;
+    FX.budget = 2;
+    FX.shadows();
+  },
+
+  // ------------------------------------------------------------ 从建筑贴图推算轮廓和朝向
+  // 每种建筑的贴图只分析一次，结果记在贴图记录上（r.fx）。一帧最多分析两张，避免卡顿；还没轮到的返回 null。
+  //   hb      主体有多高（当成一个占满地块的长方体）
+  //   strips  比主体高出去的部分（烟囱、塔、屋脊）每 6 像素一条：[x0, y0, x1, y1, 高度]，坐标相对建筑原点 → 影子的轮廓
+  //   nrm     朝向图：每个像素大致朝哪边 → 按朝向受光
+  // 都是估算：贴图里没有真正的高度。数据里的 ht 和画面出入很大（小木屋标 26、画出来 47；等离子炮标 30、画出来是贴地的平台），
+  // 所以看贴图的轮廓：每一列最高的像素比占地后沿高出多少。主体取各列的 60% 分位；高出去的东西不知道站在前后哪个位置，取靠后四分之一处。
+  info(r, d) {
+    if (r.fx) return r.fx;
+    const none = () => r.fx = { nrm: null, hb: d.ht, strips: null };
+    const cv = r.day && r.day.source && r.day.source.resource;
+    if (!(cv instanceof HTMLCanvasElement) || !cv.width) return none();
+    if (FX.budget <= 0) return null;
+    FX.budget--;
+    const Z = 1 / r.s, cw = cv.width, ch = cv.height;
+    let px;
+    try { px = cv.getContext('2d').getImageData(0, 0, cw, ch).data; } catch (e) { return none(); }
+    // 占地在贴图里是一个菱形：上角在原点，XL / XR 是左右两个角，XC 是最靠前的那个角
+    const XL = -32 * d.h, XR = 32 * d.w, XC = 32 * (d.w - d.h);
+    const lim = X => X < XL ? XL : X > XR ? XR : X;
+    const yb = X => Math.abs(lim(X)) / 2;                                                    // 后沿
+    const yf = X => { X = lim(X); return Math.min(X / 2 + 32 * d.h, -X / 2 + 32 * d.w); };   // 前沿
+    // 按 1 像素 = 1 个等距像素取样（贴图是放大烘焙的）
+    const nw = Math.max(1, Math.floor(cw / Z)), nh = Math.max(1, Math.floor(ch / Z));
+    const sx = new Int32Array(nw), sy = new Int32Array(nh);
+    for (let i = 0; i < nw; i++) sx[i] = Math.min(cw - 1, Math.floor((i + 0.5) * Z)) * 4 + 3;
+    for (let j = 0; j < nh; j++) sy[j] = Math.min(ch - 1, Math.floor((j + 0.5) * Z)) * cw * 4;
+    const op = (i, j) => px[sy[j] + sx[i]] > 128;
+    const hc = new Float32Array(nw), wall = new Float32Array(nw), hs = [];
+    for (let i = 0; i < nw; i++) {
+      let j = 0, e = nh - 1;
+      while (j < nh && !op(i, j)) j++;
+      if (j >= nh) continue;
+      while (e > j && !op(i, e)) e--;
+      const X = r.x0 + i + 0.5, run = e - j + 1;
+      hc[i] = Math.max(0, yb(X) - (r.y0 + j));
+      // 这一列从哪里往下算墙：长方体的话是"总长 − 占地进深"；画面没占满地块时算不准，至少把下面三分之一当墙
+      wall[i] = r.y0 + e + 1 - clamp(run - (yf(X) - yb(X)), run * 0.35, run);
+      if (X > XL + 6 && X < XR - 6) hs.push(hc[i]);
+    }
+    hs.sort((a, b) => a - b);
+    const hb = hs.length ? hs[Math.floor(hs.length * 0.6)] : d.ht;
+    const strips = [];
+    for (let i = 0; i < nw; i += 6) {
+      const e = Math.min(nw, i + 6);
+      let m = 0;
+      for (let q = i; q < e; q++) if (hc[q] > m) m = hc[q];
+      if (m <= hb + 5) continue;
+      const X0 = r.x0 + i, X1 = r.x0 + e, q0 = (yf(X0) - yb(X0)) / 4, q1 = (yf(X1) - yb(X1)) / 4;
+      strips.push(X0, yb(X0) + q0, X1, yb(X1) + q1, m + (q0 + q1) / 2);
+    }
+    const im = new ImageData(nw, nh), o = im.data, sup = new Uint8Array(nw);
+    for (let j = 0; j < nh; j++) {
+      const Y = r.y0 + j + 0.5;
+      sup.fill(0);
+      for (let i = 0; i < nw; i++) {
+        if (!op(i, j)) continue;
+        const X = r.x0 + i + 0.5, k = (j * nw + i) * 4;
+        o[k + 3] = 255;
+        if (Y <= yb(X) - hb - 3) sup[i] = 1;                                                     // 高出主体的部分，下面处理
+        else if (Y > wall[i]) { const t = clamp((X - XC) / 6 + 0.5, 0, 1); o[k] = 255 * t; o[k + 1] = 255 * (1 - t); }   // 墙：前角左边的朝左，右边的朝右
+        else { o[k] = 26; o[k + 1] = 26; o[k + 2] = 203; }                                       // 主体的顶面：朝上
+      }
+      // 高出去的部分当成圆柱：一段连续的像素，左边朝左、右边朝右，带一点朝上
+      for (let i = 0; i < nw; i++) {
+        if (!sup[i]) continue;
+        let e = i;
+        while (e + 1 < nw && sup[e + 1]) e++;
+        for (let q = i; q <= e; q++) { const t = (q - i + 0.5) / (e - i + 1), k = (j * nw + q) * 4; o[k] = 200 * t; o[k + 1] = 200 * (1 - t); o[k + 2] = 55; }
+        i = e;
+      }
+    }
+    const nc = document.createElement('canvas');
+    nc.width = nw; nc.height = nh; nc.getContext('2d').putImageData(im, 0, 0);
+    return r.fx = { nrm: PX.tex(nc), hb, strips: strips.length ? strips : null };
+  },
+  // 朝向图的精灵：和画面上的建筑同位置、同前后顺序（items 已经排好序）
+  normals(items, n) {
+    const pool = FX.nPool;
+    if (!pool) return;
+    pool.begin();
+    for (let i = 0; i < n; i++) {
+      const it = items[i];
+      if (!it.nrm) continue;
+      const sp = pool.get();
+      sp.texture = it.nrm; sp.position.set(it.x, it.y); sp.scale.set(1); sp.alpha = 1;
+    }
+    pool.end();
   },
 
   // ------------------------------------------------------------ 建筑投影
+  // 影子的形状只在太阳挪了一点或建筑有变动时重画（坐标相对基地原点），平时只是跟着基地走
+  shadows() {
+    const g = FX.shG, sun = FX.sun, base = G.s.base;
+    if (!g) return;
+    if (sun.a < 0.02) { FX.shN = 0; return; }
+    let sig = base.buildings.length;
+    for (const b of base.buildings) sig = (sig * 31 + b.id * 7 + b.x * 13 + b.y * 17 + (b.rot ? 5 : 0) + (b.build > 0 ? 3 : 0)) | 0;
+    const key = sig + ':' + Math.round(sun.x * 50) + ':' + Math.round(sun.y * 50) + ':' + Math.round(sun.len * 30);
+    if (key !== FX.shKey) {
+      FX.shKey = key; FX.shN = 0;
+      g.clear();
+      // 每 1 像素高度，影子在画面上挪多少
+      const vx = (sun.x - sun.y) * 32 * sun.len / 40, vy = (sun.x + sun.y) * 16 * sun.len / 40;
+      for (const b of base.buildings) {
+        if (b.build > 0) continue;
+        const d = bdef(b), inf = FX.info(PX.buildingRec(b.type, b.rot, b.id % 3), d);
+        FX.shadow(b.x, b.y, d.w, d.h, inf ? inf.hb : d.ht, 0);              // 主体：长方体的影子
+        if (!inf) { FX.shKey = null; continue; }                            // 贴图还没分析完，先用方块顶着，下一帧再来
+        const st = inf.strips, o = ISO(b.x, b.y);
+        if (st) for (let i = 0; i < st.length; i += 5) {                    // 高出去的部分：一条一条立在后沿上的薄片各自的影子
+          const hx = st[i + 4] * vx, hy = st[i + 4] * vy;
+          g.poly([o.x + st[i], o.y + st[i + 1], o.x + st[i + 2], o.y + st[i + 3], o.x + st[i + 2] + hx, o.y + st[i + 3] + hy, o.x + st[i] + hx, o.y + st[i + 1] + hy]).fill({ color: 0xffffff });
+          FX.shN++;
+        }
+      }
+    }
+    const o = ISO(base.x, base.y);
+    g.position.set(o.x, o.y - Math.sin(PX.T * 1.2) * 1.2 - PX.lift);       // 跟着甲板一起起伏、升空
+  },
   // 占地矩形和它沿影子方向平移后的矩形，取凸包，就是一个长方体落在地上的影子
   shadow(wx, wy, w, h, ht, z) {
     const sun = FX.sun, g = FX.shG;
@@ -379,6 +517,8 @@ window.FX = {
       rd.render({ container: PX.wLight, target: FX.lightRT, clearColor: [0, 0, 0, 0] });
       // 投影：没有影子可画时整张贴图不用更新，直接隐藏
       const sh = FX.shSpr, wh = PX.wHigh, k = wh.scale.x;
+      FX.nC.scale.set(k); FX.nC.position.copyFrom(wh.position);
+      rd.render({ container: FX.nC, target: FX.n1, clearColor: [0, 0, 0, 0] });
       sh.visible = FX.shN > 0;
       if (sh.visible) {
         FX.shC.scale.set(k); FX.shC.position.copyFrom(wh.position);
