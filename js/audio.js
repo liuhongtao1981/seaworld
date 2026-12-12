@@ -18,6 +18,8 @@ const PROGS = {
     { pad: [50, 57, 62, 65], bass: 38 }, { pad: [48, 57, 62, 65], bass: 36 }, { pad: [46, 53, 58, 62], bass: 34 }, { pad: [45, 52, 57, 61], bass: 33 }],
   launch: [ // D – A – Bm – G：升空时转入大调
     { pad: [50, 57, 62, 66], bass: 38 }, { pad: [45, 52, 61, 64], bass: 33 }, { pad: [47, 54, 59, 62], bass: 35 }, { pad: [43, 50, 59, 62], bass: 31 }],
+  void: [ // Dsus2 – B♭(#11) – Gm(add9) – Asus4：没有三音的空和弦，冷而空（过场动画里的太空）
+    { pad: [50, 57, 64, 69], bass: 38 }, { pad: [46, 53, 64, 69], bass: 34 }, { pad: [43, 50, 57, 62], bass: 31 }, { pad: [45, 52, 57, 62], bass: 33 }],
 };
 const SCALE_MINOR = [0, 2, 3, 5, 7, 8, 10], SCALE_MAJOR = [0, 2, 4, 5, 7, 9, 11];
 // 主题旋律：每个和弦 16 个半拍，[位置, 音高, 力度]
@@ -102,11 +104,12 @@ window.Snd = {
     // 海浪：低频的涌动 + 高频的碎浪
     const wLp = c.createBiquadFilter(); wLp.type = 'lowpass'; wLp.frequency.value = 520;
     Snd.waveG = G_(0.5);
-    noise(1).connect(wLp); wLp.connect(Snd.waveG); Snd.waveG.connect(Snd.ambBus);
+    Snd.seaBus = G_(1); Snd.seaBus.connect(Snd.ambBus);
+    noise(1).connect(wLp); wLp.connect(Snd.waveG); Snd.waveG.connect(Snd.seaBus);
     lfo(0.085, 0.3, Snd.waveG.gain); lfo(0.031, 0.12, Snd.waveG.gain); lfo(0.07, 230, wLp.frequency);
     const fBp = c.createBiquadFilter(); fBp.type = 'bandpass'; fBp.frequency.value = 2600; fBp.Q.value = 0.6;
     Snd.foamG = G_(0.07);
-    noise(1.31).connect(fBp); fBp.connect(Snd.foamG); Snd.foamG.connect(Snd.ambBus);
+    noise(1.31).connect(fBp); fBp.connect(Snd.foamG); Snd.foamG.connect(Snd.seaBus);
     lfo(0.085, 0.06, Snd.foamG.gain);
     // 风
     const wBp = c.createBiquadFilter(); wBp.type = 'bandpass'; wBp.frequency.value = 520; wBp.Q.value = 1.4;
@@ -118,25 +121,35 @@ window.Snd = {
     Snd.rainG = G_(0);
     noise(1.7).connect(rHp); rHp.connect(Snd.rainG); Snd.rainG.connect(Snd.ambBus);
     Snd.bellBus = G_(0.5); Snd.bellBus.connect(Snd.ambBus); const bRev = G_(0.6); Snd.bellBus.connect(bRev); bRev.connect(Snd.reverb);
+    // 第二部的环境声：舱体的低频嗡鸣、远处的无线电噪声；信号高了混进一个不协和音；裁定瞄准时是一个持续的高音
+    const osc = (type, f, det) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det || 0; o.start(); return o; };
+    const hLp = c.createBiquadFilter(); hLp.type = 'lowpass'; hLp.frequency.value = 180;
+    Snd.humG = G_(0); osc('sawtooth', 55).connect(hLp); osc('sine', 82.5, 6).connect(hLp); hLp.connect(Snd.humG); Snd.humG.connect(Snd.ambBus);
+    lfo(0.07, 0.012, Snd.humG.gain);
+    const sBp = c.createBiquadFilter(); sBp.type = 'bandpass'; sBp.frequency.value = 1800; sBp.Q.value = 5;
+    Snd.radioG = G_(0); noise(2.3).connect(sBp); sBp.connect(Snd.radioG); Snd.radioG.connect(Snd.ambBus);
+    lfo(0.11, 700, sBp.frequency); lfo(0.37, 0.004, Snd.radioG.gain);
+    Snd.dissG = G_(0); osc('sine', 293.66).connect(Snd.dissG); osc('sine', 311.13, -8).connect(Snd.dissG); Snd.dissG.connect(Snd.ambBus);   // D 上面压一个降 E
+    Snd.aimG = G_(0); osc('sine', 2093).connect(Snd.aimG); Snd.aimG.connect(Snd.ambBus);
   },
 
   // ------------------------------------------------------------ 乐器
   chord(t, ch, dur, major) {
-    const c = Snd.ctx;
+    const c = Snd.ctx, live = Snd.padVoices = [];
     for (const n of ch.pad) for (const det of [-7, 7]) {
       const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(n); o.detune.value = det;
       const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.034, t + 2.4); g.gain.setTargetAtTime(0, t + dur, 1.3);
-      o.connect(g); g.connect(Snd.padFilter); o.start(t); o.stop(t + dur + 7);
+      o.connect(g); g.connect(Snd.padFilter); o.start(t); o.stop(t + dur + 7); live.push(g);
     }
     // 高八度的一点泛音微光
     const sh = c.createOscillator(); sh.type = 'sine'; sh.frequency.value = mtof(ch.pad[ch.pad.length - 1] + 12);
     const sg = c.createGain(); sg.gain.setValueAtTime(0, t); sg.gain.linearRampToValueAtTime(major ? 0.03 : 0.016, t + 3); sg.gain.setTargetAtTime(0, t + dur, 1.2);
-    sh.connect(sg); sg.connect(Snd.padFilter); sh.start(t); sh.stop(t + dur + 6);
+    sh.connect(sg); sg.connect(Snd.padFilter); sh.start(t); sh.stop(t + dur + 6); live.push(sg);
     // 低音
     for (const [type, semi, lv] of [['sine', 0, 0.2], ['triangle', 12, 0.035]]) {
       const o = c.createOscillator(); o.type = type; o.frequency.value = mtof(ch.bass + semi);
       const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 1.2); g.gain.setTargetAtTime(0, t + dur, 0.9);
-      o.connect(g); g.connect(Snd.bassBus); o.start(t); o.stop(t + dur + 5);
+      o.connect(g); g.connect(Snd.bassBus); o.start(t); o.stop(t + dur + 5); live.push(g);
     }
   },
   // 八音盒 / 卡林巴般的拨音
@@ -183,6 +196,45 @@ window.Snd = {
     }
   },
 
+  // ------------------------------------------------------------ 过场动画用
+  // 接管气氛：{ mood, music, wind, sea, pad, arp, theme }，传 null 交还给游戏状态。
+  // 正在响的铺底和弦提前收掉，下一拍就按新的气氛起和弦，不等这一轮走完
+  setCue(q) {
+    const had = Snd.cue;
+    Snd.cue = q || null; Snd._u = 0;
+    if (!Snd.ready || (!q && !had)) return;
+    const t = Snd.ctx.currentTime;
+    for (const g of Snd.padVoices || []) { // 停在当前音量再收，免得正在渐强的音突然跳一下
+      if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(t); else g.gain.cancelScheduledValues(t);
+      g.gain.setTargetAtTime(0, t, 0.5);
+    }
+    Snd.padVoices = [];
+    Snd.stepI = Math.ceil(Snd.stepI / 16) * 16;
+  },
+  // 一声很低的轰鸣（地球碎裂）
+  boom() {
+    if (!Snd.ready) return;
+    const c = Snd.ctx, t = c.currentTime + 0.02;
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(26, t + 2.8);
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.03); g.gain.setTargetAtTime(0, t + 0.3, 1.1);
+    o.connect(g); g.connect(Snd.ambBus); o.start(t); o.stop(t + 8);
+    const s = c.createBufferSource(); s.buffer = Snd.noiseBuf; s.playbackRate.value = 0.5;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(90, t + 4);
+    const ng = c.createGain(); ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(1.1, t + 0.05); ng.gain.setTargetAtTime(0, t + 0.4, 1.3);
+    s.connect(lp); lp.connect(ng); ng.connect(Snd.ambBus); s.start(t, Math.random() * 2); s.stop(t + 8);
+  },
+  // 心跳：咚、咚两下
+  thump(vel) {
+    if (!Snd.ready) return;
+    const c = Snd.ctx;
+    for (const [dt, lv] of [[0, 1], [0.17, 0.6]]) {
+      const t = c.currentTime + 0.02 + dt;
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(72, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.14);
+      const g = c.createGain(); g.gain.setValueAtTime(lv * (vel || 1), t); g.gain.setTargetAtTime(0, t + 0.02, 0.09);
+      o.connect(g); g.connect(Snd.ambBus); o.start(t); o.stop(t + 0.8);
+    }
+  },
+
   // ------------------------------------------------------------ 编曲：按半拍推进
   schedule() {
     const c = Snd.ctx;
@@ -194,19 +246,19 @@ window.Snd = {
     const pos = i % 16, ci = Math.floor(i / 16);
     if (pos === 0) { // 新的和弦：根据当前气氛选择和弦进行
       const m = Snd.mood;
-      Snd.prog = PROGS[m === 'launch' ? 'launch' : m === 'battle' || m === 'storm' ? 'tense' : m === 'night' ? 'night' : 'day'];
+      Snd.prog = PROGS[m === 'launch' ? 'launch' : m === 'void' ? 'void' : m === 'battle' || m === 'storm' ? 'tense' : m === 'night' ? 'night' : 'day'];
       Snd.major = m === 'launch';
       Snd.cur = Snd.prog[ci % 4];
       Snd.chord(t, Snd.cur, Snd.beat * 8, Snd.major);
-      Snd.themeOn = m !== 'battle' && Math.floor(ci / 4) % 3 === 1; // 每三轮出现一次主题
-      if (Math.random() < 0.3 && m !== 'battle') Snd.bell(t + Math.random() * 5);
+      Snd.themeOn = Snd.cue ? !!Snd.cue.theme : m !== 'battle' && Math.floor(ci / 4) % 3 === 1; // 每三轮出现一次主题
+      if (Math.random() < 0.3 && m !== 'battle' && !Snd.cue && !P2()) Snd.bell(t + Math.random() * 5);   // 太空里没有浮标钟
     }
     const ch = Snd.cur, m = Snd.mood;
     // 旋律
     if (Snd.themeOn && !Snd.major) {
       for (const [p, n, v] of THEME[ci % 4]) if (p === pos) Snd.pluck(t, n, v);
     } else if (m !== 'battle') {
-      const p = (m === 'night' ? 0.2 : m === 'storm' ? 0.14 : m === 'launch' ? 0.42 : 0.3) * (pos % 2 ? 0.3 : 1);
+      const p = (m === 'void' ? (Snd.cue ? 0.05 : 0.16) : m === 'night' ? 0.2 : m === 'storm' ? 0.14 : m === 'launch' ? 0.42 : 0.3) * (pos % 2 ? 0.3 : 1);
       if (Math.random() < p) {
         const sc = Snd.major ? SCALE_MAJOR : SCALE_MINOR;
         Snd.mel = clamp(Snd.mel + pick([-2, -1, -1, 1, 1, 2]), 2, 16);
@@ -242,19 +294,27 @@ window.Snd = {
     const title = UI.inTitle || !s;
     const dl = title ? 0.42 : daylight(s.t), w = title ? 'clear' : s.world.weather; // 标题画面是黄昏
     const battle = !title && !!s.battle, launch = !!G.launchT, over = !title && !!s.over;
-    Snd.mood = launch ? 'launch' : battle ? 'battle' : w === 'storm' ? 'storm' : dl < 0.35 ? 'night' : 'day';
+    const q = Snd.cue; // 过场动画播放时，气氛由它说了算
+    const sp = !title && P2(); // 第二部：没有海浪、风和雨，白天用那组空和弦
+    Snd.mood = q ? q.mood : launch ? 'launch' : battle ? 'battle' : sp ? (dl < 0.35 ? 'night' : 'void') : w === 'storm' ? 'storm' : dl < 0.35 ? 'night' : 'day';
     const set = (p, v, tc) => p.setTargetAtTime(v, t, tc || 1.5);
-    set(Snd.windG.gain, launch ? 0.3 : { clear: 0.05, cloudy: 0.1, rain: 0.2, storm: 0.42 }[w]);
-    set(Snd.rainG.gain, launch ? 0 : w === 'storm' ? 0.28 : w === 'rain' ? 0.13 : 0);
+    set(Snd.windG.gain, q ? q.wind || 0 : sp ? 0.015 : launch ? 0.3 : { clear: 0.05, cloudy: 0.1, rain: 0.2, storm: 0.42 }[w], q ? 0.6 : 1.5);
+    set(Snd.rainG.gain, q || launch || sp ? 0 : w === 'storm' ? 0.28 : w === 'rain' ? 0.13 : 0);
     set(Snd.waveG.gain, launch ? 0.1 : w === 'storm' ? 0.75 : 0.5);
-    set(Snd.padFilter.frequency, 430 + 720 * dl + (launch ? 900 : 0), 3);
+    set(Snd.seaBus.gain, q ? q.sea || 0 : sp ? 0 : 1, 0.5);
+    set(Snd.padFilter.frequency, q ? q.pad || 700 : 430 + 720 * dl + (launch ? 900 : 0), q ? 1.2 : 3);
     // 合成器琶音：有电之后的夜晚才出现——从孤独的木筏，到霓虹的浮城
-    const arpT = launch ? 0.75 : (!title && s.tech.coal1 && dl < 0.45 ? (isPowered() ? 0.8 : 0.35) : 0);
-    Snd.arpLv += (arpT - Snd.arpLv) * 0.2; set(Snd.arpBus.gain, Snd.arpLv, 1);
-    Snd.battleLv += ((battle ? 1 : 0) - Snd.battleLv) * 0.35; set(Snd.drumBus.gain, Snd.battleLv * 0.9, 0.4);
+    const arpT = q ? q.arp || 0 : launch ? 0.75 : (!title && (s.tech.coal1 || s.tech.smelt) && dl < 0.45 ? (isPowered() ? 0.8 : 0.35) : 0);
+    Snd.arpLv += (arpT - Snd.arpLv) * (q ? 0.5 : 0.2); set(Snd.arpBus.gain, Snd.arpLv, 1);
+    Snd.battleLv += ((battle && !q ? 1 : 0) - Snd.battleLv) * 0.35; set(Snd.drumBus.gain, Snd.battleLv * 0.9, 0.4);
     set(Snd.pluckBus.gain, battle ? 0.2 : dl < 0.35 ? 0.38 : 0.5);
-    set(Snd.musicBus.gain, Snd.cfg.music * (over ? 0.35 : 1), 0.6);
+    set(Snd.musicBus.gain, Snd.cfg.music * (q ? (q.music === undefined ? 1 : q.music) : over ? 0.35 : 1), q ? 0.3 : 0.6);
     set(Snd.ambBus.gain, Snd.cfg.amb, 0.3);
+    const sg = sp && !q ? s.sig || 0 : 0;
+    set(Snd.humG.gain, sp && !q ? 0.05 : 0, 2);
+    set(Snd.radioG.gain, sp && !q ? 0.012 : 0, 2);
+    set(Snd.dissG.gain, clamp((sg - 40) / 60, 0, 1) * 0.022, 3);
+    set(Snd.aimG.gain, sp && !q && s.strike ? 0.012 : 0, 0.4);
   },
   // 输出电平（调试 / 测试用）
   level() {

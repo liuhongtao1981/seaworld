@@ -8,6 +8,7 @@ function canPlace(type, x, y, rot, moveId) {
   if (!moveId) {
     if (!techOk(d.tech)) return false;
     if (d.unique && countB(type) > 0) return false;
+    if (d.max && countB(type) >= d.max) return false;
   }
   for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) if (!cellFree(key(x + i, y + j), moveId)) return false;
   if (!roomLeft(type, rot, moveId)) return false;
@@ -20,7 +21,7 @@ function roomLeft(type, rot, moveId) {
 }
 // 放下或搬动建筑之后：没有通路的要提醒（before = 动之前没有通路的建筑数）
 function pathWarn(b, before) {
-  if (!D.BUILD[b.type].armor && !Path.reach(b)) toast('这里没有通路，它没法工作：四周要留一块能走到的空浮力块');
+  if (!D.BUILD[b.type].armor && !Path.reach(b)) toast(`这里没有通路，它没法工作：四周要留一块能走到的空${D.T.tile}`);
   else { const n = Path.blocked() - before; if (n > 0) toast(`这样摆挡住了 ${n} 座建筑的通路，它们会停工`); }
 }
 function cellFree(k, moveId) {
@@ -41,7 +42,7 @@ function startMove(b) {
 function moveBuilding(x, y) {
   const s = G.s, b = G.bmap.get(G.moveId);
   if (!b) { G.mode = null; G.moveId = null; return false; }
-  if (!canPlace(b.type, x, y, G.buildRot, b.id)) { toast(roomLeft(b.type, G.buildRot, b.id) ? '这里放不下（需要空的浮力块）' : '至少要留一块空的浮力块给人站'); return false; }
+  if (!canPlace(b.type, x, y, G.buildRot, b.id)) { toast(roomLeft(b.type, G.buildRot, b.id) ? `这里放不下（需要空的${D.T.tile}）` : `至少要留一块空的${D.T.tile}给人站`); return false; }
   const d0 = D.BUILD[b.type], lost = Path.blocked();
   b.x = x; b.y = y;
   if (G.buildRot && d0.w !== d0.h) b.rot = 1; else delete b.rot;
@@ -75,8 +76,8 @@ function reclaimTile(x, y) {
   const s = G.s, k = key(x, y);
   if (!s.base.tiles[k]) return false;
   if (G.occ.has(k)) return false;
-  if (!canReclaim(x, y)) { toast(tileCount() <= 1 ? '这是最后一块浮力块' : '拆掉这块会让基地断成两半'); return false; }
-  if (s.res.floats + 1 > cap('floats')) { toast('仓库放不下更多浮力块'); return false; }
+  if (!canReclaim(x, y)) { toast(tileCount() <= 1 ? `这是最后一块${D.T.tile}` : '拆掉这块会让基地断成两半'); return false; }
+  if (s.res.floats + 1 > cap('floats')) { toast(`仓库放不下更多${D.T.tile}`); return false; }
   delete s.base.tiles[k];
   s.res.floats += 1; s.seen.floats = true;
   tilesChanged();
@@ -87,9 +88,10 @@ function placeBuilding(type, x, y, rot) {
   const s = G.s, d = rdef(type, rot);
   if (!canPlace(type, x, y, rot)) {
     if (d.unique && countB(type) > 0) toast(`${d.name}只能建造一座`);
+    else if (d.max && countB(type) >= d.max) toast(`${d.name}最多建造 ${d.max} 座`);
     else if (!canPay(d.cost)) toast('材料不足');
-    else if (!roomLeft(type, rot)) toast('至少要留一块空的浮力块给人站，先扩建');
-    else toast('这里放不下（需要空的浮力块）');
+    else if (!roomLeft(type, rot)) toast(`至少要留一块空的${D.T.tile}给人站，先扩建`);
+    else toast(`这里放不下（需要空的${D.T.tile}）`);
     return false;
   }
   const lost = Path.blocked();
@@ -108,6 +110,7 @@ function placeBuilding(type, x, y, rot) {
 }
 function demolish(b) {
   const s = G.s, d = D.BUILD[b.type];
+  if (d.keep) { toast(`${d.name}不能拆`); return; }
   const i = s.base.buildings.indexOf(b);
   if (i < 0) return;
   s.base.buildings.splice(i, 1);
@@ -136,11 +139,11 @@ function placeTile(x, y) {
   const s = G.s, k = key(x, y);
   if (s.base.tiles[k]) return false;
   if (!expandCandidates().has(k)) return false;
-  if (s.res.floats < 1) { toast('浮力块不足'); return false; }
+  if (s.res.floats < 1) { toast(`${D.T.tile}不足`); return false; }
   const blk = Hit.tileBlocked(x, y);
   if (blk) { toast(`这里被${blk.name}挡住了`); return false; }
   s.res.floats -= 1;
-  s.base.tiles[k] = countB('shipyard') ? 's' : 'w';
+  s.base.tiles[k] = P2() || countB('shipyard') ? 's' : 'w';
   tilesChanged();
   Hit.eject();
   UI.renderActions();
@@ -264,6 +267,12 @@ const Input = {
       toast('航向已设定');
     });
     window.addEventListener('keydown', e => {
+      if (Cut.on) { // 过场动画：ESC 跳过，回车 / 空格 = 点画面上的按钮，其他按键不响应
+        const ck = e.key.toLowerCase();
+        if (ck === 'escape') { Cut.skip(); e.preventDefault(); }
+        else if (ck === 'enter' || ck === ' ') { Cut.go(); e.preventDefault(); }
+        return;
+      }
       if (!G.s || e.target.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
       Input.keys[k] = true;
@@ -412,10 +421,10 @@ let last = performance.now(), saveT = 0;
 const perf = { ema: 0.016, n: 0, bad: 0 };
 function frame(now) {
   const raw = (now - last) / 1000;
-  const rdt = Math.min(0.1, raw);
+  const rdt = clamp(raw, 0, 0.1);
   last = now;
   // 自适应画质：连续几秒帧率偏低时，先降一档渲染分辨率，再关掉光影特效，还不够就继续降分辨率
-  if (raw < 0.5 && document.visibilityState === 'visible') {
+  if (raw < 0.5 && document.visibilityState === 'visible' && !Cut.on) { // 过场动画的帧率不算数
     perf.ema = perf.ema * 0.95 + raw * 0.05;
     if (++perf.n >= 90) {
       perf.n = 0;
@@ -432,7 +441,7 @@ function frame(now) {
   if (G.s && !UI.inTitle) {
     const sp = G.s.speed || 0;
     G.paused = sp === 0;
-    if (!G.s.over && !G.s.launched && sp > 0 && !G.launchT) {
+    if (!G.s.over && !G.s.launched && sp > 0 && !G.launchT && !Cut.on) {   // 播过场动画（记忆回放、星区转移）时时间停住
       // 大倍速时拆分步长，保证稳定
       let t = rdt * sp;
       while (t > 0) { const st = Math.min(t, 0.1); Sim.tick(st); t -= st; }
@@ -440,12 +449,15 @@ function frame(now) {
     if (G.s.over && UI.modalKey !== 'over') UI.showGameOver();
     if (G.launchT) {
       G.launchT += rdt;
-      if (G.launchT > 9 && !G.s.launched) { G.s.launched = true; G.s.launchDay = dayOf(G.s.t); save(true); UI.showVictory(); }
+      // 升空之后接过场动画「坠落」，播完（或跳过）再出第一部的结算卡
+      if (G.launchT > 9 && !G.s.launched) { G.s.launched = true; G.s.launchDay = dayOf(G.s.t); save(true); Cut.play('fall', { onDone: UI.showVictory }); }
     }
     saveT += rdt;
     if (saveT > 60 && !G.s.over) { saveT = 0; save(true); }
   }
-  try { R.draw(now); } catch (err) { console.error(err); }
+  // 过场动画盖住整个画面，播放期间不用再画游戏
+  if (Cut.on) { try { Cut.update(rdt); } catch (err) { console.error(err); Cut.stop(); } }
+  else try { R.draw(now); } catch (err) { console.error(err); }
   Snd.update();
   requestAnimationFrame(frame);
 }
@@ -477,6 +489,15 @@ window.addEventListener('load', async () => {
   newGame();
   UI.afterStart();
   UI.showTitle();
+  // 地址加 ?part2：不登录直接试玩第二部（不存档）；再加 &sector=2 直接从月球开始看（黑匣子算已经找到）
+  if (/[?&]part2\b/.test(q)) {
+    enterPart2();
+    const m = /[?&]sector=(\d+)/.exec(q), n = m ? +m[1] : 1;
+    if (n > 1 && D.SECTORS[n]) { for (let i = 1; i < n; i++) G.s.relics[D.SECTORS[i].relic] = true; S2.goSector(n); }
+  }
+  // 地址加 ?cut：直接试播过场动画（不动存档）。?cut=mem1 / mem2 / transfer 试播别的几段
+  const cm = /[?&]cut(?:=(\w+))?(?:&|$)/.exec(q);
+  if (cm) Cut.play(Cut.SEQ[cm[1]] ? cm[1] : 'fall', cm[1] === 'transfer' ? { vars: { from: D.SECTORS[1].name, fromBg: D.SECTORS[1].bg, to: D.SECTORS[2].name, toBg: D.SECTORS[2].bg, ord: D.SECTORS[2].ord } } : undefined);
   requestAnimationFrame(frame);
   window.addEventListener('beforeunload', () => { if (G.s && !G.s.over && UI.modalKey !== 'title') save(true); });
 });

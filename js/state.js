@@ -25,6 +25,9 @@ const SCORE = { tech: 100, pop: 10, tile: 5, kill: 50, annex: 200, rescue: 20, c
 function scoreOf(s) {
   const st = s.stats || {};
   const pop = 1 + s.pop.worker + s.pop.soldier + s.pop.scholar + s.pop.scientist;
+  // 第二部：在第一部通关成绩的基础上往上加（刚进第二部时分数不变）
+  if (s.part === 2) return Math.round((s.p1 ? s.p1.score || 0 : 0) + (Object.keys(s.tech).length - 1) * SCORE.tech + (pop - 1) * SCORE.pop
+    + Math.max(0, Object.keys(s.base.tiles).length - 6) * SCORE.tile + Object.keys(s.relics || {}).length * 2000 + ((s.sector || 1) - 1 + (s.sectorDone ? 1 : 0)) * 1000 + (st.kills || 0) * SCORE.kill + (s.launched ? 20000 : 0));   // 跃迁成功 +20000
   let v = Object.keys(s.tech).length * SCORE.tech + pop * SCORE.pop + Object.keys(s.base.tiles).length * SCORE.tile
     + (st.kills || 0) * SCORE.kill + (st.annexed || 0) * SCORE.annex + (st.rescued || 0) * SCORE.rescue;
   if (s.launched) v += SCORE.clear + Math.max(0, SCORE.fastDays - (s.launchDay || dayOf(s.t))) * SCORE.fastPerDay;
@@ -78,9 +81,10 @@ const Saves = {
   record(n, st) {
     const m = Saves.idx[n];
     if (!m) return;
-    const sc = scoreOf(st), day = dayOf(st.t), cleared = !!st.launched;
+    const sc = scoreOf(st), day = dayOf(st.t), cleared = !!st.launched || st.part === 2;   // 进了第二部 = 第一部已经通关
     Object.assign(m, { day, pop: 1 + st.pop.worker + st.pop.soldier + st.pop.scholar + st.pop.scientist, score: sc, cleared });
     if (!m.best || sc > m.best.score) m.best = { score: sc, day, cleared };
+    m.p2 = Math.max(m.p2 || 0, st.part === 2 ? (st.launched ? 7 : st.sector || 1) : 0);   // 第二部走到了第几个星区（7 = 已经跃迁）
     if (cleared) {
       const cd = st.launchDay || day;
       m.clearedEver = true;
@@ -89,7 +93,7 @@ const Saves = {
   },
   // 排行榜：按历史最高分从高到低；同分时先通关的、通关更快的在前
   rank() {
-    return Saves.list().map(i => ({ name: i.name, score: (i.best && i.best.score) || i.score || 0, cleared: !!i.clearedEver, clearDay: i.clearDay || 0, day: i.day || 1, pop: i.pop || 1 }))
+    return Saves.list().map(i => ({ name: i.name, score: (i.best && i.best.score) || i.score || 0, cleared: !!i.clearedEver, clearDay: i.clearDay || 0, day: i.day || 1, pop: i.pop || 1, p2: i.p2 || 0 }))
       .sort((a, b) => b.score - a.score || (b.cleared - a.cleared) || (a.clearDay - b.clearDay) || a.name.localeCompare(b.name));
   },
   write() { localStorage.setItem(Saves.INDEX, JSON.stringify(Saves.idx)); },
@@ -147,6 +151,7 @@ function fmt(n) {
 }
 
 function newGame() {
+  usePart(1);
   const s = {
     ver: 1,
     t: 0,
@@ -208,6 +213,8 @@ function load() {
     if (!raw) return false;
     const s = JSON.parse(raw);
     if (!s || s.ver !== 1) return false;
+    usePart(s.part === 2 ? 2 : 1);   // 这份存档是第几部的，就换上第几部的数据
+    if (s.part === 2) useSector(s.sector || 1);   // 第二部：再换上所在星区的
     for (const r in D.RES) if (s.res[r] === undefined) s.res[r] = 0;
     s.island = n;
     s.relics = s.relics || {};
@@ -285,7 +292,8 @@ function tileList() {
     q.prop = null;
     if (q.edge && list.length > 5) {
       const r = hash(q.x * 17 + 5, q.y * 29 + 7), wood = q.t === 'w';
-      if (r < 0.07) q.prop = 'plant'; else if (r < 0.12) q.prop = 'lantern'; else if (r < 0.15) q.prop = 'crates';
+      if (P2()) q.prop = r < 0.05 ? 'crates' : r < 0.12 ? 'neon' : r < 0.16 ? 'lantern' : null;   // 太空里没有盆栽和猫
+      else if (r < 0.07) q.prop = 'plant'; else if (r < 0.12) q.prop = 'lantern'; else if (r < 0.15) q.prop = 'crates';
       else if (r < 0.19) q.prop = wood ? 'buoy' : 'neon';
       else if (r < 0.205) q.prop = 'cat'; else if (r < 0.22) q.prop = 'stool'; else if (r < 0.235) q.prop = 'fishnet'; else if (r < 0.25) q.prop = 'laundry';
     }

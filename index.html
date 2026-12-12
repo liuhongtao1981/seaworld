@@ -34,6 +34,12 @@
 </div>
 
 <div id="toast"></div>
+<div id="cut" class="hidden">
+  <canvas id="cut-cv"></canvas>
+  <div id="cut-sub"></div>
+  <div id="cut-act"></div>
+  <button id="cut-skip" title="跳过过场动画（ESC）">跳过 ▸▸</button>
+</div>
 <div id="modal" class="modal hidden">
   <div class="modal-card">
     <button class="mclose" data-act="close">✕</button>
@@ -42,11 +48,13 @@
 </div>
 
 <script src="js/data.js"></script>
+<script src="js/data2.js"></script>
 <script src="js/state.js"></script>
 <script src="js/collide.js"></script>
 <script src="js/path.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/world.js"></script>
+<script src="js/part2.js"></script>
 <script src="lib/pixi.min.js"></script>
 <script src="js/assets_data.js"></script>
 <script src="js/assets.js"></script>
@@ -55,10 +63,12 @@
 <script src="js/render_deck.js"></script>
 <script src="js/render_pixi.js"></script>
 <script src="js/render_fx.js"></script>
+<script src="js/render_space.js"></script>
 <script src="js/ui_art.js"></script>
 <script src="js/online_config.js"></script>
 <script src="js/online.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/cutscene.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/main.js"></script>
 </body>

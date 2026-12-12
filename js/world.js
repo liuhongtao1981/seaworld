@@ -26,9 +26,9 @@ window.World = {
       const d = D.DEBRIS.find(q => q.id === sub);
       e.name = d.name; e.r = 0.4;
     } else if (kind === 'survivor') {
-      e.name = '落水求救者'; e.r = 0.6; e.data.people = randi(1, 2);
+      e.name = D.T.survivor; e.r = 0.6; e.data.people = randi(1, 2);
     } else if (kind === 'school') {
-      e.name = '鱼群'; e.r = rand(2, 3.5); e.stock = rand(150, 400);
+      e.name = D.T.school; e.r = rand(2, 3.5); e.stock = rand(150, 400);
       const a = rand(0, 6.28); e.vx = Math.cos(a) * 0.08; e.vy = Math.sin(a) * 0.08;
     } else if (kind === 'island') {
       const I = D.ISLANDS[sub];
@@ -94,6 +94,7 @@ window.World = {
   },
 
   initSpawn() {
+    if (P2()) return S2.initSpawn();
     const c = baseCenter();
     const cur = G.s.world.current, cl = Math.hypot(cur.x, cur.y);
     for (let i = 0; i < 12; i++) World.spawnDebris(rand(3, 14));
@@ -167,6 +168,7 @@ window.World = {
     G.spawnT = (G.spawnT || 0) - dt;
     if (G.spawnT <= 0) {
       G.spawnT = 1;
+      if (P2()) S2.spawn(counts, w); else {
       const storm = w.weather === 'storm';
       if (counts.debris < (storm ? 22 : 14) && Math.random() < (storm ? 0.9 : 0.5)) World.spawnDebris(rand(12, 26));
       if (counts.island < 3) World.spawnFar('island', World.pickIsland(), 30, 60);
@@ -185,20 +187,24 @@ window.World = {
         World.spawnFar('base', sub, 35, 60);
       }
       void day;
+      }
     }
     // 打捞网自动打捞
     World.autoSalvage(dt);
+    if (P2()) S2.autoProbe(dt);   // 第二部：自主探测坞
     // 主角动作
     World.heroTick(dt);
     // 登岛探索
     World.expeditionTick(dt);
   },
   // 下一件该找到的遗物（按科技先后）；都找齐了返回 null
-  nextRelic() { for (const id in D.RELICS) if (!G.s.relics[id]) return id; return null; },
+  // 第二部的遗物各在各的星区（sector），不在这个星区的不算
+  nextRelic() { for (const id in D.RELICS) if (!G.s.relics[id] && (!D.RELICS[id].sector || D.RELICS[id].sector === (G.s.sector || 1))) return id; return null; },
   // 捡到一件遗物：随机加科研点，弹出一段小故事。没有可捡的了返回 false
-  findRelic(where) {
+  // site：是不是在遗物所在的那个天体上（siteOnly 的遗物在别处捡不到）
+  findRelic(where, site) {
     const s = G.s, id = World.nextRelic();
-    if (!id) return false;
+    if (!id || (D.RELICS[id].siteOnly && !site)) return false;
     const R = D.RELICS[id], rp = randi(20, 60) + D.TECH[R.tech].col * 10;
     s.relics[id] = true;
     addR('rp', rp);
@@ -212,6 +218,7 @@ window.World = {
     return !!id && D.TECH[D.RELICS[id].tech].pre.every(p => G.s.tech[p]);
   },
   pickIsland() {
+    if (P2()) return S2.pickBody();
     if (World.relicWanted() && Math.random() < 0.35) return 'relic';
     const r = Math.random();
     if (r < 0.25) return 'forest';
@@ -222,6 +229,7 @@ window.World = {
     return 'relic';
   },
   shipAI(e, dt, d) {
+    if (P2()) return S2.shipAI(e, dt, d);
     const s = G.s, c = baseCenter();
     if (e.sub === 'pirate' && e.hostile && !e.leaving && !(e.calm > s.t) && s.t > 600) {
       if (d < 22) {
@@ -316,6 +324,7 @@ window.World = {
     if (h.t > 0) return;
     s.hero.busy = null;
     if (h.type === 'salvage') { World.collect(e, false); return; }
+    if (P2()) { S2.gather(H); return; }   // 第二部：采冰
     const tool = D.TOOLS[s.hero.tool];
     // 附近有鱼群加成
     const c = baseCenter(), fx = s.base.x + H.x, fy = s.base.y + H.y;
@@ -364,6 +373,7 @@ window.World = {
 
   // ------------------------------------------------------------ 交互动作
   rescue(e) {
+    if (P2()) return S2.wake(e);
     const s = G.s;
     if (!World.inRange(e)) { toast('太远了，靠近一些'); return; }
     const n = e.data.people;
@@ -378,15 +388,16 @@ window.World = {
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: '👷+' + k, life: 2, color: '#ffd166' });
     UI.refreshSide();
   },
-  land(e) {
+  // quiet：自主探测坞派的，不写日志
+  land(e, quiet) {
     const s = G.s;
-    if (!World.inRange(e)) { toast('太远了，把基地开到岛边（6 格内）'); return; }
+    if (!World.inRange(e)) { if (!quiet) toast(D.T.landFar); return; }
     if (e.data.busy) return;
     s.expeditions = s.expeditions || [];
     e.data.busy = true;
     const X = D.EXPEDITION, truck = !!s.tech[X.truckTech];
-    s.expeditions.push({ eid: e.id, t: X.time, max: X.time, truck, n: clamp(s.pop.worker, 1, 3) });
-    log(truck ? `探索队带着运输车登上了 ${e.name}……` : `探索队划着木筏登上了 ${e.name}……`, 'info');
+    s.expeditions.push({ eid: e.id, t: X.time, max: X.time, truck, n: clamp(s.pop.worker, 1, 3), auto: quiet ? 1 : 0 });
+    if (!quiet) log(D.T.landLog(truck, e.name), 'info');
     UI.refreshSide();
   },
   // 探索队此刻在哪（两套渲染器共用）：木筏从基地划到岛边，人下船沿岛走一圈，再划回来
@@ -425,6 +436,11 @@ window.World = {
       if (!e) continue;
       e.data.busy = false;
       const I = D.ISLANDS[e.sub];
+      if (I.risk && Math.random() < I.risk) {   // 第二部：又旧又脆的残舱，探测时可能塌
+        s.health = Math.max(5, s.health - 3);
+        log(`${e.name} 塌了一截。探测机体退了出来，什么都没带回，意识完整度 −3。`, 'warn');
+        UI.refreshSide(); continue;
+      }
       if (I.per) {
         const got = [];
         let empty = true;
@@ -433,10 +449,11 @@ window.World = {
           if (want > 0) empty = false;
           const g = addR(r, want);
           e.data.pool[r] -= g;
-          if (g > 0) got.push(D.RES[r].icon + '+' + g);
+          if (g > 0) got.push(D.RES[r].icon + '+' + (Number.isInteger(g) ? g : g.toFixed(1)));   // 仓库快满时只装得下零头
         }
         if (empty) log(`${e.name} 的资源已被采集殆尽。`, 'info');
-        else log(`探索队从 ${e.name} 带回了 ${got.join(' ') || '……什么都没带回（仓库满了）'}`, 'good');
+        else if (ex.auto) { if (got.length) G.fx.push({ type: 'text', x: e.x, y: e.y, text: got.join(' '), life: 2.2, color: '#ffe9a8' }); }   // 自主探测坞派的：不写日志，只飘一行字
+        else log(D.T.expBack(e.name, got.join(' ')), 'good');
         if (Object.values(e.data.pool).every(v => v <= 0)) e.data.depleted = true;
         if (!empty && Math.random() < D.EXPEDITION.relicChance) World.findRelic(e.name + ' 上');
       }
@@ -474,9 +491,9 @@ window.World = {
     const rp = Math.round(e.data.rp * mult);
     addR('rp', rp);
     e.data.studied = true; e.data.depleted = true;
-    log(`你在 ${e.name} 的霓虹废墟中破译了旧文明的档案，科研点 +${rp}（科学家越多，收获越多）。`, 'good');
+    log(D.T.studyLog(e.name, rp), 'good');
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: '🔬+' + rp, life: 2.5, color: '#c88bff' });
-    World.findRelic(e.name + ' 的废墟里');
+    World.findRelic(e.name + (P2() ? D.ISLANDS.relic.at || ' 里' : ' 的废墟里'), true);
     UI.refreshSide();
   },
   trade(e, i) {

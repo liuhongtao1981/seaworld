@@ -26,7 +26,8 @@ window.UA = {
   map: null,
   build() {
     const m = [];
-    for (const r in UA.RES) m.push([D.RES[r].icon, 'ico_res_' + UA.RES[r]]);
+    const R1 = D.PARTS ? D.PARTS[1].RES : D.RES;   // 图标是照第一部的资源画的
+    for (const r in UA.RES) m.push([R1[r].icon, 'ico_res_' + UA.RES[r]]);
     m.push(['🔬', 'ico_rp'], ['👷', 'ico_pop_worker'], ['💂', 'ico_pop_soldier'], ['📚', 'ico_pop_scholar'], ['🧪', 'ico_pop_scientist'], ['🧭', 'ico_pop_hero'], ['👥', 'ico_action_crew'],
       ['☀️', 'ico_weather_clear'], ['⛅', 'ico_weather_cloudy'], ['🌧️', 'ico_weather_rain'], ['⛈️', 'ico_weather_storm']);
     m.sort((a, b) => b[0].length - a[0].length); // 带变体选择符的长串先替换

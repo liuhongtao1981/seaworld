@@ -496,6 +496,7 @@ window.PX = {
     const bob = Math.sin(T * 1.2) * 1.2;
     const bz = bob + lift;
     const bx = s.base.x, by = s.base.y;
+    const p2 = P2();   // 第二部：海面换成太空。光影特效里的云影、雾、光束在 FX.update 里关掉，只留泛光和投影
 
     // 镜头 = 世界容器的变换
     const camI = ISO(c.x, c.y);
@@ -509,7 +510,8 @@ window.PX = {
     const eAlpha = 1 - la; // 升空时海上的东西渐隐
 
     if (FX.live) FX.update(dl);   // 光影特效：这一帧的环境参数、太阳方向（下面摆建筑时要用）
-    PX.drawWater(T, dl, la);
+    if (p2) { if (FX.live) PX.drawWater(T, dl, 1); PX.waterSpr.visible = false; SP.pxSpace(T); }   // 光影特效的合成要一张水面贴图垫底（太空里是空的），所以贴图还得建出来
+    else { if (SP.pxL) SP.pxL.visible = false; PX.drawWater(T, dl, la); }
 
     // ---- 水面层：鱼群、采矿潜艇、基地投影与泡沫
     if (eAlpha > 0.02) {
@@ -518,6 +520,7 @@ window.PX = {
         const p = ISO(e.x, e.y, -2);
         const rw = e.r * 45;
         if (!seen(p.x - rw, p.y - rw / 2, rw * 2, rw)) continue;
+        if (p2) { SP.pxSchool(e, T, k, eAlpha); continue; }   // 冰晶云
         let sp = PX.under.get(); sp.texture = PX.tPatch; sp.anchor.set(0.5); sp.position.set(p.x, p.y); sp.scale.set(rw / 64, rw / 64); sp.alpha = 0.8 * eAlpha; sp.tint = 0xffffff; sp.rotation = 0;
         const n = k < 0.6 ? 9 : 18;
         for (let i = 0; i < n; i++) {
@@ -553,10 +556,10 @@ window.PX = {
     PX.deckNight.position.set(bo.x + dr.x0, bo.y + dr.y0 - bz); PX.deckNight.alpha = PX.deckDay.visible ? nightF : 1; PX.deckNight.visible = nightF > 0.02;
     PX.deckUnder.position.set(bo.x + dm.x0, bo.y + dm.y0);
     PX.deckUnder.alpha = clamp(1 - lift / 60, 0, 1);
-    PX.deckUnder.visible = PX.deckUnder.alpha > 0.02;
-    PX.deckFoam.forEach((sp, j) => { sp.position.set(bo.x + dm.x0, bo.y + dm.y0); sp.alpha = C2.foamAlpha(T, j + 1); sp.visible = lift < 2; });
+    PX.deckUnder.visible = PX.deckUnder.alpha > 0.02 && !p2;   // 太空里没有水线
+    PX.deckFoam.forEach((sp, j) => { sp.position.set(bo.x + dm.x0, bo.y + dm.y0); sp.alpha = C2.foamAlpha(T, j + 1); sp.visible = lift < 2 && !p2; });
     // 夜晚灯火倒影
-    if (nightF > 0.05 && lift < 2) {
+    if (nightF > 0.05 && lift < 2 && !p2) {
       const powered = PX.isPowered();
       for (const q of tileList()) {
         if (!(q.ey || q.ex) || q.h > 0.55) continue;
@@ -626,21 +629,21 @@ window.PX = {
     if (k >= 0.5) for (const w of C2.walkers) {
       if (w.asleep) continue;
       const dk = bx + w.x + by + w.y;
-      if (A.ready) { // 素材自带四向行走帧
+      if (A.ready && !p2) { // 素材自带四向行走帧
         const p = ISO(bx + w.x, by + w.y, bz);
         if (w.moving) w.dir = dir4(w.tx - w.x, w.ty - w.y);
         const d4 = w.dir || 'se';
         PX.putFrame('chr_shadow', p.x, p.y, dk - 0.001, 0.55);
         if (PX.putFrame(w.moving ? `chr_${w.type}_walk_${d4}_${pad2(Math.floor((T + w.ph) * 8) % 4)}` : `chr_${w.type}_idle_${d4}_00`, p.x, p.y, dk, 1)) continue;
       }
-      const r = PX.tPerson[w.type];
+      const r = (p2 ? SP.pxPersons() : PX.tPerson)[w.type];
       const p = ISO(bx + w.x, by + w.y, bz + (w.moving ? Math.abs(Math.sin((T + w.ph) * 7)) * 1.4 : 0));
       PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, dk);
     }
     const hero = C2.heroPos();
     {
-      const H = G.hero, r = PX.tPerson.hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy && s.hero.busy.at ? s.hero.busy : null;
-      const [hf, flip] = A.ready ? C2.figFrame('hero', H.dir, H.moving, hb ? hb.type : null, T) : [null, false];
+      const H = G.hero, r = (p2 ? SP.pxPersons() : PX.tPerson).hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy && s.hero.busy.at ? s.hero.busy : null;
+      const [hf, flip] = A.ready && !p2 ? C2.figFrame('hero', H.dir, H.moving, hb ? hb.type : null, T) : [null, false];
       if (hf) PX.putFrame('chr_shadow', p.x, p.y, hero.x + hero.y - 0.001, 0.55);
       if (!hf || !PX.putFrame(hf, p.x, p.y, hero.x + hero.y, 1, flip)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hero.x + hero.y);
       PX.addLight(p.x, p.y - 10, 16, 16, 0xffd98a, 0.5 * nightF);
@@ -669,7 +672,7 @@ window.PX = {
         PX.recLights(r, p.x, p.y - ebob, eAlpha);
         if (World.inRange(e) && k > 0.5) { const sp = PX.rings.get(); sp.texture = PX.tRingSolid; sp.position.set(p.x, p.y); sp.scale.set(14 / 60); sp.tint = 0xffe9a8; sp.alpha = (0.5 + 0.3 * Math.sin(T * 5)) * eAlpha; }
       } else if (e.kind === 'survivor') {
-        r = PX.survivorRec();
+        r = p2 ? SP.pxSat() : PX.survivorRec();
         it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, e.x + e.y + 0.5);
         it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T * 2 + e.seed) * 0.08;
         PX.addLight(p.x, p.y - 28, 18, 18, 0xff3b3b, Math.sin(T * 4) > 0 ? 0.6 * eAlpha : 0);
@@ -683,7 +686,7 @@ window.PX = {
         r = PX.npcShipRec(e.sub, PX.dirOf(ang));
         PX.putRec(r, p.x, p.y - ebob, e.x + e.y + 0.5, eAlpha);
         PX.recLights(r, p.x, p.y - ebob, eAlpha);
-        if (dt && Math.hypot(e.vx, e.vy) > 0.05 && Math.random() < 0.2) { const q = ISO(e.x - Math.cos(ang) * 1.2, e.y - Math.sin(ang) * 1.2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.5, max: 1.5, size: 3, c: 0xffffff, type: 2 }); }
+        if (dt && !p2 && Math.hypot(e.vx, e.vy) > 0.05 && Math.random() < 0.2) { const q = ISO(e.x - Math.cos(ang) * 1.2, e.y - Math.sin(ang) * 1.2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.5, max: 1.5, size: 3, c: 0xffffff, type: 2 }); }
       }
       if (e.maxhp && s.battle && s.battle.eid === e.id) {
         const q = PX.P(e.x, e.y, 60);
@@ -732,11 +735,12 @@ window.PX = {
     PX.drawParticles(dt, nightF);
     PX.drawFx(dt, T, k);
     PX.drawOverlays(T, k, bz);
-    if (launch < 2) PX.drawSkyLife(T, dl, k, bc);
+    if (p2) SP.pxOverlay(T, k, bz);   // 裁定打击的落点
+    if (launch < 2 && !p2) PX.drawSkyLife(T, dl, k, bc);
     PX.badges.end(); PX.partP.end(); PX.fxP.end();
-    PX.drawAtmosphere(T, dl, dt);
+    if (p2) SP.pxAtmosphere(T, dl); else PX.drawAtmosphere(T, dl, dt);
     PX.lights.end();
-    PX.drawClouds(T, dl, k);
+    if (p2) PX.cloudL.visible = false; else PX.drawClouds(T, dl, k);
     PX.drawLabels(k, eAlpha);
     PX.drawLaunch(launch, la, T);
 
@@ -846,9 +850,12 @@ window.PX = {
       const dir = Path.dir(Math.cos(a.ang), Math.sin(a.ang)), sx = dir[1] === 'e' ? 1 : -1;
       if (a.kind === 'person') {
         const dk = e.x + e.y + 0.5 + (a.x + a.y - e.x - e.y) * 0.01; // 始终画在岛的上面，彼此按远近排
-        const [id, flip] = A.ready ? C2.figFrame('worker', dir, a.moving, null, T) : [null, false];
+        const [id, flip] = A.ready && !P2() ? C2.figFrame('worker', dir, a.moving, null, T) : [null, false];
         if (id) PX.putFrame('chr_shadow', p.x, p.y, dk - 0.0005, 0.55 * al);
-        if (!id || !PX.putFrame(id, p.x, p.y, dk, al, flip)) { const r = PX.tPerson.worker; PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, al, dk); }
+        if (!id || !PX.putFrame(id, p.x, p.y, dk, al, flip)) { const r = (P2() ? SP.pxPersons() : PX.tPerson).worker; PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, al, dk); }
+      } else if (a.kind === 'boat' && P2()) { // 第二部：飞过去的探测机体
+        g.ellipse(p.x, p.y - 4, 6, 4).fill({ color: 0x39445c, alpha: al }).ellipse(p.x, p.y - 6, 5, 2).fill({ color: 0xf5c46b, alpha: al }).circle(p.x + 2, p.y - 4, 1.5).fill({ color: 0x7df9ff, alpha: al });
+        PX.addLight(p.x - 5, p.y - 3, 10, 10, 0x7df9ff, 0.7 * al);
       } else if (a.kind === 'boat') {
         g.ellipse(p.x, p.y + 1.5, 13, 6).fill({ color: 0xffffff, alpha: 0.25 * al }).ellipse(p.x, p.y, 11, 5).fill({ color: 0x7a5230, alpha: al }).ellipse(p.x, p.y - 1, 8.5, 3.4).fill({ color: 0xb98952, alpha: al });
         for (let i = 0; i < a.crew; i++) { const x = p.x + (i - (a.crew - 1) / 2) * 5; g.rect(x - 2, p.y - 6, 4, 5).fill({ color: 0xf5c46b, alpha: al }).circle(x, p.y - 8, 2.2).fill({ color: 0xf1d2b0, alpha: al }); }
@@ -873,6 +880,11 @@ window.PX = {
         const hx = p.x + (ep.x - p.x) * prog, hy = p.y - 14 + (ep.y - p.y + 14) * prog;
         g.moveTo(p.x + 3, p.y - 14).quadraticCurveTo((p.x + hx) / 2, Math.min(p.y, hy) - 20, hx, hy).stroke({ color: 0xe8d9a0, width: 1.2 / k });
       }
+    } else if (h.type === 'fish' && P2()) { // 第二部：伸出机械臂采冰
+      const L = SP.gatherPts(G.hero.dir, T), cx = p.x + L.c[0], cy = p.y + L.c[1];
+      g.moveTo(p.x + L.a[0], p.y + L.a[1]).lineTo(p.x + L.b[0], p.y + L.b[1]).lineTo(cx, cy).stroke({ color: 0x8a98bc, width: 1.6, cap: 'round' });
+      g.circle(cx, cy, 2.2).fill({ color: 0xbfefff });
+      PX.addLight(cx, cy, 10, 10, 0x7df9ff, 0.6);
     } else if (h.type === 'fish') {
       const L = C2.fishLine(G.hero.dir), wx = p.x + L.water[0], wy = p.y + L.water[1] + Math.sin(T * 5) * 1.5, ph = T * 2 % 1;
       if (L.rod) g.moveTo(p.x + L.hand[0], p.y + L.hand[1]).lineTo(p.x + L.tip[0], p.y + L.tip[1]).stroke({ color: 0x8a6a40, width: 1.6 });
@@ -1022,7 +1034,7 @@ window.PX = {
       if (!always && !hov && k < 0.9) continue;
       const p = PX.P(e.x, e.y, e.kind === 'island' ? 60 : 50);
       if (p.x < -100 || p.x > PX.W + 100 || p.y < -50 || p.y > PX.H + 50) continue;
-      const txt = e.kind === 'survivor' ? '🆘 ' + e.name : `${e.name}${e.kind !== 'island' || e.sub === 'natives' ? ' Lv' + e.lvl : ''}${e.data.depleted ? ' (已采尽)' : ''}`;
+      const txt = e.kind === 'survivor' ? D.T.sos + e.name : `${e.name}${e.kind !== 'island' || e.sub === 'natives' ? ' Lv' + e.lvl : ''}${e.data.depleted ? ' (已采尽)' : ''}`;
       const stKey = txt + (e.hostile ? 'h' : '') + (hov ? 'v' : '');
       let l = PX.labels.get(e.id);
       if (!l) {

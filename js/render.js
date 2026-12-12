@@ -66,8 +66,10 @@ window.C2 = {
     const launch = G.launchT || 0;
     const lift = C2.lift = launch > 0 ? (launch < 3 ? launch * launch * 30 : 270 + (launch - 3) * 260) : 0;
 
-    C2.drawSea(T, dl);
-    if (launch < 4) {
+    const sp = P2();   // 第二部：海面换成太空（render_space.js）
+    if (sp) { SP.drawSpace(T); for (const e of s.world.entities) if (e.kind === 'school') SP.school(e, T); }
+    else C2.drawSea(T, dl);
+    if (launch < 4 && !sp) {
       C2.drawCloudShadows(T, dl);
       for (const e of s.world.entities) if (e.kind === 'school') C2.drawSchool(e, T);
       for (const sh of s.fleet) if (sh.type === 'mine') C2.drawSub(sh, T);
@@ -97,15 +99,16 @@ window.C2 = {
     objs.push({ k: hero.x + hero.y, f: C2.drawHero, a: hero });
     objs.sort((a, b) => a.k - b.k);
     for (const o of objs) o.f(o.a, T, lift);
+    if (sp) SP.overlay(T);   // 裁定打击的落点（画在建筑上面，免得被挡住）
 
     C2.drawParticles(T);
     C2.drawFx(T);
     C2.drawNav(T);
     C2.drawGhost(T);
-    if (launch < 2) C2.drawSkyLife(T, dl);
-    C2.drawAtmosphere(T, dl);
+    if (launch < 2 && !sp) C2.drawSkyLife(T, dl);
+    if (sp) SP.atmosphere(T, dl); else C2.drawAtmosphere(T, dl);
     C2.drawLights();
-    C2.drawClouds(T, dl);
+    if (!sp) C2.drawClouds(T, dl);
     C2.drawLabels(T);
     if (launch > 0) C2.drawLaunch(launch, T);
   },
@@ -469,7 +472,8 @@ window.C2 = {
     const st = d.style;
     const neon = NEONS[b.id % 5];
     let f;
-    if (!(A.ready && C2.artBuilding(b, d, T, bob, active, moving))) switch (st) {
+    if (d.sp) SP.building(b, d, x, y, w, h, bob, T, active);   // 第二部的建筑
+    else if (!(A.ready && C2.artBuilding(b, d, T, bob, active, moving))) switch (st) {
       case 'house': {
         f = C2.box(x, y, w, h, bob, d.ht * 0.6, '#efe4cf');
         const rh = d.ht * 0.55, roof = b.type === 'kitchen' ? '#d0603e' : ['#c8553d', '#3d8fa0', '#d07a3d'][b.id % 3];
@@ -934,6 +938,12 @@ window.C2 = {
         ctx.strokeStyle = '#e8d9a0'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(q.x + 3 * k, q.y - 14 * k); ctx.quadraticCurveTo((q.x + hx) / 2, Math.min(q.y, hy) - 20 * k, hx, hy); ctx.stroke();
       }
+    } else if (h && h.type === 'fish' && P2()) { // 第二部：伸出机械臂采冰
+      const L = SP.gatherPts(H.dir, T), cx = q.x + L.c[0] * k, cy = q.y + L.c[1] * k;
+      ctx.strokeStyle = '#8a98bc'; ctx.lineWidth = 1.6 * k; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(q.x + L.a[0] * k, q.y + L.a[1] * k); ctx.lineTo(q.x + L.b[0] * k, q.y + L.b[1] * k); ctx.lineTo(cx, cy); ctx.stroke();
+      ctx.fillStyle = '#bfefff'; ctx.beginPath(); ctx.arc(cx, cy, 2.2 * k, 0, 7); ctx.fill();
+      C2.light(cx, cy, 10 * k, '#7df9ff', 0.6);
     } else if (h && h.type === 'fish') {
       const L = C2.fishLine(H.dir), wy = q.y + L.water[1] * k + Math.sin(T * 5) * 1.5 * k, wx = q.x + L.water[0] * k;
       if (L.rod) { ctx.strokeStyle = '#8a6a40'; ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(q.x + L.hand[0] * k, q.y + L.hand[1] * k); ctx.lineTo(q.x + L.tip[0] * k, q.y + L.tip[1] * k); ctx.stroke(); }
@@ -950,6 +960,7 @@ window.C2 = {
   },
   // 带职业特征的小人：worker / soldier / scholar / scientist / hero / refugee
   figure(q, type, k, dir, moving, act) {
+    if (P2()) return SP.figure(q, type, k);   // 第二部：机体
     if (A.ready && C2.artFigure(q, type, k, dir, moving, act)) return;
     const ctx = C2.ctx;
     if (type === 'hero') {
@@ -1088,7 +1099,7 @@ window.C2 = {
       if (C2.off(q, 40)) continue;
       const dir = Path.dir(Math.cos(a.ang), Math.sin(a.ang));
       if (a.kind === 'person') C2.figure(q, 'worker', k * 0.9, dir, a.moving);
-      else if (a.kind === 'boat') C2.drawSkiff(q, k, a.crew);
+      else if (a.kind === 'boat') { if (P2()) SP.probe(q, k); else C2.drawSkiff(q, k, a.crew); }
       else C2.drawTruck(q, k, dir);
     }
   },
@@ -1129,7 +1140,8 @@ window.C2 = {
       ctx.strokeStyle = e.hostile ? '#ff3b6b' : '#00f0ff'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -T * 10;
       ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, (e.r + 0.4) * TW * 0.707 * k, (e.r + 0.4) * TH * 0.707 * k, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     }
-    if (e.kind === 'debris') C2.drawDebris(e, p, T, k);
+    if (e.kind === 'survivor' && P2()) SP.sat(p, T, k);   // 第二部：休眠的卫星
+    else if (e.kind === 'debris') C2.drawDebris(e, p, T, k);
     else if (e.kind === 'survivor' && A.ready && C2.artSurvivor(e, p, T, k)) {
       if (Math.sin(T * 4) > 0) C2.light(p.x, p.y - 28 * k, 18, '#ff3b3b', 0.6);
     } else if (e.kind === 'survivor') {
@@ -1151,6 +1163,7 @@ window.C2 = {
   },
   drawDebris(e, p, T, k) {
     const ctx = C2.ctx;
+    if (P2()) { SP.debris(e, p, T, k); return; }
     if (A.ready && C2.artDebris(e, p, T, k)) {
       if (!C2.baking && World.inRange(e) && k > 0.5) { ctx.strokeStyle = `rgba(255,233,168,${0.45 + 0.3 * Math.sin(T * 5)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 16 * k, 8 * k, 0, 0, 7); ctx.stroke(); }
       return;
@@ -1196,6 +1209,7 @@ window.C2 = {
   },
   // bodyOnly：只画岛体（Pixi 模式下浅滩与浪花由水面着色器负责）
   drawIsland(e, T, k, bodyOnly) {
+    if (P2()) return SP.body(e, T, k);   // 第二部：彗核和残骸
     if (A.ready && C2.artIsland(e, T, k, bodyOnly)) return;
     const ctx = C2.ctx;
     const I = D.ISLANDS[e.sub];
@@ -1260,6 +1274,7 @@ window.C2 = {
     return pt;
   },
   drawNpcShip(e, T, k, bob) {
+    if (P2()) return SP.npc(e, T, k, bob);   // 第二部：听针和巡猎体
     const ctx = C2.ctx;
     const ang = Math.atan2(e.vy, e.vx) || e.seed;
     if (A.ready && C2.artShip(e.sub, e.x, e.y, ang, bob, { seed: e.seed })) {
@@ -1729,7 +1744,7 @@ window.C2 = {
       if (!always && !hov && k < 0.9) continue;
       const p = C2.P(e.x, e.y, e.kind === 'island' ? 60 : 50);
       if (p.x < -100 || p.x > C2.W + 100 || p.y < -50 || p.y > C2.H + 50) continue;
-      const txt = e.kind === 'survivor' ? '🆘 ' + e.name : `${e.name}${e.kind !== 'island' || e.sub === 'natives' ? ' Lv' + e.lvl : ''}${e.data.depleted ? ' (已采尽)' : ''}`;
+      const txt = e.kind === 'survivor' ? D.T.sos + e.name : `${e.name}${e.kind !== 'island' || e.sub === 'natives' ? ' Lv' + e.lvl : ''}${e.data.depleted ? ' (已采尽)' : ''}`;
       const w = ctx.measureText(txt).width + 14;
       ctx.fillStyle = e.hostile ? 'rgba(80,0,30,0.75)' : 'rgba(8,16,40,0.65)';
       roundRect(ctx, p.x - w / 2, p.y - 14, w, 19, 9); ctx.fill();

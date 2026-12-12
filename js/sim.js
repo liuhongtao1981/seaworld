@@ -19,11 +19,13 @@ window.Sim = {
     Sim.movement(dt, m);
     World.tick(dt);
     Combat.tick(dt);
+    if (P2()) S2.signal(dt, m);   // 第二部：信号值和它引来的东西
     Sim.trackRates(dt);
   },
 
   // ------------------------------------------------------------ 天气
   weather(dt) {
+    if (P2()) return S2.weather(dt);
     const w = G.s.world;
     w.weatherT -= dt;
     if (w.weatherT <= 0) {
@@ -45,14 +47,14 @@ window.Sim = {
       w.current = { x: Math.cos(a) * sp, y: Math.sin(a) * sp };
     }
   },
-  raining() { const w = G.s.world.weather; return w === 'rain' || w === 'storm'; },
+  raining() { const w = G.s.world.weather; return !P2() && (w === 'rain' || w === 'storm'); },   // 第二部的这两档是微陨石雨和日冕风暴
 
   // 排好序的建筑列表（缓存到建筑变化为止）
   ordered() {
     if (Sim._ord && Sim._ordVer === G.buildVer) return Sim._ord;
     const all = G.s.base.buildings;
     const staff = all.slice().sort((a, b) => (PRIORITY[D.BUILD[a.type].cat] - PRIORITY[D.BUILD[b.type].cat]) || (a.id - b.id));
-    const isP = b => (D.BUILD[b.type].out && D.BUILD[b.type].out.power ? 0 : 1);
+    const isP = b => { const d = D.BUILD[b.type]; return (d.out && d.out.power) || d.solar ? 0 : 1; };
     const produce = all.slice().sort((a, b) => isP(a) - isP(b));
     Sim._ordVer = G.buildVer;
     return Sim._ord = { staff, produce };
@@ -105,6 +107,7 @@ window.Sim = {
       G.fx.push({ type: 'boom', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, life: 0.7, max: 0.7, soft: true });
       G.fx.push({ type: 'text', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, h: d.ht, text: '✔ 建成', life: 2, color: '#7dff6a' });
       log(`${d.name}建好了。`, 'good');
+      if (b.type === 'bridge') log('舰桥核心上线。「你好，舰长。我是这座舰桥的管理智能——叫我潮汐就好。」', 'story');
     }
     if (done) { rebuildMaps(); if (window.UI) { UI.refreshSide(true); UI.renderBuild(true); } }
   },
@@ -159,6 +162,7 @@ window.Sim = {
       if (d.queue && b.eff > 0.01 && s.queues[d.queue].length) Sim.puff(b, '⚙️', m * 60);
       if (d.computeBoost) computeEff += d.computeBoost * b.eff;
       if (d.rain && Sim.raining()) { addR('water', d.rain * (s.world.weather === 'storm' ? 2 : 1) * m); Sim.puff(b, '💧', m * 60); }
+      if (d.solar) { const sun = S2.sun(); addR('power', d.solar * sun * m); if (sun > 0.05) Sim.puff(b, '⚡', m * 60); }   // 第二部的太阳能帆板：按日照发电
     }
     // 研发：与科学家数量正相关
     if (rndEff > 0) {
@@ -253,6 +257,7 @@ window.Sim = {
 
   // ------------------------------------------------------------ 人口与生存
   people(dt, m) {
+    if (P2()) return S2.people(dt, m);
     const s = G.s;
     const n = popTotal();
     const wNeed = n * D.PER_CAPITA.water * m;
@@ -326,6 +331,7 @@ window.Sim = {
         list.shift();
         const src = (q === 'shipyard' ? D.SHIPYARD : D.MILITARY).find(x => x.id === it.id);
         if (src.give) for (const r in src.give) { const got = addR(r, src.give[r]); if (got < src.give[r]) log(`仓库已满，${D.RES[r].name}溢出损失。`, 'warn'); }
+        if (src.pop) for (const t in src.pop) { if (addPeople(t, src.pop[t]) < src.pop[t]) log(`没有空的充电位，新造的${src.name}没能启用。`, 'warn'); }
         if (src.ship) {
           const yard = s.base.buildings.find(b => D.BUILD[b.type].queue === 'shipyard');
           let c = yard ? { x: s.base.x + yard.x + bdef(yard).w / 2, y: s.base.y + yard.y + bdef(yard).h / 2 } : baseCenter();
@@ -508,7 +514,7 @@ window.Combat = {
     e.hp -= dps * dt;
     s.base.hp -= e.atk * dt;
     G.enemyCool = (G.enemyCool || 0) - dt;
-    if (G.enemyCool <= 0) {
+    if (G.enemyCool <= 0 && e.atk > 0) {
       G.enemyCool = 0.5 + Math.random() * 0.5;
       const t = nearestTileWorld(e.x, e.y);
       G.fx.push({ type: 'shot', from: { x: e.x, y: e.y, z: 10 }, to: { x: t.x + rand(-1, 1), y: t.y + rand(-1, 1) }, life: 0.6, max: 0.6, color: '#ff3b6b', kind: 'enemy' });
@@ -517,6 +523,7 @@ window.Combat = {
     else if (s.base.hp <= 0) Combat.lose(e);
   },
   win(e) {
+    if (P2()) return S2.win(e);
     const s = G.s;
     s.battle = null;
     s.stats.kills++;
@@ -541,6 +548,7 @@ window.Combat = {
     UI.onBattle();
   },
   lose(e) {
+    if (P2()) return S2.lose(e);
     const s = G.s;
     s.battle = null;
     const lost = [];
@@ -566,7 +574,7 @@ window.Combat = {
         for (const r of ['fish', 'wood', 'scrap', 'gas', 'steel']) {
           const n = Math.floor(s.res[r] * 0.12); if (n > 0) { s.res[r] -= n; lost.push(D.RES[r].icon + fmt(n)); }
         }
-        log(`你丢下 ${lost.join(' ') || '一些杂物'} 作为买路钱，撤出了战斗。`, 'warn');
+        log(P2() ? `你抛下 ${lost.join(' ') || '一些碎片'} 当诱饵，脱离了接触。` : `你丢下 ${lost.join(' ') || '一些杂物'} 作为买路钱，撤出了战斗。`, 'warn');
       } else log('你下令停火撤退。', 'info');
       if (e.kind === 'ship' && e.hostile) e.leaving = true;
     }

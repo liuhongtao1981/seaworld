@@ -247,7 +247,7 @@ window.FX = {
   },
   // 每帧的环境参数（由 PX.draw 在算出昼夜之后、摆放物体之前调用）
   update(dl) {
-    const u = FX.u, s = G.s, w = s.world.weather, nf = PX.nightF, c = PX.cam, flash = G.flash || 0;
+    const u = FX.u, s = G.s, sp = P2(), w = sp ? 'clear' : s.world.weather, nf = PX.nightF, c = PX.cam, flash = G.flash || 0;   // 第二部：太空里没有云、雨和雾，只留泛光、投影和按朝向受光
     const grey = w === 'storm' ? 0.5 : w === 'rain' ? 0.28 : w === 'cloudy' ? 0.1 : 0;
     const hour = ((s.t % D.DAY_SECONDS) / D.DAY_SECONDS * 24 + 8) % 24;
     u.envA[0] = clamp((0.8 - dl) / 0.8, 0, 1) * (1 - 0.5 * flash); u.envA[1] = nf; u.envA[2] = PX.dusk; u.envA[3] = (PX.T % 97) / 97;
@@ -266,15 +266,15 @@ window.FX = {
     f[2] = nf * (1 - grey);                                       // 夜里海面的荧光浮游生物
     // 云影、雾气、光束
     u.camA[0] = c.x - c.y; u.camA[1] = c.x + c.y; u.camA[2] = c.zoom; u.camA[3] = PX.T % 3600;
-    u.wxA[0] = 0.2 * dl * (w === 'cloudy' ? 1.3 : w === 'rain' ? 0.6 : w === 'storm' ? 0.4 : 1);
+    u.wxA[0] = sp ? 0 : 0.2 * dl * (w === 'cloudy' ? 1.3 : w === 'rain' ? 0.6 : w === 'storm' ? 0.4 : 1);
     // 游戏里的白天以 13 点为中心，大约 6:40 日出、19:20 日落（见 state.js 的 daylight）
     const dawn = Math.max(0, 1 - Math.abs(hour - 6.8) / 1.9);    // 清晨 5–8 点多有晨雾
-    u.wxA[1] = Math.max(dawn * 0.24 * (1 - grey), w === 'storm' ? 0.17 : w === 'rain' ? 0.11 : 0) * clamp(1 - PX.lift / 60, 0, 1);
+    u.wxA[1] = sp ? 0 : Math.max(dawn * 0.24 * (1 - grey), w === 'storm' ? 0.17 : w === 'rain' ? 0.11 : 0) * clamp(1 - PX.lift / 60, 0, 1);
     const mb = 0.34 + 0.6 * dl;
     u.mistA[0] = (0.8 + 0.12 * PX.dusk) * mb; u.mistA[1] = 0.84 * mb; u.mistA[2] = 0.92 * mb;
     const low = Math.max(0, 1 - Math.abs(hour - (hour < 13 ? 7.7 : 18.3)) / 1.8);   // 太阳低的时候才有成束的光
     u.rayA[0] = 1; u.rayA[1] = 0.74 + 0.16 * (1 - low); u.rayA[2] = 0.46 + 0.34 * (1 - low);
-    u.rayA[3] = (0.03 * dl + 0.16 * low) * (1 - grey * 1.8 < 0 ? 0 : 1 - grey * 1.8);
+    u.rayA[3] = sp ? 0 : (0.03 * dl + 0.16 * low) * (1 - grey * 1.8 < 0 ? 0 : 1 - grey * 1.8);
     // 影子：白天跟太阳走（上午偏下、傍晚偏左且拉长），夜里是很淡的月影
     const sun = FX.sun, up = clamp((dl - 0.25) / 0.35, 0, 1);
     const tt = clamp((hour - 6.6) / 12.8, 0, 1), el = Math.sin(Math.PI * tt);
