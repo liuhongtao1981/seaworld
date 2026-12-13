@@ -25,6 +25,31 @@ window.A = {
   },
   has(id) { return A.ready && !!A.fr[id]; },
 
+  // 第二部（太空篇）的图集：索引在 js/space_data.js（由 tools/build_space.py 生成），进第二部时才去读图。
+  // 读完之前、或者读不到，A.sp 是 null，第二部的画面照旧由代码画（render_space.js）
+  sp: null, spVer: 0, _spJob: null,
+  loadSpace() {
+    const SD = window.SPACE_DATA;
+    if (!SD || !A.ready) return Promise.resolve(false);
+    if (A._spJob) return A._spJob;
+    const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+    return A._spJob = Promise.all(SD.pages.map(img)).then(list => {
+      if (list.some(x => !x)) { console.warn('[海洋崛起] 第二部的美术素材加载失败，使用程序化画面'); return false; }
+      const off = A.pages.length;
+      for (const im of list) A.pages.push(im);
+      for (const id in SD.frames) { const f = SD.frames[id].slice(); f[0] += off; A.fr[id] = f; }
+      A.sp = SD; A.spVer++;
+      if (window.R && R.artChanged) R.artChanged();   // 已经烘焙、缓存的画面作废，换成素材重画
+      return true;
+    });
+  },
+  // 序列帧当前是哪一帧（循环）；once = 0–1 时按进度取帧（一次性动画）
+  spFrame(group, T, fps, once) {
+    const f = A.sp && A.sp.anim[group];
+    if (!f) return null;
+    return once !== undefined ? f[Math.min(f.length - 1, Math.floor(once * f.length))] : f[Math.floor((T || 0) * (fps || 12)) % f.length];
+  },
+
   // 以帧的锚点对齐到屏幕点 (sx, sy)；k = 每逻辑像素对应的屏幕像素
   draw(ctx, id, sx, sy, k, alpha) {
     const f = A.fr[id];

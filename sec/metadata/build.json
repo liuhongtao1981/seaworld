@@ -1,0 +1,2960 @@
+{
+  "sp_tile_top_01": {
+    "id": "sp_tile_top_01",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_top_01",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_top_02": {
+    "id": "sp_tile_top_02",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_top_02",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_top_03": {
+    "id": "sp_tile_top_03",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_top_03",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_top_04": {
+    "id": "sp_tile_top_04",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_top_04",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_side_l_01": {
+    "id": "sp_tile_side_l_01",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_side_l_01",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_side_l_02": {
+    "id": "sp_tile_side_l_02",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_side_l_02",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_side_r_01": {
+    "id": "sp_tile_side_r_01",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_side_r_01",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_side_r_02": {
+    "id": "sp_tile_side_r_02",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_side_r_02",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_burnt_01": {
+    "id": "sp_tile_burnt_01",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_burnt_01",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_burnt_02": {
+    "id": "sp_tile_burnt_02",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_tile_burnt_02",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_edge_light_cyan": {
+    "id": "sp_tile_edge_light_cyan",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "emis_strip",
+        "png": "sp_tile_edge_light_cyan",
+        "hide": false
+      }
+    ]
+  },
+  "sp_tile_edge_light_magenta": {
+    "id": "sp_tile_edge_light_magenta",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      12
+    ],
+    "scale": 4,
+    "group": "tile",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "emis_strip",
+        "png": "sp_tile_edge_light_magenta",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_core": {
+    "id": "sp_bld_core",
+    "w": 72,
+    "h": 76,
+    "anchor": [
+      36,
+      40
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "意识核心",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_core_base",
+        "hide": false
+      },
+      {
+        "name": "emis_window1",
+        "png": "sp_bld_core_emis_window1",
+        "hide": false
+      },
+      {
+        "name": "emis_breath",
+        "png": "sp_bld_core_emis_breath",
+        "hide": false
+      },
+      {
+        "name": "emis_beacon",
+        "png": "sp_bld_core_emis_beacon",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_solar": {
+    "id": "sp_bld_solar",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      20
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "太阳能帆板",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_solar_base",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_dock": {
+    "id": "sp_bld_dock",
+    "w": 72,
+    "h": 64,
+    "anchor": [
+      36,
+      28
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          12.96,
+          28
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          59.04,
+          28
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "充电坞",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_dock_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_hangar": {
+    "id": "sp_bld_hangar",
+    "w": 136,
+    "h": 100,
+    "anchor": [
+      68,
+      32
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          12.960000000000008,
+          48
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          123.03999999999999,
+          48
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          34.72,
+          37.24
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          45.919999999999995,
+          42.84
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          57.12,
+          48.44
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          68.32,
+          54.03999999999999
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          79.52,
+          59.64
+        ],
+        "color": "#7dff6a",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "机库",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_hangar_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_locker": {
+    "id": "sp_bld_locker",
+    "w": 72,
+    "h": 60,
+    "anchor": [
+      36,
+      24
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "储物舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_locker_base",
+        "hide": false
+      },
+      {
+        "name": "emis_night",
+        "png": "sp_bld_locker_emis_night",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_armst": {
+    "id": "sp_bld_armst",
+    "w": 72,
+    "h": 68,
+    "anchor": [
+      36,
+      32
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          49,
+          28
+        ],
+        "color": "#ffa143",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {
+      "part_arm": [
+        36,
+        37
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "机械臂站",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_armst_base",
+        "hide": false
+      },
+      {
+        "name": "part_arm",
+        "png": "sp_bld_armst_part_arm",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_rtg": {
+    "id": "sp_bld_rtg",
+    "w": 136,
+    "h": 104,
+    "anchor": [
+      68,
+      36
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "同位素电池",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_rtg_base",
+        "hide": false
+      },
+      {
+        "name": "emis_breath",
+        "png": "sp_bld_rtg_emis_breath",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_sarray_r0": {
+    "id": "sp_bld_sarray_r0",
+    "w": 168,
+    "h": 108,
+    "anchor": [
+      68,
+      24
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      3,
+      2
+    ],
+    "orientation": 0,
+    "title": "帆板阵列",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_sarray_r0_base",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_sarray_r1": {
+    "id": "sp_bld_sarray_r1",
+    "w": 168,
+    "h": 108,
+    "anchor": [
+      100,
+      24
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      3
+    ],
+    "orientation": 90,
+    "title": "帆板阵列",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_sarray_r1_base",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_dfusion_r0": {
+    "id": "sp_bld_dfusion_r0",
+    "w": 168,
+    "h": 136,
+    "anchor": [
+      68,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      3,
+      2
+    ],
+    "orientation": 0,
+    "title": "氘聚变堆",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_dfusion_r0_base",
+        "hide": false
+      },
+      {
+        "name": "emis_active",
+        "png": "sp_bld_dfusion_r0_emis_active",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_dfusion_r1": {
+    "id": "sp_bld_dfusion_r1",
+    "w": 168,
+    "h": 136,
+    "anchor": [
+      100,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      3
+    ],
+    "orientation": 90,
+    "title": "氘聚变堆",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_dfusion_r1_base",
+        "hide": false
+      },
+      {
+        "name": "emis_active",
+        "png": "sp_bld_dfusion_r1_emis_active",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_hfusion_r0": {
+    "id": "sp_bld_hfusion_r0",
+    "w": 200,
+    "h": 160,
+    "anchor": [
+      68,
+      60
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      4,
+      2
+    ],
+    "orientation": 0,
+    "title": "氦-3 聚变堆",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_hfusion_r0_base",
+        "hide": false
+      },
+      {
+        "name": "emis_active",
+        "png": "sp_bld_hfusion_r0_emis_active",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_hfusion_r1": {
+    "id": "sp_bld_hfusion_r1",
+    "w": 200,
+    "h": 160,
+    "anchor": [
+      132,
+      60
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      4
+    ],
+    "orientation": 90,
+    "title": "氦-3 聚变堆",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_hfusion_r1_base",
+        "hide": false
+      },
+      {
+        "name": "emis_active",
+        "png": "sp_bld_hfusion_r1_emis_active",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_ringf_r0": {
+    "id": "sp_bld_ringf_r0",
+    "w": 232,
+    "h": 184,
+    "anchor": [
+      68,
+      68
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      5,
+      2
+    ],
+    "orientation": 0,
+    "title": "环形聚变阵",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_ringf_r0_base",
+        "hide": false
+      },
+      {
+        "name": "emis_active",
+        "png": "sp_bld_ringf_r0_emis_active",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_ringf_r1": {
+    "id": "sp_bld_ringf_r1",
+    "w": 232,
+    "h": 184,
+    "anchor": [
+      164,
+      68
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      5
+    ],
+    "orientation": 90,
+    "title": "环形聚变阵",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_ringf_r1_base",
+        "hide": false
+      },
+      {
+        "name": "emis_active",
+        "png": "sp_bld_ringf_r1_emis_active",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_smelter": {
+    "id": "sp_bld_smelter",
+    "w": 136,
+    "h": 116,
+    "anchor": [
+      68,
+      48
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "熔炼舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_smelter_base",
+        "hide": false
+      },
+      {
+        "name": "emis_fire",
+        "png": "sp_bld_smelter_emis_fire",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_electro_r0": {
+    "id": "sp_bld_electro_r0",
+    "w": 104,
+    "h": 88,
+    "anchor": [
+      36,
+      36
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          36,
+          28
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          68,
+          44
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      1
+    ],
+    "orientation": 0,
+    "title": "电解舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_electro_r0_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_electro_r1": {
+    "id": "sp_bld_electro_r1",
+    "w": 104,
+    "h": 88,
+    "anchor": [
+      68,
+      36
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          68,
+          28
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          36,
+          44
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      2
+    ],
+    "orientation": 90,
+    "title": "电解舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_electro_r1_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_dronefab_r0": {
+    "id": "sp_bld_dronefab_r0",
+    "w": 168,
+    "h": 132,
+    "anchor": [
+      68,
+      48
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          71.69920000000002,
+          91.7296
+        ],
+        "color": "#ff9447",
+        "size": 1.45,
+        "trigger": "active"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      3,
+      2
+    ],
+    "orientation": 0,
+    "title": "机体工坊",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_dronefab_r0_base",
+        "hide": false
+      },
+      {
+        "name": "emis_night",
+        "png": "sp_bld_dronefab_r0_emis_night",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_dronefab_r1": {
+    "id": "sp_bld_dronefab_r1",
+    "w": 168,
+    "h": 132,
+    "anchor": [
+      100,
+      48
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          50.25919999999999,
+          97.0096
+        ],
+        "color": "#ff9447",
+        "size": 1.45,
+        "trigger": "active"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      3
+    ],
+    "orientation": 90,
+    "title": "机体工坊",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_dronefab_r1_base",
+        "hide": false
+      },
+      {
+        "name": "emis_night",
+        "png": "sp_bld_dronefab_r1_emis_night",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_segyard": {
+    "id": "sp_bld_segyard",
+    "w": 200,
+    "h": 152,
+    "anchor": [
+      100,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          99.36,
+          21.72
+        ],
+        "color": "#ff9337",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          182.56,
+          63.31999999999999
+        ],
+        "color": "#ff9337",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          17.440000000000012,
+          62.68000000000001
+        ],
+        "color": "#ff9337",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          100.64,
+          104.28
+        ],
+        "color": "#ff9337",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          56.8,
+          76.4
+        ],
+        "color": "#dbedf3",
+        "size": 1.6,
+        "trigger": "welding"
+      }
+    ],
+    "pivot": {
+      "part_crane": [
+        100,
+        60
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      3,
+      3
+    ],
+    "orientation": 0,
+    "title": "舱段船坞",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_segyard_base",
+        "hide": false
+      },
+      {
+        "name": "part_crane",
+        "png": "sp_bld_segyard_part_crane",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_wafer": {
+    "id": "sp_bld_wafer",
+    "w": 136,
+    "h": 112,
+    "anchor": [
+      68,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "晶圆舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_wafer_base",
+        "hide": false
+      },
+      {
+        "name": "emis_active",
+        "png": "sp_bld_wafer_emis_active",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_orefine": {
+    "id": "sp_bld_orefine",
+    "w": 136,
+    "h": 116,
+    "anchor": [
+      68,
+      48
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "精炼舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_orefine_base",
+        "hide": false
+      },
+      {
+        "name": "emis_fire",
+        "png": "sp_bld_orefine_emis_fire",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_minebay": {
+    "id": "sp_bld_minebay",
+    "w": 136,
+    "h": 112,
+    "anchor": [
+      68,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          72.16,
+          30.200000000000003
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {
+      "part_dish": [
+        64.16,
+        57.2
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "着陆采矿坞",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_minebay_base",
+        "hide": false
+      },
+      {
+        "name": "part_dish",
+        "png": "sp_bld_minebay_part_dish",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_deutsep_r0": {
+    "id": "sp_bld_deutsep_r0",
+    "w": 104,
+    "h": 104,
+    "anchor": [
+      36,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          52,
+          42
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      1
+    ],
+    "orientation": 0,
+    "title": "氘分离塔",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_deutsep_r0_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_deutsep_r1": {
+    "id": "sp_bld_deutsep_r1",
+    "w": 104,
+    "h": 104,
+    "anchor": [
+      68,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          52,
+          42
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      2
+    ],
+    "orientation": 90,
+    "title": "氘分离塔",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_deutsep_r1_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_propfab": {
+    "id": "sp_bld_propfab",
+    "w": 136,
+    "h": 116,
+    "anchor": [
+      68,
+      48
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          62.879999999999995,
+          36.56
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          94.88,
+          52.56
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "推进剂工厂",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_propfab_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_gasbay": {
+    "id": "sp_bld_gasbay",
+    "w": 136,
+    "h": 112,
+    "anchor": [
+      68,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          27.36,
+          63.08
+        ],
+        "color": "#ffd98a",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {
+      "part_winch": [
+        51.36,
+        68.75999999999999
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "采气坞",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_gasbay_base",
+        "hide": false
+      },
+      {
+        "name": "part_winch",
+        "png": "sp_bld_gasbay_part_winch",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_lab": {
+    "id": "sp_bld_lab",
+    "w": 136,
+    "h": 120,
+    "anchor": [
+      68,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_dish": [
+        68,
+        63
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "分析舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_lab_base",
+        "hide": false
+      },
+      {
+        "name": "emis_window",
+        "png": "sp_bld_lab_emis_window",
+        "hide": false
+      },
+      {
+        "name": "part_dish",
+        "png": "sp_bld_lab_part_dish",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_scope": {
+    "id": "sp_bld_scope",
+    "w": 136,
+    "h": 120,
+    "anchor": [
+      68,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_scope": [
+        68,
+        63
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "观测台",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_scope_base",
+        "hide": false
+      },
+      {
+        "name": "emis_window",
+        "png": "sp_bld_scope_emis_window",
+        "hide": false
+      },
+      {
+        "name": "part_scope",
+        "png": "sp_bld_scope_part_scope",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_node": {
+    "id": "sp_bld_node",
+    "w": 136,
+    "h": 112,
+    "anchor": [
+      68,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          20.5408,
+          67.15039999999999
+        ],
+        "color": "#7dff6a",
+        "size": 0.7,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          30.217600000000004,
+          71.9888
+        ],
+        "color": "#7dff6a",
+        "size": 0.7,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          39.894400000000005,
+          76.8272
+        ],
+        "color": "#7dff6a",
+        "size": 0.7,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          49.5712,
+          81.6656
+        ],
+        "color": "#7dff6a",
+        "size": 0.7,
+        "trigger": "blink"
+      },
+      {
+        "p": [
+          59.248,
+          86.50399999999999
+        ],
+        "color": "#7dff6a",
+        "size": 0.7,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "算力节点",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_node_base",
+        "hide": false
+      },
+      {
+        "name": "emis_power",
+        "png": "sp_bld_node_emis_power",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_vault": {
+    "id": "sp_bld_vault",
+    "w": 136,
+    "h": 116,
+    "anchor": [
+      68,
+      48
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "记忆库",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_vault_base",
+        "hide": false
+      },
+      {
+        "name": "emis_power",
+        "png": "sp_bld_vault_emis_power",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_cell": {
+    "id": "sp_bld_cell",
+    "w": 72,
+    "h": 64,
+    "anchor": [
+      36,
+      28
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "蓄电池",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_cell_base",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_1",
+        "png": "sp_bld_cell_emis_charge_1",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_2",
+        "png": "sp_bld_cell_emis_charge_2",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_3",
+        "png": "sp_bld_cell_emis_charge_3",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_4",
+        "png": "sp_bld_cell_emis_charge_4",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_tankc": {
+    "id": "sp_bld_tankc",
+    "w": 72,
+    "h": 72,
+    "anchor": [
+      36,
+      36
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          36,
+          30
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "冷却液罐",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_tankc_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_icetank": {
+    "id": "sp_bld_icetank",
+    "w": 72,
+    "h": 72,
+    "anchor": [
+      36,
+      36
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          36,
+          30
+        ],
+        "color": "#00f0ff",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "冰罐",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_icetank_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_gastank": {
+    "id": "sp_bld_gastank",
+    "w": 136,
+    "h": 112,
+    "anchor": [
+      68,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          68,
+          46
+        ],
+        "color": "#ffd98a",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "气罐",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_gastank_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_hold": {
+    "id": "sp_bld_hold",
+    "w": 136,
+    "h": 108,
+    "anchor": [
+      68,
+      40
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "货舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_hold_base",
+        "hide": false
+      },
+      {
+        "name": "emis_night",
+        "png": "sp_bld_hold_emis_night",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_bighold_r0": {
+    "id": "sp_bld_bighold_r0",
+    "w": 168,
+    "h": 132,
+    "anchor": [
+      68,
+      48
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      3,
+      2
+    ],
+    "orientation": 0,
+    "title": "重型货舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_bighold_r0_base",
+        "hide": false
+      },
+      {
+        "name": "emis_night",
+        "png": "sp_bld_bighold_r0_emis_night",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_bighold_r1": {
+    "id": "sp_bld_bighold_r1",
+    "w": 168,
+    "h": 132,
+    "anchor": [
+      100,
+      48
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      3
+    ],
+    "orientation": 90,
+    "title": "重型货舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_bighold_r1_base",
+        "hide": false
+      },
+      {
+        "name": "emis_night",
+        "png": "sp_bld_bighold_r1_emis_night",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_supercap": {
+    "id": "sp_bld_supercap",
+    "w": 136,
+    "h": 104,
+    "anchor": [
+      68,
+      36
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "电容阵列",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_supercap_base",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_1",
+        "png": "sp_bld_supercap_emis_charge_1",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_2",
+        "png": "sp_bld_supercap_emis_charge_2",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_3",
+        "png": "sp_bld_supercap_emis_charge_3",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_4",
+        "png": "sp_bld_supercap_emis_charge_4",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_sstore_r0": {
+    "id": "sp_bld_sstore_r0",
+    "w": 168,
+    "h": 128,
+    "anchor": [
+      68,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      3,
+      2
+    ],
+    "orientation": 0,
+    "title": "超导储能",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_sstore_r0_base",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_1",
+        "png": "sp_bld_sstore_r0_emis_charge_1",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_2",
+        "png": "sp_bld_sstore_r0_emis_charge_2",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_3",
+        "png": "sp_bld_sstore_r0_emis_charge_3",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_4",
+        "png": "sp_bld_sstore_r0_emis_charge_4",
+        "hide": false
+      },
+      {
+        "name": "emis_coil",
+        "png": "sp_bld_sstore_r0_emis_coil",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_sstore_r1": {
+    "id": "sp_bld_sstore_r1",
+    "w": 168,
+    "h": 128,
+    "anchor": [
+      100,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      3
+    ],
+    "orientation": 90,
+    "title": "超导储能",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_sstore_r1_base",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_1",
+        "png": "sp_bld_sstore_r1_emis_charge_1",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_2",
+        "png": "sp_bld_sstore_r1_emis_charge_2",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_3",
+        "png": "sp_bld_sstore_r1_emis_charge_3",
+        "hide": false
+      },
+      {
+        "name": "emis_charge_4",
+        "png": "sp_bld_sstore_r1_emis_charge_4",
+        "hide": false
+      },
+      {
+        "name": "emis_coil",
+        "png": "sp_bld_sstore_r1_emis_coil",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_grab": {
+    "id": "sp_bld_grab",
+    "w": 72,
+    "h": 60,
+    "anchor": [
+      36,
+      24
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_arm": [
+        36,
+        29
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "捕获臂",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_grab_base",
+        "hide": false
+      },
+      {
+        "name": "part_arm",
+        "png": "sp_bld_grab_part_arm",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_coldjet": {
+    "id": "sp_bld_coldjet",
+    "w": 72,
+    "h": 60,
+    "anchor": [
+      36,
+      24
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "冷气推进器",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_coldjet_base",
+        "hide": false
+      },
+      {
+        "name": "emis_thrust",
+        "png": "sp_bld_coldjet_emis_thrust",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_ion": {
+    "id": "sp_bld_ion",
+    "w": 72,
+    "h": 64,
+    "anchor": [
+      36,
+      28
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "离子推进器",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_ion_base",
+        "hide": false
+      },
+      {
+        "name": "emis_thrust",
+        "png": "sp_bld_ion_emis_thrust",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_transfer": {
+    "id": "sp_bld_transfer",
+    "w": 136,
+    "h": 120,
+    "anchor": [
+      68,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "聚变转移引擎",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_transfer_base",
+        "hide": false
+      },
+      {
+        "name": "emis_thrust",
+        "png": "sp_bld_transfer_emis_thrust",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_probebay_r0": {
+    "id": "sp_bld_probebay_r0",
+    "w": 104,
+    "h": 84,
+    "anchor": [
+      36,
+      32
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_probe1": [
+        36,
+        44
+      ],
+      "part_probe2": [
+        68,
+        60
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      2,
+      1
+    ],
+    "orientation": 0,
+    "title": "自主探测坞",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_probebay_r0_base",
+        "hide": false
+      },
+      {
+        "name": "part_probe1",
+        "png": "sp_bld_probebay_r0_part_probe1",
+        "hide": false
+      },
+      {
+        "name": "part_probe2",
+        "png": "sp_bld_probebay_r0_part_probe2",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_probebay_r1": {
+    "id": "sp_bld_probebay_r1",
+    "w": 104,
+    "h": 84,
+    "anchor": [
+      68,
+      32
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_probe1": [
+        68,
+        44
+      ],
+      "part_probe2": [
+        36,
+        60
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      1,
+      2
+    ],
+    "orientation": 90,
+    "title": "自主探测坞",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_probebay_r1_base",
+        "hide": false
+      },
+      {
+        "name": "part_probe1",
+        "png": "sp_bld_probebay_r1_part_probe1",
+        "hide": false
+      },
+      {
+        "name": "part_probe2",
+        "png": "sp_bld_probebay_r1_part_probe2",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_jumpcore": {
+    "id": "sp_bld_jumpcore",
+    "w": 136,
+    "h": 120,
+    "anchor": [
+      68,
+      52
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "引力跃迁核心",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_jumpcore_base",
+        "hide": false
+      },
+      {
+        "name": "emis_ring",
+        "png": "sp_bld_jumpcore_emis_ring",
+        "hide": false
+      },
+      {
+        "name": "emis_charge",
+        "png": "sp_bld_jumpcore_emis_charge",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_arkbridge": {
+    "id": "sp_bld_arkbridge",
+    "w": 200,
+    "h": 180,
+    "anchor": [
+      100,
+      80
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          100,
+          55
+        ],
+        "color": "#ff5470",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      3,
+      3
+    ],
+    "orientation": 0,
+    "title": "深空方舟舰桥",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_arkbridge_base",
+        "hide": false
+      },
+      {
+        "name": "emis_window1",
+        "png": "sp_bld_arkbridge_emis_window1",
+        "hide": false
+      },
+      {
+        "name": "emis_window2",
+        "png": "sp_bld_arkbridge_emis_window2",
+        "hide": false
+      },
+      {
+        "name": "emis_window3",
+        "png": "sp_bld_arkbridge_emis_window3",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_pdc": {
+    "id": "sp_bld_pdc",
+    "w": 72,
+    "h": 68,
+    "anchor": [
+      36,
+      32
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_barrel": [
+        30.880000000000003,
+        31.439999999999998
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "点防御炮",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_pdc_base",
+        "hide": false
+      },
+      {
+        "name": "part_barrel",
+        "png": "sp_bld_pdc_part_barrel",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_rail_r0": {
+    "id": "sp_bld_rail_r0",
+    "w": 104,
+    "h": 88,
+    "anchor": [
+      36,
+      36
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          78.12,
+          47.56
+        ],
+        "color": "#00f0ff",
+        "size": 1.35,
+        "trigger": "fire"
+      },
+      {
+        "p": [
+          84.12,
+          53.56
+        ],
+        "color": "#00f0ff",
+        "size": 1.35,
+        "trigger": "fire"
+      }
+    ],
+    "pivot": {
+      "part_barrel": [
+        41.760000000000005,
+        40.88
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      2,
+      1
+    ],
+    "orientation": 0,
+    "title": "轨道炮",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_rail_r0_base",
+        "hide": false
+      },
+      {
+        "name": "part_barrel",
+        "png": "sp_bld_rail_r0_part_barrel",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_rail_r1": {
+    "id": "sp_bld_rail_r1",
+    "w": 104,
+    "h": 88,
+    "anchor": [
+      68,
+      36
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          19.880000000000003,
+          47.56
+        ],
+        "color": "#00f0ff",
+        "size": 1.35,
+        "trigger": "fire"
+      },
+      {
+        "p": [
+          25.880000000000003,
+          53.56
+        ],
+        "color": "#00f0ff",
+        "size": 1.35,
+        "trigger": "fire"
+      }
+    ],
+    "pivot": {
+      "part_barrel": [
+        62.239999999999995,
+        40.88
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      1,
+      2
+    ],
+    "orientation": 90,
+    "title": "轨道炮",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_rail_r1_base",
+        "hide": false
+      },
+      {
+        "name": "part_barrel",
+        "png": "sp_bld_rail_r1_part_barrel",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_plate": {
+    "id": "sp_bld_plate",
+    "w": 72,
+    "h": 52,
+    "anchor": [
+      36,
+      16
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "装甲板",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_plate_base",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_radiator": {
+    "id": "sp_bld_radiator",
+    "w": 72,
+    "h": 56,
+    "anchor": [
+      36,
+      20
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "冷辐射板",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_radiator_base",
+        "hide": false
+      },
+      {
+        "name": "emis_heat",
+        "png": "sp_bld_radiator_emis_heat",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_cloak": {
+    "id": "sp_bld_cloak",
+    "w": 136,
+    "h": 108,
+    "anchor": [
+      68,
+      40
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "伪装壳",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_cloak_base",
+        "hide": false
+      }
+    ]
+  },
+  "sp_bld_emp": {
+    "id": "sp_bld_emp",
+    "w": 136,
+    "h": 108,
+    "anchor": [
+      68,
+      40
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_emitter": [
+        68,
+        60
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "电磁脉冲阵",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_emp_base",
+        "hide": false
+      },
+      {
+        "name": "emis_coil",
+        "png": "sp_bld_emp_emis_coil",
+        "hide": false
+      },
+      {
+        "name": "part_emitter",
+        "png": "sp_bld_emp_part_emitter",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_armory_r0": {
+    "id": "sp_bld_armory_r0",
+    "w": 168,
+    "h": 124,
+    "anchor": [
+      68,
+      40
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          71.69920000000002,
+          87.7296
+        ],
+        "color": "#ff5470",
+        "size": 1.45,
+        "trigger": "active"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      3,
+      2
+    ],
+    "orientation": 0,
+    "title": "武备舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_armory_r0_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_armory_r1": {
+    "id": "sp_bld_armory_r1",
+    "w": 168,
+    "h": 124,
+    "anchor": [
+      100,
+      40
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          50.25919999999999,
+          93.0096
+        ],
+        "color": "#ff5470",
+        "size": 1.45,
+        "trigger": "active"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      3
+    ],
+    "orientation": 90,
+    "title": "武备舱",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_armory_r1_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_lance_r0": {
+    "id": "sp_bld_lance_r0",
+    "w": 168,
+    "h": 128,
+    "anchor": [
+      68,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_barrel": [
+        68.64,
+        62.31999999999999
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      3,
+      2
+    ],
+    "orientation": 0,
+    "title": "粒子长矛",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_lance_r0_base",
+        "hide": false
+      },
+      {
+        "name": "part_barrel",
+        "png": "sp_bld_lance_r0_part_barrel",
+        "hide": false
+      },
+      {
+        "name": "emis_strip",
+        "png": "sp_bld_lance_r0_emis_strip",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_lance_r1": {
+    "id": "sp_bld_lance_r1",
+    "w": 168,
+    "h": 128,
+    "anchor": [
+      100,
+      44
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {
+      "part_barrel": [
+        99.36,
+        62.31999999999999
+      ]
+    },
+    "fps": 12,
+    "footprint": [
+      2,
+      3
+    ],
+    "orientation": 90,
+    "title": "粒子长矛",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_lance_r1_base",
+        "hide": false
+      },
+      {
+        "name": "part_barrel",
+        "png": "sp_bld_lance_r1_part_barrel",
+        "hide": false
+      },
+      {
+        "name": "emis_strip",
+        "png": "sp_bld_lance_r1_emis_strip",
+        "hide": false
+      },
+      {
+        "name": "pivot",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_shield": {
+    "id": "sp_bld_shield",
+    "w": 136,
+    "h": 108,
+    "anchor": [
+      68,
+      40
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      2,
+      2
+    ],
+    "orientation": 0,
+    "title": "偏导护盾",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_shield_base",
+        "hide": false
+      },
+      {
+        "name": "part_active",
+        "png": "sp_bld_shield_part_active",
+        "hide": false
+      },
+      {
+        "name": "part_charging",
+        "png": "sp_bld_shield_part_charging",
+        "hide": true
+      }
+    ]
+  },
+  "sp_bld_decoy": {
+    "id": "sp_bld_decoy",
+    "w": 72,
+    "h": 60,
+    "anchor": [
+      36,
+      24
+    ],
+    "scale": 4,
+    "group": "bld",
+    "lights": [
+      {
+        "p": [
+          36,
+          17
+        ],
+        "color": "#ff5470",
+        "size": 1.2,
+        "trigger": "blink"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "footprint": [
+      1,
+      1
+    ],
+    "orientation": 0,
+    "title": "诱饵信标",
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_bld_decoy_base",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  }
+}

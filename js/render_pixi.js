@@ -134,6 +134,16 @@ window.PX = {
     PX.app.renderer.resize(PX.W, PX.H, Math.min(window.devicePixelRatio || 1, 2) * PX.q);
     PX.layout();
   },
+  // 美术素材中途读进来了：所有烘焙好的贴图作废
+  artChanged() {
+    C2.artChanged();
+    for (const r of PX.recs.values()) PX.freeRec(r);
+    PX.recs.clear();
+    if (SP._tp) { for (const t in SP._tp) PX.freeRec(SP._tp[t]); SP._tp = null; }
+    for (const r of PX.entRecs.values()) PX.freeRec(r);
+    PX.entRecs.clear();
+    PX.deckKey = null;
+  },
   reset() {
     C2.reset();
     for (const r of PX.entRecs.values()) PX.freeRec(r);
@@ -359,8 +369,9 @@ window.PX = {
   },
   freeRec(r) { if (r.day) r.day.destroy(true); if (r.night) r.night.destroy(true); },
   rec(key, make) { let r = PX.recs.get(key); if (!r) PX.recs.set(key, r = make()); return r; },
-  buildingRec(type, rot, variant) {
-    return PX.rec('b:' + type + ':' + (rot ? 1 : 0) + ':' + variant, () => {
+  // st：第二部用了素材的建筑现在的状态（SP.bakeState），不同状态各烘焙一张
+  buildingRec(type, rot, variant, st) {
+    return PX.rec('b:' + type + ':' + (rot ? 1 : 0) + ':' + variant + (st === undefined ? '' : ':' + st), () => {
       const d = rdef(type, rot);
       const b = { ix0: -d.h * 32 - 28, ix1: d.w * 32 + 28, iy0: -(d.ht * 1.25 + 82), iy1: (d.w + d.h) * 16 + 16 };
       if (A.ready) for (const kk of [type, type + '_r0', type + '_r1']) { // 素材画布可能比程序化估算的更高
@@ -368,7 +379,8 @@ window.PX = {
         if (m && m.fp[0] === d.w && m.fp[1] === d.h) { b.ix0 = Math.min(b.ix0, -m.a[0] - 8); b.ix1 = Math.max(b.ix1, m.cv[0] - m.a[0] + 8); b.iy0 = Math.min(b.iy0, -m.a[1] - 12); b.iy1 = Math.max(b.iy1, m.cv[1] - m.a[1] + 8); }
       }
       const fb = { id: variant, type, rot: rot ? 1 : 0, x: 0, y: 0, on: true, eff: 1, staff: d.workers || 0 };
-      return PX.bake(b, BAKE_Z, () => C2.drawBuilding(fb, 0, 0), true);
+      SP._st = st === undefined ? null : st;
+      try { return PX.bake(b, BAKE_Z, () => C2.drawBuilding(fb, 0, 0), true); } finally { SP._st = null; }
     });
   },
   propRec(kind, v) {
@@ -411,8 +423,8 @@ window.PX = {
     if (r) PX.freeRec(r);
     const fe = Object.assign({}, e, { x: 0, y: 0 });
     if (e.kind === 'island') {
-      const rr = e.r * 1.3;
-      r = PX.bake({ ix0: -(rr * 45.3 + 30), ix1: rr * 45.3 + 30, iy0: -(rr * 22.7 + 110), iy1: rr * 22.7 + 30 }, 1.5, () => C2.drawIsland(fe, 0, 1.5, true), false);
+      const rr = e.r * 1.3, sa = P2() && A.sp ? e.r / 4 : 0;   // 第二部的天体素材：画布 560×420，按半径缩放
+      r = PX.bake(sa ? { ix0: -290 * sa, ix1: 290 * sa, iy0: -285 * sa, iy1: 190 * sa } : { ix0: -(rr * 45.3 + 30), ix1: rr * 45.3 + 30, iy0: -(rr * 22.7 + 110), iy1: rr * 22.7 + 30 }, 1.5, () => C2.drawIsland(fe, 0, 1.5, true), false);
     } else {
       let a0 = 0, a1 = 0, b0 = 0, b1 = 0;
       for (const t of e.data.layout) { a0 = Math.min(a0, t[0] - t[1]); a1 = Math.max(a1, t[0] - t[1]); b0 = Math.min(b0, t[0] + t[1]); b1 = Math.max(b1, t[0] + t[1]); }
@@ -577,7 +589,7 @@ window.PX = {
     const hovTint = G.mode === 'movepick' ? 0x80f4ff : 0xff6680;
     for (const b of s.base.buildings) {
       const d = bdef(b);
-      const r = PX.buildingRec(b.type, b.rot, b.id % 3);
+      const r = PX.buildingRec(b.type, b.rot, b.id % 3, p2 && A.sp ? SP.bakeState(b, d) : undefined);
       const p = ISO(bx + b.x, by + b.y, bz);
       if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
       const ao = k > 0.45 ? C2.contactRec(b) : null;   // 墙根的接触暗影
@@ -636,6 +648,13 @@ window.PX = {
         PX.putFrame('chr_shadow', p.x, p.y, dk - 0.001, 0.55);
         if (PX.putFrame(w.moving ? `chr_${w.type}_walk_${d4}_${pad2(Math.floor((T + w.ph) * 8) % 4)}` : `chr_${w.type}_idle_${d4}_00`, p.x, p.y, dk, 1)) continue;
       }
+      if (p2 && A.sp) { // 第二部的机体素材：两个朝向，另两个镜像；悬浮着走，不迈步
+        const p = ISO(bx + w.x, by + w.y, bz);
+        if (w.moving) w.dir = dir4(w.tx - w.x, w.ty - w.y);
+        const fr = SP.chrFrame(w.type, w.dir, null, T, w.ph);
+        PX.putFrame('sp_chr_shadow', p.x, p.y, dk - 0.001, 0.6);
+        if (PX.putFrame(fr[0], p.x, p.y - 2 - Math.sin((T + w.ph) * 3) * 1.2, dk, 1, fr[1])) continue;
+      }
       const r = (p2 ? SP.pxPersons() : PX.tPerson)[w.type];
       const p = ISO(bx + w.x, by + w.y, bz + (w.moving ? Math.abs(Math.sin((T + w.ph) * 7)) * 1.4 : 0));
       PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, dk);
@@ -643,9 +662,9 @@ window.PX = {
     const hero = C2.heroPos();
     {
       const H = G.hero, r = (p2 ? SP.pxPersons() : PX.tPerson).hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy && s.hero.busy.at ? s.hero.busy : null;
-      const [hf, flip] = A.ready && !p2 ? C2.figFrame('hero', H.dir, H.moving, hb ? hb.type : null, T) : [null, false];
-      if (hf) PX.putFrame('chr_shadow', p.x, p.y, hero.x + hero.y - 0.001, 0.55);
-      if (!hf || !PX.putFrame(hf, p.x, p.y, hero.x + hero.y, 1, flip)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hero.x + hero.y);
+      const [hf, flip] = A.ready && !p2 ? C2.figFrame('hero', H.dir, H.moving, hb ? hb.type : null, T) : p2 && A.sp ? SP.chrFrame('hero', H.dir, hb ? hb.type : null, T, 0) : [null, false];
+      if (hf) PX.putFrame(p2 ? 'sp_chr_shadow' : 'chr_shadow', p.x, p.y, hero.x + hero.y - 0.001, 0.55);
+      if (!hf || !PX.putFrame(hf, p.x, p.y - (p2 ? 2 + Math.sin(T * 3) * 1.2 : 0), hero.x + hero.y, 1, flip)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hero.x + hero.y);
       PX.addLight(p.x, p.y - 10, 16, 16, 0xffd98a, 0.5 * nightF);
       PX.drawHeroAction(p, T);
     }
@@ -675,7 +694,8 @@ window.PX = {
         r = p2 ? SP.pxSat() : PX.survivorRec();
         it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, e.x + e.y + 0.5);
         it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T * 2 + e.seed) * 0.08;
-        PX.addLight(p.x, p.y - 28, 18, 18, 0xff3b3b, Math.sin(T * 4) > 0 ? 0.6 * eAlpha : 0);
+        if (p2 && A.sp) PX.addLight(p.x, p.y - 6, 12, 12, 0x7dff6a, Math.sin(T * 4) > 0 ? 0.5 * eAlpha : 0);   // 卫星素材：镜头上的绿光
+        else PX.addLight(p.x, p.y - 28, 18, 18, 0xff3b3b, Math.sin(T * 4) > 0 ? 0.6 * eAlpha : 0);
       } else if (e.kind === 'island' || e.kind === 'base') {
         r = PX.entityRec(e);
         const zb = e.kind === 'base' ? Math.sin(T * 1.1 + e.seed) * 1.2 : 0;
@@ -834,6 +854,7 @@ window.PX = {
         sp.tint = f.soft ? 0x00f0ff : (0xff0000 | (Math.round(180 - t * 120) << 8) | 0x3c); sp.alpha = (1 - t) * (f.soft ? 0.7 : 1);
         const rg = PX.fxP.get(); rg.texture = PX.tRingSolid; rg.position.set(p.x, p.y + 4); rg.scale.set(rr * 1.5 / 60); rg.tint = 0xffffff; rg.alpha = (1 - t) * 0.8;
         PX.addLight(p.x, p.y, rr * 2.2, rr * 2.2, f.soft ? 0x00f0ff : 0xff9a3d, 1 - t);
+      } else if (f.type === 'sp') { SP.pxFx(f);   // 第二部的特效素材
       } else if (f.type === 'line') {
         const a = ISO(f.from.x, f.from.y, 4), b = ISO(f.to.x, f.to.y, 2);
         PX.fxG.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: hexInt(f.color), width: 1 / k, alpha: f.life / f.max });
@@ -850,9 +871,12 @@ window.PX = {
       const dir = Path.dir(Math.cos(a.ang), Math.sin(a.ang)), sx = dir[1] === 'e' ? 1 : -1;
       if (a.kind === 'person') {
         const dk = e.x + e.y + 0.5 + (a.x + a.y - e.x - e.y) * 0.01; // 始终画在岛的上面，彼此按远近排
-        const [id, flip] = A.ready && !P2() ? C2.figFrame('worker', dir, a.moving, null, T) : [null, false];
-        if (id) PX.putFrame('chr_shadow', p.x, p.y, dk - 0.0005, 0.55 * al);
+        const [id, flip] = A.ready && !P2() ? C2.figFrame('worker', dir, a.moving, null, T) : P2() && A.sp ? SP.chrFrame('worker', dir, null, T, a.x) : [null, false];
+        if (id) PX.putFrame(P2() ? 'sp_chr_shadow' : 'chr_shadow', p.x, p.y, dk - 0.0005, 0.55 * al);
         if (!id || !PX.putFrame(id, p.x, p.y, dk, al, flip)) { const r = (P2() ? SP.pxPersons() : PX.tPerson).worker; PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, al, dk); }
+      } else if (a.kind === 'boat' && P2() && A.sp && PX.putFrame('sp_ent_probe_' + SP.dir8(a.ang), p.x, p.y - 4, e.x + e.y + 0.6, al)) { // 第二部：探测机体的素材，八个方向
+        PX.putFrame('sp_ent_probe_' + SP.dir8(a.ang) + '_emis_tail', p.x, p.y - 4, e.x + e.y + 0.601, al);
+        PX.addLight(p.x, p.y - 4, 9, 9, 0x7df9ff, 0.5 * al);
       } else if (a.kind === 'boat' && P2()) { // 第二部：飞过去的探测机体
         g.ellipse(p.x, p.y - 4, 6, 4).fill({ color: 0x39445c, alpha: al }).ellipse(p.x, p.y - 6, 5, 2).fill({ color: 0xf5c46b, alpha: al }).circle(p.x + 2, p.y - 4, 1.5).fill({ color: 0x7df9ff, alpha: al });
         PX.addLight(p.x - 5, p.y - 3, 10, 10, 0x7df9ff, 0.7 * al);

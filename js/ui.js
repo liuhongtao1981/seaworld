@@ -278,14 +278,14 @@ window.UI = {
       const h = Math.max(60, $('#res').offsetHeight + 16);
       if (h !== UI._topH) { UI._topH = h; document.documentElement.style.setProperty('--top', h + 'px'); }
     }
-    const W = D.T.weather[s.world.weather];
+    const W = UA.wx(s.world.weather);
     const night = daylight(s.t) < 0.35;
     const sp = [0, 1, 2, 4, 8].map(v => `<button class="spd ${s.speed === v ? 'on' : ''}" data-act="speed" data-arg="${v}">${v === 0 ? '⏸' : v + '×'}</button>`).join('');
     let era = D.ERAS[0][1], eraT = D.ERAS[0][0];
     for (const [t, n] of D.ERAS) if (s.tech[t]) { era = n; eraT = t; }
     const nt = Object.keys(s.tech).length, tt = Object.keys(D.TECH).length;
     const clk = `<div class="day">第 ${dayOf(s.t)} 天 <b>${clockStr(s.t)}</b> ${night ? '🌙' : ''}</div><div class="wx">${G.island ? `<span class="isl" title="当前小岛">${escHtml(G.island)}</span> · ` : ''}${P2() ? SEC().name + ' · ' : ''}${W}${P2() ? '' : ` · 风力 ${s.world.wind.toFixed(1)}`} · <span data-tip="现在的班次：${D.SHIFTS[Sim.shiftNow()].hours}。建筑只在自己开的班次里工作">${D.SHIFTS[Sim.shiftNow()].name}</span></div>
-      <div class="era" data-act="tech" title="打开科技树">${UA.on && UA.ERA[eraT] ? UA.ico('ico_era_' + UA.ERA[eraT]) : '◈'} ${era}<span>科技 ${nt}/${tt}</span><div class="bar"><i style="width:${nt / tt * 100}%"></i></div></div><div class="spds">${sp}</div>`;
+      <div class="era" data-act="tech" title="打开科技树">${UA.eraIco(eraT) || '◈'} ${era}<span>科技 ${nt}/${tt}</span><div class="bar"><i style="width:${nt / tt * 100}%"></i></div></div><div class="spds">${sp}</div>`;
     if (force || clk !== UI._clk) { $('#clock').innerHTML = UA.html(clk); UI._clk = clk; }
   },
 
@@ -293,7 +293,7 @@ window.UI = {
   renderBuild(force) {
     if (!G.s || (UI.down && !force)) return;
     let tabs = '';
-    for (const c of D.CATS) tabs += `<button class="tab ${UI.cat === c.id ? 'on' : ''}" data-act="cat" data-arg="${c.id}">${UA.on ? UA.ico('ico_cat_' + UA.CAT[c.id]) : ''}${c.name}</button>`;
+    for (const c of D.CATS) tabs += `<button class="tab ${UI.cat === c.id ? 'on' : ''}" data-act="cat" data-arg="${c.id}">${UA.on ? UA.ico(UA.cat(c.id)) : ''}${c.name}</button>`;
     let list = '';
     for (const id in D.BUILD) {
       const d = D.BUILD[id];
@@ -301,7 +301,7 @@ window.UI = {
       const ok = techOk(d.tech);
       const afford = canPay(d.cost);
       list += `<div class="bitem ${ok ? '' : 'locked'} ${afford ? '' : 'poor'} ${G.buildType === id && G.mode === 'build' ? 'on' : ''}" data-act="pickBuild" data-arg="${id}">
-        <div class="bi">${UA.on && !d.sp ? UA.bld(id) : d.icon}</div><div class="bn">${d.name}<small>${d.w}×${d.h}</small></div>
+        <div class="bi">${UA.on && (!d.sp || UA.sp) ? UA.bld(id, d.sp) : d.icon}</div><div class="bn">${d.name}<small>${d.w}×${d.h}</small></div>
         <div class="bc">${ok ? UA.html(costStr(d.cost)) : '🔒 ' + D.TECH[d.tech].name}</div></div>`;
     }
     const html = tabs + '|' + list;
@@ -326,9 +326,9 @@ window.UI = {
     const s = G.s;
     const m = G.mode;
     const canLaunch = P2() ? s.tech.transfer : s.tech.skycarrier;
-    const ai = (n, e) => (UA.on ? UA.ico('ico_action_' + n, 'big') : e);
+    const ai = (n, e) => (UA.on ? UA.ico(UA.action(n), 'big') : e);
     $('#actions').innerHTML = `
-      <button data-act="fish" title="快捷键 F">${D.T.gatherAi ? ai(D.T.gatherAi, D.T.gatherIcon) : D.T.gatherIcon} ${D.T.gatherBtn}<small>${(D.TOOLS[s.hero.tool] || {}).name || ''}</small></button>
+      <button data-act="fish" title="快捷键 F">${UA.on && UA.p2() ? ai('ice', D.T.gatherIcon) : D.T.gatherAi ? ai(D.T.gatherAi, D.T.gatherIcon) : D.T.gatherIcon} ${D.T.gatherBtn}<small>${(D.TOOLS[s.hero.tool] || {}).name || ''}</small></button>
       <button class="${m === 'expand' ? 'on' : ''}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>${D.T.tile} ×${Math.floor(s.res.floats)}</small></button>
       <button class="${m === 'movepick' || m === 'move' ? 'on' : ''}" data-act="movepick" title="快捷键 G">${UA.on ? '<span class="glyph">✥</span>' : '✥'} 搬迁<small>${m === 'move' ? '选新位置' : '免费'}</small></button>
       <button class="${m === 'demolish' ? 'on' : ''}" data-act="demolish" title="快捷键 X">${ai('demolish', '🔨')} 拆除<small>返还 50%</small></button>
@@ -375,7 +375,7 @@ window.UI = {
       <div class="kv"><span>${D.T.tile}</span><b>${tileCount()} 块（库存 ${Math.floor(s.res.floats)}）</b></div>
       <div class="kv"><span>耐久</span><b>${Math.round(hp)} / ${mhp}</b></div>
       ${bar(hp / mhp, '#7dff6a')}
-      <div class="kv"><span>推力 / 航速</span><b>${thr.toFixed(1)} / ${sp.toFixed(2)} 格/秒</b></div>
+      <div class="kv"><span>推力 / 航速</span><b>${thr.toFixed(1)} / ${sp.toFixed(2)} 格/秒${thr > 0 && Sim.stall() ? ` <span class="no">缺${Sim.stall()}</span>` : ''}</b></div>
       <div class="kv"><span>航行距离</span><b>${Math.round(s.world.dist)} 格</b></div>
       <div class="kv"><span>${D.T.danger}</span><b>Lv ${World.levelAt(baseCenter().x, baseCenter().y)}</b></div>
       <div class="kv"><span>火力</span><b>${Combat.dps()} /秒</b></div>
@@ -401,7 +401,7 @@ window.UI = {
   },
   buildingHTML(b) {
     const s = G.s, d = D.BUILD[b.type];
-    let h = `<h3>${UA.on && !d.sp ? UA.bld(b.type) : d.icon} ${d.name}<button class="x" data-act="deselect">✕</button></h3><p class="desc">${d.desc}</p>`;
+    let h = `<h3>${UA.on && (!d.sp || UA.sp) ? UA.bld(b.type, d.sp) : d.icon} ${d.name}<button class="x" data-act="deselect">✕</button></h3><p class="desc">${d.desc}</p>`;
     if (b.build > 0) h += `<div class="kv"><span>🔨 施工中</span><b>${Math.round((1 - b.build / b.bt) * 100)}% · 还要 ${gameDur(b.build)}</b></div>${bar(1 - b.build / b.bt, '#ffd23f')}
       <p class="dim">建好之前不提供产出、容量和住房${b.nopath ? '；没有通路时也不会施工' : ''}。现在拆除会全额退回材料。</p>`;
     if (d.workers) {
@@ -519,6 +519,7 @@ window.UI = {
     return h;
   },
   entIcon(e) {
+    if (P2() && UA.on && UA.sp && UA.entity(e)) return UA.entity(e);
     if (P2()) return { debris: '🛰️', survivor: '📡', school: '🧊', island: (D.ISLANDS[e.sub] || {}).icon || '🛸', ship: { hunter: '◆', hive: '⬢', depot: '🏪' }[e.sub] || '◇' }[e.kind] || '❔';
     if (UA.on) {
       const n = { survivor: 'distress', school: 'school', island: 'island' }[e.kind] || (e.kind === 'ship' || e.kind === 'base' ? { pirate: 'pirate', trader: 'trader', refugee: 'refugee', ruin: 'ruin' }[e.sub] : null);
@@ -591,7 +592,7 @@ window.UI = {
     for (const k in D.BUILD) {
       const d = D.BUILD[k];
       if ((d.tech || Object.keys(D.TECH)[0]) !== id) continue;   // 不需要科技的建筑算在第一项科技名下
-      out.push({ html: UA.on && !d.sp ? UA.bld(k) : `<span class="tu">${d.icon}</span>`, tip: `${d.name}：${d.desc}` });
+      out.push({ html: UA.on && (!d.sp || UA.sp) ? UA.bld(k, d.sp) : `<span class="tu">${d.icon}</span>`, tip: `${d.name}：${d.desc}` });
     }
     const tag = (name, tip) => out.push({ html: `<span class="tu">${name}</span>`, tip });
     for (const c of D.CRAFT) if (c.tech === id) tag(c.name, `${D.T.craftAt} · ${c.name}：${c.desc}`);
@@ -616,7 +617,7 @@ window.UI = {
     D.ERAS.forEach(([tid, name], i) => {
       const c0 = D.TECH[tid].col, c1 = i + 1 < D.ERAS.length ? D.TECH[D.ERAS[i + 1][0]].col : maxCol + 1;
       const cur = s.tech[tid] && !(i + 1 < D.ERAS.length && s.tech[D.ERAS[i + 1][0]]);
-      eras += `<div class="tera${s.tech[tid] ? ' in' : ''}${cur ? ' cur' : ''}" style="left:${14 + c0 * CW}px;width:${(c1 - c0) * CW - 8}px">${UA.on && UA.ERA[tid] ? UA.ico('ico_era_' + UA.ERA[tid]) : ''}${name}</div>`;
+      eras += `<div class="tera${s.tech[tid] ? ' in' : ''}${cur ? ' cur' : ''}" style="left:${14 + c0 * CW}px;width:${(c1 - c0) * CW - 8}px">${UA.eraIco(tid)}${name}</div>`;
     });
     let svg = '';
     for (const id in D.TECH) for (const p of D.TECH[id].pre) {
@@ -645,7 +646,7 @@ window.UI = {
       }
       const tip = `${t.name}（🔬 ${fmt(t.cost)}）\n解锁：${t.desc}${t.need ? `\n需要遗物：${D.RELICS[t.need].name}（${s.relics[t.need] ? '已找到' : D.T.relicHow2}）` : ''}`;
       nodes += `<div class="tnode ${st}${relicOnly ? ' relic' : ''}" data-id="${id}" style="left:${p.x}px;top:${p.y}px">
-        <div class="tn" data-tip="${escHtml(tip)}">${UA.on && UA.TECH[id] ? UA.ico('ico_' + UA.TECH[id]) : ''}${t.name}${t.need ? `<i class="trel${s.relics[t.need] ? ' got' : ''}">${D.RELICS[t.need].icon}</i>` : ''}</div>
+        <div class="tn" data-tip="${escHtml(tip)}">${UA.techIco(id)}${t.name}${t.need ? `<i class="trel${s.relics[t.need] ? ' got' : ''}">${D.RELICS[t.need].icon}</i>` : ''}</div>
         <div class="tun">${un}</div>${foot}</div>`;
     }
     const relics = Object.entries(D.RELICS).map(([id, r]) => `<span class="${s.relics[id] ? 'got' : ''}" data-tip="${escHtml(`${r.name}${s.relics[id] ? '（已找到）' : '（还没找到）'}\n解开科技「${D.TECH[r.tech].name}」\n${s.relics[id] ? r.story.replace(/<br>/g, ' ') : D.T.relicHow}`)}">${r.icon}</span>`).join('');

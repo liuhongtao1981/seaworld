@@ -1,0 +1,665 @@
+{
+  "art_space_belt": {
+    "id": "art_space_belt",
+    "w": 2560,
+    "h": 1440,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "stars",
+        "hide": false
+      }
+    ]
+  },
+  "art_space_moon": {
+    "id": "art_space_moon",
+    "w": 2560,
+    "h": 1440,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "stars",
+        "hide": false
+      }
+    ]
+  },
+  "art_space_mars": {
+    "id": "art_space_mars",
+    "w": 2560,
+    "h": 1440,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "stars",
+        "hide": false
+      }
+    ]
+  },
+  "art_space_asteroids": {
+    "id": "art_space_asteroids",
+    "w": 2560,
+    "h": 1440,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "stars",
+        "hide": false
+      }
+    ]
+  },
+  "art_space_jupiter": {
+    "id": "art_space_jupiter",
+    "w": 2560,
+    "h": 1440,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "stars",
+        "hide": false
+      }
+    ]
+  },
+  "art_space_helio": {
+    "id": "art_space_helio",
+    "w": 2560,
+    "h": 1440,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "stars",
+        "hide": false
+      },
+      {
+        "name": "sun",
+        "hide": false
+      },
+      {
+        "name": "ring",
+        "hide": false
+      }
+    ]
+  },
+  "art_cut_01": {
+    "id": "art_cut_01",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_cut_02": {
+    "id": "art_cut_02",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_cut_03": {
+    "id": "art_cut_03",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_cut_04": {
+    "id": "art_cut_04",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "registration": {
+      "feet": [
+        787.1999999999999,
+        820.8
+      ],
+      "height": 280.8,
+      "core": [
+        1152,
+        604.8000000000001
+      ]
+    },
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      },
+      {
+        "name": "reflected_light",
+        "hide": false
+      },
+      {
+        "name": "captain",
+        "hide": false
+      },
+      {
+        "name": "tide_core",
+        "hide": false
+      }
+    ]
+  },
+  "art_cut_05": {
+    "id": "art_cut_05",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_cut_06": {
+    "id": "art_cut_06",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_mem2": {
+    "id": "art_mem2",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_mem3": {
+    "id": "art_mem3",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_mem4": {
+    "id": "art_mem4",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_mem5": {
+    "id": "art_mem5",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_mem6_01": {
+    "id": "art_mem6_01",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_mem6_02": {
+    "id": "art_mem6_02",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_end_01": {
+    "id": "art_end_01",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_end_02": {
+    "id": "art_end_02",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      },
+      {
+        "name": "ember",
+        "hide": false
+      }
+    ]
+  },
+  "art_lost": {
+    "id": "art_lost",
+    "w": 1920,
+    "h": 1080,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "motes",
+        "hide": false
+      }
+    ]
+  },
+  "art_space_helio_awake": {
+    "id": "art_space_helio_awake",
+    "w": 2560,
+    "h": 1440,
+    "anchor": [
+      0,
+      0
+    ],
+    "scale": 1,
+    "group": "art",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "painting",
+        "hide": false
+      },
+      {
+        "name": "atmosphere",
+        "hide": false
+      },
+      {
+        "name": "stars",
+        "hide": false
+      },
+      {
+        "name": "sun",
+        "hide": false
+      },
+      {
+        "name": "ring",
+        "hide": false
+      },
+      {
+        "name": "inner_light",
+        "hide": false
+      }
+    ]
+  }
+}

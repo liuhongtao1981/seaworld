@@ -1,0 +1,521 @@
+{
+  "sp_body_wreck_01": {
+    "id": "sp_body_wreck_01",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      241
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_wreck_01",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_wreck_02": {
+    "id": "sp_body_wreck_02",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      242
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_wreck_02",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_comet_01": {
+    "id": "sp_body_comet_01",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      239
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_comet_01",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_comet_02": {
+    "id": "sp_body_comet_02",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      242
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_comet_02",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_comet_mars": {
+    "id": "sp_body_comet_mars",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      241
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_comet_mars",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_hull_01": {
+    "id": "sp_body_hull_01",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      242
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_hull_01",
+        "hide": false
+      },
+      {
+        "name": "emis_windows",
+        "png": "sp_body_hull_01_emis_windows",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_hull_02": {
+    "id": "sp_body_hull_02",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      243
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_hull_02",
+        "hide": false
+      },
+      {
+        "name": "emis_windows",
+        "png": "sp_body_hull_02_emis_windows",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_hull_lit": {
+    "id": "sp_body_hull_lit",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      239
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [
+      {
+        "p": [
+          296.36908881199537,
+          143.6874279123414
+        ],
+        "color": "#ff7d2b",
+        "size": 4,
+        "trigger": "rotate"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_hull_lit",
+        "hide": false
+      },
+      {
+        "name": "emis_windows",
+        "png": "sp_body_hull_lit_emis_windows",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_body_relic": {
+    "id": "sp_body_relic",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      241
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [
+      {
+        "p": [
+          319.19539700805524,
+          109.74522439585732
+        ],
+        "color": "#ff5470",
+        "size": 2,
+        "trigger": "distress"
+      }
+    ],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_relic",
+        "hide": false
+      },
+      {
+        "name": "emis_windows",
+        "png": "sp_body_relic_emis_windows",
+        "hide": false
+      },
+      {
+        "name": "lights",
+        "hide": true
+      }
+    ]
+  },
+  "sp_body_rock_moon_01": {
+    "id": "sp_body_rock_moon_01",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      238
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_rock_moon_01",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_rock_moon_02": {
+    "id": "sp_body_rock_moon_02",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      241
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_rock_moon_02",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_rock_mars": {
+    "id": "sp_body_rock_mars",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      242
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_rock_mars",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_rock_iron_01": {
+    "id": "sp_body_rock_iron_01",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      242
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_rock_iron_01",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_rock_iron_02": {
+    "id": "sp_body_rock_iron_02",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      242
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_rock_iron_02",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_rock_io": {
+    "id": "sp_body_rock_io",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      241
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_rock_io",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_apollo": {
+    "id": "sp_body_apollo",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      241
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_apollo",
+        "hide": false
+      },
+      {
+        "name": "emis_relic",
+        "png": "sp_body_apollo_emis_relic",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_rover": {
+    "id": "sp_body_rover",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      245
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_rover",
+        "hide": false
+      },
+      {
+        "name": "emis_relic",
+        "png": "sp_body_rover_emis_relic",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_hubble": {
+    "id": "sp_body_hubble",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      239
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_hubble",
+        "hide": false
+      },
+      {
+        "name": "emis_relic",
+        "png": "sp_body_hubble_emis_relic",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_pioneer": {
+    "id": "sp_body_pioneer",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      243
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_pioneer",
+        "hide": false
+      },
+      {
+        "name": "emis_relic",
+        "png": "sp_body_pioneer_emis_relic",
+        "hide": false
+      },
+      {
+        "name": "dust",
+        "png": "sp_body_pioneer_dust",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_voyager": {
+    "id": "sp_body_voyager",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      241
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_voyager",
+        "hide": false
+      },
+      {
+        "name": "emis_relic",
+        "png": "sp_body_voyager_emis_relic",
+        "hide": false
+      }
+    ]
+  },
+  "sp_body_godwreck": {
+    "id": "sp_body_godwreck",
+    "w": 560,
+    "h": 420,
+    "anchor": [
+      280,
+      274
+    ],
+    "scale": 4,
+    "group": "body",
+    "lights": [],
+    "pivot": {},
+    "fps": 12,
+    "layers": [
+      {
+        "name": "base",
+        "png": "sp_body_godwreck",
+        "hide": false
+      }
+    ]
+  }
+}

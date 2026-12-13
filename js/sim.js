@@ -359,6 +359,21 @@ window.Sim = {
     return t;
   },
   speed() { return Math.min(6, Sim.thrust(true) / (8 + tileCount() * 0.4)); },
+  // 现在为什么开不动：null = 能开；'none' = 没有能用的推进装置；否则是缺的那种燃料的名字
+  stall() {
+    let any = false, lack = null;
+    for (const b of G.s.base.buildings) {
+      const d = D.BUILD[b.type];
+      if (!d.thrust || b.down !== false) continue;
+      if (d.workers && b.staff < d.workers) continue;
+      any = true;
+      let miss = null;
+      if (d.fuel) for (const r in d.fuel) if (getR(r) < d.fuel[r] / 60) miss = r;
+      if (!miss) return null;
+      lack = lack || miss;
+    }
+    return any ? D.RES[lack].name : 'none';
+  },
   movement(dt, m) {
     const s = G.s, base = s.base;
     let dir = null;
@@ -386,6 +401,13 @@ window.Sim = {
         }
         if (ok) thr += d.thrust * (d.wind ? s.world.wind : 1);
       }
+      // 一点推力都没有（没有推进装置，或者燃料烧光了）：取消航向并说明原因，免得被漂移顶在岛上时误报「靠上了」
+      if (thr <= 0 && base.nav) {
+        const why = Sim.stall(), go = P2() ? '变轨' : '航行';
+        base.nav = null;
+        log(why === 'none' || !why ? `没有能用的推进装置，没法${go}。` : `推进器没有${why}了，${go}停止。${P2() && why === D.RES.prop.name ? '反应质量由电解舱生产（要 1 台工蜂）。' : ''}`, 'warn');
+        if (window.UI) UI.renderActions();
+      }
       const v = Math.min(6, thr / (8 + tileCount() * 0.4));
       base.x += dir.x * v * dt; base.y += dir.y * v * dt;
       moved += v * dt;
@@ -406,7 +428,7 @@ window.Sim = {
       }
       moved = Math.hypot(base.x - x0, base.y - y0);
       // 基本走不动了：停船，免得白烧燃料
-      if (base.nav && moved < want * 0.2) { base.nav = null; G.moving = false; log(`基地靠上了${hit.name}，已停船。`, 'info'); }
+      if (base.nav && moved < want * 0.2) { base.nav = null; G.moving = false; log(`基地靠上了${hit.name}，${P2() ? '停止变轨' : '已停船'}。`, 'info'); }
     }
     s.world.dist += moved;
   },

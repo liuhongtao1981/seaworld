@@ -187,7 +187,7 @@
     grab: { name: '捕获臂', icon: '🕸️', cat: 'nav', w: 1, h: 1, ht: 12, color: '#c0b080', style: 'arm', sp: 1, sig: 0.02, tech: 'salvage',
       cost: { scrap: 10 }, autoSalvage: 5, desc: '自动捕获 5 格内飘过的碎片。' },
     coldjet: { name: '冷气推进器', icon: '💨', cat: 'nav', w: 1, h: 1, ht: 12, color: '#bfe9ff', style: 'thruster', sp: 1, sig: 0.3, tech: 'electro',
-      cost: { scrap: 12 }, thrust: 3, fuel: { prop: 2 }, desc: '推力 3，变轨时耗反应质量 2/分。有了它才能主动靠近远处的残骸。' },
+      cost: { scrap: 12 }, thrust: 3, fuel: { prop: 2 }, desc: '推力 3，变轨时耗反应质量 2/分（反应质量由电解舱生产，没有就开不动）。有了它才能主动靠近远处的残骸。' },
     ion: { name: '离子推进器', icon: '🌀', cat: 'nav', w: 1, h: 1, ht: 14, color: '#3fa0d0', style: 'thruster', sp: 1, sig: 0.5, tech: 'ion',
       cost: { steel: 10, chip: 2 }, thrust: 8, fuel: { power: 6 }, desc: '推力 8，变轨时耗电 6/分，不用反应质量。' },
     transfer: { name: '聚变转移引擎', icon: '🚀', cat: 'nav', w: 2, h: 2, ht: 30, color: '#8a5cff', style: 'thruster', sp: 1, sig: 2, tech: 'transfer', max: 3,
@@ -461,6 +461,7 @@
     const p = D.PARTS[n === 2 ? 2 : 1];
     for (const k of KEYS) D[k] = p[k];
     D.T = p.T; D.HOOK_NAME = p.HOOK_NAME; D.part = n === 2 ? 2 : 1;
+    if (n === 2 && window.A && A.loadSpace) A.loadSpace();   // 第二部的美术素材：用到了才读
   };
   useSector(1);
   usePart(1);

@@ -316,7 +316,131 @@ window.SP = {
 
   // ============================================================== 建筑
   // 在 C2.drawBuilding 里代替素材图和第一部的程序化画法。x, y, w, h 已经向里收了一圈
+  // ---- 有美术素材时用素材画（图集 sc/atlas/space@2x，索引 js/space_data.js）。没有返回 false，由下面的代码画
+  // 发光层旁边再补一团光晕的颜色
+  GLOW: { core: '#00f0ff', rtg: '#7dff6a', dfusion: '#ff7a2a', hfusion: '#ffd98a', ringf: '#ffcf8a', smelter: '#ff7a2a', orefine: '#ff7a2a', wafer: '#7df9ff', node: '#7df9ff', vault: '#b080ff',
+    jumpcore: '#a56bff', transfer: '#8a5cff', coldjet: '#bfe9ff', ion: '#3fa0d0', lab: '#7df9ff', scope: '#7df9ff', arkbridge: '#00f0ff', radiator: '#ff5a3a', sstore: '#b080ff', emp: '#6a8ad0', lance: '#c080ff' },
+  artMeta(b, d) {
+    const M = A.sp && A.sp.bld;
+    if (!M) return null;
+    const d0 = D.BUILD[b.type];
+    if (d0.w === d0.h) return M[b.type] ? [b.type, M[b.type]] : null;
+    for (const kk of [b.type + (b.rot ? '_r1' : '_r0'), b.type + (b.rot ? '_r0' : '_r1')]) { const m = M[kk]; if (m && m.fp[0] === d.w && m.fp[1] === d.h) return [kk, m]; }   // 长方形占地有两个朝向，按占地匹配
+    return null;
+  },
+  artBuilding(b, d, bob, T, active) {
+    const hit = SP.artMeta(b, d);
+    if (!hit) return false;
+    const key = hit[0], m = hit[1], pre = 'sp_bld_' + key + '_';
+    if (!A.fr[pre + 'base']) return false;
+    const s = G.s, ctx = C2.ctx, k = C2.cam.zoom, nf = C2.nightF, bk = C2.baking, t = bk ? 0 : T;
+    const p = C2.P(s.base.x + b.x, s.base.y + b.y, bob);   // 占地菱形的北角 = 素材的锚点
+    const at = (x, y) => ({ x: p.x + (x - m.a[0]) * k, y: p.y + (y - m.a[1]) * k });   // 画布坐标（@1x）→ 屏幕
+    // PixiJS 把建筑烘焙成静态贴图，会变的状态由 SP._st 传进来（见 bakeState）；Canvas2D 逐帧画，直接看现在的状态
+    const st = bk && SP._st != null ? SP._st : null;
+    if (st !== null) active = !!(st & 1);
+    const cdOn = st !== null ? !!(st & 2) : b.cd > 0, jumping = st !== null ? !!(st & 4) : !bk && !!s.jump;
+    const powered = st !== null ? !(st & 128) : bk || isPowered(), battle = !bk && s.battle ? World.get(s.battle.eid) : null, moving = st !== null ? !!(st & 64) : !bk && G.moving && b.on;
+    A.draw(ctx, pre + 'base', p.x, p.y, k);
+    // 活动部件。炮管平时停在素材画的方向上，交火时绕旋转中心转向目标
+    let aim = 0, aimAt = null;
+    const turn = (id, pv, ang, add, a) => {
+      if (!ang || !pv) return add ? A.add(ctx, id, p.x, p.y, k, a) : A.draw(ctx, id, p.x, p.y, k);
+      const o = at(pv[0], pv[1]);
+      ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(ang);
+      if (add) A.add(ctx, id, p.x - o.x, p.y - o.y, k, a); else A.draw(ctx, id, p.x - o.x, p.y - o.y, k);
+      ctx.restore();
+    };
+    const out = bk ? 0 : (s.expeditions || []).length;   // 派出去了几队探测机体
+    for (const n of m.parts) {
+      const id = pre + n, pv = m.pivot[n];
+      if (n === 'part_charging' ? !cdOn : n === 'part_active' ? cdOn : n === 'part_probe1' ? out >= 2 : n === 'part_probe2' ? out >= 1 : false) continue;
+      let ang = 0;
+      if (n === 'part_barrel' && pv) {
+        if (battle) { // 素材里炮管朝哪边：看这一帧的中心在旋转中心的哪一侧
+          const f = A.fr[id], S = A.S, o = at(pv[0], pv[1]), c = C2.P(battle.x, battle.y, 0);
+          aim = ang = Math.atan2(c.y - o.y, c.x - o.x) - Math.atan2((f[6] + f[4] / 2) / S - pv[1], (f[5] + f[3] / 2) / S - pv[0]); aimAt = pv;
+        }
+      } else if (n === 'part_arm') ang = bk ? 0 : Math.sin(t * 0.7 + b.id) * 0.2;
+      else if (n === 'part_dish' || n === 'part_scope') ang = bk ? 0 : Math.sin(t * 0.2 + b.id) * 0.08;
+      turn(id, pv, ang);
+    }
+    // 发光层：加色叠上去，什么时候亮按图层的名字定
+    const lv = st !== null ? ((st >> 3) & 7) / 4 : bk ? 0.75 : clamp(getR('power') / Math.max(1, cap('power')), 0, 1), gc = SP.GLOW[b.type];
+    for (const n of m.emis) {
+      let a, glow = false;
+      if (n.indexOf('emis_window') === 0) { a = 0.55 + 0.45 * nf; glow = n === 'emis_window1' || n === 'emis_window'; }
+      else if (n === 'emis_night') a = 0.2 + 0.8 * nf;
+      else if (n === 'emis_breath') { a = bk ? 0.9 : 0.62 + 0.33 * Math.sin(t * 2.2 + b.id); glow = true; }
+      else if (n === 'emis_beacon') a = bk ? 0.8 : 0.45 + 0.4 * Math.sin(t * 1.3 + b.id * 2);
+      else if (n === 'emis_active' || n === 'emis_fire') { a = active ? (bk ? 0.9 : 0.78 + 0.22 * Math.sin(t * (n === 'emis_fire' ? 7 : 3) + b.id)) : 0; glow = true; }
+      else if (n === 'emis_power' || n === 'emis_coil' || n === 'emis_strip') { a = powered ? 0.5 + 0.45 * nf : 0; glow = n !== 'emis_strip'; }
+      else if (n.indexOf('emis_charge_') === 0) a = lv > 0.02 && +n.slice(12) <= Math.ceil(lv * 4 - 0.001) ? 0.9 : 0;   // 电量条：四格
+      else if (n === 'emis_thrust') { a = moving ? 1 : 0.22; glow = true; }
+      else if (n === 'emis_ring') { a = bk ? 0.8 : 0.65 + 0.25 * Math.sin(t * 1.6 + b.id); glow = true; }
+      else if (n === 'emis_charge') { a = jumping ? (bk ? 0.9 : 0.6 + 0.4 * Math.sin(t * 6)) : 0; glow = a > 0; }   // 跃迁核心充能时环心发白
+      else if (n === 'emis_heat') { a = 0.75; glow = true; }
+      else a = 0.4 + 0.6 * nf;
+      turn(pre + n, aimAt, n === 'emis_strip' ? aim : 0, true, a);   // 粒子长矛的光带跟着炮管转
+      if (glow && gc && a > 0.05) { const f = A.fr[pre + n], S = A.S, q = at((f[5] + f[3] / 2) / S, (f[6] + f[4] / 2) / S); C2.light(q.x, q.y, clamp(Math.max(f[3], f[4]) / S * 0.7, 10, 46) * k, n === 'emis_charge' ? '#ffffff' : gc, a * (n === 'emis_thrust' && moving ? 0.9 : 0.45)); }
+    }
+    // 元数据里登记的灯：blink 一直闪，active 开工才闪，fire 交火时在炮口闪
+    for (let i = 0; i < m.lights.length; i++) {
+      const l = m.lights[i];
+      let q = at(l.x, l.y), a;
+      if (l.t === 'fire') {
+        if (!battle || Math.sin(T * 30 + b.id + i) < 0.2) continue;
+        if (aim && aimAt) { const o = at(aimAt[0], aimAt[1]), dx = q.x - o.x, dy = q.y - o.y, cs = Math.cos(aim), sn = Math.sin(aim); q = { x: o.x + dx * cs - dy * sn, y: o.y + dx * sn + dy * cs }; }
+        a = 0.9;
+      } else if (l.t === 'active') a = active ? C2.blink(3, b.id + i, 0.15, 0.85) : 0;
+      else a = C2.blink(1.6, b.id + i * 2, 0.25, 0.9);
+      C2.light(q.x, q.y, l.s * (l.t === 'fire' ? 11 : 7.5) * k, l.c, a);
+    }
+    if (jumping && !bk && b.type === 'jumpcore') { // 充能：一圈圈往里收的环
+      const jr = A.spFrame('sp_fx_jump_ring', T + b.id * 0.13, 10), f = A.fr[pre + 'emis_ring'];
+      if (jr && f) { const q = at((f[5] + f[3] / 2) / A.S, (f[6] + f[4] / 2) / A.S); A.add(ctx, jr, q.x, q.y, k * 0.8, 0.85); }
+    }
+    if (moving && !bk && d.thrust && Math.random() < 0.35) G.particles.push({ x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, z: d.ht, vx: rand(-0.2, 0.2), vy: rand(-0.2, 0.2), vz: 14, life: 0.9, max: 0.9, size: 3, c: '160,220,255', type: 'wake' });
+    return true;
+  },
+  // PixiJS 用：这座建筑现在是什么状态（开工、护盾充能、跃迁充能、电量几格、推进器点火、断电），编成一个数。状态不同就各烘焙一张贴图
+  bakeState(b, d) {
+    const hit = SP.artMeta(b, d);
+    if (!hit) return undefined;
+    const m = hit[1];
+    let st = (b.eff || 0) > 0.01 || (!d.workers && !d.in && !d.idle) ? 1 : 0;
+    if (b.cd > 0) st |= 2;
+    if (b.type === 'jumpcore' && G.s.jump) st |= 4;
+    if (m.emis.indexOf('emis_charge_1') >= 0) st |= Math.ceil(clamp(getR('power') / Math.max(1, cap('power')), 0, 1) * 4 - 0.001) << 3;
+    if (d.thrust && G.moving && b.on) st |= 64;
+    if (!isPowered() && (m.emis.indexOf('emis_power') >= 0 || m.emis.indexOf('emis_coil') >= 0 || m.emis.indexOf('emis_strip') >= 0)) st |= 128;
+    return st;
+  },
+  // ---- 特效素材（G.fx 里 type 为 'sp' 的条目）：anim = 一次性序列帧；beam = 裁定落下的那道竖着的光
+  fxDraw(f) {
+    const ctx = C2.ctx, k = C2.cam.zoom, p = C2.P(f.x, f.y, f.z || 0);
+    if (f.beam) {
+      const fr = A.fr.sp_fx_strike_beam;
+      if (!fr) return;
+      const w = fr[3] / A.S * k * 1.5, h = 620 * k, op = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, f.life / f.max * 1.6);
+      ctx.drawImage(A.pages[fr[0]], fr[1], fr[2], fr[3], fr[4], p.x - w / 2, p.y - h, w, h);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = op;
+      return;
+    }
+    const id = A.spFrame(f.anim, 0, 0, 1 - f.life / f.max);
+    if (id) A.add(ctx, id, p.x, p.y, k * (f.s || 1), f.a === undefined ? 1 : f.a);
+  },
+  pxFx(f) {
+    const p = ISO(f.x, f.y, f.z || 0), id = f.beam ? 'sp_fx_strike_beam' : A.spFrame(f.anim, 0, 0, 1 - f.life / f.max), tx = id && PX.frameTex(id);
+    if (!tx) return;
+    const g = tx._f, q = 1 / A.S, sp = PX.fxP.get();   // 这个池子里的精灵以中心为锚点，所以按裁剪后的中心摆
+    sp.texture = tx; sp.tint = 0xffffff; sp.rotation = 0;
+    if (f.beam) { const h = 620; sp.position.set(p.x, p.y - h / 2); sp.scale.set(q * 1.5, h / g[4]); sp.alpha = Math.min(1, f.life / f.max * 1.6); }
+    else { const sc = (f.s || 1) * q; sp.position.set(p.x + (g[5] + g[3] / 2 - g[7]) * sc, p.y + (g[6] + g[4] / 2 - g[8]) * sc); sp.scale.set(sc); sp.alpha = f.a === undefined ? 1 : f.a; }
+  },
   building(b, d, x, y, w, h, bob, T, active) {
+    if (A.sp && SP.artBuilding(b, d, bob, T, active)) return;
     const ctx = C2.ctx, k = C2.cam.zoom, cx = x + w / 2, cy = y + h / 2, col = d.color, nf = C2.nightF;
     const P = (px, py, z) => C2.P(px, py, bob + (z || 0));
     const frontRect = (f, u0, u1, v0, v1, fill) => { // 朝左下那面墙上的一块矩形（u：沿墙 0–1，v：高度 0–1）
@@ -604,7 +728,37 @@ window.SP = {
 
   // ============================================================== 机体
   // 代替第一部的小人：悬浮的小机器。主角的机体大一点，拖着一条红色的飘带（原来的红围巾）
-  figure(q, type, k) {
+  // 以锚点对齐画一帧素材；flip = 左右镜像
+  spr(id, x, y, k, flip, alpha) {
+    const ctx = C2.ctx;
+    if (!flip) return A.draw(ctx, id, x, y, k, alpha);
+    ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1);
+    const ok = A.draw(ctx, id, 0, 0, k, alpha);
+    ctx.restore();
+    return ok;
+  },
+  // 机体素材的帧：只画了朝东南、东北两个方向，另两个方向左右镜像。返回 [帧名, 是否镜像]
+  chrFrame(type, dir, act, T, ph) {
+    const nm = type === 'hero' ? 'self' : type === 'soldier' ? 'guard' : 'bee', d = dir || 'se';
+    const pre = 'sp_chr_' + nm + '_' + (d[0] === 'n' ? 'ne' : 'se') + '_anim_';
+    return [nm === 'self' && act ? pre + 'grab_0' + (Math.floor(T * 6) % 4) : pre + 'hover_0' + (Math.floor(T * 2.5 + (ph || 0)) % 2), d[1] === 'w'];
+  },
+  // 世界里的方向角 → 屏幕上的八个方向（探测机体的素材按这八个方向画）
+  dir8(ang) {
+    const c = Math.cos(ang), s = Math.sin(ang), a = Math.atan2((c + s) / 2, c - s);
+    return ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne'][((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
+  },
+  figure(q, type, k, dir, act) {
+    if (A.sp && type !== 'refugee') {
+      const t = C2.baking ? 0 : C2.T, fr = SP.chrFrame(type, dir, act, t, q.x * 0.013);
+      if (A.fr[fr[0]]) {
+        const sc = k * (type === 'hero' ? 1.15 : 1), up = (2 + (C2.baking ? 0 : Math.sin(t * 3 + q.x * 0.05) * 1.2)) * sc;
+        A.draw(C2.ctx, 'sp_chr_shadow', q.x, q.y, sc, 0.6);
+        SP.spr(fr[0], q.x, q.y - up, sc, fr[1]);
+        C2.light(q.x, q.y - up - 7 * sc, (type === 'hero' ? 13 : 8) * sc, type === 'hero' ? '#00f0ff' : '#7df9ff', 0.3 + 0.35 * C2.nightF);
+        return;
+      }
+    }
     const ctx = C2.ctx, T = C2.baking ? 0 : C2.T, hero = type === 'hero';
     const s = k * (hero ? 1.15 : 0.9), fy = q.y - (5 + (C2.baking ? 0 : Math.sin(T * 3 + q.x * 0.05) * 1)) * s;
     ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 4.5 * s, 2 * s, 0, 0, 7); ctx.fill();
@@ -628,6 +782,21 @@ window.SP = {
 
   // ============================================================== 碎片
   debris(e, p, T, k) {
+    if (A.sp) { // 素材：每种两款，慢慢晃
+      const id = 'sp_ent_' + (e.sub === 'capsule' ? 'capsule' : e.sub.slice(3)) + '_0' + (1 + ((e.id || 0) % 2));
+      if (A.fr[id]) {
+        const c = C2.ctx, bk = C2.baking;
+        c.save(); c.translate(p.x, p.y); c.rotate(bk ? 0 : Math.sin(T * 0.4 + e.seed) * 0.25);
+        A.draw(c, id, 0, 0, k);
+        if (A.fr[id + '_emis_breath']) A.add(c, id + '_emis_breath', 0, 0, k, bk ? 0.9 : 0.6 + 0.35 * Math.sin(T * 4 + e.seed));
+        if (A.fr[id + '_emis_charge']) A.add(c, id + '_emis_charge', 0, 0, k, bk ? 0.9 : Math.sin(T * 2 + e.seed) > 0 ? 0.95 : 0.25);
+        c.restore();
+        if (e.sub === 'capsule') C2.light(p.x, p.y, 20 * k, '#00f0ff', C2.pulse(4, 0, 0.6, 0.3));
+        else if (e.sub === 'sp_cell') C2.light(p.x, p.y, 9 * k, '#7dff6a', C2.blink(2, 0, 0.2, 0.8));
+        else if (e.sub === 'sp_ice' || e.sub === 'sp_dice') C2.light(p.x, p.y, 16 * k, '#7df9ff', 0.25);
+        return SP.ringIf(e, p, T, k);
+      }
+    }
     const ctx = C2.ctx, rot = C2.baking ? 0.3 : e.seed + T * 0.25;
     ctx.save(); ctx.translate(p.x, p.y);
     switch (e.sub) {
@@ -694,6 +863,14 @@ window.SP = {
   // 休眠的卫星
   sat(p, T, k) {
     const ctx = C2.ctx;
+    if (A.sp && A.fr.sp_ent_sat) { // 素材：镜头上一点绿光，一明一灭
+      const bk = C2.baking, lit = bk || Math.sin(T * 4) > 0;
+      ctx.save(); ctx.translate(p.x, p.y - 6 * k); ctx.rotate(bk ? 0 : Math.sin(T * 0.6) * 0.08);
+      A.draw(ctx, 'sp_ent_sat', 0, 0, k); A.add(ctx, 'sp_ent_sat_emis_awake', 0, 0, k, lit ? 0.95 : 0.2);
+      ctx.restore();
+      if (!bk && lit) C2.light(p.x, p.y - 6 * k, 12 * k, '#7dff6a', 0.5);
+      return;
+    }
     ctx.save(); ctx.translate(p.x, p.y - 6 * k); ctx.rotate(C2.baking ? -0.2 : -0.2 + Math.sin(T * 0.6) * 0.08);
     ctx.fillStyle = '#2f4aa0'; ctx.fillRect(-19 * k, -3 * k, 12 * k, 6 * k); ctx.fillRect(7 * k, -3 * k, 12 * k, 6 * k);
     ctx.strokeStyle = 'rgba(160,200,255,0.6)'; ctx.lineWidth = 0.8 * k; ctx.beginPath(); for (const x0 of [-15, -11, 11, 15]) { ctx.moveTo(x0 * k, -3 * k); ctx.lineTo(x0 * k, 3 * k); } ctx.stroke();
@@ -708,6 +885,14 @@ window.SP = {
   school(e, T) {
     const ctx = C2.ctx, k = C2.cam.zoom, p = C2.P(e.x, e.y, 0);
     if (C2.off(p, 220 * k)) return;
+    const cid = A.sp ? 'sp_ent_cloud_0' + (1 + (e.id % 3)) : null;
+    if (cid && A.fr[cid]) { // 素材：一团薄雾，里面的闪光点单独一层
+      const sc = k * e.r * SP.CLOUD;
+      A.draw(ctx, cid, p.x, p.y, sc, 0.9);
+      A.add(ctx, cid + '_emis_sparkle', p.x, p.y, sc, 0.55 + 0.4 * Math.sin(T * 1.3 + e.id));
+      C2.light(p.x, p.y, e.r * 22 * k, '#7df9ff', 0.12);
+      return;
+    }
     ctx.fillStyle = 'rgba(120,220,255,0.07)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, e.r * TW * 0.7 * k, e.r * TH * 0.7 * k, 0, 0, 7); ctx.fill();
     const n = k < 0.6 ? 10 : 20;
     for (let i = 0; i < n; i++) {
@@ -721,7 +906,44 @@ window.SP = {
     C2.light(p.x, p.y, e.r * 22 * k, '#7df9ff', 0.16);
   },
   // 三种残骸和彗核（代替第一部的海岛）。轮廓沿用存档里那一圈随机半径
+  CLOUD: 89.6 / 276,   // 冰晶云素材的缩放：素材画布宽 276，对应原来那团光晕的宽度（每格半径 89.6）
+  // 这个天体用哪张素材（sp_body_<名字>）。常见的几种各有两款，按实体编号轮流用
+  bodyId(e) {
+    const I = D.ISLANDS[e.sub] || {}, look = I.look || e.sub, v = '_0' + (1 + (e.id % 2));
+    switch (look) {
+      case 'wreck': return 'wreck' + v;
+      case 'comet': return SEC().id === 3 ? 'comet_mars' : 'comet' + v;
+      case 'hull': return I.lit ? 'hull_lit' : 'hull' + v;
+      case 'rock': return I.tone === 'mars' ? 'rock_mars' : I.tone === 'io' ? 'rock_io' : I.tone === 'iron' ? 'rock_iron' + v : 'rock_moon' + v;
+      default: return look;   // relic、apollo、rover、hubble、pioneer、voyager、godwreck
+    }
+  },
+  // 素材按「直径 8 格」画，锚点在主体底面的中心；按实体的半径缩放
+  artBody(e, T, k) {
+    const nm = SP.bodyId(e), id = 'sp_body_' + nm, m = A.sp.body[nm];
+    if (!m || !A.fr[id]) return false;
+    const ctx = C2.ctx, p = C2.P(e.x, e.y, 0), sc = k * e.r / 4, bk = C2.baking, t = bk ? 0 : T, nf = C2.nightF;
+    const used = e.data.depleted && !e.data.studied && m.layers.indexOf('emis_relic') < 0;   // 采空了：压暗
+    if (used) { if ('filter' in ctx) ctx.filter = 'brightness(0.58) saturate(0.6)'; else ctx.globalAlpha = 0.6; }
+    A.draw(ctx, id, p.x, p.y, sc);
+    if (m.layers.indexOf('dust') >= 0) A.draw(ctx, id + '_dust', p.x, p.y, sc, 0.85);
+    if (used) { if ('filter' in ctx) ctx.filter = 'none'; else ctx.globalAlpha = 1; }
+    if (m.layers.indexOf('emis_windows') >= 0) {
+      const a = nm === 'relic' ? (e.data.studied ? 0.15 : bk ? 0.8 : Math.sin(t * 3 + e.seed) > 0 ? 0.95 : 0.3)   // 舰桥残骸：应急灯一闪一闪，看过之后暗下去
+        : e.data.depleted ? 0.12 : nm === 'hull_lit' ? 0.9 : 0.45 + 0.4 * nf;
+      A.add(ctx, id + '_emis_windows', p.x, p.y, sc, a);
+      if (a > 0.3) C2.light(p.x, p.y - 24 * sc, e.r * 16 * k, nm === 'relic' ? '#ff6b5a' : '#ffd98a', a * 0.3);
+    }
+    if (m.layers.indexOf('emis_relic') >= 0) { // 遗物上的光：还没看过时一呼一吸
+      const a = e.data.studied ? 0.12 : bk ? 0.85 : 0.65 + 0.3 * Math.sin(t * 2 + e.seed);
+      A.add(ctx, id + '_emis_relic', p.x, p.y, sc, a);
+      if (!e.data.studied) C2.light(p.x, p.y - 30 * sc, e.r * 14 * k, '#ffd98a', a * 0.3);
+    }
+    if (nm.indexOf('comet') === 0 && !e.data.depleted) C2.light(p.x, p.y - 24 * sc, e.r * 20 * k, '#7df9ff', 0.12);
+    return true;
+  },
   body(e, T, k) {
+    if (A.sp && SP.artBody(e, T, k)) return;
     const ctx = C2.ctx, dep = e.data.depleted ? 0.72 : 1;
     const poly = (sc, z, col) => { ctx.fillStyle = col; C2.fillPoly(C2.islandPoly(e, sc, z)); };
     const items = e.data.trees.map((t, i) => ({ t, i, p: C2.P(e.x + t[0] * e.r * 0.8, e.y + t[1] * e.r * 0.8, 10) })).sort((a, b) => a.p.y - b.p.y);
@@ -857,8 +1079,12 @@ window.SP = {
     }
   },
   // 飞向残骸的探测机体（代替第一部的小木筏）
-  probe(q, k) {
+  probe(q, k, ang) {
     const ctx = C2.ctx;
+    if (A.sp) { // 素材：八个方向
+      const id = 'sp_ent_probe_' + SP.dir8(ang || 0);
+      if (A.draw(ctx, id, q.x, q.y - 4 * k, k)) { A.add(ctx, id + '_emis_tail', q.x, q.y - 4 * k, k, 0.9); C2.light(q.x, q.y - 4 * k, 9 * k, '#7df9ff', 0.5); return; }
+    }
     ctx.fillStyle = '#39445c'; ctx.beginPath(); ctx.ellipse(q.x, q.y - 4 * k, 6 * k, 4 * k, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#f5c46b'; ctx.beginPath(); ctx.ellipse(q.x, q.y - 6 * k, 5 * k, 2 * k, 0, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#7df9ff'; ctx.beginPath(); ctx.arc(q.x + 2 * k, q.y - 4 * k, 1.5 * k, 0, 7); ctx.fill();
@@ -900,6 +1126,17 @@ window.SP = {
   // 冰晶云：一片淡淡的光晕 + 明灭的小点
   pxSchool(e, T, k, a) {
     const p = ISO(e.x, e.y), rw = e.r * 45;
+    const cid = A.sp ? 'sp_ent_cloud_0' + (1 + (e.id % 3)) : null, ct = cid && PX.frameTex(cid);
+    if (ct) { // 素材
+      const sc = e.r * SP.CLOUD / A.S;
+      for (const o of [[ct, 0.9 * a], [PX.frameTex(cid + '_emis_sparkle'), (0.55 + 0.4 * Math.sin(T * 1.3 + e.id)) * a]]) {
+        if (!o[0]) continue;
+        const f = o[0]._f, q = PX.under.get();
+        q.texture = o[0]; q.anchor.set((f[7] - f[5]) / f[3], (f[8] - f[6]) / f[4]); q.position.set(p.x, p.y); q.scale.set(sc); q.alpha = o[1]; q.tint = 0xffffff; q.rotation = 0;
+      }
+      PX.addLight(p.x, p.y, e.r * 22, e.r * 11, 0x7df9ff, 0.12 * a);
+      return;
+    }
     let sp = PX.under.get(); sp.texture = PX.tSoft; sp.anchor.set(0.5); sp.position.set(p.x, p.y); sp.scale.set(rw / 26, rw / 52); sp.alpha = 0.1 * a; sp.tint = 0x78dcff; sp.rotation = 0;
     const n = k < 0.6 ? 10 : 20;
     for (let i = 0; i < n; i++) {
@@ -938,6 +1175,18 @@ window.SP = {
 Object.assign(SP, {
   npc(e, T, k, bob) {
     const ctx = C2.ctx, t = C2.baking ? 0 : T, p = C2.P(e.x, e.y, bob + 16);
+    if (A.sp && A.fr['sp_npc_' + e.sub]) { // 素材：新神的三种都是纯黑的多面体，只让它慢慢转；补给站是人造的，亮着一盏灯
+      const id = 'sp_npc_' + e.sub;
+      const sc = e.sub === 'hunter' ? k * (1 + Math.min(4, (e.lvl || 1) - 1) * 0.12) : k;
+      const rot = e.sub === 'hunter' ? t * 0.25 + (C2.baking ? 0 : e.seed) : e.sub === 'needle' ? Math.sin(t * 0.5 + e.seed) * 0.25 : 0;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(rot); A.draw(ctx, id, 0, 0, sc); ctx.restore();
+      if (e.sub === 'depot') {
+        const lit = C2.baking || Math.sin(t * 3 + e.seed) > 0;
+        A.add(ctx, id + '_emis_window', p.x, p.y, sc, lit ? 0.95 : 0.4);
+        if (!C2.baking) C2.light(p.x, p.y, 16 * k, '#ffd23f', lit ? 0.5 : 0.2);
+      }
+      return;
+    }
     const shard = (cx, cy, h, w, rot) => {
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
       ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h * 0.7); ctx.lineTo(-w, 0); ctx.closePath(); ctx.fill();
@@ -977,7 +1226,9 @@ Object.assign(SP, {
     if (!st) return;
     const ctx = C2.ctx, s = G.s, a = 0.35 + 0.45 * Math.abs(Math.sin(T * (st.t < 10 ? 9 : 4)));
     ctx.fillStyle = `rgba(255,255,255,${a * 0.18})`; ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 2;
-    C2.diamond(s.base.x + st.x - 1, s.base.y + st.y - 1, 3, 3, C2.bob(T) + 1); ctx.fill(); ctx.stroke();
+    C2.diamond(s.base.x + st.x - 1, s.base.y + st.y - 1, 3, 3, C2.bob(T) + 1); ctx.fill();
+    const mk = C2.P(s.base.x + st.x + 0.5, s.base.y + st.y + 0.5, C2.bob(T) + 1);
+    if (!(A.sp && A.add(ctx, 'sp_fx_strike_mark', mk.x, mk.y, C2.cam.zoom, Math.min(1, a * 1.3)))) ctx.stroke();   // 白框：有素材用素材
     const c = C2.P(s.base.x + st.x + 0.5, s.base.y + st.y + 0.5, 1);   // 一道从远处指过来的细线
     ctx.strokeStyle = `rgba(255,255,255,${a * 0.5})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + C2.W, c.y - C2.W * 0.5); ctx.stroke();
   },
@@ -985,7 +1236,9 @@ Object.assign(SP, {
     const st = G.s.strike;
     if (!st) return;
     const s = G.s, a = 0.35 + 0.45 * Math.abs(Math.sin(T * (st.t < 10 ? 9 : 4)));
-    PX.dia(PX.fxG, s.base.x + st.x - 1, s.base.y + st.y - 1, 3, 3, bz + 1).fill({ color: 0xffffff, alpha: a * 0.18 }).stroke({ color: 0xffffff, width: 2 / k, alpha: a });
+    const mt = A.sp && PX.frameTex('sp_fx_strike_mark'), g = PX.dia(PX.fxG, s.base.x + st.x - 1, s.base.y + st.y - 1, 3, 3, bz + 1).fill({ color: 0xffffff, alpha: a * 0.18 });
+    if (mt) { const q = ISO(s.base.x + st.x + 0.5, s.base.y + st.y + 0.5, bz + 1), sp = PX.fxP.get(); sp.texture = mt; sp.position.set(q.x, q.y); sp.scale.set(1 / A.S); sp.alpha = Math.min(1, a * 1.3); sp.tint = 0xffffff; sp.rotation = 0; }
+    else g.stroke({ color: 0xffffff, width: 2 / k, alpha: a });
     const c = ISO(s.base.x + st.x + 0.5, s.base.y + st.y + 0.5, bz + 1), L = PX.W / k;
     PX.fxG.moveTo(c.x, c.y).lineTo(c.x + L, c.y - L * 0.5).stroke({ color: 0xffffff, width: 1 / k, alpha: a * 0.5 });
   },

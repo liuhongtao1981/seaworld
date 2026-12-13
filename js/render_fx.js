@@ -398,7 +398,7 @@ window.FX = {
       const vx = (sun.x - sun.y) * 32 * sun.len / 40, vy = (sun.x + sun.y) * 16 * sun.len / 40;
       for (const b of base.buildings) {
         if (b.build > 0) continue;
-        const d = bdef(b), inf = FX.info(PX.buildingRec(b.type, b.rot, b.id % 3), d);
+        const d = bdef(b), inf = FX.info(PX.buildingRec(b.type, b.rot, b.id % 3, P2() && A.sp ? SP.bakeState(b, d) : undefined), d);
         FX.shadow(b.x, b.y, d.w, d.h, inf ? inf.hb : d.ht, 0);              // 主体：长方体的影子
         if (!inf) { FX.shKey = null; continue; }                            // 贴图还没分析完，先用方块顶着，下一帧再来
         const st = inf.strips, o = ISO(b.x, b.y);

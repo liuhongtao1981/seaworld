@@ -25,6 +25,8 @@ window.C2 = {
   },
 
   reset() { C2._heroSpot = null; G.hero = null; C2.walkers.length = 0; C2.skyC = null; },
+  // 美术素材中途读进来了（第二部的图集是进了第二部才读的）：缓存的甲板、墙根暗影重画
+  artChanged() { C2._deckKey = null; if (C2._ao) C2._ao.clear(); },
 
   // ------------------------------------------------------------ 坐标
   P(wx, wy, z) {
@@ -264,7 +266,7 @@ window.C2 = {
       const ax = (q.x - q.y) * hw, ay = (q.x + q.y) * hh;
       const bX = ax + hw, bY = ay + hh, cX = ax, cY = ay + hh * 2, dX = ax - hw, dY = ay + hh;
       const wood = q.t === 'w';
-      const base = wood ? '#b98a5a' : q.t === 'n' ? '#7d8790' : '#5f8796';
+      const base = wood ? '#b98a5a' : q.t === 'n' ? '#7d8790' : q.t === 'b' ? '#2c262a' : '#5f8796';   // b：被裁定烧黑的舱板（第二部）
       dia(tp.all, ax, ay + hh, 1);
       if (q.ey) {
         const p = add(tp.sideL, shade(base, 0.52));
@@ -960,7 +962,7 @@ window.C2 = {
   },
   // 带职业特征的小人：worker / soldier / scholar / scientist / hero / refugee
   figure(q, type, k, dir, moving, act) {
-    if (P2()) return SP.figure(q, type, k);   // 第二部：机体
+    if (P2()) return SP.figure(q, type, k, dir, act);   // 第二部：机体
     if (A.ready && C2.artFigure(q, type, k, dir, moving, act)) return;
     const ctx = C2.ctx;
     if (type === 'hero') {
@@ -1099,7 +1101,7 @@ window.C2 = {
       if (C2.off(q, 40)) continue;
       const dir = Path.dir(Math.cos(a.ang), Math.sin(a.ang));
       if (a.kind === 'person') C2.figure(q, 'worker', k * 0.9, dir, a.moving);
-      else if (a.kind === 'boat') { if (P2()) SP.probe(q, k); else C2.drawSkiff(q, k, a.crew); }
+      else if (a.kind === 'boat') { if (P2()) SP.probe(q, k, a.ang); else C2.drawSkiff(q, k, a.crew); }
       else C2.drawTruck(q, k, dir);
     }
   },
@@ -1552,6 +1554,7 @@ window.C2 = {
           ctx.strokeStyle = `rgba(255,255,255,${(1 - t) * 0.8})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * k, rr * 1.5, rr * 0.7, 0, 0, 7); ctx.stroke();
         }
         C2.light(p.x, p.y, rr * 2.2, f.soft ? '#00f0ff' : '#ff9a3d', 1 - t);
+      } else if (f.type === 'sp') { SP.fxDraw(f);   // 第二部的特效素材
       } else if (f.type === 'line') {
         const a = C2.P(f.from.x, f.from.y, 4), b = C2.P(f.to.x, f.to.y, 2);
         ctx.strokeStyle = f.color; ctx.globalAlpha = f.life / f.max; ctx.lineWidth = 1;

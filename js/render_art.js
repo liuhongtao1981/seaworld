@@ -106,9 +106,15 @@ Object.assign(C2, {
     const list = tileList();
     const hw = 32 * k, hh = 16 * k;
     const kind = q => (q.t === 'w' ? 'wood' : q.t === 'n' ? 'rust' : 'steel');
+    const sp = P2() && !!A.fr.sp_tile_top_01;   // 第二部的舱板素材：每一帧都以占地菱形的北角为锚点
     for (const q of list) {
       if (!q.ey && !q.ex) continue;
       const nx = o.x + (q.x - q.y) * hw, ny = o.y + (q.x + q.y) * hh, t = kind(q), v = q.h2 > 0.5 ? 2 : 1;
+      if (sp) {
+        if (q.ey) { A.draw(ctx, 'sp_tile_side_l_0' + v, nx, ny, k); if (pw) A.add(ctx, q.h2 > 0.5 ? 'sp_tile_edge_light_cyan' : 'sp_tile_edge_light_magenta', nx, ny, k, 0.4 + 0.6 * C2.nightF); }
+        if (q.ex) A.draw(ctx, 'sp_tile_side_r_0' + v, nx, ny, k);
+        continue;
+      }
       if (q.ey) {
         A.draw(ctx, `tile_${t}_side_l_0${v}`, nx - hw, ny + hh, k);
         if (t !== 'wood' && pw) A.add(ctx, q.h2 > 0.5 ? 'tile_steel_side_emis_cyan' : 'tile_steel_side_emis_magenta', nx - hw, ny + hh, k, 0.3 + 0.7 * C2.nightF);
@@ -117,10 +123,11 @@ Object.assign(C2, {
     }
     for (const q of list) {
       const nx = o.x + (q.x - q.y) * hw, ny = o.y + (q.x + q.y) * hh, t = kind(q);
+      if (sp) { A.draw(ctx, q.t === 'b' ? 'sp_tile_burnt_0' + (q.h > 0.5 ? 2 : 1) : 'sp_tile_top_0' + (1 + Math.min(3, Math.floor(q.h * 4))), nx, ny, k); continue; }
       A.draw(ctx, `tile_${t}_top_0${1 + Math.min(t === 'rust' ? 2 : 3, Math.floor(q.h * (t === 'rust' ? 3 : 4)))}`, nx, ny, k);
       if (t !== 'wood' && q.edge && q.h2 < 0.18) A.draw(ctx, 'tile_hazard', nx, ny, k);
     }
-    if (!plain) C2.deckDetail(z);   // 磨损、拼板缝、包边（render_deck.js）
+    if (!plain && !sp) C2.deckDetail(z);   // 磨损、拼板缝、包边（render_deck.js）；第二部的舱板素材自己带着这些
   },
   // 整块甲板缓存在离屏画布里：地块、缩放、昼夜档位或供电变化时才重画
   artTiles(T, lift) {
@@ -136,7 +143,7 @@ Object.assign(C2, {
     // 墙根暗影也一起画进这张缓存（逐帧一座座画在没有显卡的机器上太费），所以建筑有变动也要重画
     let sig = s.base.buildings.length;
     for (const q of s.base.buildings) sig = (sig * 33 + q.id * 7 + q.x * 13 + q.y * 17 + (q.rot ? 3 : 0) + (q.build > 0 ? 1 : 0)) | 0;
-    const nb = Math.round(C2.nightF * 4), key = G.tileVer + ':' + Zc.toFixed(3) + ':' + nb + ':' + isPowered() + ':' + sig;
+    const nb = Math.round(C2.nightF * 4), key = G.tileVer + ':' + Zc.toFixed(3) + ':' + nb + ':' + isPowered() + ':' + sig + ':' + A.spVer + D.part;
     if (C2._deckKey !== key) {
       C2._deckKey = key;
       if (!C2._deckCv) C2._deckCv = document.createElement('canvas');

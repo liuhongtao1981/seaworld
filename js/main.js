@@ -250,7 +250,9 @@ const Input = {
       }
       G.s.base.nav = ent ? { x: ent.x, y: ent.y } : { x: w.x, y: w.y };
       G.s.base.steer = null;
-      if (Sim.speed() <= 0) toast('基地没有推进装置——先研究「航海术」建造风帆');
+      const why = Sim.stall();   // 开不动的话当场说清楚原因
+      if (why === 'none') toast(P2() ? '基地没有能用的推进器——先研究「电解」，建造冷气推进器' : '基地没有推进装置——先研究「航海术」建造风帆');
+      else if (why) toast(P2() && why === D.RES.prop.name ? '推进器没有反应质量，开不动——先建电解舱' : `推进器没有${why}，开不动`);
       UI.renderActions();
     });
     cv.addEventListener('wheel', e => {

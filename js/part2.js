@@ -109,6 +109,7 @@ window.S2 = {
     if (k < n) { e.data.people -= k; log(`唤醒了 ${k} 台，还有 ${e.data.people} 台没有充电位可停。`, 'warn'); }
     else { log(k === 1 ? '你唤醒了一颗休眠的卫星。它转了转镜头，成了你的第一批工蜂。' : `你唤醒了 ${k} 颗休眠的卫星，它们成了工蜂。`, 'good'); World.remove(e); }
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: '🐝+' + k, life: 2, color: '#ffd166' });
+    if (A.sp) G.fx.push({ type: 'sp', anim: 'sp_fx_wake_light', x: e.x, y: e.y, z: 6, life: 0.6, max: 0.6, s: 1.6 });
     UI.refreshSide();
   },
 
@@ -226,6 +227,7 @@ window.UI2 = {
     if (!countB('dock') && !s.pop.worker) return '💡 建一个<b>充电坞</b>，就能唤醒附近<b>休眠的卫星</b>，让它变成你的工蜂。';
     if (!s.tech.salvage || !s.tech.electro) return '💡 打开<b>科技树</b>，研究「残骸回收」和「电解」。';
     if (!countB('coldjet') && !countB('ion')) return '💡 建一台<b>冷气推进器</b>（航行），右键设定方向，就能主动靠近远处的彗核和残骸。';
+    if (!countB('ion') && s.res.prop < 1 && !countB('electro') && !countB('propfab')) return '💡 推进器要烧<b>反应质量</b>，现在一点都没有，所以基地开不动。建一座<b>电解舱</b>（工业，要 1 台工蜂）：冰晶 → 冷却液 + 反应质量。';
     if (!countB('smelter')) return '💡 研究「熔炼」，把废金属炼成<b>合金</b>——后面的建筑都要它。';
     if (!countB('dronefab')) return '💡 <b>机体工坊</b>能造工蜂和合金舱板，基地可以真正长大了。';
     if (s.sector === 2) {
@@ -315,8 +317,8 @@ window.UI2 = {
     for (const b of s.base.buildings) if (b.on && !b.nopath) need += (D.BUILD[b.type].workers || 0) * (b.shifts || 1);
     const html = `<h2>🤖 机体</h2>
       <div class="popgrid">
-        <div class="pcard"><div class="pi">💠</div><b>你</b><small>意识核心<br>和潮汐织在一起</small></div>
-        ${['worker', 'soldier', 'scholar', 'scientist'].filter(k => k === 'worker' || (k === 'soldier' ? s.tech.defense : s.tech.compute)).map(k => `<div class="pcard" style="--c:${D.PEOPLE[k].color}"><div class="pi">${D.PEOPLE[k].icon}</div><b>${p[k]}</b><small>${D.PEOPLE[k].name}</small></div>`).join('')}
+        <div class="pcard"><div class="pi">${UA.on && UA.sp ? UA.avatar('sp_self') : '💠'}</div><b>你</b><small>意识核心<br>和潮汐织在一起</small></div>
+        ${['worker', 'soldier', 'scholar', 'scientist'].filter(k => k === 'worker' || (k === 'soldier' ? s.tech.defense : s.tech.compute)).map(k => `<div class="pcard" style="--c:${D.PEOPLE[k].color}"><div class="pi">${UA.on && UA.sp ? UA.avatar('sp_' + { worker: 'bee', soldier: 'guard', scholar: 'thread', scientist: 'clone' }[k]) : D.PEOPLE[k].icon}</div><b>${p[k]}</b><small>${D.PEOPLE[k].name}</small></div>`).join('')}
       </div>
       <div class="kv"><span>充电位</span><b>${n} / ${housing()}</b></div>
       <div class="kv"><span>工蜂需求（建筑各班）</span><b class="${need > p.worker ? 'no' : ''}">${need} / ${p.worker}</b></div>
@@ -656,7 +658,8 @@ Object.assign(S2, {
     const sh = s.base.buildings.find(b => D.BUILD[b.type].blocks && b.down === false && !(b.cd > 0));
     if (sh) { // 偏导护盾挡下这一击，然后要充能
       sh.cd = D.BUILD[sh.type].blocks;
-      G.fx.push({ type: 'line', from: { x: cx0, y: cy0 - 40 }, to: { x: cx0, y: cy0 - 3 }, life: 1, max: 1, color: '#7df9ff' });
+      if (A.sp) { const sd = bdef(sh); G.fx.push({ type: 'sp', beam: 1, x: cx0, y: cy0, z: 60, life: 0.9, max: 0.9 }, { type: 'sp', anim: 'sp_fx_shield', x: bx + sh.x + sd.w / 2, y: by + sh.y + sd.h / 2, z: 26, life: 0.7, max: 0.7, s: 1.5 }); }
+      else G.fx.push({ type: 'line', from: { x: cx0, y: cy0 - 40 }, to: { x: cx0, y: cy0 - 3 }, life: 1, max: 1, color: '#7df9ff' });
       G.strikeFlash = 0.45; Snd.thump(1);
       log(`裁定落下——偏导护盾把它偏开了。护盾要充能 ${sh.cd} 秒才能再挡一次。`, 'good');
       if (!st.ring) s.sig = 50;
@@ -665,7 +668,7 @@ Object.assign(S2, {
     const hit = s.base.buildings.filter(b => { const d = bdef(b); return !D.BUILD[b.type].keep && b.x <= st.x + 1 && b.x + d.w - 1 >= st.x - 1 && b.y <= st.y + 1 && b.y + d.h - 1 >= st.y - 1; });
     for (const b of hit) { const d = bdef(b); G.fx.push({ type: 'boom', x: bx + b.x + d.w / 2, y: by + b.y + d.h / 2, life: 1, max: 1 }); }
     s.base.buildings = s.base.buildings.filter(b => !hit.includes(b));
-    for (let x = st.x - 1; x <= st.x + 1; x++) for (let y = st.y - 1; y <= st.y + 1; y++) if (s.base.tiles[key(x, y)]) s.base.tiles[key(x, y)] = 'n';
+    for (let x = st.x - 1; x <= st.x + 1; x++) for (let y = st.y - 1; y <= st.y + 1; y++) if (s.base.tiles[key(x, y)]) s.base.tiles[key(x, y)] = 'b';   // b：烧黑的舱板
     if (G.selected && G.selected.kind === 'building' && hit.some(b => b.id === G.selected.id)) G.selected = null;
     if (G.moveId && hit.some(b => b.id === G.moveId)) { G.mode = null; G.moveId = null; G.buildType = null; }
     rebuildMaps();
@@ -673,8 +676,11 @@ Object.assign(S2, {
     if (!st.ring) s.sig = 50;
     s.stats.struck = (s.stats.struck || 0) + 1;
     const cx = bx + st.x + 0.5, cy = by + st.y + 0.5;
-    G.fx.push({ type: 'line', from: { x: cx, y: cy - 40 }, to: { x: cx, y: cy }, life: 1.2, max: 1.2, color: '#ffffff' });
-    G.fx.push({ type: 'boom', x: cx, y: cy, life: 1.4, max: 1.4 });
+    if (A.sp) G.fx.push({ type: 'sp', beam: 1, x: cx, y: cy, z: 2, life: 1.2, max: 1.2 }, { type: 'sp', anim: 'sp_fx_strike_hit', x: cx, y: cy, z: 4, life: 0.9, max: 0.9, s: 1.2 });
+    else {
+      G.fx.push({ type: 'line', from: { x: cx, y: cy - 40 }, to: { x: cx, y: cy }, life: 1.2, max: 1.2, color: '#ffffff' });
+      G.fx.push({ type: 'boom', x: cx, y: cy, life: 1.4, max: 1.4 });
+    }
     G.strikeFlash = 1; Snd.boom();
     log(hit.length ? `裁定落下。${[...new Set(hit.map(b => D.BUILD[b.type].name))].join('、')}被抹掉了，意识完整度 −10。${st.ring ? '' : '信号回落到 50。'}` : `裁定落下，打在了空舱板上，意识完整度 −10。${st.ring ? '' : '信号回落到 50。'}`, 'bad');
     if (window.UI) { UI.refreshSide(true); UI.renderBuild(true); UI.renderActions(); }
