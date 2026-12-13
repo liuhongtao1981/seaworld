@@ -26,7 +26,10 @@ window.C2 = {
 
   reset() { C2._heroSpot = null; G.hero = null; C2.walkers.length = 0; C2.skyC = null; },
   // 美术素材中途读进来了（第二部的图集是进了第二部才读的）：缓存的甲板、墙根暗影重画
-  artChanged() { C2._deckKey = null; if (C2._ao) C2._ao.clear(); },
+  artChanged() {
+    C2._deckKey = null; if (C2._ao) C2._ao.clear();
+    if (A.clouds && C2.cloudSprites !== A.clouds) C2.cloudSprites = null;   // 云也换成素材（下次画时重取）
+  },
 
   // ------------------------------------------------------------ 坐标
   P(wx, wy, z) {

@@ -4,7 +4,7 @@
 'use strict';
 
 window.A = {
-  ready: false, S: 2, pages: [], fr: {}, d: null, clouds: null, _tint: {},
+  ready: false, S: 2, pages: [], fr: {}, d: null, clouds: null, _tint: {}, _late: null,
 
   load() {
     const AD = window.ASSET_DATA;
@@ -13,15 +13,23 @@ window.A = {
     const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
     const np = AD.pages.length;
     const jobs = AD.pages.map(img).concat([1, 2, 3, 4].map(n => img(`sc/tex/tex_cloud_0${n}@1x.png`)));
+    const all = Promise.all(jobs);
     const timeout = new Promise(res => setTimeout(() => res(null), 20000));
-    return Promise.race([Promise.all(jobs), timeout]).then(list => {
-      if (!list || list.slice(0, np).some(x => !x)) { console.warn('[海洋崛起] 美术素材加载失败，使用程序化画面'); return false; }
-      A.pages = list.slice(0, np);
-      const cl = list.slice(np);
-      if (cl.every(x => x)) A.clouds = cl;
-      A.ready = true;
-      return true;
+    return Promise.race([all, timeout]).then(list => {
+      // 网络慢、20 秒还没下完：先用程序化画面开局，图接着下，下完由 main.js 调 A.adopt 换上
+      if (!list) { console.warn('[海洋崛起] 美术素材还没下完，先用程序化画面，下完自动换上'); A._late = all; return false; }
+      return A.adopt(list);
     });
+  },
+  // 把下好的图集收下。list = 各页图集 + 4 张云；图集缺任何一页都不算数
+  adopt(list) {
+    const np = A.d.pages.length;
+    if (!list || list.slice(0, np).some(x => !x)) { console.warn('[海洋崛起] 美术素材加载失败，使用程序化画面'); return false; }
+    A.pages = list.slice(0, np);
+    const cl = list.slice(np);
+    if (cl.every(x => x)) A.clouds = cl;
+    A.ready = true;
+    return true;
   },
   has(id) { return A.ready && !!A.fr[id]; },
 

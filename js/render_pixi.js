@@ -143,6 +143,13 @@ window.PX = {
     for (const r of PX.entRecs.values()) PX.freeRec(r);
     PX.entRecs.clear();
     PX.deckKey = null;
+    if (PX.cloudSpr && A.clouds && PX._cloudSrc !== A.clouds) {   // 云：开局时是代码画的，换成素材
+      const old = PX.clouds;
+      C2.cloudSprites = PX._cloudSrc = A.clouds;
+      PX.clouds = A.clouds.map(c => PX.tex(c));
+      PX.cloudSpr.forEach((s, i) => { s.texture = PX.clouds[i % 4]; });
+      for (const t of old) t.destroy(true);
+    }
   },
   reset() {
     C2.reset();
@@ -260,7 +267,7 @@ window.PX = {
     PX.tPerson = {};
     for (const t of ['worker', 'soldier', 'scholar', 'scientist', 'hero', 'refugee']) PX.tPerson[t] = PX.bake({ ix0: -16, iy0: -30, ix1: 16, iy1: 8 }, 3, () => C2.figure(C2.P(0, 0, 0), t, 3), false);
     if (!C2.cloudSprites) C2.makeClouds();
-    PX.clouds = C2.cloudSprites.map(c => PX.tex(c));
+    PX.clouds = C2.cloudSprites.map(c => PX.tex(c)); PX._cloudSrc = C2.cloudSprites;
     PX.cloudSpr = [];
     for (let i = 0; i < 6; i++) { const s = new PIXI.Sprite(PX.clouds[i % 4]); PX.cloudL.addChild(s); PX.cloudSpr.push(s); }
   },

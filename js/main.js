@@ -464,6 +464,16 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// 开局之后图集才下完：收下、让渲染器把已经画好缓存的画面作废重画
+function artArrived(list) {
+  // 双击打开（file://）又用了 WebGL 时不能换：浏览器不允许把本地图片上传成纹理
+  if ((location.protocol === 'file:' && R === PX) || A.ready || !A.adopt(list)) return;
+  G.renderer = G.renderer.replace(' · 程序化画面', ' · 美术素材已加载');
+  if (R.artChanged) R.artChanged();
+  if (P2()) A.loadSpace();   // 已经在第二部里了：它的图集进第二部时没读成，现在补上
+  console.info('[海洋崛起] 美术素材下完了，已换上');
+}
+
 window.addEventListener('load', async () => {
   // 优先使用 PixiJS (WebGL)；不可用时退回 Canvas2D。地址加 ?canvas 可强制使用 Canvas2D。
   let cv = $('#game');
@@ -501,5 +511,7 @@ window.addEventListener('load', async () => {
   const cm = /[?&]cut(?:=(\w+))?(?:&|$)/.exec(q);
   if (cm) Cut.play(Cut.SEQ[cm[1]] ? cm[1] : 'fall', cm[1] === 'transfer' ? { vars: { from: D.SECTORS[1].name, fromBg: D.SECTORS[1].bg, to: D.SECTORS[2].name, toBg: D.SECTORS[2].bg, ord: D.SECTORS[2].ord } } : undefined);
   requestAnimationFrame(frame);
+  // 网络慢、开局时图集还没下完：下完了再换上
+  if (!artOk && A._late) A._late.then(artArrived);
   window.addEventListener('beforeunload', () => { if (G.s && !G.s.over && UI.modalKey !== 'title') save(true); });
 });
