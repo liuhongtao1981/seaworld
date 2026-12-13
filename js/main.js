@@ -202,6 +202,7 @@ function startLaunch() {
   s.res.power -= L.power;
   UI.closeModal();
   log('全体就位。反重力引擎点火——空天母舰，升空！', 'story');
+  Cut.preload('fall');   // 升空要 9 秒，「坠落」的成片趁这会儿先缓冲
   G.launchT = 0.001;
   $('#hud').classList.add('hidden');
   R.cam.follow = true;
@@ -507,9 +508,9 @@ window.addEventListener('load', async () => {
     const m = /[?&]sector=(\d+)/.exec(q), n = m ? +m[1] : 1;
     if (n > 1 && D.SECTORS[n]) { for (let i = 1; i < n; i++) G.s.relics[D.SECTORS[i].relic] = true; S2.goSector(n); }
   }
-  // 地址加 ?cut：直接试播过场动画（不动存档）。?cut=mem1 / mem2 / transfer 试播别的几段
+  // 地址加 ?cut：直接试播过场动画（不动存档）。?cut=opening / mem1 / mem2 / transfer 试播别的几段；再加 &novideo 不播成片、看代码画的
   const cm = /[?&]cut(?:=(\w+))?(?:&|$)/.exec(q);
-  if (cm) Cut.play(Cut.SEQ[cm[1]] ? cm[1] : 'fall', cm[1] === 'transfer' ? { vars: { from: D.SECTORS[1].name, fromBg: D.SECTORS[1].bg, to: D.SECTORS[2].name, toBg: D.SECTORS[2].bg, ord: D.SECTORS[2].ord } } : undefined);
+  if (cm) Cut.play(Cut.SEQ[cm[1]] || Cut.VIDEO[cm[1]] ? cm[1] : 'fall', cm[1] === 'transfer' ? { vars: { from: D.SECTORS[1].name, fromBg: D.SECTORS[1].bg, to: D.SECTORS[2].name, toBg: D.SECTORS[2].bg, ord: D.SECTORS[2].ord } } : undefined);
   requestAnimationFrame(frame);
   // 网络慢、开局时图集还没下完：下完了再换上
   if (!artOk && A._late) A._late.then(artArrived);

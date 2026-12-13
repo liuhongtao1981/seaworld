@@ -3,6 +3,7 @@
 // 一段动画 = 若干幕；一幕 = 时长 + 画面函数 + 字幕 + 声音 + 可选的按钮（等玩家点了才往下走）。
 // 插画位：整幅插画画好之后把名字写进 Cut.ART，那一幕就改成「插画铺底 + 缓慢推近」，代码只叠加会动的东西（闪光、粒子、倒计时）。
 // 剧情和分镜见《宇宙篇设计.md》第 3 节。
+// 开场和「坠落」另有整段做好的成片（sc/video/，见下面的 VIDEO）：能播就播成片，播不了才用这里代码画的。
 // 现在有九段：fall（第一部结尾的「坠落」）、transfer（星区转移，画面按出发地和目的地换）、mem1 – mem6（找到遗物时的记忆回放）、jump（第二部的结局）。
 'use strict';
 
@@ -104,18 +105,33 @@
     ],
   };
 
+  // ---------------------------------------------------------------- 成片
+  // 整段做好的视频（sc/video/），自带配音和烧在画面里的字幕。有、能播就播它；
+  // 文件没有、解不了码、迟迟缓冲不上来，就退回上面代码画的分镜（开场没有分镜，退回那几行文字）。
+  // hold: [时刻（秒）, 按钮文字]——放到这里停住，等玩家点了再往下放。时刻都选在两句对白之间的静音处。
+  const VIDEO = {
+    opening: { src: 'sc/video/opening.mp4' },   // 第一部开场《留一盏灯》：洪水、电台、冷冻舱坠海、在木板上醒来
+    fall: { src: 'sc/video/fall.mp4', hold: [[68.4, '答应它'], [108.35, '把灯打开']] },   // 第一部结尾《坠落》
+  };
+  const VIDEO_WAIT = 10;   // 等缓冲最多等这么多秒
+
   window.Cut = {
-    on: false, SEQ,
+    on: false, SEQ, VIDEO,
     ART: [],       // 另外想强制启用的插画名。平时不用填：sc/art/ 下有同名的 .webp（并重新运行过 tools/build_assets.py）就会自动用上
     art: {}, clouds: null,
     T: 0, st: 0, i: 0, seq: null, sc: null, opt: {}, held: false, lines: [],
 
     init() {
       Cut.el = $('#cut'); Cut.cv = $('#cut-cv'); Cut.x = Cut.cv.getContext('2d', { alpha: false });
-      Cut.subEl = $('#cut-sub'); Cut.actEl = $('#cut-act');
+      Cut.subEl = $('#cut-sub'); Cut.actEl = $('#cut-act'); Cut.msgEl = $('#cut-msg');
+      document.addEventListener('visibilitychange', () => {   // 切到别的标签页时成片也停住
+        const v = Cut.v;
+        if (!v || Cut.vs !== 'play' || Cut.held) return;
+        if (document.hidden) v.pause(); else v.play().catch(() => {});
+      });
       $('#cut-skip').addEventListener('click', () => Cut.skip());
       Cut.actEl.addEventListener('click', e => { if (e.target.closest('button')) Cut.go(); });
-      window.addEventListener('resize', () => { if (Cut.on) Cut.resize(); });
+      window.addEventListener('resize', () => { if (Cut.on) { Cut.resize(); if (Cut.v) Cut.placeAct(); } });
     },
     resize() {
       const W = Cut.W = window.innerWidth, H = Cut.H = window.innerHeight;
@@ -141,17 +157,106 @@
       }
     },
 
-    // 播放一段动画；播完或被跳过时调用 opt.onDone
+    // 播放一段动画；播完或被跳过时调用 opt.onDone。有成片且能播就播成片，否则播代码画的分镜。
+    // 播完后 Cut.sawVideo 说明刚才放出来的是不是成片
     play(id, opt) {
-      if (!SEQ[id]) return;
+      if (!SEQ[id] && !VIDEO[id]) return;
       if (!Cut.el) Cut.init();
-      const s = G.s;
-      Cut.seq = SEQ[id]; Cut.opt = opt || {}; Cut.i = -1; Cut.T = 0; Cut.on = true; Cut._sh = null;
-      Cut.vars = Object.assign({ day: s.launchDay || dayOf(s.t), name: G.island ? `「${G.island}」` : '这座基地', pop: popTotal() }, Cut.opt.vars);
+      Cut.opt = opt || {}; Cut.on = true; Cut.sawVideo = false;
       Cut.el.classList.remove('hidden');
+      if (Cut.videoOk(id)) Cut.playVideo(id);
+      else if (SEQ[id]) Cut.playSeq(id);
+      else Cut.stop();
+    },
+    playSeq(id) {
+      const s = G.s;
+      Cut.seq = SEQ[id]; Cut.i = -1; Cut.T = 0; Cut._sh = null;
+      Cut.vars = Object.assign({ day: s.launchDay || dayOf(s.t), name: G.island ? `「${G.island}」` : '这座基地', pop: popTotal() }, Cut.opt.vars);
       Cut.resize(); Cut.loadArt();
       Cut.next();
       Cut.render();
+    },
+
+    // ---------------------------------------------------------------- 成片
+    v: null, vid: null, vs: '', _pre: {}, _bad: {},
+    // 地址加 ?novideo 不播成片；?noart 也不播（那是「全部用代码画」）
+    videoOk(id) { return !!VIDEO[id] && UA.on && !Cut._bad[id] && !/[?&]novideo\b/.test(location.search); },
+    // 提前开始缓冲（输入岛名、升空点火时调用），真到播的时候少等一会儿
+    preload(id) {
+      if (!Cut.videoOk(id) || Cut._pre[id]) return;
+      const v = document.createElement('video');
+      v.className = 'cut-video'; v.preload = 'auto'; v.playsInline = true; v.src = VIDEO[id].src;
+      v.addEventListener('error', () => { Cut._bad[id] = true; if (Cut._pre[id] === v) delete Cut._pre[id]; });
+      Cut._pre[id] = v;
+    },
+    playVideo(id) {
+      Cut.preload(id);
+      const v = Cut.v = Cut._pre[id]; delete Cut._pre[id];
+      Cut.vid = VIDEO[id]; Cut.vidId = id; Cut.vi = 0; Cut.held = false; Cut.vs = 'load'; Cut.vT = 0;
+      Cut.el.classList.add('video');
+      Cut.subEl.textContent = ''; Cut.actEl.textContent = ''; Cut.msgEl.textContent = '载入中…';
+      v.muted = !!(Snd.cfg && Snd.cfg.mute);   // 游戏静音了，成片也不出声
+      v.onended = () => { if (Cut.v === v) Cut.stop(); };
+      v.onerror = () => { if (Cut.v === v) { if (Cut.sawVideo) Cut.stop(); else Cut.videoFail(); } };
+      v.onwaiting = () => { if (Cut.v === v && Cut.vs === 'play') Cut.msgEl.textContent = '缓冲中…'; };
+      v.onplaying = () => { if (Cut.v === v) Cut.msgEl.textContent = ''; };
+      if (v.currentTime > 0) v.currentTime = 0;
+      Cut.el.insertBefore(v, Cut.subEl);
+      Cut.placeAct();
+      Snd.setCue({ mood: 'void', music: 0 });   // 成片自带声音，游戏这边的音乐和环境声全部收掉
+    },
+    updateVideo(dt) {
+      const v = Cut.v;
+      if (Cut.vs === 'load') {
+        // 浏览器估计能一口气播完就开始；等够了时间、手头又有 8 秒以上的缓冲也开始；再不行就不等了
+        Cut.vT += dt;
+        const ahead = v.buffered.length ? v.buffered.end(0) : 0;
+        if (v.readyState >= 4 || (Cut.vT > VIDEO_WAIT && v.readyState >= 3 && ahead >= 8)) Cut.startVideo();
+        else if (Cut.vT > VIDEO_WAIT) Cut.videoFail(true);
+      } else if (Cut.vs === 'play' && !Cut.held) {
+        const h = Cut.vid.hold && Cut.vid.hold[Cut.vi];
+        if (h && v.currentTime >= h[0]) { v.pause(); Cut.held = true; Cut.button(h[1]); }
+      }
+    },
+    startVideo() {
+      const v = Cut.v;
+      Cut.vs = 'start';
+      const ok = () => { if (Cut.v !== v) return; Cut.vs = 'play'; Cut.sawVideo = true; Cut.msgEl.textContent = ''; };
+      const no = e => {
+        if (Cut.v !== v) return;
+        // 浏览器不让带声音自动播放：等玩家点一下
+        if (e && e.name === 'NotAllowedError') { Cut.vs = 'gate'; Cut.msgEl.textContent = ''; Cut.button('▶ 播放'); }
+        else Cut.videoFail();
+      };
+      let p;
+      try { p = v.play(); } catch (e) { no(e); return; }
+      if (p && p.then) p.then(ok, no); else ok();
+    },
+    // 按钮放在画面（16:9、居中）里字幕条的上面一点，窗口是什么比例都不挡字幕
+    placeAct() {
+      const W = window.innerWidth, H = window.innerHeight, h = Math.min(H, W * 9 / 16);
+      Cut.actEl.style.bottom = Math.round((H - h) / 2 + h * 0.13) + 'px';
+    },
+    button(text) {
+      Cut.actEl.textContent = '';
+      const b = document.createElement('button'); b.className = 'big'; b.textContent = text; Cut.actEl.appendChild(b);
+    },
+    // 成片播不了。slow = 只是缓冲太慢：文件接着下，下次（比如重看）还可以再试
+    videoFail(slow) {
+      const id = Cut.vidId, v = Cut.v;
+      console.warn('[海洋崛起] 成片 ' + id + (slow ? ' 缓冲太慢' : ' 播不了') + '，改用' + (SEQ[id] ? '代码画的分镜' : '文字开场'));
+      if (slow) { Cut.dropVideo(true); Cut._pre[id] = v; } else { Cut._bad[id] = true; Cut.dropVideo(); }
+      if (SEQ[id]) Cut.playSeq(id); else Cut.stop();
+    },
+    dropVideo(keep) {
+      const v = Cut.v;
+      if (!v) return;
+      Cut.v = null; Cut.vid = null; Cut.vs = ''; Cut.held = false;
+      v.onended = v.onerror = v.onwaiting = v.onplaying = null;
+      try { v.pause(); } catch (e) {}
+      v.remove();
+      if (!keep) { v.removeAttribute('src'); try { v.load(); } catch (e) {} }   // 不再占着下载和解码
+      Cut.el.classList.remove('video'); Cut.msgEl.textContent = ''; Cut.actEl.textContent = ''; Cut.actEl.style.bottom = '';
     },
     next() {
       if (++Cut.i >= Cut.seq.length) { Cut.stop(); return; }
@@ -163,17 +268,26 @@
     stop() {
       if (!Cut.on) return;
       Cut.on = false;
+      Cut.dropVideo();
       Cut.el.classList.add('hidden'); Cut.subEl.textContent = ''; Cut.actEl.textContent = '';
       Snd.setCue(null);
       const done = Cut.opt.onDone; Cut.opt = {};
       if (done) done();
     },
     skip() { Cut.stop(); },
-    go() { if (Cut.on && Cut.held) Cut.next(); },   // 点了「握住它的手」「启动」
+    // 点了画面上的按钮（「握住它的手」「启动」；成片里是「答应它」「把灯打开」和被浏览器拦下时的「播放」）
+    go() {
+      if (!Cut.on) return;
+      if (Cut.v) {
+        if (Cut.vs === 'gate') { Cut.actEl.textContent = ''; Cut.startVideo(); }
+        else if (Cut.held) { Cut.held = false; Cut.vi++; Cut.actEl.textContent = ''; Cut.v.play().catch(() => {}); }
+      } else if (Cut.held) Cut.next();
+    },
 
     // 每帧调用（main.js 的 frame）
     update(dt) {
       if (!Cut.on) return;
+      if (Cut.v) { Cut.updateVideo(dt); return; }
       Cut.T += dt;
       if (!Cut.held) {
         Cut.st += dt;

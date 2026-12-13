@@ -210,7 +210,7 @@ window.UI = {
       // 在当前小岛上重新开始（结局画面的按钮）
       case 'newgame':
         if (!G.island) { UI.showTitle(); break; }
-        if (el.dataset.confirm === '1' || confirm(`重新开始会覆盖「${G.island}」现在的存档，确定吗？`)) { newGame(); save(true); UI.afterStart(); UI.showIntro(); }
+        if (el.dataset.confirm === '1' || confirm(`重新开始会覆盖「${G.island}」现在的存档，确定吗？`)) { newGame(); save(true); UI.afterStart(); UI.startIntro(); }
         break;
       case 'restartAsk': if (G.island) UI.showRestart(); break;
       case 'techGo': UI.showTech(arg); break;
@@ -570,6 +570,12 @@ window.UI = {
     $('#modal').className = 'modal hidden'; UI.modalKey = null;
     $('#modal').style.backgroundImage = '';
   },
+  // 开场：有成片就播成片（播完、跳过都直接开始游戏）；成片播不了，还是下面那几行字
+  startIntro() {
+    if (!Cut.videoOk('opening')) { UI.showIntro(); return; }
+    UI.closeModal(); UI.inTitle = true;
+    Cut.play('opening', { onDone: () => { if (Cut.sawVideo) UI.inTitle = false; else UI.showIntro(); } });
+  },
   showIntro() {
     UI.inTitle = true;
     const lines = ['海浪声。咸涩的风。', '你睁开眼，发现自己躺在一座漂泊的小平台上。', '你不记得自己是谁，也不记得这是哪里。', '身边只有一瓶淡水，和一把钓竿。', '远处的海面上，漂着旧世界的残骸……'];
@@ -845,6 +851,7 @@ window.UI = {
       <p class="dim">三部曲 · 第一部　|　单机 · 2.5D · 赛博朋克 × 宫崎骏</p></div>`, 'titlecard', 'title', 'art_title');
     const first = $(view === 'login' ? '#isl-pw' : '#isl-new');
     if (first) first.focus();
+    if (first && view !== 'login') first.addEventListener('input', () => Cut.preload('opening'), { once: true });   // 开始起名字了：开场成片先缓冲着
   },
   // ------------------------------------------------------------ 排行榜
   // 这台设备这个浏览器里所有小岛的历史最高分。没登录时显示在标题卡片里，游戏中是普通弹窗
@@ -868,7 +875,7 @@ window.UI = {
     }
     err = Saves.create(name, pw, extra);
     if (err) { UI.titleErr(err); return; }
-    UI.afterStart(); UI.showIntro();
+    UI.afterStart(); UI.startIntro();
   },
 
   // ------------------------------------------------------------ 排行榜
