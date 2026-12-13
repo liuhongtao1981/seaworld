@@ -7,9 +7,27 @@
 window.SP = {
   // ============================================================== 远景
   // 整幅画一次。每个星区一种画法（SECTORS 里的 bg）
-  paint(x, W, H) { const f = { moon: SP.paintMoon, mars: SP.paintMars, asteroids: SP.paintAsteroids, jupiter: SP.paintJupiter, helio: SP.paintHelio }[SEC().bg] || SP.paintBelt; return f(x, W, H); },
-  // 远景的缓存要不要重画：星区换了，或者（日球层顶）那只环醒了
-  bgKey() { return SEC().bg + (G.s.jump ? ':awake' : ''); },
+  paint(x, W, H) {
+    const im = SP.bgArt();
+    if (im) { // 有远景插画：铺满
+      const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+      x.fillStyle = '#04050d'; x.fillRect(0, 0, W, H); x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+      return;
+    }
+    const f = { moon: SP.paintMoon, mars: SP.paintMars, asteroids: SP.paintAsteroids, jupiter: SP.paintJupiter, helio: SP.paintHelio }[SEC().bg] || SP.paintBelt; return f(x, W, H);
+  },
+  // 远景插画位：sc/art/art_space_<bg>.webp（belt / moon / mars / asteroids / jupiter / helio；那只环醒着时是 art_space_helio_awake）。
+  // 有图而且已经读进来了才返回图，否则返回 null，由上面的代码画
+  _art: {},
+  bgArt() {
+    const n = 'art_space_' + SEC().bg + (G.s.jump ? '_awake' : '');
+    if (!UA.hasArt(n)) return null;
+    let o = SP._art[n];
+    if (!o) { o = SP._art[n] = { im: new Image(), ok: false }; o.im.onload = () => { o.ok = true; }; o.im.src = UA.art(n); }
+    return o.ok ? o.im : null;
+  },
+  // 远景的缓存要不要重画：星区换了，（日球层顶）那只环醒了，或者远景插画读进来了
+  bgKey() { return SEC().bg + (G.s.jump ? ':awake' : '') + (SP.bgArt() ? ':art' : ''); },
   _sky(x, W, H, c0, c1, seed, n) { // 几种远景共用的底色和星星
     const g = x.createLinearGradient(0, 0, W * 0.3, H);
     g.addColorStop(0, c0); g.addColorStop(1, c1);
@@ -382,6 +400,48 @@ window.SP = {
           ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillRect(c.S.x - c.rx, c.S.y - d.ht * 0.55 * k, c.rx * 2, 1.6 * k);
           if (i === 0) C2.light(c.T.x, c.T.y, 12 * k, '#7df9ff', 0.3 + 0.3 * nf);
         }
+        break;
+      }
+      case 'gastank': { // 气罐：底座上四只圆罐，每只一道白箍
+        C2.box(x, y, w, h, bob, 3, '#4a5468');
+        for (const [u, v] of [[0.27, 0.27], [0.73, 0.27], [0.27, 0.73], [0.73, 0.73]]) {
+          const c = C2.cyl(x + w * u, y + h * v, Math.min(w, h) * 0.19, bob + 3, d.ht - 3, col, shade(col, 1.25));
+          ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(c.S.x - c.rx, c.S.y - (d.ht - 3) * 0.6 * k, c.rx * 2, 1.4 * k);
+        }
+        const m = P(cx, cy, d.ht * 0.6);
+        C2.light(m.x, m.y, 18 * k, '#ffd98a', 0.2 + 0.3 * nf);
+        break;
+      }
+      case 'yard': { // 舱段船坞：一块平台，四根黄色的塔柱架着两道横梁，中间是一段没造完的舱体
+        C2.box(x, y, w, h, bob, 3, '#3f4c5a', { top: '#566474' });
+        const th = d.ht * 0.8, post = (u, v) => C2.box(x + w * u, y + h * v, w * 0.07, h * 0.07, bob + 3, th, col);
+        post(0.1, 0.08); post(0.83, 0.08);
+        const seg = C2.box(x + w * 0.3, y + h * 0.28, w * 0.4, h * 0.46, bob + 3, d.ht * 0.32, '#8a98a8', { top: '#aab6c4' });
+        ctx.strokeStyle = 'rgba(20,26,40,0.45)'; ctx.lineWidth = k; ctx.beginPath();   // 舱段上的肋
+        for (let i = 1; i < 4; i++) { const t = i / 4; ctx.moveTo(seg.D.x + (seg.C.x - seg.D.x) * t, seg.D.y + (seg.C.y - seg.D.y) * t); ctx.lineTo(seg.D0.x + (seg.C0.x - seg.D0.x) * t, seg.D0.y + (seg.C0.y - seg.D0.y) * t); }
+        ctx.stroke();
+        post(0.1, 0.85); post(0.83, 0.85);
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4 * k; ctx.lineCap = 'round';
+        for (const u of [0.135, 0.865]) { const a = P(x + w * u, y + h * 0.11, 3 + th), e = P(x + w * u, y + h * 0.89, 3 + th); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(e.x, e.y); ctx.stroke(); }
+        const ga = P(x + w * 0.135, y + h * 0.5, 3 + th), gb = P(x + w * 0.865, y + h * 0.5, 3 + th), hook = P(cx, y + h * 0.5, 3 + d.ht * 0.32);   // 吊着舱段的行车
+        ctx.lineWidth = 1.8 * k; ctx.beginPath(); ctx.moveTo(ga.x, ga.y); ctx.lineTo(gb.x, gb.y); ctx.stroke();
+        ctx.strokeStyle = 'rgba(220,230,240,0.7)'; ctx.lineWidth = k; ctx.beginPath(); ctx.moveTo((ga.x + gb.x) / 2, (ga.y + gb.y) / 2); ctx.lineTo(hook.x, hook.y); ctx.stroke();
+        C2.light(seg.C.x, seg.C.y, 12 * k, '#bff6ff', active ? C2.blink(9, b.id, 0, 0.9) : 0);   // 焊花
+        C2.light(ga.x, ga.y, 9 * k, '#ffb24a', C2.blink(1.5, b.id, 0.2, 0.7));
+        break;
+      }
+      case 'armory': { // 武备舱：一座带红色警示条的矮堡，顶上码着一排炮管
+        const f = C2.box(x, y, w, h, bob, d.ht * 0.6, col);
+        frontRect(f, 0.05, 0.95, 0.72, 0.88, '#ff5470');
+        frontRect(f, 0.38, 0.62, 0, 0.6, '#1c2030');
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {   // 炮管：先画压在顶上的影子，再画抬起来一点的管身，管口一圈深色
+          const u = 0.2 + i * 0.2, z = d.ht * 0.6, a0 = P(x + w * u, y + h * 0.22, z), e0 = P(x + w * u, y + h * 0.8, z), a = P(x + w * u, y + h * 0.22, z + 3), e = P(x + w * u, y + h * 0.8, z + 3);
+          ctx.strokeStyle = 'rgba(10,12,24,0.45)'; ctx.lineWidth = 3.4 * k; ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(e0.x, e0.y); ctx.stroke();
+          ctx.strokeStyle = '#c0c8d8'; ctx.lineWidth = 2.6 * k; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(e.x, e.y); ctx.stroke();
+          ctx.fillStyle = '#2a3040'; ctx.beginPath(); ctx.arc(e.x, e.y, 1.5 * k, 0, 7); ctx.fill();
+        }
+        C2.light(f.A.x, f.A.y + 4 * k, 12 * k, '#ff5470', active ? C2.blink(2.4, b.id, 0.2, 0.8) : 0.15);
         break;
       }
       case 'fab': { // 厂房：正面一扇卷帘门，顶上一盏旋转警示灯

@@ -56,7 +56,7 @@
     ],
     // 记忆回放二 · 月面日志「19 天」
     mem2: [
-      { id: 'm2site', dur: 10, snd: { mood: 'night', music: 0.5, pad: 700 },
+      { id: 'm2site', dur: 10, art: 'art_mem2', snd: { mood: 'night', music: 0.5, pad: 700 },
         sub: [[0.7, 2.6, '月球背面。旧世界的引力引擎试验场。'], [3.8, 2.4, '第 1 天。点火成功。'], [6.7, 2.8, '所有读数都很完美。']] },
       { id: 'm2ice', dur: 12.4, snd: { mood: 'void', music: 0.3, pad: 500 },
         sub: [[0.5, 3, '接下来是十八天的庆祝、论文，和下一轮预算。'], [4.3, 2.8, '第 19 天，两极的冰盖同时开始融化。'], [7.4, 2.3, '不是变暖。是被精确地加热。'], [9.9, 2.2, '大洪水不是天灾。是警告。']] },
@@ -67,13 +67,13 @@
     mem3: [
       { id: 'm3city', dur: 11.2, cutOut: true, snd: { mood: 'night', music: 0.45, pad: 640 },
         sub: [[0.7, 2.8, '火星殖民地从来没有碰过引力技术。'], [4, 2.6, '所以它们一次也没有来过。'], [7.4, 2.8, '灯是一盏盏自己灭的。']] },
-      { id: 'm3cast', dur: 13.4, cutIn: true, snd: { mood: 'void', music: 0.15, pad: 420 },
+      { id: 'm3cast', dur: 13.4, art: 'art_mem3', cutIn: true, snd: { mood: 'void', music: 0.15, pad: 420 },
         sub: [[0.8, 2.4, '这里是乌托邦站。', '广播'], [3.8, 2.4, '我们没有被发现。', '广播'], [6.6, 2.6, '我们只是……没有人了。', '广播'],
           [10, 3, '不碰引力，它们就看不见你。但躲着活，也会死。']] },
     ],
     // 记忆回放四 · 哈勃主镜「不是第一个」
     mem4: [
-      { id: 'm4ark', dur: 11.2, snd: { mood: 'void', music: 0.3, pad: 520 },
+      { id: 'm4ark', dur: 11.2, art: 'art_mem4', snd: { mood: 'void', music: 0.3, pad: 520 },
         sub: [[0.7, 2.8, '镜子最后对准的，是带里的一艘船。'], [4, 2.8, '不是我们造的。也不是它们造的。'], [7.4, 3, '船上的人和我们一样——是被追到这里的。']] },
       { id: 'm4map', dur: 13.8, snd: { mood: 'night', music: 0.4, pad: 600 },
         sub: [[0.6, 2.6, '他们留下了一张星图。'], [3.6, 3, '几十个世界，每一个旁边都标着同一个符号。'], [7.2, 2.6, '每一个，都已经不在了。'], [10.6, 2.6, '地球不是第一个。']] },
@@ -82,23 +82,23 @@
     mem5: [
       { id: 'm5code', dur: 11.8, snd: { mood: 'night', music: 0.5, pad: 700 },
         sub: [[0.6, 2.6, '人类写给陌生人的第一封信。'], [3.6, 3, '采气站的人在背面一行行对照着刻。他们抓到过一根听针。'], [7.2, 2.4, '译到最后，只剩一句话。']] },
-      { id: 'm5hall', dur: 13.6, snd: { mood: 'void', music: 0.2, pad: 420 },
+      { id: 'm5hall', dur: 13.6, art: 'art_mem5', snd: { mood: 'void', music: 0.2, pad: 420 },
         sub: [[0.6, 2.8, '这是谁下的命令？沿着指令链一直往上找。'], [5.4, 2.4, '尽头是一座大厅。'], [8, 2.2, '空了六千万年。'], [10.4, 2.8, '新神不是神。是一条没有人能关掉的规则。']] },
     ],
     // 记忆回放六 · 旅行者金唱片「原因」
     mem6: [
-      { id: 'm6play', dur: 10.8, snd: { mood: 'night', theme: true, music: 0.8, pad: 800 },
+      { id: 'm6play', dur: 10.8, art: 'art_mem6_01', snd: { mood: 'night', theme: true, music: 0.8, pad: 800 },
         sub: [[0.6, 3, '五十五种语言的问候。你把它对着那只环放了一遍。'], [4.2, 2.4, '它没有开火。'], [7.2, 2.8, '环的内侧亮了。它在放给你看。']] },
-      { id: 'm6wound', dur: 13.4, hold: '我明白了', snd: { mood: 'void', music: 0.3, pad: 480 }, beat: () => 1.15,
+      { id: 'm6wound', dur: 13.4, art: 'art_mem6_02', hold: '我明白了', snd: { mood: 'void', music: 0.3, pad: 480 }, beat: () => 1.15,
         sub: [[0.7, 2.6, '这是它们造物主的家。'], [3.8, 3.2, '他们用引力工程撕开了一道口子。口子不会愈合，只会长大。'], [7.6, 3, '他们造出这些机器，去拦住别人。然后，他们就没有了。'], [11.2, 99, '它们怕的不是我们。是我们会变成它们的造物主。']] },
     ],
     // 第二部的结局：在裁定环的炮火下跃迁
     jump: [
-      { id: 'e1ring', dur: 9.6, hold: '跃迁', snd: { mood: 'storm', wind: 0.35, pad: 1300 }, ev: [[1.1, 'thump', 1], [3.7, 'thump', 1], [6.3, 'thump', 1]],
+      { id: 'e1ring', dur: 9.6, art: 'art_end_01', hold: '跃迁', snd: { mood: 'storm', wind: 0.35, pad: 1300 }, ev: [[1.1, 'thump', 1], [3.7, 'thump', 1], [6.3, 'thump', 1]],
         sub: [[0.6, 2.4, '又一击偏开了。'], [3.4, 2.6, '充能完成。四台核心同步。', TIDE], [6.6, 99, '它们等这一下，等了三百一十二年。走吗？', TIDE]] },
       { id: 'e1fold', dur: 8.4, cutIn: true, cutOut: true, snd: { mood: 'launch', arp: 0.9, pad: 2000 }, ev: [[7.2, 'boom'], [7.5, 'setCue', { mood: 'void', music: 0, pad: 400 }]],
         sub: [[0.5, 2.8, '你弯曲了时空。这一次，是故意的。'], [4, 2.6, '那只环在身后亮成了一条线。']] },
-      { id: 'e1far', dur: 13.6, cutIn: true, snd: { mood: 'night', theme: true, music: 0.9, pad: 760 },
+      { id: 'e1far', dur: 13.6, art: 'art_end_02', cutIn: true, snd: { mood: 'night', theme: true, music: 0.9, pad: 760 },
         sub: [[1.6, 3, '太阳成了身后一颗普通的星星。'], [5.2, 3, '规则的源头，还在两千三百光年外。'], [9, 3.6, '你带着六块碎片，和一个问题：它能不能被改写。']] },
       { id: 'e1title', dur: 9.5, snd: { mood: 'night', theme: true, music: 1, pad: 900 } },
     ],
@@ -106,7 +106,7 @@
 
   window.Cut = {
     on: false, SEQ,
-    ART: [],       // 已经画好的插画，例如 ['art_cut_01', 'art_cut_03']（文件放在 sc/art/ 下，.webp）
+    ART: [],       // 另外想强制启用的插画名。平时不用填：sc/art/ 下有同名的 .webp（并重新运行过 tools/build_assets.py）就会自动用上
     art: {}, clouds: null,
     T: 0, st: 0, i: 0, seq: null, sc: null, opt: {}, held: false, lines: [],
 
@@ -125,7 +125,9 @@
     },
     loadArt() {
       if (!UA.on) return;
-      for (const n of Cut.ART) if (!(n in Cut.art)) { Cut.art[n] = null; const im = new Image(); im.onload = () => { Cut.art[n] = im; }; im.src = UA.art(n); }
+      const names = new Set(Cut.ART);
+      for (const k in SEQ) for (const sc of SEQ[k]) if (sc.art && UA.hasArt(sc.art)) names.add(sc.art);
+      for (const n of names) if (!(n in Cut.art)) { Cut.art[n] = null; const im = new Image(); im.onload = () => { Cut.art[n] = im; }; im.src = UA.art(n); }
       if (!Cut.clouds) { // 第一幕的云用现成的手绘云（sc/art 里已有）
         Cut.clouds = [];
         for (let i = 1; i <= 3; i++) {

@@ -76,7 +76,9 @@ def main():
             misc[name] = o
 
     anims = {k: {'f': v['frames'], 'fps': v.get('fps', 12), 'loop': 1 if v.get('loop', True) else 0} for k, v in load('meta/animations.json').items()}
-    data = {'scale': SCALE, 'pages': ['sc/atlas/%s.png' % p for p in PAGES], 'frames': frames, 'bld': bld, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims}
+    # sc/art 里现有的整幅插画：过场动画、星区远景这些「有图就用」的插画位靠这张表知道有没有图
+    art = sorted(fn[:-5] for fn in os.listdir(os.path.join(SC, 'art')) if fn.endswith('.webp'))
+    data = {'scale': SCALE, 'pages': ['sc/atlas/%s.png' % p for p in PAGES], 'frames': frames, 'bld': bld, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims, 'art': art}
     out = os.path.join(ROOT, 'js', 'assets_data.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('// 由 tools/build_assets.py 根据 sc/ 自动生成，请勿手改。\n')

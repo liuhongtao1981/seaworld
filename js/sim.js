@@ -323,7 +323,7 @@ window.Sim = {
       const list = s.queues[q];
       if (!list.length) continue;
       let eff = 0;
-      for (const b of s.base.buildings) if (D.BUILD[b.type].queue === q) eff += b.eff || 0;
+      for (const b of s.base.buildings) if (D.BUILD[b.type].queue === q) eff += (b.eff || 0) * (D.BUILD[b.type].qrate || 1);   // qrate：舱段船坞一座顶两座
       if (eff <= 0) continue;
       const it = list[0];
       it.prog += dt * eff;

@@ -253,7 +253,7 @@ function gameDur(sec) {
 // 建筑或地块变化后调用，使各类缓存失效
 function rebuildMaps() {
   G.occ.clear(); G.bmap.clear();
-  const counts = {}, done = {}, caps = { ...D.BASE_CAP };
+  const counts = {}, done = {}, caps = { ...D.BASE_CAP }, capR = {};
   let house = 1, armor = 0;
   for (const b of G.s.base.buildings) {
     G.bmap.set(b.id, b);
@@ -263,9 +263,10 @@ function rebuildMaps() {
     if (b.build > 0) continue; // 施工中：占着地，但还不提供容量、住房、装甲
     done[b.type] = (done[b.type] || 0) + 1;
     if (d.storage) for (const c in d.storage) caps[c] += d.storage[c];
+    if (d.store) for (const r in d.store) capR[r] = (capR[r] || 0) + d.store[r];   // 专用的罐（第二部的冰罐、气罐）：只给某一种资源加容量
     house += d.housing || 0; armor += d.armor || 0;
   }
-  G.counts = counts; G.done = done; G.caps = caps; G.housing = house; G.armor = armor;
+  G.counts = counts; G.done = done; G.caps = caps; G.capR = capR; G.housing = house; G.armor = armor;
   G.buildVer = (G.buildVer || 0) + 1;
   tilesChanged();
 }
@@ -303,7 +304,7 @@ function tileList() {
 }
 
 // ---------------------------------------------------------------- 资源
-function cap(r) { return r === 'rp' ? Infinity : G.caps[D.RES[r].cat]; }
+function cap(r) { return r === 'rp' ? Infinity : G.caps[D.RES[r].cat] + ((G.capR && G.capR[r]) || 0); }
 const capC = cap;
 function getR(r) { return r === 'rp' ? G.s.rp : G.s.res[r]; }
 function addR(r, n) {

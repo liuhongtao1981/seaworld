@@ -129,7 +129,7 @@ window.UI = {
       case 'queue': {
         const [q, id] = arg.split(':');
         const src = (q === 'shipyard' ? D.SHIPYARD : D.MILITARY).find(x => x.id === id);
-        if (!techOk(src.tech)) return;
+        if (!techOk(src.tech) || (src.at && !countDone(src.at))) return;
         if (s.queues[q].length >= 8) { toast('队列已满'); return; }
         if (src.pop && freeHousing() - s.queues[q].filter(it => it.id === id).length < 1) { toast('没有空的充电位：先建造充电坞'); return; }
         if (!pay(src.cost)) { toast('材料不足'); return; }
@@ -426,6 +426,7 @@ window.UI = {
       h += `<div class="kv"><span>伤害</span><b>${d.weapon.dmg}/秒</b></div><div class="kv"><span>操纵</span><b class="${t && t.manned ? '' : 'no'}">${t && t.manned ? '已配备战士' : `需 ${d.weapon.crew} 名战士`}</b></div>`;
     }
     if (d.storage) h += `<div class="kv"><span>储量</span><b>${Object.entries(d.storage).map(([c, n]) => `${D.T.capName[c] || c}+${n}`).join(' ')}</b></div>`;
+    if (d.store) h += `<div class="kv"><span>储量</span><b>${Object.entries(d.store).map(([r, n]) => `${D.RES[r].icon}+${n}`).join(' ')}</b></div>`;
     if (d.housing) h += `<div class="kv"><span>住房</span><b>${d.housing} 人</b></div>`;
     // 专属功能
     if (b.type === 'workbench' || d.craft) {
@@ -449,9 +450,9 @@ window.UI = {
   queueHTML(q) {
     const s = G.s;
     const src = q === 'shipyard' ? D.SHIPYARD : D.MILITARY;
-    let h = `<h4>${q === 'shipyard' ? D.T.yardTitle : '🎖 军工生产'}</h4>`;
+    let h = `<h4>${q === 'shipyard' ? D.T.yardTitle : D.T.armsTitle || '🎖 军工生产'}</h4>`;
     for (const it of src) {
-      if (!techOk(it.tech)) continue;
+      if (!techOk(it.tech) || (it.at && !countDone(it.at))) continue;   // at：只有建好了那座建筑才能生产
       h += `<div class="row"><span>${it.icon} ${it.name}<small>${it.time}秒 ${it.desc || ''}</small></span><button data-act="queue" data-arg="${q}:${it.id}">${costStr(it.cost)}</button></div>`;
     }
     const list = s.queues[q];
@@ -595,7 +596,7 @@ window.UI = {
     const tag = (name, tip) => out.push({ html: `<span class="tu">${name}</span>`, tip });
     for (const c of D.CRAFT) if (c.tech === id) tag(c.name, `${D.T.craftAt} · ${c.name}：${c.desc}`);
     for (const c of D.SHIPYARD) if (c.tech === id) tag(c.name, `${D.T.yard} · ${c.name}：${c.desc || ''}`);
-    for (const c of D.MILITARY) if (c.tech === id) tag(c.name, `军用工业中心 · ${c.name}`);
+    for (const c of D.MILITARY) if (c.tech === id) tag(c.name, `${D.T.arms || '军用工业中心'} · ${c.name}`);
     for (const c of D.FISH_GEAR) if (c.tech === id) tag(c.name, `捕鱼船升级 · ${c.name}（${c.rate}/分）`);
     for (const c of D.MINE_LVL) if (c.tech === id) tag(c.name.split(' ')[0], `采矿船升级 · ${c.name}`);
     return out;

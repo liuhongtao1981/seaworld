@@ -9,6 +9,8 @@ window.UA = {
   bld(id) { return `<img class="ico bldico" src="sc/ui/icons/ico_bld_${id}.png" alt="" draggable="false">`; },
   avatar(id) { return `<img class="avatar" src="sc/ui/portraits/avatar_${id}.png" alt="" draggable="false">`; },
   art(name) { return `sc/art/${name}.webp`; },
+  // sc/art 里有没有这张插画（名单由 tools/build_assets.py 写进 js/assets_data.js；放进新图之后要重新运行它）
+  hasArt(name) { return UA.on && !!window.ASSET_DATA && (ASSET_DATA.art || []).indexOf(name) >= 0; },
 
   // 资源键 → 图标文件名
   RES: { water: 'water', fish: 'fish', meat: 'meat', veg: 'veg', grain: 'grain', fruit: 'fruit', meal: 'meal', wood: 'wood', scrap: 'scrap', gas: 'gas', coal: 'coal', iron: 'ore',

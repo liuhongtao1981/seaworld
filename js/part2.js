@@ -211,6 +211,8 @@ function enterPart2() {
 
 // ============================================================== 界面
 window.UI2 = {
+  // 卡片的背景插画：sc/art 里有这张图才用
+  bg(name) { return UA.hasArt(name) ? name : undefined; },
   hint() {
     const s = G.s, lost = Path.blocked();
     if (lost) return `🚧 有 <b>${lost}</b> 座建筑没有通路，已经停工。每座建筑至少要有一边挨着连成片的空舱板：用「搬迁」把它挪到路边，或者扩建出新的空地。`;
@@ -243,7 +245,7 @@ window.UI2 = {
       if (!countB('plate')) return '💡 <b>碎石流</b>来的时候，石头会把建筑砸停工。多铺几块<b>装甲板</b>（防御），砸中建筑的机会就小。';
       if (!s.relics.hubble) return '💡 在雷达上找<b>观测站残骸</b>：有人把一面老镜子拖到了这里，对着一个什么都没有的方向。';
       if (!s.tech.observe) return '💡 研究「深空观测」：<b>观测台</b>出科研点，<b>诱饵信标</b>能把巡猎体引开。';
-      if (!countB('propfab')) return '💡 穿过小行星带要 2500 反应质量。<b>推进剂工厂</b>（科技「氘聚变」）比电解舱快得多；再多建几座<b>重型货舱</b>放它。';
+      if (!countB('propfab')) return '💡 穿过小行星带要 2500 反应质量。<b>推进剂工厂</b>（科技「氘聚变」）比电解舱快得多；再建一两座<b>气罐</b>（仓储）放它。';
       return `💡 目标：${SEC().goal}。`;
     }
     if (s.sector === 5) {
@@ -344,7 +346,7 @@ window.UI2 = {
     const h = `<h2>🚀 聚变转移 · ${nx ? '前往' + nx.name : '离开' + S.name}</h2>
       ${checks.map(c => `<div class="kv"><span>${c[0]}</span><b class="${c[1] >= c[2] ? 'ok' : 'no'}">${fmt(c[1])} / ${fmt(c[2])}</b></div>`).join('')}
       <p class="desc">${nx ? `点火之后，${S.name}就留在身后了，回不来。基地、物资和机体都带着走，会用掉 ${fmt(D.LAUNCH.prop)} 反应质量。` : '下一个星区还在制作：条件满足后点火，会先停在这里。'}星区之间只用聚变引擎——不碰引力。</p>
-      ${cap('prop') < D.LAUNCH.prop ? `<p class="no">货舱现在最多只能存 ${fmt(cap('prop'))} 反应质量，不够 ${fmt(D.LAUNCH.prop)}：在「仓储」里多建几座货舱。</p>` : ''}
+      ${cap('prop') < D.LAUNCH.prop ? `<p class="no">货舱现在最多只能存 ${fmt(cap('prop'))} 反应质量，不够 ${fmt(D.LAUNCH.prop)}：在「仓储」里建几座气罐（每座 +1500）。</p>` : ''}
       <div class="btns"><button class="launch" data-act="doTransfer" ${ok ? '' : 'disabled'}>🚀 点火</button></div>`;
     if (refresh && UI.modalKey !== 'launch') return;
     UI.modal(h, '', 'launch');
@@ -365,7 +367,7 @@ window.UI2 = {
       <p class="desc">第 ${s.jumpDay || dayOf(s.t)} 天，${tileCount()} 块舱板、${popTotal()} 台机体和 ${n} 块真相碎片，在裁定环的炮火下折起了时空。<br>太阳成了身后一颗普通的星星。</p>
       <p class="desc">得分 <b>${scoreOf(s).toLocaleString('en-US')}</b>　击毁 ${st.kills || 0}　挨了 ${st.struck || 0} 次裁定</p>
       <p class="next"><b>第三部 · 静默之律</b><br>规则的源头在 2300 光年外。你带着六块碎片，和一个问题：它能不能被改写。</p>
-      <div class="btns col"><button class="big" data-act="replayEnd">重看结局动画</button><button class="big ghost" data-act="part2" data-confirm="1">重新开始第二部</button><button class="big ghost" data-act="newgame" data-confirm="1">回到第一部，从第 1 天再来</button></div></div>`, 'titlecard', 'victory');
+      <div class="btns col"><button class="big" data-act="replayEnd">重看结局动画</button><button class="big ghost" data-act="part2" data-confirm="1">重新开始第二部</button><button class="big ghost" data-act="newgame" data-confirm="1">回到第一部，从第 1 天再来</button></div></div>`, 'titlecard', 'victory', UI2.bg('art_end_02'));
   },
   // 转移动画播完：到了新星区
   showArrive() {
@@ -373,12 +375,12 @@ window.UI2 = {
     UI.modal(`<div class="title"><div class="sub">${S.ord}</div><div class="logo">${S.name}</div>
       <p class="desc">第 ${s.arrive} 天。${S.arrive || ''}</p>
       <p class="next">这里能找到：${Object.values(S.islands).map(I => I.name).join('、')}。<br>${S.sun === 0 ? '这里没有日照。' : S.sun < 1 ? `日照只有 ${Math.round(S.sun * 100)}%。` : ''}${S.sigBase ? `离它们更近了：信号基线 +${S.sigBase}。` : ''}${wx.length ? `这里特有的天气：${wx.join('、')}。` : ''}</p>
-      <div class="btns col"><button class="big" data-act="closeModal">展开帆板</button></div></div>`, 'titlecard', 'arrive');
+      <div class="btns col"><button class="big" data-act="closeModal">展开帆板</button></div></div>`, 'titlecard', 'arrive', UI2.bg('art_space_' + S.bg));
   },
   showGameOver() {
     UI.modal(`<div class="title"><div class="logo bad">意识消散</div>
       <p class="desc">第 ${dayOf(G.s.t)} 天，最后一点电流消失了。<br>本次得分 <b>${scoreOf(G.s).toLocaleString('en-US')}</b></p>
-      <div class="btns col"><button class="big" data-act="part2" data-confirm="1">重新醒来</button></div></div>`, 'titlecard', 'over');
+      <div class="btns col"><button class="big" data-act="part2" data-confirm="1">重新醒来</button></div></div>`, 'titlecard', 'over', UI2.bg('art_lost'));
   },
   showHelp() {
     const fxRow = R !== PX ? '<b>只在 PixiJS 模式下可用</b>' : FX.err ? '<b>这台设备不支持</b>' : `<input type="checkbox" ${FX.live ? 'checked' : ''} onchange="FX.set(this.checked)">`;
