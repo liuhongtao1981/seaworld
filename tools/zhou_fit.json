@@ -1,297 +1,644 @@
 {
-  "_说明": [
-    "tools/build_zhou.py 逐座建筑的微调和特效点位。键 = js/data.js 里的建筑键；没写的建筑全用默认值。",
-    "scale：在默认大小（建筑宽度 = 占地菱形宽度 × 0.97）上再乘的倍数；dx / dy：再平移多少逻辑像素（右、下为正）。",
-    "white / sat / holes / hole_tol / hole_min / soft / soft_tol / shadow / front_fill / keep / ground / squash：抠白底和对位的参数，见 build_zhou.py 的 matte() 和 process()。",
-    "glow：false = 不提发光层；或 { hues, v, sat, warm, only, skip }。",
-    "lights / smoke / fx 里的 at、to 是点在【原图】里的位置，写成占宽、高的比例（0–1），用 --grid 出的网格图对照着标。"
+ "_说明": [
+  "tools/build_zhou.py 逐座建筑的微调和特效点位。键 = js/data.js 里的建筑键；没写的建筑全用默认值。",
+  "scale：在默认大小（建筑宽度 = 占地菱形宽度 × 0.97）上再乘的倍数；dx / dy：再平移多少逻辑像素（右、下为正）。",
+  "white / sat / holes / hole_tol / hole_min / soft / soft_tol / shadow / front_fill / keep / ground / squash：抠白底和对位的参数，见 build_zhou.py 的 matte() 和 process()。",
+  "glow：false = 不提发光层；或 { hues, v, sat, warm, only, skip }。",
+  "lights / smoke / fx 里的 at、to 是点在【原图】里的位置，写成占宽、高的比例（0–1），用 --grid 出的网格图对照着标。",
+  "fx 的写法（类型、条件、参数）见 js/bld_fx.js 开头的说明。"
+ ],
+ "missile": {
+  "front_fill": false,
+  "fx": [
+   { "t": "light", "at": [0.215, 0.1], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 },
+   { "t": "light", "at": [0.84, 0.62], "r": 3, "c": "#ffb020", "mode": "blink" },
+   { "t": "muzzle", "at": [0.42, 0.2], "r": 13, "c": "#ffb060", "per": 1.3, "when": "battle" },
+   { "t": "muzzle", "at": [0.6, 0.38], "r": 13, "c": "#ffb060", "per": 1.7, "when": "battle" },
+   { "t": "smoke", "at": [0.5, 0.3], "s": 0.5, "when": "battle" }
   ],
-  "missile": {
-    "front_fill": false
-  },
-  "dryrack": {
-    "front_fill": false
-  },
-  "sail": {
-    "front_fill": false,
-    "scale": 0.8,
-    "glow": false
-  },
-  "salvnet": {
-    "front_fill": false
-  },
-  "cannon": {
-    "front_fill": false
-  },
-  "diesel": {
-    "front_fill": false
-  },
-  "eprop": {
-    "front_fill": false
-  },
-  "nprop": {
-    "front_fill": false
-  },
-  "plasma": {
-    "front_fill": false
-  },
-  "crate": {
-    "front_fill": false
-  },
-  "shelter": {
-    "front_fill": false
-  },
-  "workbench": {
-    "front_fill": false
-  },
-  "rain": {
-    "front_fill": false
-  },
-  "depot": {
-    "front_fill": false
-  },
-  "pp3": {
-    "ground": true
-  },
-  "pp4": {
-    "ground": true
-  },
-  "bridge": {
-    "keep": [
-      [
-        [
-          0.265,
-          0.455
-        ],
-        [
-          0.345,
-          0.405
-        ],
-        [
-          0.59,
-          0.33
-        ],
-        [
-          0.7,
-          0.36
-        ],
-        [
-          0.88,
-          0.405
-        ],
-        [
-          0.89,
-          0.47
-        ],
-        [
-          0.83,
-          0.545
-        ],
-        [
-          0.6,
-          0.645
-        ],
-        [
-          0.335,
-          0.58
-        ]
-      ],
-      [
-        [
-          0.57,
-          0.29
-        ],
-        [
-          0.595,
-          0.268
-        ],
-        [
-          0.635,
-          0.262
-        ],
-        [
-          0.675,
-          0.268
-        ],
-        [
-          0.7,
-          0.29
-        ],
-        [
-          0.685,
-          0.318
-        ],
-        [
-          0.635,
-          0.33
-        ],
-        [
-          0.585,
-          0.318
-        ]
-      ],
-      [
-        [
-          0.06,
-          0.635
-        ],
-        [
-          0.28,
-          0.55
-        ],
-        [
-          0.335,
-          0.585
-        ],
-        [
-          0.6,
-          0.65
-        ],
-        [
-          0.83,
-          0.555
-        ],
-        [
-          0.94,
-          0.625
-        ],
-        [
-          0.94,
-          0.695
-        ],
-        [
-          0.5,
-          0.86
-        ],
-        [
-          0.06,
-          0.695
-        ]
-      ]
-    ]
-  },
-  "np1": {
-    "keep": [
-      [
-        [
-          0.27,
-          0.22
-        ],
-        [
-          0.29,
-          0.125
-        ],
-        [
-          0.35,
-          0.065
-        ],
-        [
-          0.435,
-          0.04
-        ],
-        [
-          0.52,
-          0.065
-        ],
-        [
-          0.58,
-          0.125
-        ],
-        [
-          0.598,
-          0.22
-        ],
-        [
-          0.598,
-          0.34
-        ],
-        [
-          0.27,
-          0.34
-        ]
-      ],
-      [
-        [
-          0.615,
-          0.3
-        ],
-        [
-          0.69,
-          0.235
-        ],
-        [
-          0.775,
-          0.295
-        ],
-        [
-          0.79,
-          0.36
-        ],
-        [
-          0.72,
-          0.41
-        ],
-        [
-          0.615,
-          0.39
-        ]
-      ],
-      [
-        [
-          0.725,
-          0.445
-        ],
-        [
-          0.82,
-          0.39
-        ],
-        [
-          0.93,
-          0.475
-        ],
-        [
-          0.93,
-          0.565
-        ],
-        [
-          0.86,
-          0.645
-        ],
-        [
-          0.725,
-          0.555
-        ]
-      ],
-      [
-        [
-          0.075,
-          0.385
-        ],
-        [
-          0.14,
-          0.32
-        ],
-        [
-          0.215,
-          0.33
-        ],
-        [
-          0.245,
-          0.365
-        ],
-        [
-          0.245,
-          0.455
-        ],
-        [
-          0.1,
-          0.485
-        ],
-        [
-          0.075,
-          0.44
-        ]
-      ]
-    ]
+  "glow": false
+ },
+ "dryrack": {
+  "front_fill": false,
+  "fx": [
+   { "t": "drip", "at": [0.4, 0.52], "rate": 0.7, "when": "active" },
+   { "t": "drip", "at": [0.6, 0.45], "rate": 0.7, "when": "active" },
+   { "t": "drip", "at": [0.5, 0.58], "rate": 0.5, "when": "active" }
+  ],
+  "glow": false
+ },
+ "sail": {
+  "front_fill": false,
+  "scale": 0.8,
+  "glow": false,
+  "fx": [
+   { "t": "flow", "at": [0.28, 0.42], "to": [0.62, 0.36], "r": 3, "c": "#ffffff", "n": 3, "sp": 0.9, "a": 0.35, "when": "moving" },
+   { "t": "flow", "at": [0.32, 0.6], "to": [0.64, 0.52], "r": 3, "c": "#ffffff", "n": 3, "sp": 0.8, "a": 0.35, "when": "moving" },
+   { "t": "light", "at": [0.5, 0.8], "r": 6, "c": "#ffc878", "when": "night", "a": 0.6 }
+  ]
+ },
+ "salvnet": {
+  "front_fill": false,
+  "fx": [
+   { "t": "light", "at": [0.82, 0.42], "r": 3, "c": "#ffb020", "mode": "blink" },
+   { "t": "light", "at": [0.16, 0.55], "r": 3, "c": "#ffb020", "mode": "blink", "sp": 2 },
+   { "t": "drip", "at": [0.45, 0.5], "rate": 0.8 },
+   { "t": "drip", "at": [0.6, 0.42], "rate": 0.6 }
+  ],
+  "glow": false
+ },
+ "cannon": {
+  "front_fill": false,
+  "fx": [
+   { "t": "light", "at": [0.66, 0.29], "r": 3, "c": "#4fb8ff", "mode": "blink" },
+   { "t": "muzzle", "at": [0.09, 0.5], "r": 14, "per": 1, "when": "battle" },
+   { "t": "light", "at": [0.4, 0.62], "r": 3, "c": "#ff3030", "mode": "blink", "when": "battle" }
+  ],
+  "glow": false
+ },
+ "diesel": {
+  "front_fill": false,
+  "fx": [
+   { "t": "glow", "when": "moving", "mode": "flicker", "a": 0.6 },
+   { "t": "light", "at": [0.82, 0.48], "r": 13, "c": "#ff6a2a", "mode": "fire", "when": "moving" },
+   { "t": "spark", "at": [0.86, 0.48], "rate": 2, "when": "moving" },
+   { "t": "smoke", "at": [0.35, 0.28], "s": 0.6, "when": "moving" },
+   { "t": "light", "at": [0.69, 0.52], "r": 3, "c": "#4fb8ff", "mode": "blink" }
+  ],
+  "glow": {
+   "warm": true,
+   "only": [[0.68, 0.3, 0.95, 0.65]]
   }
+ },
+ "eprop": {
+  "front_fill": false,
+  "fx": [
+   { "t": "glow", "when": "moving", "mode": "flicker", "a": 0.6 },
+   { "t": "light", "at": [0.8, 0.5], "r": 15, "c": "#4fb8ff", "mode": "pulse", "sp": 6, "when": "moving" },
+   { "t": "ring", "at": [0.83, 0.5], "rx": 14, "per": 0.7, "c": "#9fd0ff", "a": 0.5, "when": "moving" },
+   { "t": "light", "at": [0.48, 0.42], "r": 8, "c": "#4fb8ff", "mode": "pulse", "sp": 6, "a": 0.5, "when": "moving" },
+   { "t": "light", "at": [0.19, 0.42], "r": 3, "c": "#4fb8ff", "mode": "blink" }
+  ]
+ },
+ "nprop": {
+  "front_fill": false,
+  "fx": [
+   { "t": "glow", "when": "moving", "mode": "flicker", "a": 0.6 },
+   { "t": "light", "at": [0.82, 0.53], "r": 20, "c": "#3ff0e0", "mode": "pulse", "sp": 6, "when": "moving" },
+   { "t": "ring", "at": [0.85, 0.53], "rx": 20, "per": 0.7, "c": "#9ffff0", "a": 0.5, "when": "moving" },
+   { "t": "arc", "at": [0.55, 0.5], "r": 9, "c": "#9ffff0", "when": "moving" },
+   { "t": "light", "at": [0.24, 0.46], "r": 3, "c": "#5fe8ff", "mode": "blink" }
+  ]
+ },
+ "plasma": {
+  "front_fill": false,
+  "fx": [
+   { "t": "glow", "when": "power", "mode": "breathe", "sp": 2, "a": 0.45 },
+   { "t": "light", "at": [0.3, 0.45], "r": 13, "c": "#7fbfff", "mode": "pulse", "sp": 2, "a": 0.4, "when": "power" },
+   { "t": "flow", "at": [0.5, 0.42], "to": [0.12, 0.49], "r": 5, "c": "#9fd0ff", "n": 3, "sp": 2.2, "when": "battle" },
+   { "t": "muzzle", "at": [0.09, 0.49], "r": 22, "c": "#b0d8ff", "per": 0.8, "when": "battle" },
+   { "t": "arc", "at": [0.1, 0.49], "r": 8, "c": "#c7a0ff", "when": "power" }
+  ]
+ },
+ "crate": {
+  "front_fill": false,
+  "fx": [
+   { "t": "light", "at": [0.33, 0.56], "r": 8, "c": "#ffc878", "when": "night", "a": 0.45 }
+  ],
+  "glow": false
+ },
+ "shelter": {
+  "front_fill": false,
+  "fx": [
+   { "t": "light", "at": [0.28, 0.55], "r": 7, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.52, 0.6], "r": 8, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.74, 0.55], "r": 7, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.52, 0.27], "r": 5, "c": "#ffc878", "when": "night", "a": 0.6 }
+  ],
+  "glow": false
+ },
+ "workbench": {
+  "front_fill": false,
+  "fx": [
+   { "t": "light", "at": [0.5, 0.54], "r": 9, "c": "#ffc070", "mode": "fire", "a": 0.55 },
+   { "t": "spark", "at": [0.5, 0.56], "rate": 0.5, "c": "#ffb060" },
+   { "t": "steam", "at": [0.65, 0.23], "s": 0.6, "rate": 0.8 },
+   { "t": "light", "at": [0.2, 0.53], "r": 6, "c": "#bfe6ff", "when": "night", "a": 0.7 }
+  ],
+  "glow": false
+ },
+ "rain": {
+  "front_fill": false,
+  "fx": [
+   { "t": "ring", "at": [0.7, 0.24], "rx": 8, "per": 1.1, "when": "rain" },
+   { "t": "ring", "at": [0.6, 0.21], "rx": 6, "per": 1.4, "when": "rain" },
+   { "t": "drip", "at": [0.63, 0.31], "rate": 2.5, "when": "rain" },
+   { "t": "drip", "at": [0.36, 0.69], "rate": 1.5, "when": "rain" },
+   { "t": "light", "at": [0.7, 0.24], "r": 7, "c": "#9fe8ff", "mode": "pulse", "a": 0.35, "when": "rain" }
+  ],
+  "glow": false
+ },
+ "depot": {
+  "front_fill": false,
+  "fx": [
+   { "t": "glow", "mode": "breathe", "sp": 0.8, "a": 0.3 },
+   { "t": "light", "at": [0.42, 0.4], "r": 14, "c": "#4fb8ff", "mode": "pulse", "sp": 0.8, "a": 0.3 },
+   { "t": "light", "at": [0.56, 0.47], "r": 14, "c": "#4fb8ff", "mode": "pulse", "sp": 0.8, "a": 0.3 },
+   { "t": "light", "at": [0.1, 0.5], "r": 3, "c": "#ffb020", "mode": "blink" },
+   { "t": "light", "at": [0.3, 0.64], "r": 3, "c": "#ffb020", "mode": "blink" },
+   { "t": "light", "at": [0.33, 0.4], "r": 3, "c": "#ff5a4a", "mode": "run", "i": 0 },
+   { "t": "light", "at": [0.62, 0.42], "r": 3, "c": "#ff5a4a", "mode": "run", "i": 2 }
+  ]
+ },
+ "pp3": {
+  "ground": true,
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "flicker", "a": 0.5 },
+   { "t": "smoke", "at": [0.625, 0.03], "s": 1.3, "when": "active" },
+   { "t": "light", "at": [0.13, 0.53], "r": 10, "c": "#ff6a2a", "mode": "fire", "when": "active" },
+   { "t": "light", "at": [0.27, 0.5], "r": 9, "c": "#ff6a2a", "mode": "fire", "when": "active" },
+   { "t": "spark", "at": [0.2, 0.52], "rate": 1.6, "when": "active" },
+   { "t": "steam", "at": [0.46, 0.06], "rate": 1.5, "when": "active" },
+   { "t": "light", "at": [0.625, 0.04], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 }
+  ],
+  "glow": {
+   "warm": true,
+   "warm_r": 165,
+   "contrast": 22,
+   "only": [[0.08, 0.42, 0.32, 0.6]]
+  }
+ },
+ "pp4": {
+  "ground": true,
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "flicker", "a": 0.5 },
+   { "t": "smoke", "at": [0.595, 0.02], "s": 1.3, "when": "active" },
+   { "t": "smoke", "at": [0.645, 0.05], "s": 1.3, "when": "active" },
+   { "t": "light", "at": [0.17, 0.55], "r": 13, "c": "#ff6a2a", "mode": "fire", "when": "active" },
+   { "t": "spark", "at": [0.17, 0.55], "rate": 2, "when": "active" },
+   { "t": "steam", "at": [0.4, 0.3], "rate": 1.5, "when": "active" },
+   { "t": "light", "at": [0.595, 0.03], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 },
+   { "t": "light", "at": [0.645, 0.06], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 }
+  ],
+  "glow": {
+   "warm": true,
+   "warm_r": 165,
+   "contrast": 22,
+   "only": [[0.1, 0.42, 0.26, 0.66]]
+  }
+ },
+ "bridge": {
+  "keep": [
+   [[0.265, 0.455], [0.345, 0.405], [0.59, 0.33], [0.7, 0.36], [0.88, 0.405], [0.89, 0.47], [0.83, 0.545], [0.6, 0.645], [0.335, 0.58]],
+   [[0.57, 0.29], [0.595, 0.268], [0.635, 0.262], [0.675, 0.268], [0.7, 0.29], [0.685, 0.318], [0.635, 0.33], [0.585, 0.318]],
+   [[0.06, 0.635], [0.28, 0.55], [0.335, 0.585], [0.6, 0.65], [0.83, 0.555], [0.94, 0.625], [0.94, 0.695], [0.5, 0.86], [0.06, 0.695]]
+  ],
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.2, "a": 0.4 },
+   { "t": "light", "at": [0.5, 0.57], "r": 22, "c": "#4fb8ff", "mode": "pulse", "sp": 1.2, "a": 0.4, "when": "active" },
+   { "t": "light", "at": [0.635, 0.265], "r": 4, "c": "#eaf6ff", "mode": "blink", "sp": 2 },
+   { "t": "flow", "at": [0.22, 0.64], "to": [0.48, 0.73], "r": 3, "c": "#5fe8ff", "n": 4, "sp": 0.6, "when": "active" },
+   { "t": "flow", "at": [0.6, 0.75], "to": [0.9, 0.63], "r": 3, "c": "#5fe8ff", "n": 4, "sp": 0.6, "when": "active" },
+   { "t": "ring", "at": [0.635, 0.28], "rx": 16, "per": 1.6, "c": "#eaf6ff", "a": 0.4, "when": "active" },
+   { "t": "light", "at": [0.87, 0.44], "r": 3, "c": "#4fb8ff", "mode": "blink" }
+  ]
+ },
+ "np1": {
+  "keep": [
+   [[0.27, 0.22], [0.29, 0.125], [0.35, 0.065], [0.435, 0.04], [0.52, 0.065], [0.58, 0.125], [0.598, 0.22], [0.598, 0.34], [0.27, 0.34]],
+   [[0.615, 0.3], [0.69, 0.235], [0.775, 0.295], [0.79, 0.36], [0.72, 0.41], [0.615, 0.39]],
+   [[0.725, 0.445], [0.82, 0.39], [0.93, 0.475], [0.93, 0.565], [0.86, 0.645], [0.725, 0.555]],
+   [[0.075, 0.385], [0.14, 0.32], [0.215, 0.33], [0.245, 0.365], [0.245, 0.455], [0.1, 0.485], [0.075, 0.44]]
+  ],
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.4 },
+   { "t": "steam", "at": [0.27, 0.38], "rate": 1.4, "when": "active" },
+   { "t": "steam", "at": [0.31, 0.4], "rate": 1.4, "when": "active" },
+   { "t": "steam", "at": [0.35, 0.42], "rate": 1.4, "when": "active" },
+   { "t": "light", "at": [0.42, 0.12], "r": 5, "c": "#5fe8ff", "mode": "pulse", "sp": 1.4, "when": "active" },
+   { "t": "light", "at": [0.52, 0.48], "r": 12, "c": "#5fe8ff", "mode": "pulse", "sp": 1.4, "a": 0.45, "when": "active" },
+   { "t": "flow", "at": [0.5, 0.68], "to": [0.72, 0.88], "r": 3, "c": "#5fe8ff", "n": 3, "when": "active" },
+   { "t": "light", "at": [0.03, 0.44], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.97, 0.56], "r": 3, "c": "#ff3030", "mode": "blink" }
+  ]
+ },
+ "pp1": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "flicker", "a": 0.5 },
+   { "t": "smoke", "at": [0.57, 0.115], "s": 1.1, "when": "active" },
+   { "t": "light", "at": [0.665, 0.67], "r": 11, "c": "#ff6a2a", "mode": "fire", "when": "active" },
+   { "t": "spark", "at": [0.665, 0.66], "rate": 1.4, "when": "active" },
+   { "t": "light", "at": [0.49, 0.635], "r": 8, "c": "#ffb060", "mode": "fire", "a": 0.5, "when": "active" },
+   { "t": "light", "at": [0.57, 0.12], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 }
+  ],
+  "glow": {
+   "warm": true,
+   "warm_r": 165,
+   "contrast": 22,
+   "only": [[0.6, 0.6, 0.73, 0.73], [0.42, 0.57, 0.58, 0.68]]
+  }
+ },
+ "pp2": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "flicker", "a": 0.5 },
+   { "t": "smoke", "at": [0.485, 0.03], "s": 1.2, "when": "active" },
+   { "t": "light", "at": [0.53, 0.55], "r": 11, "c": "#ff6a2a", "mode": "fire", "when": "active" },
+   { "t": "spark", "at": [0.53, 0.55], "rate": 1.4, "when": "active" },
+   { "t": "steam", "at": [0.72, 0.33], "rate": 1.2, "when": "active" },
+   { "t": "light", "at": [0.485, 0.04], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 }
+  ],
+  "glow": {
+   "warm": true,
+   "warm_r": 165,
+   "contrast": 22,
+   "only": [[0.45, 0.4, 0.62, 0.66]]
+  }
+ },
+ "np2": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.4 },
+   { "t": "steam", "at": [0.33, 0.27], "rate": 2, "when": "active" },
+   { "t": "light", "at": [0.5, 0.11], "r": 5, "c": "#5fe8ff", "mode": "pulse", "sp": 1.4, "when": "active" },
+   { "t": "light", "at": [0.53, 0.37], "r": 12, "c": "#5fe8ff", "mode": "pulse", "sp": 1.4, "a": 0.45, "when": "active" },
+   { "t": "flow", "at": [0.6, 0.5], "to": [0.84, 0.66], "r": 3, "c": "#5fe8ff", "n": 3, "when": "active" },
+   { "t": "light", "at": [0.03, 0.46], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.97, 0.54], "r": 3, "c": "#ff3030", "mode": "blink" }
+  ]
+ },
+ "np3": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.4 },
+   { "t": "steam", "at": [0.33, 0.2], "rate": 2, "when": "active" },
+   { "t": "light", "at": [0.48, 0.36], "r": 13, "c": "#5fe8ff", "mode": "pulse", "sp": 1.4, "a": 0.45, "when": "active" },
+   { "t": "flow", "at": [0.52, 0.56], "to": [0.75, 0.72], "r": 3, "c": "#5fe8ff", "n": 3, "when": "active" },
+   { "t": "light", "at": [0.33, 0.19], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.97, 0.5], "r": 3, "c": "#ff3030", "mode": "blink" }
+  ]
+ },
+ "np4": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.8 },
+   { "t": "light", "at": [0.3, 0.32], "r": 15, "c": "#5fe8ff", "mode": "pulse", "sp": 1.8, "a": 0.5, "when": "active" },
+   { "t": "beam", "at": [0.3, 0.34], "h": 16, "r": 6, "c": "#5fe8ff", "a": 0.5, "when": "active" },
+   { "t": "flow", "at": [0.6, 0.42], "to": [0.82, 0.56], "r": 3, "c": "#5fe8ff", "n": 3, "sp": 0.8, "when": "active" },
+   { "t": "steam", "at": [0.48, 0.1], "rate": 1.2, "when": "active" }
+  ]
+ },
+ "fusion": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 3, "a": 0.55 },
+   { "t": "light", "at": [0.44, 0.5], "r": 20, "c": "#7fe9ff", "mode": "pulse", "sp": 3, "a": 0.55, "when": "active" },
+   { "t": "ring", "at": [0.44, 0.52], "rx": 26, "per": 1.2, "c": "#aef4ff", "a": 0.5, "when": "active" },
+   { "t": "flow", "at": [0.6, 0.42], "to": [0.9, 0.64], "r": 4, "c": "#7fe9ff", "n": 4, "sp": 1.2, "when": "active" },
+   { "t": "light", "at": [0.43, 0.2], "r": 9, "c": "#7fe9ff", "mode": "pulse", "sp": 3, "a": 0.5, "when": "active" },
+   { "t": "arc", "at": [0.49, 0.47], "r": 9, "when": "active" }
+  ]
+ },
+ "sm1": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "flicker", "a": 0.6 },
+   { "t": "light", "at": [0.45, 0.48], "r": 16, "c": "#ff7a20", "mode": "fire", "when": "active" },
+   { "t": "spark", "at": [0.45, 0.46], "rate": 4, "when": "active" },
+   { "t": "spark", "at": [0.42, 0.5], "rate": 2, "c": "#ffd070", "when": "active" },
+   { "t": "smoke", "at": [0.67, 0.165], "s": 1, "when": "active" }
+  ],
+  "glow": {
+   "warm": true,
+   "only": [[0.33, 0.38, 0.58, 0.6]]
+  }
+ },
+ "sm2": {
+  "fx": [
+   { "t": "smoke", "at": [0.655, 0.03], "s": 1.2, "when": "active" },
+   { "t": "light", "at": [0.5, 0.55], "r": 13, "c": "#ff7a20", "mode": "fire", "a": 0.55, "when": "active" },
+   { "t": "spark", "at": [0.56, 0.72], "rate": 2.5, "when": "active" },
+   { "t": "steam", "at": [0.4, 0.2], "rate": 1.2, "when": "active" },
+   { "t": "light", "at": [0.655, 0.04], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 }
+  ],
+  "glow": false
+ },
+ "sm3": {
+  "fx": [
+   { "t": "smoke", "at": [0.57, 0.03], "s": 1.2, "when": "active" },
+   { "t": "light", "at": [0.44, 0.38], "r": 14, "c": "#ff7a20", "mode": "fire", "a": 0.7, "when": "active" },
+   { "t": "spark", "at": [0.5, 0.5], "rate": 3, "when": "active" },
+   { "t": "spark", "at": [0.42, 0.4], "rate": 2, "c": "#ffd070", "when": "active" },
+   { "t": "light", "at": [0.57, 0.04], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 }
+  ],
+  "glow": false
+ },
+ "sm4": {
+  "fx": [
+   { "t": "smoke", "at": [0.685, 0.04], "s": 1.3, "when": "active" },
+   { "t": "light", "at": [0.27, 0.33], "r": 12, "c": "#ff7a20", "mode": "fire", "a": 0.7, "when": "active" },
+   { "t": "light", "at": [0.52, 0.45], "r": 13, "c": "#ff7a20", "mode": "fire", "a": 0.7, "when": "active" },
+   { "t": "spark", "at": [0.27, 0.3], "rate": 2.5, "when": "active" },
+   { "t": "spark", "at": [0.52, 0.42], "rate": 2.5, "when": "active" },
+   { "t": "light", "at": [0.685, 0.05], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 }
+  ],
+  "glow": false
+ },
+ "sm5": {
+  "fx": [
+   { "t": "arc", "at": [0.53, 0.22], "r": 15, "when": "active" },
+   { "t": "arc", "at": [0.55, 0.3], "r": 10, "when": "active" },
+   { "t": "light", "at": [0.53, 0.5], "r": 12, "c": "#ff8a30", "mode": "fire", "a": 0.6, "when": "active" },
+   { "t": "spark", "at": [0.53, 0.3], "rate": 3, "c": "#cfe6ff", "when": "active" },
+   { "t": "steam", "at": [0.53, 0.1], "rate": 1.5, "when": "active" },
+   { "t": "flow", "at": [0.2, 0.6], "to": [0.45, 0.48], "r": 3, "c": "#9fd0ff", "n": 3, "sp": 1, "when": "active" }
+  ],
+  "glow": false
+ },
+ "sm6": {
+  "fx": [
+   { "t": "arc", "at": [0.22, 0.22], "r": 13, "when": "active" },
+   { "t": "light", "at": [0.43, 0.42], "r": 10, "c": "#ff8a30", "mode": "fire", "a": 0.6, "when": "active" },
+   { "t": "light", "at": [0.55, 0.4], "r": 10, "c": "#ff8a30", "mode": "fire", "a": 0.6, "when": "active" },
+   { "t": "spark", "at": [0.43, 0.4], "rate": 2, "when": "active" },
+   { "t": "spark", "at": [0.22, 0.28], "rate": 2, "c": "#cfe6ff", "when": "active" },
+   { "t": "steam", "at": [0.22, 0.06], "rate": 1.5, "when": "active" },
+   { "t": "flow", "at": [0.6, 0.5], "to": [0.88, 0.76], "r": 3, "c": "#ffb060", "n": 4, "sp": 0.6, "when": "active" }
+  ],
+  "glow": false
+ },
+ "shipyard": {
+  "fx": [
+   { "t": "arc", "at": [0.43, 0.52], "r": 10, "when": "queue" },
+   { "t": "arc", "at": [0.56, 0.56], "r": 10, "when": "queue" },
+   { "t": "arc", "at": [0.5, 0.5], "r": 8, "when": "queue" },
+   { "t": "light", "at": [0.5, 0.365], "r": 4, "c": "#ffb020", "mode": "blink", "sp": 2.5 },
+   { "t": "light", "at": [0.75, 0.42], "r": 4, "c": "#ffb020", "mode": "blink", "sp": 2.5 },
+   { "t": "light", "at": [0.5, 0.5], "r": 24, "c": "#bfe0ff", "when": "night+power", "a": 0.3 },
+   { "t": "scan", "at": [0.4, 0.4], "to": [0.62, 0.43], "r": 4, "c": "#ffb020", "sp": 0.7, "when": "queue" }
+  ],
+  "glow": false
+ },
+ "military": {
+  "fx": [
+   { "t": "arc", "at": [0.42, 0.6], "r": 9, "when": "queue" },
+   { "t": "arc", "at": [0.62, 0.72], "r": 9, "when": "queue" },
+   { "t": "arc", "at": [0.3, 0.45], "r": 8, "when": "queue" },
+   { "t": "light", "at": [0.84, 0.5], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.07, 0.4], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.5, 0.55], "r": 22, "c": "#ffe2b0", "when": "night+power", "a": 0.25 }
+  ],
+  "glow": false
+ },
+ "refinery": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.6, "a": 0.5 },
+   { "t": "light", "at": [0.5, 0.53], "r": 18, "c": "#b06bff", "mode": "pulse", "sp": 1.6, "a": 0.5, "when": "active" },
+   { "t": "beam", "at": [0.5, 0.64], "h": 20, "r": 5, "c": "#7ff0ff", "a": 0.5, "when": "active" },
+   { "t": "light", "at": [0.675, 0.3], "r": 9, "c": "#45ffd0", "mode": "pulse", "sp": 2.2, "a": 0.5, "when": "active" },
+   { "t": "beam", "at": [0.675, 0.38], "h": 16, "r": 4, "c": "#45ffd0", "a": 0.5, "when": "active" },
+   { "t": "light", "at": [0.36, 0.36], "r": 7, "c": "#ffb040", "mode": "pulse", "a": 0.4, "when": "active" },
+   { "t": "steam", "at": [0.5, 0.2], "rate": 1.4, "when": "active" }
+  ]
+ },
+ "nukefab": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.5, "a": 0.5 },
+   { "t": "light", "at": [0.5, 0.47], "r": 20, "c": "#3ff0e0", "mode": "pulse", "sp": 1.5, "a": 0.5, "when": "active" },
+   { "t": "beam", "at": [0.5, 0.52], "h": 18, "r": 6, "c": "#3ff0e0", "a": 0.5, "when": "active" },
+   { "t": "light", "at": [0.5, 0.24], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 3 },
+   { "t": "light", "at": [0.5, 0.63], "r": 5, "c": "#3ff0e0", "mode": "pulse", "when": "active" }
+  ]
+ },
+ "oilfab": {
+  "fx": [
+   { "t": "smoke", "at": [0.42, 0.05], "s": 0.8, "when": "active" },
+   { "t": "steam", "at": [0.33, 0.07], "rate": 1.5, "when": "active" },
+   { "t": "light", "at": [0.585, 0.19], "r": 6, "c": "#ff6a2a", "mode": "fire", "when": "active" },
+   { "t": "spark", "at": [0.585, 0.19], "rate": 1, "when": "active" },
+   { "t": "light", "at": [0.3, 0.25], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.8, 0.55], "r": 3, "c": "#ff3030", "mode": "blink" }
+  ],
+  "glow": false
+ },
+ "cabin": {
+  "fx": [
+   { "t": "glow", "when": "night", "mode": "steady", "a": 0.5 },
+   { "t": "light", "at": [0.24, 0.47], "r": 8, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.56, 0.43], "r": 11, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.24, 0.68], "r": 9, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.73, 0.66], "r": 11, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.44, 0.25], "r": 6, "c": "#cfe8ff", "when": "night", "a": 0.5 }
+  ]
+ },
+ "apartment": {
+  "fx": [
+   { "t": "glow", "when": "power", "mode": "breathe", "sp": 0.8, "a": 0.3 },
+   { "t": "scan", "at": [0.47, 0.75], "to": [0.47, 0.25], "r": 4, "c": "#ff7a4a", "sp": 0.6, "when": "power" },
+   { "t": "light", "at": [0.45, 0.1], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.51, 0.07], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.2, 0.5], "r": 11, "c": "#cfefff", "when": "night+power", "a": 0.5 },
+   { "t": "light", "at": [0.8, 0.55], "r": 11, "c": "#cfefff", "when": "night+power", "a": 0.5 },
+   { "t": "light", "at": [0.33, 0.86], "r": 7, "c": "#5fe8ff", "mode": "pulse", "when": "power", "a": 0.5 },
+   { "t": "light", "at": [0.66, 0.86], "r": 7, "c": "#5fe8ff", "mode": "pulse", "when": "power", "a": 0.5 }
+  ]
+ },
+ "arcology": {
+  "fx": [
+   { "t": "glow", "when": "power", "mode": "breathe", "sp": 0.8, "a": 0.3 },
+   { "t": "scan", "at": [0.5, 0.7], "to": [0.5, 0.2], "r": 6, "c": "#5fe8ff", "sp": 0.5, "when": "power" },
+   { "t": "scan", "at": [0.2, 0.7], "to": [0.2, 0.45], "r": 4, "c": "#ff5a3a", "sp": 0.7, "when": "power" },
+   { "t": "scan", "at": [0.79, 0.7], "to": [0.79, 0.45], "r": 4, "c": "#ff5a3a", "sp": 0.7, "when": "power" },
+   { "t": "light", "at": [0.5, 0.87], "r": 8, "c": "#7ff0ff", "mode": "pulse", "when": "power", "a": 0.6 },
+   { "t": "light", "at": [0.4, 0.84], "r": 6, "c": "#7ff0ff", "mode": "pulse", "when": "power", "a": 0.6 },
+   { "t": "light", "at": [0.62, 0.84], "r": 6, "c": "#7ff0ff", "mode": "pulse", "when": "power", "a": 0.6 },
+   { "t": "light", "at": [0.47, 0.07], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.24, 0.3], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.75, 0.3], "r": 3, "c": "#ff3030", "mode": "blink" },
+   { "t": "light", "at": [0.5, 0.45], "r": 30, "c": "#bfe6ff", "when": "night+power", "a": 0.3 }
+  ]
+ },
+ "desal": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.5, "a": 0.45 },
+   { "t": "light", "at": [0.48, 0.47], "r": 18, "c": "#4fe8ff", "mode": "pulse", "sp": 1.5, "a": 0.45, "when": "active" },
+   { "t": "beam", "at": [0.48, 0.58], "h": 20, "r": 5, "c": "#bff6ff", "a": 0.5, "when": "active" },
+   { "t": "drip", "at": [0.52, 0.77], "rate": 3, "when": "active" },
+   { "t": "steam", "at": [0.55, 0.12], "rate": 1.4, "when": "active" },
+   { "t": "light", "at": [0.8, 0.42], "r": 3, "c": "#4fb8ff", "mode": "blink" }
+  ]
+ },
+ "hydro": {
+  "fx": [
+   { "t": "light", "at": [0.42, 0.48], "r": 16, "c": "#9dffb0", "mode": "pulse", "sp": 1, "a": 0.3, "when": "active" },
+   { "t": "light", "at": [0.6, 0.38], "r": 16, "c": "#9dffb0", "mode": "pulse", "sp": 1, "a": 0.3, "when": "active" },
+   { "t": "light", "at": [0.5, 0.42], "r": 28, "c": "#d58bff", "when": "night+active", "a": 0.4 },
+   { "t": "mist", "at": [0.45, 0.46], "rate": 1, "s": 0.6, "when": "active" },
+   { "t": "mist", "at": [0.6, 0.36], "rate": 1, "s": 0.6, "when": "active" },
+   { "t": "drip", "at": [0.52, 0.4], "rate": 1, "when": "active" }
+  ],
+  "glow": false
+ },
+ "kitchen": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1, "a": 0.3 },
+   { "t": "steam", "at": [0.45, 0.42], "rate": 1.6, "when": "active" },
+   { "t": "steam", "at": [0.56, 0.46], "rate": 1.6, "when": "active" },
+   { "t": "steam", "at": [0.2, 0.4], "rate": 0.8, "when": "active" },
+   { "t": "light", "at": [0.44, 0.24], "r": 5, "c": "#ff6a2a", "mode": "fire", "when": "active" },
+   { "t": "light", "at": [0.52, 0.24], "r": 5, "c": "#ff6a2a", "mode": "fire", "when": "active" },
+   { "t": "light", "at": [0.5, 0.47], "r": 20, "c": "#ffd9a0", "when": "night", "a": 0.4 }
+  ]
+ },
+ "ranch": {
+  "fx": [
+   { "t": "light", "at": [0.3, 0.45], "r": 9, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.6, 0.3], "r": 9, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.5, 0.55], "r": 14, "c": "#ffc878", "when": "night", "a": 0.4 },
+   { "t": "mist", "at": [0.5, 0.56], "rate": 0.5, "s": 0.5, "when": "active" },
+   { "t": "drip", "at": [0.57, 0.5], "rate": 0.6, "when": "active" }
+  ],
+  "glow": false
+ },
+ "barracks": {
+  "fx": [
+   { "t": "mist", "at": [0.55, 0.68], "rate": 0.8, "s": 0.6, "when": "active" },
+   { "t": "mist", "at": [0.7, 0.6], "rate": 0.8, "s": 0.6, "when": "active" },
+   { "t": "light", "at": [0.2, 0.52], "r": 8, "c": "#cfefff", "when": "night" },
+   { "t": "light", "at": [0.42, 0.45], "r": 8, "c": "#cfefff", "when": "night" },
+   { "t": "light", "at": [0.6, 0.65], "r": 16, "c": "#ffe2b0", "when": "night", "a": 0.35 },
+   { "t": "light", "at": [0.5, 0.22], "r": 3, "c": "#ff3030", "mode": "blink" }
+  ],
+  "glow": false
+ },
+ "univ": {
+  "fx": [
+   { "t": "glow", "when": "power", "mode": "breathe", "sp": 0.8, "a": 0.3 },
+   { "t": "light", "at": [0.56, 0.26], "r": 9, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.82, 0.5], "r": 11, "c": "#ffc878", "when": "night" },
+   { "t": "light", "at": [0.15, 0.55], "r": 9, "c": "#bfefff", "when": "night" },
+   { "t": "light", "at": [0.5, 0.67], "r": 28, "c": "#eaffd0", "when": "night+power", "a": 0.35 },
+   { "t": "scan", "at": [0.3, 0.42], "to": [0.62, 0.4], "r": 4, "c": "#5fe8ff", "sp": 0.6, "when": "power" },
+   { "t": "flow", "at": [0.25, 0.62], "to": [0.5, 0.52], "r": 3, "c": "#ff8a4a", "n": 3, "sp": 0.3, "when": "power" }
+  ]
+ },
+ "rnd": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 1.6, "a": 0.4 },
+   { "t": "light", "at": [0.45, 0.19], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 2.5 },
+   { "t": "light", "at": [0.585, 0.245], "r": 4, "c": "#5fe8ff", "mode": "pulse", "sp": 3, "when": "active" },
+   { "t": "light", "at": [0.45, 0.6], "r": 14, "c": "#5fffd8", "mode": "pulse", "sp": 1.6, "a": 0.45, "when": "active" },
+   { "t": "light", "at": [0.58, 0.66], "r": 10, "c": "#5fffd8", "mode": "pulse", "sp": 1.6, "a": 0.45, "when": "active" },
+   { "t": "ring", "at": [0.585, 0.25], "rx": 12, "per": 1.5, "c": "#5fe8ff", "a": 0.5, "when": "active" },
+   { "t": "flow", "at": [0.3, 0.63], "to": [0.48, 0.74], "r": 3, "c": "#ff6a4a", "n": 3, "sp": 0.5, "when": "active" }
+  ]
+ },
+ "compute": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "flicker", "a": 0.45 },
+   { "t": "light", "at": [0.5, 0.52], "r": 16, "c": "#5fe8ff", "mode": "pulse", "sp": 2.5, "a": 0.45, "when": "active" },
+   { "t": "light", "at": [0.12, 0.47], "r": 3, "c": "#5fe8ff", "mode": "run", "i": 0, "when": "active" },
+   { "t": "light", "at": [0.17, 0.5], "r": 3, "c": "#5fe8ff", "mode": "run", "i": 1, "when": "active" },
+   { "t": "light", "at": [0.22, 0.47], "r": 3, "c": "#5fe8ff", "mode": "run", "i": 2, "when": "active" },
+   { "t": "light", "at": [0.8, 0.47], "r": 3, "c": "#5fe8ff", "mode": "run", "i": 3, "when": "active" },
+   { "t": "light", "at": [0.86, 0.5], "r": 3, "c": "#5fe8ff", "mode": "run", "i": 4, "when": "active" },
+   { "t": "light", "at": [0.45, 0.23], "r": 3, "c": "#ff3030", "mode": "blink", "sp": 2.5 },
+   { "t": "flow", "at": [0.28, 0.6], "to": [0.5, 0.72], "r": 3, "c": "#5fe8ff", "n": 3, "sp": 1, "when": "active" },
+   { "t": "flow", "at": [0.72, 0.6], "to": [0.5, 0.72], "r": 3, "c": "#5fe8ff", "n": 3, "sp": 1, "when": "active" }
+  ]
+ },
+ "warehouse": {
+  "fx": [
+   { "t": "glow", "mode": "breathe", "sp": 0.8, "a": 0.3 },
+   { "t": "scan", "at": [0.35, 0.62], "to": [0.6, 0.52], "r": 4, "c": "#fff2b0", "sp": 0.5 },
+   { "t": "light", "at": [0.1, 0.55], "r": 3, "c": "#ffb020", "mode": "blink" },
+   { "t": "flow", "at": [0.55, 0.82], "to": [0.9, 0.63], "r": 3, "c": "#5fe8ff", "n": 4, "sp": 0.4 },
+   { "t": "light", "at": [0.5, 0.55], "r": 22, "c": "#bfe6ff", "when": "night", "a": 0.3 }
+  ]
+ },
+ "watertank": {
+  "fx": [
+   { "t": "glow", "mode": "breathe", "sp": 1, "a": 0.35 },
+   { "t": "beam", "at": [0.5, 0.78], "h": 30, "r": 4, "c": "#cffaff", "a": 0.45, "n": 4, "sp": 0.5 },
+   { "t": "light", "at": [0.5, 0.5], "r": 15, "c": "#4fe8ff", "mode": "pulse", "sp": 1, "a": 0.3 },
+   { "t": "light", "at": [0.26, 0.47], "r": 3, "c": "#ff9a4a", "mode": "blink" },
+   { "t": "light", "at": [0.76, 0.5], "r": 3, "c": "#ff9a4a", "mode": "blink" }
+  ]
+ },
+ "coalwh": {
+  "fx": [
+   { "t": "light", "at": [0.3, 0.42], "r": 3, "c": "#ffb020", "mode": "blink" },
+   { "t": "light", "at": [0.5, 0.45], "r": 22, "c": "#ffe2b0", "when": "night", "a": 0.3 },
+   { "t": "flow", "at": [0.08, 0.52], "to": [0.3, 0.62], "r": 3, "c": "#ffb020", "n": 3, "sp": 0.4 },
+   { "t": "light", "at": [0.78, 0.6], "r": 3, "c": "#ff3030", "mode": "blink" }
+  ],
+  "glow": false
+ },
+ "ironwh": {
+  "fx": [
+   { "t": "light", "at": [0.2, 0.38], "r": 3, "c": "#ffb020", "mode": "blink" },
+   { "t": "light", "at": [0.45, 0.45], "r": 22, "c": "#ffe2b0", "when": "night", "a": 0.3 },
+   { "t": "flow", "at": [0.55, 0.62], "to": [0.85, 0.56], "r": 3, "c": "#ff6a4a", "n": 3, "sp": 0.4 },
+   { "t": "light", "at": [0.9, 0.5], "r": 3, "c": "#ff3030", "mode": "blink" }
+  ],
+  "glow": false
+ },
+ "coldstore": {
+  "fx": [
+   { "t": "glow", "when": "power", "mode": "breathe", "sp": 1, "a": 0.4 },
+   { "t": "mist", "at": [0.33, 0.62], "rate": 1.6, "when": "power" },
+   { "t": "mist", "at": [0.7, 0.64], "rate": 1.6, "when": "power" },
+   { "t": "mist", "at": [0.62, 0.56], "rate": 1, "when": "power" },
+   { "t": "light", "at": [0.62, 0.5], "r": 16, "c": "#9fe8ff", "mode": "pulse", "sp": 1, "a": 0.35, "when": "power" },
+   { "t": "scan", "at": [0.7, 0.64], "to": [0.86, 0.6], "r": 3, "c": "#ff5a4a", "sp": 1.2, "when": "power" }
+  ]
+ },
+ "battery": {
+  "fx": [
+   { "t": "glow", "mode": "breathe", "sp": 1.5, "a": 0.5, "lvl": 1 },
+   { "t": "light", "at": [0.5, 0.6], "r": 14, "c": "#4fb8ff", "mode": "pulse", "sp": 1.5, "a": 0.3 },
+   { "t": "light", "at": [0.52, 0.21], "r": 3, "c": "#ff8a4a", "mode": "run", "i": 0 },
+   { "t": "light", "at": [0.6, 0.17], "r": 3, "c": "#5fe8ff", "mode": "run", "i": 1 },
+   { "t": "light", "at": [0.44, 0.16], "r": 3, "c": "#5fe8ff", "mode": "run", "i": 2 }
+  ]
+ },
+ "sbattery": {
+  "fx": [
+   { "t": "glow", "mode": "breathe", "sp": 2, "a": 0.55, "lvl": 1 },
+   { "t": "arc", "at": [0.5, 0.36], "r": 11, "c": "#9fd0ff" },
+   { "t": "beam", "at": [0.5, 0.47], "h": 28, "r": 6, "c": "#7fbfff", "a": 0.6, "n": 4, "sp": 0.9 },
+   { "t": "light", "at": [0.5, 0.6], "r": 24, "c": "#4fb8ff", "mode": "pulse", "sp": 2, "a": 0.3 },
+   { "t": "ring", "at": [0.5, 0.75], "rx": 34, "per": 2, "c": "#7fbfff", "a": 0.4 }
+  ]
+ },
+ "bow": {
+  "fx": [
+   { "t": "light", "at": [0.52, 0.3], "r": 8, "c": "#ff9a40", "mode": "fire", "when": "night" },
+   { "t": "muzzle", "at": [0.38, 0.3], "r": 5, "c": "#fff0c0", "per": 1.1, "when": "battle" }
+  ],
+  "glow": false
+ },
+ "drone": {
+  "fx": [
+   { "t": "light", "at": [0.2, 0.44], "r": 3, "c": "#4fb8ff", "mode": "run", "i": 0 },
+   { "t": "light", "at": [0.5, 0.3], "r": 3, "c": "#4fb8ff", "mode": "run", "i": 1 },
+   { "t": "light", "at": [0.8, 0.44], "r": 3, "c": "#4fb8ff", "mode": "run", "i": 2 },
+   { "t": "light", "at": [0.5, 0.68], "r": 3, "c": "#4fb8ff", "mode": "run", "i": 3 },
+   { "t": "light", "at": [0.5, 0.45], "r": 20, "c": "#4fb8ff", "mode": "pulse", "sp": 1.5, "a": 0.25, "when": "power" },
+   { "t": "beam", "at": [0.5, 0.45], "h": 40, "r": 5, "c": "#9fd0ff", "a": 0.6, "n": 3, "sp": 1.5, "when": "battle" },
+   { "t": "ring", "at": [0.5, 0.46], "rx": 30, "per": 1, "c": "#9fd0ff", "a": 0.6, "when": "battle" }
+  ]
+ },
+ "armor": {
+  "fx": [
+   { "t": "glow", "mode": "breathe", "sp": 1.5, "a": 0.45 },
+   { "t": "light", "at": [0.5, 0.5], "r": 18, "c": "#5fe8ff", "mode": "pulse", "sp": 1.5, "a": 0.35 },
+   { "t": "beam", "at": [0.5, 0.56], "h": 16, "r": 5, "c": "#5fe8ff", "a": 0.5 },
+   { "t": "ring", "at": [0.5, 0.57], "rx": 32, "per": 2.2, "c": "#5fe8ff", "a": 0.45 }
+  ]
+ },
+ "agrav": {
+  "fx": [
+   { "t": "glow", "when": "active", "mode": "breathe", "sp": 2.4, "a": 0.55 },
+   { "t": "light", "at": [0.5, 0.4], "r": 26, "c": "#6f9bff", "mode": "pulse", "sp": 2.4, "a": 0.5, "when": "active" },
+   { "t": "beam", "at": [0.5, 0.62], "h": 26, "r": 7, "c": "#9fb8ff", "a": 0.6, "n": 4, "sp": 1.1, "when": "active" },
+   { "t": "ring", "at": [0.5, 0.45], "rx": 40, "per": 1.4, "c": "#9fb8ff", "a": 0.5, "when": "active" },
+   { "t": "arc", "at": [0.5, 0.55], "r": 9, "c": "#c7d4ff", "when": "active" },
+   { "t": "ring", "at": [0.5, 0.86], "rx": 46, "per": 1.9, "c": "#9fb8ff", "a": 0.35, "when": "active" }
+  ]
+ }
 }

@@ -497,6 +497,28 @@ window.PX = {
       PX.addLight(x + l.x, y + l.y, l.r, l.ry, l.c, a * mul);
     }
   },
+  // 新建筑图的运行动画（js/bld_fx.js）在 PixiJS 下的画法。坐标相对建筑原点、逻辑像素；光都画在灯光层
+  _bio: {
+    p: null,
+    light(x, y, r, c, a, ry) { const p = PX._bio.p; PX.addLight(p.x + x, p.y + y, r * 2, (ry || r) * 2, BFX.hex(c), a); },
+    puff(x, y, size, rise, life) { if (PX.parts.length < 420) { const p = PX._bio.p; PX.parts.push({ x: p.x + x, y: p.y + y, vx: G.s.world.wind * 5, vy: -rise, life, max: life, size, c: 0xf5f5fa, type: 0 }); } },
+    spark(x, y, c, vx, vy, life) { if (PX.parts.length < 440) { const p = PX._bio.p; PX.parts.push({ x: p.x + x, y: p.y + y, vx, vy, life, max: life, size: 1.3, c: BFX.hex(c), type: 4 }); } },
+    ring(x, y, rx, a, c) { const p = PX._bio.p; PX.fxG.ellipse(p.x + x, p.y + y, rx, rx * 0.5).stroke({ color: BFX.hex(c), width: 1, alpha: Math.min(1, a) }); },
+  },
+  bfx(b, d, m, p, T, dt, active, dk, k) {
+    const st = BFX.state(b, d, active, G.moving, PX.isPowered(), !!G.s.battle, PX.nightF);
+    if (m.glow) {   // 图里自己会发光的部位：开着就呼吸（加色，贴在灯光层），关了盖上熄灭层
+      const g = BFX.glow(m, b, st, T);
+      if (g < 0) PX.putFrame(m.dim, p.x, p.y, dk + 0.0003, 0.9);
+      else if (g > 0.02) {
+        const t = PX.frameTex(m.glow);
+        if (t) { const f = t._f, q = 1 / A.S, sp = PX.lights.get(); sp.texture = t; sp.position.set(p.x + (f[5] - f[7] + f[3] / 2) * q, p.y + (f[6] - f[8] + f[4] / 2) * q); sp.scale.set(q); sp.tint = 0xffffff; sp.alpha = Math.min(1, g); }
+      }
+    }
+    if (k < 0.45 || !m.fx.length) return;
+    PX._bio.p = p;
+    BFX.run(b, m, st, PX._bio, T, dt);
+  },
   putRec(r, x, y, k, a) {
     const nf = PX.nightF;
     let it = null;
@@ -671,6 +693,7 @@ window.PX = {
         if (Math.random() < 0.08 * m.scale) PX.parts.push({ x: p.x + m.x, y: p.y + m.y, vx: s.world.wind * 5, vy: -(18 + Math.random() * 10), life: 4, max: 4, size: 4 * m.scale + 2, c: 0xf5f5fa, type: 0 });
       }
       if (FX.live && dt) FX.buildingFx(d, r, p, active);
+      if (A.z && !d.sp) { const m = C2.bldMeta(b, d); if (m && m.z) PX.bfx(b, d, m, p, T, dt, active, bx + b.x + d.w + by + b.y + d.h - 0.5, k); }   // 新图：运行动画
       if (dt && d.thrust && G.moving && G.heading && b.on && Math.random() < 0.3) {
         const q = ISO(bx + b.x + 0.5 - G.heading.x * 0.8, by + b.y + 0.5 - G.heading.y * 0.8);
         PX.parts.push({ x: q.x, y: q.y, vx: rand(-6, 6), vy: rand(-3, 3), life: 1.4, max: 1.4, size: 3, c: 0xffffff, type: 2 });

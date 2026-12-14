@@ -27,16 +27,48 @@ Object.assign(C2, {
   },
 
   // ------------------------------------------------------------ 建筑
-  artBuilding(b, d, T, bob, active, moving) {
+  // 这座建筑用哪一份素材元数据；没有返回 null
+  bldMeta(b, d) {
     const d0 = D.BUILD[b.type];
-    let m = null;
-    if (d0.w === d0.h) m = A.d.bld[b.type];
-    else { // 长方形建筑有两个朝向，按占地匹配
-      for (const kk of [b.type + (b.rot ? '_r1' : '_r0'), b.type + (b.rot ? '_r0' : '_r1')]) {
-        const c = A.d.bld[kk];
-        if (c && c.fp[0] === d.w && c.fp[1] === d.h) { m = c; break; }
-      }
+    if (d0.w === d0.h) return A.d.bld[b.type] || null;
+    for (const kk of [b.type + (b.rot ? '_r1' : '_r0'), b.type + (b.rot ? '_r0' : '_r1')]) { // 长方形建筑有两个朝向，按占地匹配
+      const c = A.d.bld[kk];
+      if (c && c.fp[0] === d.w && c.fp[1] === d.h) return c;
     }
+    return null;
+  },
+  // 新建筑图的运行动画（js/bld_fx.js）在 Canvas2D 下的画法。坐标相对建筑原点、逻辑像素
+  _bio: {
+    p: null, k: 1,
+    light(x, y, r, c, a, ry) { const o = C2._bio; C2.light(o.p.x + x * o.k, o.p.y + y * o.k, r * 2 * o.k, c, a, ry ? ry * 2 * o.k : undefined); },
+    puff(x, y, size, rise, life) {
+      if (G.particles.length > 420) return;
+      const o = C2._bio, w = C2.S2W(o.p.x + x * o.k, o.p.y + y * o.k);
+      G.particles.push({ wx: w.x, wy: w.y, dz: 0, vz: rise, drift: G.s.world.wind * 6, life, max: life, size, type: 'smoke' });
+    },
+    spark(x, y, c, vx, vy, life) {
+      if (G.particles.length > 420) return;
+      const o = C2._bio, w = C2.S2W(o.p.x + x * o.k, o.p.y + y * o.k);
+      G.particles.push({ x: w.x, y: w.y, z: 0, vx: vx / 64, vy: -vx / 64, vz: -vy, life, max: life, size: 1.3, c, type: 'spark' });
+    },
+    ring(x, y, rx, a, c) {
+      const o = C2._bio, ctx = C2.ctx;
+      ctx.globalAlpha = Math.min(1, a); ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, o.k);
+      ctx.beginPath(); ctx.ellipse(o.p.x + x * o.k, o.p.y + y * o.k, rx * o.k, rx * 0.5 * o.k, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+    },
+  },
+  bfx(b, d, m, p, k, T, active, moving, powered, battle) {
+    const st = BFX.state(b, d, active, moving, powered, battle, C2.nightF);
+    if (m.glow) {   // 图里自己会发光的部位：开着就呼吸，关了盖上熄灭层
+      const g = BFX.glow(m, b, st, T);
+      if (g < 0) A.draw(C2.ctx, m.dim, p.x, p.y, k, 0.9); else A.add(C2.ctx, m.glow, p.x, p.y, k, Math.min(1, g));
+    }
+    if (k < 0.45 || !m.fx.length) return;
+    C2._bio.p = p; C2._bio.k = k;
+    BFX.run(b, m, st, C2._bio, T, G.paused ? 0 : (G.frameDt || 0.016));
+  },
+  artBuilding(b, d, T, bob, active, moving) {
+    const m = C2.bldMeta(b, d);
     if (!m || !A.fr[m.base]) return false;
     const s = G.s, ctx = C2.ctx, k = C2.cam.zoom;
     const p = C2.P(s.base.x + b.x, s.base.y + b.y, bob); // 占地菱形的北角
@@ -84,6 +116,7 @@ Object.assign(C2, {
       if (ADD_ANIMS[an]) A.add(ctx, fid, p.x, p.y, k, an === 'holo' ? 0.45 + 0.4 * C2.nightF : 0.9);
       else A.draw(ctx, fid, p.x, p.y, k);
     }
+    if (m.z && !C2.baking) C2.bfx(b, d, m, p, k, T, active, moving, powered, !!battle);   // 新图：运行动画
     C2.artLights(m.lights, p, ax, ay, k, b.id, active || !d.workers ? 1 : 0.35);
     if (active) for (const sm of m.smoke) C2.chimneySmoke({ x: p.x + (sm.x - ax) * k, y: p.y + (sm.y - ay) * k }, sm.s);
     if (moving && d.thrust && !d.wind && G.heading && Math.random() < 0.3) {

@@ -253,8 +253,8 @@ def hue_deg(r, g, b):
 GLOW_HUES = [[345, 360], [0, 38], [95, 165], [168, 214], [262, 330]]
 
 
-def glow_layers(im, cfg):
-    """返回 (发光层, 熄灭层, 在图里的位置) 或 None。im: 缩好的 RGBA"""
+def glow_layers(im, cfg, pt):
+    """返回 (发光层, 熄灭层, 在图里的位置) 或 None。im: 缩好的 RGBA；pt: 原图里的比例坐标 → im 里的像素"""
     g = cfg.get('glow', {})
     if g is False:
         return None
@@ -271,16 +271,18 @@ def glow_layers(im, cfg):
     mid = r + gg + b - mx - mn
     hot = (mid >= g.get('mid', 0.74) * mx) & (mx >= g.get('v', 232))
     around = np.asarray(Image.fromarray(mx.astype(np.uint8)).filter(ImageFilter.GaussianBlur(g.get('r', 7)))).astype(np.float32)
-    warm = ((hue <= 40) | (hue >= 345)) & (r >= 228) & (mx - around >= g.get('contrast', 46)) & bool(g.get('warm'))   # 暖色那条容易把橙漆认进来，要用得在 zhou_fit.json 里开
+    warm = ((hue <= 40) | (hue >= 345)) & (r >= g.get('warm_r', 228)) & (mx - around >= g.get('contrast', 46)) & bool(g.get('warm'))   # 暖色那条容易把橙漆认进来，要用得在 zhou_fit.json 里开
     core = ok & (sat >= g.get('sat', 0.4)) & (al > 200) & (hot | warm)
-    for x0, y0, x1, y1 in g.get('only', []):          # 只认这些区域（占整张图的比例）
+    def box(b):                                       # 原图里的一个矩形 [x0, y0, x1, y1]（比例）→ im 里的切片
+        (x0, y0), (x1, y1) = pt(b[:2]), pt(b[2:])
+        return slice(max(0, int(y0)), max(0, int(y1))), slice(max(0, int(x0)), max(0, int(x1)))
+    if g.get('only'):                                 # 只认这些区域
         keep = np.zeros(core.shape, bool)
-        H, W = core.shape
-        keep[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = True
+        for b in g['only']:
+            keep[box(b)] = True
         core &= keep
-    for x0, y0, x1, y1 in g.get('skip', []):
-        H, W = core.shape
-        core[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = False
+    for b in g.get('skip', []):
+        core[box(b)] = False
     if core.sum() < g.get('min', 10):
         return None
     m = Image.fromarray(core.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.6))
@@ -341,7 +343,7 @@ def process(key, fn, d, cfg):
         if 'to' in e:
             o['x2'], o['y2'] = pt(e['to'])
         fx.append(o)
-    gl = glow_layers(spr, cfg)
+    gl = glow_layers(spr, cfg, lambda at: [v * SCALE for v in pt(at)])
     # 全景图：原图分辨率，不放大
     k = min(1.0, ART_MAX / max(bw, bh))
     art = resize(cut, (max(1, round(bw * k)), max(1, round(bh * k)))) if k < 1 else cut
