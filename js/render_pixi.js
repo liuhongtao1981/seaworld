@@ -499,8 +499,9 @@ window.PX = {
   },
   // 新建筑图的运行动画（js/bld_fx.js）在 PixiJS 下的画法。坐标相对建筑原点、逻辑像素；光都画在灯光层
   _bio: {
-    p: null,
-    light(x, y, r, c, a, ry) { const p = PX._bio.p; PX.addLight(p.x + x, p.y + y, r * 2, (ry || r) * 2, BFX.hex(c), a); },
+    p: null, k: 1,
+    light(x, y, r, c, a, ry) { const p = PX._bio.p; if (r * PX._bio.k < 2.2) return;   // 缩得很小时，芝麻大的灯不画
+      PX.addLight(p.x + x, p.y + y, r * 2, (ry || r) * 2, BFX.hex(c), a); },
     puff(x, y, size, rise, life) { if (PX.parts.length < 420) { const p = PX._bio.p; PX.parts.push({ x: p.x + x, y: p.y + y, vx: G.s.world.wind * 5, vy: -rise, life, max: life, size, c: 0xf5f5fa, type: 0 }); } },
     spark(x, y, c, vx, vy, life) { if (PX.parts.length < 440) { const p = PX._bio.p; PX.parts.push({ x: p.x + x, y: p.y + y, vx, vy, life, max: life, size: 1.3, c: BFX.hex(c), type: 4 }); } },
     ring(x, y, rx, a, c) { const p = PX._bio.p; PX.fxG.ellipse(p.x + x, p.y + y, rx, rx * 0.5).stroke({ color: BFX.hex(c), width: 1, alpha: Math.min(1, a) }); },
@@ -516,7 +517,7 @@ window.PX = {
       }
     }
     if (k < 0.45 || !m.fx.length) return;
-    PX._bio.p = p;
+    PX._bio.p = p; PX._bio.k = k;
     BFX.run(b, m, st, PX._bio, T, dt);
   },
   putRec(r, x, y, k, a) {

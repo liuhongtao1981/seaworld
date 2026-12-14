@@ -40,7 +40,8 @@ Object.assign(C2, {
   // 新建筑图的运行动画（js/bld_fx.js）在 Canvas2D 下的画法。坐标相对建筑原点、逻辑像素
   _bio: {
     p: null, k: 1,
-    light(x, y, r, c, a, ry) { const o = C2._bio; C2.light(o.p.x + x * o.k, o.p.y + y * o.k, r * 2 * o.k, c, a, ry ? ry * 2 * o.k : undefined); },
+    light(x, y, r, c, a, ry) { const o = C2._bio; if (r * o.k < 2.2) return;   // 缩得很小时，芝麻大的灯不画
+      C2.light(o.p.x + x * o.k, o.p.y + y * o.k, r * 2 * o.k, c, a, ry ? ry * 2 * o.k : undefined); },
     puff(x, y, size, rise, life) {
       if (G.particles.length > 420) return;
       const o = C2._bio, w = C2.S2W(o.p.x + x * o.k, o.p.y + y * o.k);

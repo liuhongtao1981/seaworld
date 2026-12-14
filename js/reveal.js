@@ -44,7 +44,7 @@ window.Reveal = {
   next() {
     const o = Reveal.q.shift(), el = Reveal.el();
     if (!o || !Reveal.ok()) { Reveal.q.length = 0; Reveal.on = false; return; }
-    const url = Reveal.src(o.type) || Reveal.bake(o);
+    const hi = Reveal.src(o.type), url = hi || Reveal.bake(o);
     if (!url) { Reveal.next(); return; }
     Reveal.on = true;
     const d = D.BUILD[o.type], img = document.getElementById('reveal-img');
@@ -56,6 +56,9 @@ window.Reveal = {
       document.getElementById('reveal-name').textContent = d.name;
       document.getElementById('reveal-desc').textContent = String(d.desc || '').split(/[。；]/)[0];
       el.style.setProperty('--rv-img', `url("${url}")`);
+      // 烘焙顶替的图分辨率低，不往大里拉：最多按它本来的大小显示
+      const st = img.parentNode;
+      st.style.maxWidth = hi ? '' : img.naturalWidth + 'px'; st.style.maxHeight = hi ? '' : img.naturalHeight + 'px';
       el.className = ''; void el.offsetWidth; el.className = 'show';   // 重新触发动画
       Reveal._t = setTimeout(Reveal.close, Reveal.HOLD);
     };
