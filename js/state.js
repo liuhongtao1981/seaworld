@@ -218,6 +218,10 @@ function load() {
     for (const r in D.RES) if (s.res[r] === undefined) s.res[r] = 0;
     s.island = n;
     s.relics = s.relics || {};
+    if (!s.seenBuilt) {   // 旧存档：已经建成的建筑种类都算见过，不然读档后每种再建一座都要全屏闪现一次
+      s.seenBuilt = {};
+      for (const b of s.base.buildings) if (!(b.build > 0)) s.seenBuilt[b.type] = 1;
+    }
     for (const id in D.RELICS) if (s.tech[D.RELICS[id].tech]) s.relics[id] = true; // 旧存档里已经研究过的科技：对应的遗物直接补上
     G.s = s;
     rebuildMaps();

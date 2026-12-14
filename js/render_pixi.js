@@ -910,6 +910,10 @@ window.PX = {
         sp.tint = f.soft ? 0x00f0ff : (0xff0000 | (Math.round(180 - t * 120) << 8) | 0x3c); sp.alpha = (1 - t) * (f.soft ? 0.7 : 1);
         const rg = PX.fxP.get(); rg.texture = PX.tRingSolid; rg.position.set(p.x, p.y + 4); rg.scale.set(rr * 1.5 / 60); rg.tint = 0xffffff; rg.alpha = (1 - t) * 0.8;
         PX.addLight(p.x, p.y, rr * 2.2, rr * 2.2, f.soft ? 0x00f0ff : 0xff9a3d, 1 - t);
+      } else if (f.type === 'shine') {   // 建成亮相：占地上一圈向外扩的光环 + 整座楼亮一下
+        const t = 1 - f.life / f.max, c = ISO(f.x, f.y, PX.lift), rx = (f.w + f.h) * 16 * (0.55 + t * 0.9);
+        PX.fxG.ellipse(c.x, c.y, rx, rx * 0.5).stroke({ color: 0xaaf6ff, width: 3.2 - 2.4 * t, alpha: (1 - t) * 0.9 });
+        PX.addLight(c.x, c.y - f.ht * 0.5, (f.w + f.h) * 30, (f.w + f.h) * 30, 0xc8f8ff, (1 - t) * (1 - t) * 0.85);
       } else if (f.type === 'sp') { SP.pxFx(f);   // 第二部的特效素材
       } else if (f.type === 'line') {
         const a = ISO(f.from.x, f.from.y, 4), b = ISO(f.to.x, f.to.y, 2);

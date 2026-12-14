@@ -1661,6 +1661,11 @@ window.C2 = {
           ctx.strokeStyle = `rgba(255,255,255,${(1 - t) * 0.8})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * k, rr * 1.5, rr * 0.7, 0, 0, 7); ctx.stroke();
         }
         C2.light(p.x, p.y, rr * 2.2, f.soft ? '#00f0ff' : '#ff9a3d', 1 - t);
+      } else if (f.type === 'shine') {   // 建成亮相：占地上一圈向外扩的光环 + 整座楼亮一下
+        const t = 1 - f.life / f.max, c = C2.P(f.x, f.y, 0), rx = (f.w + f.h) * 16 * k * (0.55 + t * 0.9);
+        ctx.strokeStyle = `rgba(170,246,255,${(1 - t) * 0.9})`; ctx.lineWidth = (3.2 - 2.4 * t) * k;
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, rx, rx * 0.5, 0, 0, 7); ctx.stroke();
+        C2.light(c.x, c.y - f.ht * 0.5 * k, (f.w + f.h) * 30 * k, '#c8f8ff', (1 - t) * (1 - t) * 0.85);
       } else if (f.type === 'sp') { SP.fxDraw(f);   // 第二部的特效素材
       } else if (f.type === 'line') {
         const a = C2.P(f.from.x, f.from.y, 4), b = C2.P(f.to.x, f.to.y, 2);

@@ -98,6 +98,7 @@ function placeBuilding(type, x, y, rot) {
   pay(d.cost);
   const bt = buildTime(type);
   const b = { id: s.base.nextId++, type, x, y, on: true, staff: 0, eff: 0, bt, build: bt, down: true };
+  if (window.Reveal && !(s.seenBuilt && s.seenBuilt[type])) Reveal.preload(type);   // 头一回建这种建筑：先把建成亮相的全景图读进来
   if (rot && d.w !== d.h) b.rot = 1;
   s.base.buildings.push(b);
   rebuildMaps();

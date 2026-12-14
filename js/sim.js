@@ -104,7 +104,8 @@ window.Sim = {
       delete b.build; b.down = !b.on;
       done = true;
       const d = bdef(b);
-      G.fx.push({ type: 'boom', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, life: 0.7, max: 0.7, soft: true });
+      if (window.Reveal) Reveal.done(b);   // 建成亮相：这种建筑头一回建成全屏闪现，之后只在原地闪一下
+      else G.fx.push({ type: 'boom', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, life: 0.7, max: 0.7, soft: true });
       G.fx.push({ type: 'text', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, h: d.ht, text: '✔ 建成', life: 2, color: '#7dff6a' });
       log(`${d.name}建好了。`, 'good');
       if (b.type === 'bridge') log('舰桥核心上线。「你好，舰长。我是这座舰桥的管理智能——叫我潮汐就好。」', 'story');
