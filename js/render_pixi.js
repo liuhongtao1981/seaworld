@@ -374,17 +374,25 @@ window.PX = {
       lights, smokes: d.smokes.map(m => ({ x: m.x / Z + b.ix0, y: m.y / Z + b.iy0, scale: m.scale })),
     };
   },
-  freeRec(r) { if (r.day) r.day.destroy(true); if (r.night) r.night.destroy(true); },
+  freeRec(r) { if (r.cuts) for (const t of r.cuts.values()) t.destroy(false); if (r.holo) r.holo.destroy(true); if (r.day) r.day.destroy(true); if (r.night) r.night.destroy(true); },
+  // 施工动画用：从建筑贴图上切出第 a 行到第 b 行（逻辑像素）的一条，切过的存着。which：day / night / holo（全息虚影）
+  cutTex(r, which, a, b) {
+    const src = r[which], key = which[0] + a + ':' + b;
+    if (!r.cuts) r.cuts = new Map();
+    let t = r.cuts.get(key);
+    if (!t) {
+      const Z = 1 / r.s, sw = src.source.width, sh = src.source.height;
+      const y0 = clamp(Math.round(a * Z), 0, sh - 1), y1 = clamp(Math.round(b * Z), y0 + 1, sh);
+      r.cuts.set(key, t = new PIXI.Texture({ source: src.source, frame: new PIXI.Rectangle(0, y0, sw, y1 - y0) }));
+    }
+    return t;
+  },
   rec(key, make) { let r = PX.recs.get(key); if (!r) PX.recs.set(key, r = make()); return r; },
   // st：第二部用了素材的建筑现在的状态（SP.bakeState），不同状态各烘焙一张
   buildingRec(type, rot, variant, st) {
     return PX.rec('b:' + type + ':' + (rot ? 1 : 0) + ':' + variant + (st === undefined ? '' : ':' + st), () => {
       const d = rdef(type, rot);
-      const b = { ix0: -d.h * 32 - 28, ix1: d.w * 32 + 28, iy0: -(d.ht * 1.25 + 82), iy1: (d.w + d.h) * 16 + 16 };
-      if (A.ready) for (const kk of [type, type + '_r0', type + '_r1']) { // 素材画布可能比程序化估算的更高
-        const m = A.d.bld[kk];
-        if (m && m.fp[0] === d.w && m.fp[1] === d.h) { b.ix0 = Math.min(b.ix0, -m.a[0] - 8); b.ix1 = Math.max(b.ix1, m.cv[0] - m.a[0] + 8); b.iy0 = Math.min(b.iy0, -m.a[1] - 12); b.iy1 = Math.max(b.iy1, m.cv[1] - m.a[1] + 8); }
-      }
+      const b = C2.bldBox(type, rot);
       const fb = { id: variant, type, rot: rot ? 1 : 0, x: 0, y: 0, on: true, eff: 1, staff: d.workers || 0 };
       SP._st = st === undefined ? null : st;
       try { return PX.bake(b, BAKE_Z, () => C2.drawBuilding(fb, 0, 0), true); } finally { SP._st = null; }
@@ -601,16 +609,57 @@ window.PX = {
       if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
       const ao = k > 0.45 ? C2.contactRec(b) : null;   // 墙根的接触暗影
       if (ao) { const sp = PX.aoP.get(); sp.texture = ao.tex || (ao.tex = PX.tex(ao.cv)); sp.position.set(p.x + ao.x0, p.y + ao.y0); sp.scale.set(1); sp.alpha = b.build > 0 ? 0.4 : 1; sp.tint = 0xffffff; }
-      if (b.build > 0) { // 施工中：成品半透明 + 每格一圈脚手架（随进度加高）+ 进度条
+      if (b.build > 0) { // 施工中：成品自下而上显形（做法和说明见 render.js 的 drawConstruct）
         const prog = clamp(1 - b.build / (b.bt || 1), 0, 1), dk = bx + b.x + d.w + by + b.y + d.h - 0.5;
-        const ci = PX.putRec(r, p.x, p.y, dk, 0.2 + 0.5 * prog);
-        if (hov === b.id) { ci.tint = hovTint; if (ci.pair) ci.pair.tint = hovTint; }
-        const fid = 'bld_construct_0' + Math.min(3, Math.floor(prog * 4));
-        if (A.ready) for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) { const q = ISO(bx + b.x + i, by + b.y + j, bz); PX.putFrame(fid, q.x, q.y, dk + 0.002 + (i + j) * 0.0001, 1); }
+        const rough = d.cat === 'survive', live = !!dt && !b.nopath;
+        const cvd = r.day.source && r.day.source.resource;
+        const info = r.ci || (r.ci = cvd instanceof HTMLCanvasElement ? C2.spanInfo(cvd, 1 / r.s) : { top: 0, bot: Math.floor(r.h), L: [0], R: [r.w], h: r.h });
+        const ln = C2.consLine(info, prog), ngt = r.night && nightF > 0.5 ? 'night' : 'day';
+        if (!rough && !r.holo && cvd instanceof HTMLCanvasElement) r.holo = PX.tex(C2.holoCanvas(cvd, 1 / r.s));
+        const cut = clamp(Math.round(ln.cut / 2) * 2, 0, Math.floor(info.h));   // 两个逻辑像素一档，切出来的贴图才存得住
+        if (cut > info.top) {   // 还没建到的上半截：虚影
+          const holo = !rough && r.holo;
+          const g = PX.item(PX.cutTex(r, holo ? 'holo' : ngt, 0, cut), p.x + r.x0, p.y + r.y0, r.s, holo ? 0.34 + 0.08 * Math.sin(T * 5 + b.id) : 0.16, dk);
+          if (hov === b.id) g.tint = hovTint;
+        }
+        if (cut < info.bot) {
+          const it = PX.item(PX.cutTex(r, ngt, cut, Math.floor(info.h)), p.x + r.x0, p.y + r.y0 + cut, r.s, 1, dk + 0.0001);
+          if (hov === b.id) it.tint = hovTint;
+        }
+        if (rough && A.ready) {   // 废土做法：每格一圈木脚手架
+          const fid = 'bld_construct_0' + Math.min(3, Math.floor(prog * 4));
+          for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) { const q = ISO(bx + b.x + i, by + b.y + j, bz); PX.putFrame(fid, q.x, q.y, dk + 0.002 + (i + j) * 0.0001, 1); }
+        }
+        // 占地朝前的两条边：黄黑相间的警示边（后面两条被建筑挡着）
+        const hz = (b.nopath ? 0 : T * 5) % 10, ya = 0.72 + 0.25 * Math.sin(T * 3);
+        for (const [x0, y0, x1, y1, len] of [[0, d.h, d.w, d.h, d.w], [d.w, d.h, d.w, 0, d.h]]) {
+          const n = len * 7;
+          for (let i = 0; i < n; i++) {
+            const u0 = i / n, u1 = (i + 1) / n;
+            const a0 = ISO(bx + b.x + x0 + (x1 - x0) * u0, by + b.y + y0 + (y1 - y0) * u0, bz), a1 = ISO(bx + b.x + x0 + (x1 - x0) * u1, by + b.y + y0 + (y1 - y0) * u1, bz);
+            const yel = (Math.floor(i + hz / 5) & 1) === 0;
+            PX.fxG.moveTo(a0.x, a0.y).lineTo(a1.x, a1.y).stroke({ color: yel ? 0xffd23f : 0x12141a, width: 2.2, alpha: yel ? ya : 0.85 });
+          }
+        }
+        if (ln.l >= 0 && prog < 1) {   // 施工线：一道亮线，两个焊点沿线来回走
+          const xl = p.x + r.x0 + ln.l, xr = p.x + r.x0 + ln.r, yl = p.y + r.y0 + cut;
+          if (!rough) {
+            PX.fxG.moveTo(xl, yl).lineTo(xr, yl).stroke({ color: 0xc8faff, width: 1.4, alpha: 0.92 });
+            PX.addLight((xl + xr) / 2, yl, (xr - xl) * 0.55, 7, 0x39e6ff, 0.45);
+          }
+          if (live) for (let n = 0; n < (rough ? 1 : 2); n++) {
+            const u = 0.5 + 0.5 * Math.sin(T * (1.1 + n * 0.7) + b.id * 1.9 + n * 2.4), hx = xl + (xr - xl) * u, fl = Math.random();
+            PX.addLight(hx, yl, 9 + 7 * fl, 9 + 7 * fl, rough ? 0xffb060 : 0xdff2ff, 0.5 + 0.5 * fl);
+            if (fl < 0.4 && PX.parts.length < 440) { const life = 0.4 + Math.random() * 0.4; PX.parts.push({ x: hx, y: yl, vx: rand(-26, 26), vy: rand(-42, -8), life, max: life, size: 1.3, c: rough ? 0xffb060 : 0xffe9a0, type: 4 }); }
+          }
+        }
+        if (live && prog < 0.15 && Math.random() < 0.15 && PX.parts.length < 420) {   // 刚开工：地基处扬尘
+          const q = ISO(bx + b.x + Math.random() * d.w, by + b.y + Math.random() * d.h, bz + 2);
+          PX.parts.push({ x: q.x, y: q.y, vx: s.world.wind * 3, vy: -(6 + Math.random() * 6), life: 1.6, max: 1.6, size: 3 + Math.random() * 3, c: 0xf5f5fa, type: 0 });
+        }
         const q = PX.P(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht * 0.6 + 26);
         PX.uiG.rect(q.x - 15, q.y, 30, 5).fill({ color: 0x000000, alpha: 0.55 }).rect(q.x - 14, q.y + 1, 28 * prog, 3).fill({ color: 0xffd23f });
         if (b.nopath && k > 0.5) { const c = ISO(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht * 0.6 + 40); const sp = PX.badges.get(); sp.texture = PX.tBadge.nopath; sp.position.set(c.x, c.y); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff; }
-        if (FX.live && dt && !b.nopath) FX.weld(d, p, 0.012);   // 工地上的焊花
         continue;
       }
       const it = PX.putRec(r, p.x, p.y, bx + b.x + d.w + by + b.y + d.h - 0.5, 1);

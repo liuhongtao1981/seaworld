@@ -28,6 +28,7 @@ window.C2 = {
   // 美术素材中途读进来了（第二部的图集是进了第二部才读的）：缓存的甲板、墙根暗影重画
   artChanged() {
     C2._deckKey = null; if (C2._ao) C2._ao.clear();
+    C2._cons.clear();
     if (A.clouds && C2.cloudSprites !== A.clouds) C2.cloudSprites = null;   // 云也换成素材（下次画时重取）
   },
 
@@ -836,28 +837,126 @@ window.C2 = {
       ctx.fillStyle = 'rgba(255,40,80,0.35)'; C2.diamond(s.base.x + b.x, s.base.y + b.y, d.w, d.h, bob + d.ht, true);
     }
   },
-  // 施工中：成品半透明 + 每格一圈脚手架（随进度加高）+ 进度条
+  // ------------------------------------------------------------ 施工动画
+  // 成品自下而上显形：施工线以下是建好的部分，以上是虚影，线上有焊花。
+  // 求生类建筑是废土做法（木脚手架、暖色火星、淡淡的实物虚影）；其余是硬科幻做法（青色全息虚影 + 扫描亮线）。
+  // 建筑贴图在画布里占多大（逻辑像素，原点 = 占地菱形的北角）：素材的画布可能比程序化估算的更高
+  bldBox(type, rot) {
+    const d = rdef(type, rot);
+    const b = { ix0: -d.h * 32 - 28, ix1: d.w * 32 + 28, iy0: -(d.ht * 1.25 + 82), iy1: (d.w + d.h) * 16 + 16 };
+    if (A.ready) for (const kk of [type, type + '_r0', type + '_r1']) {
+      const m = A.d.bld[kk];
+      if (m && m.fp[0] === d.w && m.fp[1] === d.h) { b.ix0 = Math.min(b.ix0, -m.a[0] - 8); b.ix1 = Math.max(b.ix1, m.cv[0] - m.a[0] + 8); b.iy0 = Math.min(b.iy0, -m.a[1] - 12); b.iy1 = Math.max(b.iy1, m.cv[1] - m.a[1] + 8); }
+    }
+    return b;
+  },
+  // 一张烘焙好的建筑贴图里，每一行（按逻辑像素）不透明的部分从哪到哪：施工线画多宽、焊花落在哪，都看这个
+  spanInfo(cv, Z) {
+    const w = cv.width, h = cv.height, n = Math.max(1, Math.floor(h / Z));
+    const L = new Float32Array(n).fill(-1), Rt = new Float32Array(n).fill(-1);
+    const out = { cv, Z, L, R: Rt, top: 0, bot: n, w: w / Z, h: h / Z };
+    let px;
+    try { px = new Uint32Array(cv.getContext('2d').getImageData(0, 0, w, h).data.buffer); } catch (e) { return out; }
+    let top = -1, bot = -1;
+    for (let j = 0; j < n; j++) {
+      const row = Math.min(h - 1, Math.floor((j + 0.5) * Z)) * w;
+      let l = 0; while (l < w && (px[row + l] >>> 24) < 40) l++;
+      if (l === w) continue;
+      let q = w - 1; while ((px[row + q] >>> 24) < 40) q--;
+      L[j] = l / Z; Rt[j] = (q + 1) / Z;
+      if (top < 0) top = j;
+      bot = j + 1;
+    }
+    if (top >= 0) { out.top = top; out.bot = bot; }
+    return out;
+  },
+  // 施工线在贴图的第几行（逻辑像素）、那一行从哪到哪
+  consLine(info, prog) {
+    const cut = info.bot - (info.bot - info.top) * prog;
+    let j = clamp(Math.floor(cut), info.top, info.bot - 1);
+    while (j < info.bot - 1 && info.L[j] < 0) j++;
+    return { cut, l: info.L[j], r: info.R[j] };
+  },
+  // 全息虚影：同一个轮廓染成青色（保留明暗），再隔行抽淡。Z = 贴图每逻辑像素多少像素
+  holoCanvas(cv, Z) {
+    const ho = document.createElement('canvas'); ho.width = cv.width; ho.height = cv.height;
+    const x = ho.getContext('2d'), st = Math.max(2, Math.round(Z * 1.5));
+    x.drawImage(cv, 0, 0);
+    x.globalCompositeOperation = 'color'; x.fillStyle = '#2fd8ff'; x.fillRect(0, 0, ho.width, ho.height);
+    x.globalCompositeOperation = 'lighter'; x.fillStyle = 'rgba(40,150,190,0.45)'; x.fillRect(0, 0, ho.width, ho.height);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(cv, 0, 0);
+    x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,0.5)';
+    for (let y = 0; y < ho.height; y += st * 2) x.fillRect(0, y, ho.width, st);
+    return ho;
+  },
+  // Canvas2D 用的成品贴图：按 种类 + 朝向 烘焙一次存着，只留最近用到的几张
+  _cons: new Map(),
+  consRec(b, d) {
+    const key = b.type + ':' + (b.rot ? 1 : 0) + ':' + (b.id % 3) + ':' + D.part + ':' + A.spVer + (A.ready ? 'a' : 'p');
+    let r = C2._cons.get(key);
+    if (r) return r;
+    const Z = 2, box = C2.bldBox(b.type, b.rot);
+    const fb = { id: b.id % 3, type: b.type, rot: b.rot ? 1 : 0, x: 0, y: 0, on: true, eff: 1, staff: d.workers || 0 };
+    const cv = PX.bakeRaw(box, Z, false, () => C2.drawBuilding(fb, 0, 0)).cv;
+    r = C2.spanInfo(cv, Z); r.x0 = box.ix0; r.y0 = box.iy0;
+    r.holo = C2.holoCanvas(cv, Z);
+    if (C2._cons.size >= 8) C2._cons.delete(C2._cons.keys().next().value);
+    C2._cons.set(key, r);
+    return r;
+  },
+  // 占地一圈黄黑相间的警示边
+  hazard(x, y, w, h, z, T) {
+    const ctx = C2.ctx, k = C2.cam.zoom, n = 5 * k;
+    ctx.lineWidth = Math.max(1.5, 2.2 * k);
+    ctx.setLineDash([n, n]);
+    C2.diamond(x + 0.04, y + 0.04, w - 0.08, h - 0.08, z);
+    ctx.lineDashOffset = -T * 5 * k; ctx.strokeStyle = 'rgba(18,20,26,0.85)'; ctx.stroke();
+    ctx.lineDashOffset = -T * 5 * k + n; ctx.strokeStyle = `rgba(255,210,63,${0.72 + 0.25 * Math.sin(T * 3)})`; ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  },
   drawConstruct(b, d, T, lift) {
     const ctx = C2.ctx, s = G.s, k = C2.cam.zoom, prog = clamp(1 - b.build / (b.bt || 1), 0, 1), bob = C2.bob(T) + lift;
-    const nl = C2.lights.length;
-    C2.smokes = C2.smokes || [];
-    ctx.save(); ctx.globalAlpha = 0.2 + 0.5 * prog;
-    C2.baking = true; // 借用烘焙模式画一张不带动画、不带徽标的成品
-    try { C2.drawBuilding(b, T, lift); } finally { C2.baking = false; ctx.restore(); }
-    C2.lights.length = nl; C2.smokes.length = 0;
-    const fid = 'bld_construct_0' + Math.min(3, Math.floor(prog * 4));
-    for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) {
-      const p = C2.P(s.base.x + b.x + i, s.base.y + b.y + j, bob);
-      if (A.ready && A.draw(ctx, fid, p.x, p.y, k)) continue;
-      ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); C2.diamond(s.base.x + b.x + i + 0.08, s.base.y + b.y + j + 0.08, 0.84, 0.84, bob + 6 + prog * 10); ctx.stroke(); ctx.setLineDash([]);
+    const bx = s.base.x + b.x, by = s.base.y + b.y;
+    const rough = d.cat === 'survive', live = !b.nopath && !G.paused;
+    const r = C2.consRec(b, d), o = C2.P(bx, by, bob);
+    const X = o.x + r.x0 * k, Y = o.y + r.y0 * k, Z = r.Z;
+    C2.hazard(bx, by, d.w, d.h, bob, b.nopath ? 0 : T);
+    const ln = C2.consLine(r, prog), cut = ln.cut;
+    if (cut > r.top) {   // 还没建到的上半截：虚影
+      ctx.globalAlpha = rough ? 0.16 : 0.34 + 0.08 * Math.sin(T * 5 + b.id);
+      ctx.drawImage(rough ? r.cv : r.holo, 0, 0, r.cv.width, cut * Z, X, Y, r.w * k, cut * k);
+      ctx.globalAlpha = 1;
     }
-    const top = C2.P(s.base.x + b.x + d.w / 2, s.base.y + b.y + d.h / 2, bob + d.ht * 0.6 + 26);
+    if (cut < r.bot) ctx.drawImage(r.cv, 0, cut * Z, r.cv.width, r.cv.height - cut * Z, X, Y + cut * k, r.w * k, r.h * k - cut * k);
+    if (rough && A.ready) {   // 废土做法：每格一圈木脚手架，随进度加高
+      const fid = 'bld_construct_0' + Math.min(3, Math.floor(prog * 4));
+      for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) { const p = C2.P(bx + i, by + j, bob); A.draw(ctx, fid, p.x, p.y, k); }
+    }
+    if (ln.l >= 0 && prog < 1) {   // 施工线：一道亮线，两个焊点沿线来回走
+      const xl = X + ln.l * k, xr = X + ln.r * k, yl = Y + cut * k;
+      if (!rough) {
+        ctx.fillStyle = 'rgba(200,250,255,0.92)'; ctx.fillRect(xl, yl - 0.7 * k, xr - xl, 1.4 * k);
+        C2.light((xl + xr) / 2, yl, (xr - xl) * 0.55, '#39e6ff', 0.45, 7 * k);
+      }
+      if (live) for (let n = 0; n < (rough ? 1 : 2); n++) {
+        const u = 0.5 + 0.5 * Math.sin(T * (1.1 + n * 0.7) + b.id * 1.9 + n * 2.4), hx = xl + (xr - xl) * u, fl = Math.random();
+        C2.light(hx, yl, (9 + 7 * fl) * k, rough ? '#ffb060' : '#dff2ff', 0.5 + 0.5 * fl);
+        if (fl < 0.4 && G.particles.length < 420) {
+          const w = C2.S2W(hx, yl), life = 0.4 + Math.random() * 0.4;
+          G.particles.push({ x: w.x, y: w.y, z: 0, vx: rand(-0.7, 0.7), vy: rand(-0.7, 0.7), vz: rand(10, 44), life, max: life, size: 1.3, c: rough ? '#ffb060' : '#ffe9a0', type: 'spark' });
+        }
+      }
+    }
+    if (live && prog < 0.15 && Math.random() < 0.15 && G.particles.length < 420) {   // 刚开工：地基处扬尘
+      G.particles.push({ wx: bx + Math.random() * d.w, wy: by + Math.random() * d.h, dz: 2, vz: 6 + Math.random() * 6, drift: s.world.wind * 3, life: 1.6, max: 1.6, size: 3 + Math.random() * 3, type: 'smoke' });
+    }
+    const top = C2.P(bx + d.w / 2, by + d.h / 2, bob + d.ht * 0.6 + 26);
     ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(top.x - 15, top.y, 30, 5);
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(top.x - 14, top.y + 1, 28 * prog, 3);
     if (b.nopath) C2.badge({ x: top.x, y: top.y - 14 }, '🚧', '#b8651f');
     if (G.selected && G.selected.kind === 'building' && G.selected.id === b.id) {
       ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2;
-      ctx.setLineDash([5, 4]); ctx.lineDashOffset = -T * 12; C2.diamond(s.base.x + b.x, s.base.y + b.y, d.w, d.h, bob); ctx.stroke(); ctx.setLineDash([]);
+      ctx.setLineDash([5, 4]); ctx.lineDashOffset = -T * 12; C2.diamond(bx, by, d.w, d.h, bob); ctx.stroke(); ctx.setLineDash([]);
     }
   },
   badge(p, t, c) {
@@ -1501,6 +1600,11 @@ window.C2 = {
         if (A.ready && A.draw(ctx, 'fx_smoke_0' + (1 + (i % 3)), q.x + (1 - a) * p.drift * 4 * k, q.y, rr / 11, a * (night ? 0.4 : 0.7))) continue;
         ctx.fillStyle = night ? `rgba(130,100,170,${a * 0.32})` : `rgba(245,245,250,${a * 0.5})`;
         ctx.beginPath(); ctx.arc(q.x + (1 - a) * p.drift * 4 * k, q.y, rr, 0, 7); ctx.fill();
+      } else if (p.type === 'spark') {   // 焊花、火星：往上蹦一下再落下去，自己发光
+        p.vz -= 150 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        const q = C2.P(p.x, p.y, p.z), al = Math.min(1, a * 2);
+        ctx.globalAlpha = al; ctx.fillStyle = p.c; ctx.fillRect(q.x - 0.7 * k, q.y - 0.7 * k, 1.4 * k, 1.4 * k); ctx.globalAlpha = 1;
+        C2.light(q.x, q.y, p.size * 2.6 * k, p.c, al * 0.8);
       } else {
         p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
         const q = C2.P(p.x, p.y, p.z);
