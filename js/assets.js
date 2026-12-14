@@ -5,11 +5,16 @@
 
 window.A = {
   ready: false, S: 2, pages: [], fr: {}, d: null, clouds: null, _tint: {}, _late: null,
+  // 新建筑图（硬写实科幻，tools/build_zhou.py 从 forks/zhou/bld 打包）在用没有；地址加 ?oldart 就继续用旧图
+  z: false,
 
   load() {
     const AD = window.ASSET_DATA;
     if (!AD || /[?&]noart\b/.test(location.search)) return Promise.resolve(false);
     A.d = AD; A.S = AD.scale; A.fr = AD.frames;
+    if (AD.bldZ && !/[?&]oldart\b/.test(location.search)) {
+      for (const k in AD.bldZ) { AD.bld[k] = AD.bldZ[k]; A.z = true; }   // 同一个键，新图的元数据盖掉旧图的
+    }
     const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
     const np = AD.pages.length;
     const jobs = AD.pages.map(img).concat([1, 2, 3, 4].map(n => img(`sc/tex/tex_cloud_0${n}@1x.png`)));

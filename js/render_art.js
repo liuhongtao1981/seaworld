@@ -45,7 +45,7 @@ Object.assign(C2, {
     const powered = isPowered();
     const battle = !C2.baking && s.battle ? World.get(s.battle.eid) : null;
     let base = m.base;
-    if (b.type === 'cabin') base = ['bld_cabin_base', 'bld_cabin_teal_base', 'bld_cabin_ochre_base'][b.id % 3];
+    if (b.type === 'cabin' && !m.z) base = ['bld_cabin_base', 'bld_cabin_teal_base', 'bld_cabin_ochre_base'][b.id % 3];   // 旧图的三种配色
     A.draw(ctx, base, p.x, p.y, k);
 
     // 活动部件

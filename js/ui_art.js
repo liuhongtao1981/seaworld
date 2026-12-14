@@ -8,7 +8,11 @@ window.UA = {
   ico(id, cls) { return `<img class="ico${cls ? ' ' + cls : ''}" src="sc/ui/icons/${id}.svg" alt="" draggable="false">`; },
   // 第二部的界面图标（ico_sp_*）在不在：和图集一起由 tools/build_space.py 拷进 sc/ui
   sp: !!window.SPACE_DATA,
-  bld(id, sp) { return `<img class="ico bldico" src="sc/ui/icons/ico_${sp ? 'sp_' : ''}bld_${id}.png" alt="" draggable="false">`; },
+  bld(id, sp) {
+    // 新建筑图有自己的一套缩略图（sc/zhou/icons，tools/build_zhou.py 生成）
+    const dir = !sp && window.A && A.z && (A.d.artZ || []).indexOf(id) >= 0 ? 'sc/zhou/icons' : 'sc/ui/icons';
+    return `<img class="ico bldico" src="${dir}/ico_${sp ? 'sp_' : ''}bld_${id}.png" alt="" draggable="false">`;
+  },
   avatar(id) { return `<img class="avatar" src="sc/ui/portraits/avatar_${id}.png" alt="" draggable="false">`; },
   art(name) { return `sc/art/${name}.webp`; },
   // sc/art 里有没有这张插画（名单由 tools/build_assets.py 写进 js/assets_data.js；放进新图之后要重新运行它）

@@ -44,6 +44,21 @@ def main():
             # [页, x, y, w, h, 裁剪偏移x, y, 锚点x, y]（均为图集像素）
             frames[fid] = [pi, fr['x'], fr['y'], fr['w'], fr['h'], ss['x'], ss['y'], r2(an['x'] * src['w']), r2(an['y'] * src['h'])]
 
+    # 新建筑图（tools/build_zhou.py 打出来的 sc/zhou/）：图集页接在后面，帧并进来；
+    # 建筑元数据单放一份 bldZ，游戏启动时盖到 bld 上（地址加 ?oldart 就不盖，继续用旧图）
+    pages = ['sc/atlas/%s.png' % p for p in PAGES]
+    bld_z, art_z = {}, []
+    zpath = os.path.join(SC, 'zhou', 'index.json')
+    if os.path.isfile(zpath):
+        z = load('zhou/index.json')
+        if z['scale'] != SCALE:
+            sys.exit('sc/zhou 的分辨率和 @%dx 不一致' % SCALE)
+        off = len(pages)
+        pages += z['pages']
+        for fid, f in z['frames'].items():
+            frames[fid] = [f[0] + off] + f[1:]
+        bld_z, art_z = z['bld'], z.get('art', [])
+
     bld, ship, isl, misc = {}, {}, {}, {}
     for fn in sorted(os.listdir(os.path.join(SC, 'meta'))):
         if not fn.endswith('.json'): continue
@@ -78,14 +93,14 @@ def main():
     anims = {k: {'f': v['frames'], 'fps': v.get('fps', 12), 'loop': 1 if v.get('loop', True) else 0} for k, v in load('meta/animations.json').items()}
     # sc/art 里现有的整幅插画：过场动画、星区远景这些「有图就用」的插画位靠这张表知道有没有图
     art = sorted(fn[:-5] for fn in os.listdir(os.path.join(SC, 'art')) if fn.endswith('.webp'))
-    data = {'scale': SCALE, 'pages': ['sc/atlas/%s.png' % p for p in PAGES], 'frames': frames, 'bld': bld, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims, 'art': art}
+    data = {'scale': SCALE, 'pages': pages, 'frames': frames, 'bld': bld, 'bldZ': bld_z, 'artZ': art_z, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims, 'art': art}
     out = os.path.join(ROOT, 'js', 'assets_data.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('// 由 tools/build_assets.py 根据 sc/ 自动生成，请勿手改。\n')
         f.write('window.ASSET_DATA = ')
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
         f.write(';\n')
-    print('frames %d, buildings %d, ships %d, islands %d, anims %d -> %s (%.0f KB)' % (len(frames), len(bld), len(ship), len(isl), len(anims), out, os.path.getsize(out) / 1024))
+    print('frames %d, buildings %d (+%d new), ships %d, islands %d, anims %d -> %s (%.0f KB)' % (len(frames), len(bld), len(bld_z), len(ship), len(isl), len(anims), out, os.path.getsize(out) / 1024))
 
 
 if __name__ == '__main__':
