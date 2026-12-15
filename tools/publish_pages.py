@@ -94,7 +94,8 @@ def main():
     if dry:
         print('--dry：没有推送（提交 %s）' % commit[:7])
         return
-    git('push', REMOTE, '%s:refs/heads/gh-pages' % commit)
+    # 默认的 postBuffer 下这一推被 GitHub 回过 408，调大之后才过；网慢时要等几分钟
+    git('-c', 'http.postBuffer=524288000', 'push', REMOTE, '%s:refs/heads/gh-pages' % commit)
     print('已推送到 gh-pages（%s）。GitHub Pages 过一两分钟生效。' % commit[:7])
 
 
