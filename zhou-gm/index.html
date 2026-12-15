@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海洋崛起 · Rise from the Ocean</title>
+<link rel="icon" type="image/svg+xml" href="sc/ui/favicon/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="sc/ui/favicon/favicon_32.png">
+<link rel="apple-touch-icon" href="sc/ui/favicon/favicon_180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="res"></div>
+    <div id="clock"></div>
+  </div>
+  <canvas id="minimap" width="170" height="170" title="雷达：点击设定航向"></canvas>
+  <div id="zoombar"></div>
+
+  <div id="left" class="panel">
+    <div class="phead" data-act="toggleLeft" title="收起 / 展开"><span>◢ 建造</span><i>▾</i></div>
+    <div id="build-tabs"></div>
+    <div id="build-list"></div>
+    <div id="build-info"></div>
+  </div>
+
+  <div id="side" class="panel"></div>
+  <div id="battle" class="panel hidden"></div>
+  <div id="logbox" title="点击查看完整航海日志"></div>
+  <div id="actions"></div>
+</div>
+
+<div id="toast"></div>
+<div id="reveal" class="hidden" title="点一下跳过">
+  <div class="rv-stage"><img id="reveal-img" alt="" draggable="false"><i class="rv-sheen"></i></div>
+  <div class="rv-plate"><span class="rv-tag">建造完成 · CONSTRUCTION COMPLETE</span><b id="reveal-name"></b><span id="reveal-desc"></span></div>
+</div>
+<div id="cut" class="hidden">
+  <canvas id="cut-cv"></canvas>
+  <div id="cut-sub"></div>
+  <div id="cut-msg"></div>
+  <div id="cut-act"></div>
+  <button id="cut-skip" title="跳过过场动画（ESC）">跳过 ▸▸</button>
+</div>
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <button class="mclose" data-act="close">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/data2.js"></script>
+<script src="js/state.js"></script>
+<script src="js/collide.js"></script>
+<script src="js/path.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/world.js"></script>
+<script src="js/part2.js"></script>
+<script src="lib/pixi.min.js"></script>
+<script src="js/assets_data.js"></script>
+<script src="js/space_data.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/render.js"></script>
+<script src="js/render_art.js"></script>
+<script src="js/render_deck.js"></script>
+<script src="js/render_pixi.js"></script>
+<script src="js/render_fx.js"></script>
+<script src="js/render_space.js"></script>
+<script src="js/ui_art.js"></script>
+<script src="js/online_config.js"></script>
+<script src="js/online.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/cutscene.js"></script>
+<script src="js/reveal.js"></script>
+<script src="js/bld_fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

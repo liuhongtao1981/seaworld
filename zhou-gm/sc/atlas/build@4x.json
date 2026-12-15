@@ -1,0 +1,1898 @@
+{
+  "frames": {
+    "bld_agrav_anim_ring_01": {
+      "frame": {
+        "x": 3868,
+        "y": 719,
+        "w": 212,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 175,
+        "y": 197,
+        "w": 212,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 488
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4426229508196721
+      }
+    },
+    "bld_agrav_anim_ring_03": {
+      "frame": {
+        "x": 8,
+        "y": 3989,
+        "w": 212,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 175,
+        "y": 195,
+        "w": 212,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 488
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4426229508196721
+      }
+    },
+    "bld_agrav_anim_ring_04": {
+      "frame": {
+        "x": 3856,
+        "y": 3078,
+        "w": 214,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 173,
+        "y": 195,
+        "w": 214,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 488
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4426229508196721
+      }
+    },
+    "bld_agrav_anim_ring_05": {
+      "frame": {
+        "x": 236,
+        "y": 3989,
+        "w": 212,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 195,
+        "w": 212,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 488
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4426229508196721
+      }
+    },
+    "bld_agrav_anim_ring_07": {
+      "frame": {
+        "x": 464,
+        "y": 3989,
+        "w": 212,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 197,
+        "w": 212,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 488
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4426229508196721
+      }
+    },
+    "bld_apartment_base": {
+      "frame": {
+        "x": 1133,
+        "y": 1414,
+        "w": 414,
+        "h": 599
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 56,
+        "y": 19,
+        "w": 414,
+        "h": 599
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 656
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5853658536585366
+      }
+    },
+    "bld_arcology_base": {
+      "frame": {
+        "x": 8,
+        "y": 719,
+        "w": 725,
+        "h": 679
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 183,
+        "w": 725,
+        "h": 679
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 888
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5495495495495496
+      }
+    },
+    "bld_arcology_emis_neon": {
+      "frame": {
+        "x": 749,
+        "y": 3078,
+        "w": 595,
+        "h": 452
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 98,
+        "y": 333,
+        "w": 595,
+        "h": 452
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 888
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5495495495495496
+      }
+    },
+    "bld_arcology_emis_win": {
+      "frame": {
+        "x": 3356,
+        "y": 2043,
+        "w": 612,
+        "h": 478
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 92,
+        "y": 338,
+        "w": 612,
+        "h": 478
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 888
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5495495495495496
+      }
+    },
+    "bld_bow_part_gun_d03": {
+      "frame": {
+        "x": 4018,
+        "y": 1414,
+        "w": 56,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 129,
+        "y": 120,
+        "w": 56,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 296
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5135135135135135
+      }
+    },
+    "bld_bridge_base": {
+      "frame": {
+        "x": 1563,
+        "y": 1414,
+        "w": 725,
+        "h": 560
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 206,
+        "w": 725,
+        "h": 560
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 792
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.494949494949495
+      }
+    },
+    "bld_cabin_base": {
+      "frame": {
+        "x": 2103,
+        "y": 3547,
+        "w": 499,
+        "h": 415
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 19,
+        "w": 499,
+        "h": 415
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 472
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.423728813559322
+      }
+    },
+    "bld_cabin_ochre_base": {
+      "frame": {
+        "x": 2618,
+        "y": 3547,
+        "w": 499,
+        "h": 415
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 19,
+        "w": 499,
+        "h": 415
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 472
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.423728813559322
+      }
+    },
+    "bld_cabin_teal_base": {
+      "frame": {
+        "x": 3133,
+        "y": 3547,
+        "w": 499,
+        "h": 415
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 19,
+        "w": 499,
+        "h": 415
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 472
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.423728813559322
+      }
+    },
+    "bld_cannon_anim_fire_02": {
+      "frame": {
+        "x": 3456,
+        "y": 3989,
+        "w": 111,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 145,
+        "y": 102,
+        "w": 111,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 276
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4782608695652174
+      }
+    },
+    "bld_depot_base": {
+      "frame": {
+        "x": 8,
+        "y": 3547,
+        "w": 725,
+        "h": 426
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 132,
+        "w": 725,
+        "h": 426
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 584
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.3150684931506849
+      }
+    },
+    "bld_fusion_r0_base": {
+      "frame": {
+        "x": 1490,
+        "y": 2589,
+        "w": 853,
+        "h": 463
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 279,
+        "w": 853,
+        "h": 463
+      },
+      "sourceSize": {
+        "w": 928,
+        "h": 768
+      },
+      "anchor": {
+        "x": 0.29310344827586204,
+        "y": 0.3958333333333333
+      }
+    },
+    "bld_fusion_r1_base": {
+      "frame": {
+        "x": 2487,
+        "y": 2043,
+        "w": 853,
+        "h": 485
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 257,
+        "w": 853,
+        "h": 485
+      },
+      "sourceSize": {
+        "w": 928,
+        "h": 768
+      },
+      "anchor": {
+        "x": 0.7068965517241379,
+        "y": 0.3958333333333333
+      }
+    },
+    "bld_fusion_r1_emis_neon": {
+      "frame": {
+        "x": 1967,
+        "y": 3989,
+        "w": 161,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 86,
+        "y": 597,
+        "w": 161,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 928,
+        "h": 768
+      },
+      "anchor": {
+        "x": 0.7068965517241379,
+        "y": 0.3958333333333333
+      }
+    },
+    "bld_military_r0_emis_neon": {
+      "frame": {
+        "x": 3077,
+        "y": 3989,
+        "w": 159,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 426,
+        "y": 333,
+        "w": 159,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 672,
+        "h": 532
+      },
+      "anchor": {
+        "x": 0.40476190476190477,
+        "y": 0.3684210526315789
+      }
+    },
+    "bld_missile_r0_anim_exhaust_02": {
+      "frame": {
+        "x": 3583,
+        "y": 3989,
+        "w": 110,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 123,
+        "y": 143,
+        "w": 110,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d01": {
+      "frame": {
+        "x": 3996,
+        "y": 8,
+        "w": 87,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 150,
+        "w": 87,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d02": {
+      "frame": {
+        "x": 1233,
+        "y": 3989,
+        "w": 85,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 175,
+        "y": 147,
+        "w": 85,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d03": {
+      "frame": {
+        "x": 2814,
+        "y": 3989,
+        "w": 72,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 151,
+        "w": 72,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d04": {
+      "frame": {
+        "x": 3939,
+        "y": 3989,
+        "w": 51,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 185,
+        "y": 158,
+        "w": 51,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d05": {
+      "frame": {
+        "x": 2902,
+        "y": 3989,
+        "w": 72,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 171,
+        "y": 151,
+        "w": 72,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d06": {
+      "frame": {
+        "x": 2422,
+        "y": 3989,
+        "w": 85,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 160,
+        "y": 148,
+        "w": 85,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d10": {
+      "frame": {
+        "x": 1334,
+        "y": 3989,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 160,
+        "y": 132,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d11": {
+      "frame": {
+        "x": 2990,
+        "y": 3989,
+        "w": 71,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 170,
+        "y": 129,
+        "w": 71,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d12": {
+      "frame": {
+        "x": 4006,
+        "y": 3989,
+        "w": 51,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 183,
+        "y": 133,
+        "w": 51,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d13": {
+      "frame": {
+        "x": 2725,
+        "y": 3989,
+        "w": 73,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 176,
+        "y": 129,
+        "w": 73,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d14": {
+      "frame": {
+        "x": 2320,
+        "y": 3989,
+        "w": 86,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 174,
+        "y": 132,
+        "w": 86,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r0_part_gun_d15": {
+      "frame": {
+        "x": 3984,
+        "y": 2043,
+        "w": 88,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 177,
+        "y": 143,
+        "w": 88,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.34615384615384615,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_anim_exhaust_02": {
+      "frame": {
+        "x": 3709,
+        "y": 3989,
+        "w": 110,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 118,
+        "y": 142,
+        "w": 110,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d02": {
+      "frame": {
+        "x": 2523,
+        "y": 3989,
+        "w": 85,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 170,
+        "y": 146,
+        "w": 85,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d03": {
+      "frame": {
+        "x": 1612,
+        "y": 3989,
+        "w": 72,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 173,
+        "y": 149,
+        "w": 72,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d05": {
+      "frame": {
+        "x": 1434,
+        "y": 3989,
+        "w": 73,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 165,
+        "y": 149,
+        "w": 73,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d06": {
+      "frame": {
+        "x": 3252,
+        "y": 3989,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 154,
+        "y": 147,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d10": {
+      "frame": {
+        "x": 2624,
+        "y": 3989,
+        "w": 85,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 154,
+        "y": 131,
+        "w": 85,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d11": {
+      "frame": {
+        "x": 1700,
+        "y": 3989,
+        "w": 72,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 164,
+        "y": 127,
+        "w": 72,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d12": {
+      "frame": {
+        "x": 3872,
+        "y": 3989,
+        "w": 51,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 131,
+        "w": 51,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d13": {
+      "frame": {
+        "x": 1523,
+        "y": 3989,
+        "w": 73,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 171,
+        "y": 127,
+        "w": 73,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d14": {
+      "frame": {
+        "x": 3354,
+        "y": 3989,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 169,
+        "y": 131,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_missile_r1_part_gun_d15": {
+      "frame": {
+        "x": 3914,
+        "y": 1414,
+        "w": 88,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 172,
+        "y": 142,
+        "w": 88,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 348
+      },
+      "anchor": {
+        "x": 0.6538461538461539,
+        "y": 0.40229885057471265
+      }
+    },
+    "bld_np1_r0_base": {
+      "frame": {
+        "x": 2258,
+        "y": 8,
+        "w": 1109,
+        "h": 687
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 159,
+        "w": 1109,
+        "h": 687
+      },
+      "sourceSize": {
+        "w": 1184,
+        "h": 872
+      },
+      "anchor": {
+        "x": 0.44594594594594594,
+        "y": 0.3211009174311927
+      }
+    },
+    "bld_np1_r1_base": {
+      "frame": {
+        "x": 1618,
+        "y": 719,
+        "w": 1109,
+        "h": 613
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 233,
+        "w": 1109,
+        "h": 613
+      },
+      "sourceSize": {
+        "w": 1184,
+        "h": 872
+      },
+      "anchor": {
+        "x": 0.5540540540540541,
+        "y": 0.3211009174311927
+      }
+    },
+    "bld_np2_r0_base": {
+      "frame": {
+        "x": 1133,
+        "y": 8,
+        "w": 1109,
+        "h": 691
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 171,
+        "w": 1109,
+        "h": 691
+      },
+      "sourceSize": {
+        "w": 1184,
+        "h": 888
+      },
+      "anchor": {
+        "x": 0.44594594594594594,
+        "y": 0.3333333333333333
+      }
+    },
+    "bld_np2_r1_base": {
+      "frame": {
+        "x": 2743,
+        "y": 719,
+        "w": 1109,
+        "h": 613
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 249,
+        "w": 1109,
+        "h": 613
+      },
+      "sourceSize": {
+        "w": 1184,
+        "h": 888
+      },
+      "anchor": {
+        "x": 0.5540540540540541,
+        "y": 0.3333333333333333
+      }
+    },
+    "bld_np2_r1_emis_win": {
+      "frame": {
+        "x": 3648,
+        "y": 3547,
+        "w": 420,
+        "h": 218
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 84,
+        "y": 599,
+        "w": 420,
+        "h": 218
+      },
+      "sourceSize": {
+        "w": 1184,
+        "h": 888
+      },
+      "anchor": {
+        "x": 0.5540540540540541,
+        "y": 0.3333333333333333
+      }
+    },
+    "bld_np3_r0_base": {
+      "frame": {
+        "x": 8,
+        "y": 8,
+        "w": 1109,
+        "h": 695
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 183,
+        "w": 1109,
+        "h": 695
+      },
+      "sourceSize": {
+        "w": 1184,
+        "h": 904
+      },
+      "anchor": {
+        "x": 0.44594594594594594,
+        "y": 0.34513274336283184
+      }
+    },
+    "bld_np3_r1_base": {
+      "frame": {
+        "x": 8,
+        "y": 1414,
+        "w": 1109,
+        "h": 613
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 265,
+        "w": 1109,
+        "h": 613
+      },
+      "sourceSize": {
+        "w": 1184,
+        "h": 904
+      },
+      "anchor": {
+        "x": 0.5540540540540541,
+        "y": 0.34513274336283184
+      }
+    },
+    "bld_np4_emis_neon": {
+      "frame": {
+        "x": 1788,
+        "y": 3989,
+        "w": 163,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 86,
+        "y": 436,
+        "w": 163,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 608
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5526315789473685
+      }
+    },
+    "bld_nukefab_emis_neon": {
+      "frame": {
+        "x": 692,
+        "y": 3989,
+        "w": 70,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 221,
+        "y": 259,
+        "w": 70,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 488
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4426229508196721
+      }
+    },
+    "bld_pp1_base": {
+      "frame": {
+        "x": 2101,
+        "y": 3078,
+        "w": 470,
+        "h": 442
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 18,
+        "w": 470,
+        "h": 442
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 500
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.456
+      }
+    },
+    "bld_pp2_r0_base": {
+      "frame": {
+        "x": 3100,
+        "y": 2589,
+        "w": 597,
+        "h": 456
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 102,
+        "w": 597,
+        "h": 456
+      },
+      "sourceSize": {
+        "w": 672,
+        "h": 584
+      },
+      "anchor": {
+        "x": 0.40476190476190477,
+        "y": 0.4246575342465753
+      }
+    },
+    "bld_pp3_r0_base": {
+      "frame": {
+        "x": 3173,
+        "y": 1414,
+        "w": 725,
+        "h": 539
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 119,
+        "w": 725,
+        "h": 539
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 684
+      },
+      "anchor": {
+        "x": 0.34,
+        "y": 0.4152046783625731
+      }
+    },
+    "bld_pp3_r1_base": {
+      "frame": {
+        "x": 8,
+        "y": 2589,
+        "w": 725,
+        "h": 473
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 185,
+        "w": 725,
+        "h": 473
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 684
+      },
+      "anchor": {
+        "x": 0.66,
+        "y": 0.4152046783625731
+      }
+    },
+    "bld_pp4_r0_base": {
+      "frame": {
+        "x": 749,
+        "y": 719,
+        "w": 853,
+        "h": 618
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 136,
+        "w": 853,
+        "h": 618
+      },
+      "sourceSize": {
+        "w": 928,
+        "h": 780
+      },
+      "anchor": {
+        "x": 0.29310344827586204,
+        "y": 0.40512820512820513
+      }
+    },
+    "bld_pp4_r1_base": {
+      "frame": {
+        "x": 2304,
+        "y": 1414,
+        "w": 853,
+        "h": 552
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 202,
+        "w": 853,
+        "h": 552
+      },
+      "sourceSize": {
+        "w": 928,
+        "h": 780
+      },
+      "anchor": {
+        "x": 0.7068965517241379,
+        "y": 0.40512820512820513
+      }
+    },
+    "bld_refinery_emis_neon": {
+      "frame": {
+        "x": 778,
+        "y": 3989,
+        "w": 70,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 221,
+        "y": 239,
+        "w": 70,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 468
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4188034188034188
+      }
+    },
+    "bld_rnd_emis_neon": {
+      "frame": {
+        "x": 2144,
+        "y": 3989,
+        "w": 160,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 89,
+        "y": 288,
+        "w": 160,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 508
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4645669291338583
+      }
+    },
+    "bld_shipyard_base": {
+      "frame": {
+        "x": 1746,
+        "y": 2043,
+        "w": 725,
+        "h": 498
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 100,
+        "w": 725,
+        "h": 498
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 624
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.358974358974359
+      }
+    },
+    "bld_shipyard_part_hook": {
+      "frame": {
+        "x": 3835,
+        "y": 3989,
+        "w": 21,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 558,
+        "y": 220,
+        "w": 21,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 624
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.358974358974359
+      }
+    },
+    "bld_shipyard_part_hull": {
+      "frame": {
+        "x": 3713,
+        "y": 2589,
+        "w": 352,
+        "h": 173
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 235,
+        "y": 307,
+        "w": 352,
+        "h": 173
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 624
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.358974358974359
+      }
+    },
+    "bld_sm1_base": {
+      "frame": {
+        "x": 3328,
+        "y": 3078,
+        "w": 512,
+        "h": 427
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 17,
+        "w": 512,
+        "h": 427
+      },
+      "sourceSize": {
+        "w": 544,
+        "h": 468
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4188034188034188
+      }
+    },
+    "bld_sm2_r0_base": {
+      "frame": {
+        "x": 1490,
+        "y": 3547,
+        "w": 597,
+        "h": 416
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 102,
+        "w": 597,
+        "h": 416
+      },
+      "sourceSize": {
+        "w": 672,
+        "h": 544
+      },
+      "anchor": {
+        "x": 0.40476190476190477,
+        "y": 0.38235294117647056
+      }
+    },
+    "bld_sm2_r1_base": {
+      "frame": {
+        "x": 3383,
+        "y": 8,
+        "w": 597,
+        "h": 361
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 157,
+        "w": 597,
+        "h": 361
+      },
+      "sourceSize": {
+        "w": 672,
+        "h": 544
+      },
+      "anchor": {
+        "x": 0.5952380952380952,
+        "y": 0.38235294117647056
+      }
+    },
+    "bld_sm3_r0_base": {
+      "frame": {
+        "x": 749,
+        "y": 2589,
+        "w": 725,
+        "h": 471
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 119,
+        "w": 725,
+        "h": 471
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 616
+      },
+      "anchor": {
+        "x": 0.34,
+        "y": 0.35064935064935066
+      }
+    },
+    "bld_sm3_r0_emis_fire": {
+      "frame": {
+        "x": 864,
+        "y": 3989,
+        "w": 107,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 222,
+        "y": 358,
+        "w": 107,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 616
+      },
+      "anchor": {
+        "x": 0.34,
+        "y": 0.35064935064935066
+      }
+    },
+    "bld_sm3_r1_base": {
+      "frame": {
+        "x": 2587,
+        "y": 3078,
+        "w": 725,
+        "h": 432
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 158,
+        "w": 725,
+        "h": 432
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 616
+      },
+      "anchor": {
+        "x": 0.66,
+        "y": 0.35064935064935066
+      }
+    },
+    "bld_sm4_r0_base": {
+      "frame": {
+        "x": 8,
+        "y": 2043,
+        "w": 853,
+        "h": 530
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 136,
+        "w": 853,
+        "h": 530
+      },
+      "sourceSize": {
+        "w": 928,
+        "h": 692
+      },
+      "anchor": {
+        "x": 0.29310344827586204,
+        "y": 0.32947976878612717
+      }
+    },
+    "bld_sm4_r1_base": {
+      "frame": {
+        "x": 877,
+        "y": 2043,
+        "w": 853,
+        "h": 503
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 163,
+        "w": 853,
+        "h": 503
+      },
+      "sourceSize": {
+        "w": 928,
+        "h": 692
+      },
+      "anchor": {
+        "x": 0.7068965517241379,
+        "y": 0.32947976878612717
+      }
+    },
+    "bld_sm5_r0_emis_fire": {
+      "frame": {
+        "x": 987,
+        "y": 3989,
+        "w": 107,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 222,
+        "y": 358,
+        "w": 107,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 616
+      },
+      "anchor": {
+        "x": 0.34,
+        "y": 0.35064935064935066
+      }
+    },
+    "bld_sm5_r1_base": {
+      "frame": {
+        "x": 1360,
+        "y": 3078,
+        "w": 725,
+        "h": 446
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 144,
+        "w": 725,
+        "h": 446
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 616
+      },
+      "anchor": {
+        "x": 0.66,
+        "y": 0.35064935064935066
+      }
+    },
+    "bld_sm6_r0_base": {
+      "frame": {
+        "x": 749,
+        "y": 3547,
+        "w": 725,
+        "h": 421
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 201,
+        "w": 725,
+        "h": 421
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 648
+      },
+      "anchor": {
+        "x": 0.34,
+        "y": 0.38271604938271603
+      }
+    },
+    "bld_sm6_r0_emis_fire": {
+      "frame": {
+        "x": 1110,
+        "y": 3989,
+        "w": 107,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 222,
+        "y": 390,
+        "w": 107,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 648
+      },
+      "anchor": {
+        "x": 0.34,
+        "y": 0.38271604938271603
+      }
+    },
+    "bld_sm6_r1_base": {
+      "frame": {
+        "x": 8,
+        "y": 3078,
+        "w": 725,
+        "h": 453
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 169,
+        "w": 725,
+        "h": 453
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 648
+      },
+      "anchor": {
+        "x": 0.66,
+        "y": 0.38271604938271603
+      }
+    },
+    "bld_univ_base": {
+      "frame": {
+        "x": 2359,
+        "y": 2589,
+        "w": 725,
+        "h": 458
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 164,
+        "w": 725,
+        "h": 458
+      },
+      "sourceSize": {
+        "w": 800,
+        "h": 648
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.38271604938271603
+      }
+    }
+  },
+  "meta": {
+    "image": "build@4x.png",
+    "format": "RGBA8888",
+    "scale": "4",
+    "size": {
+      "w": 4091,
+      "h": 4088
+    },
+    "mipmaps": [
+      "mips/build@4x/01.png",
+      "mips/build@4x/02.png",
+      "mips/build@4x/03.png",
+      "mips/build@4x/04.png",
+      "mips/build@4x/05.png",
+      "mips/build@4x/06.png",
+      "mips/build@4x/07.png",
+      "mips/build@4x/08.png",
+      "mips/build@4x/09.png",
+      "mips/build@4x/10.png",
+      "mips/build@4x/11.png"
+    ]
+  }
+}

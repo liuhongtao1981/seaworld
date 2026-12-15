@@ -1,0 +1,10395 @@
+{
+  "frames": {
+    "chr_drone_00": {
+      "frame": {
+        "x": 1854,
+        "y": 1662,
+        "w": 45,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 45,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 24
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "chr_drone_01": {
+      "frame": {
+        "x": 1791,
+        "y": 1662,
+        "w": 47,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 6,
+        "w": 47,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 24
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "chr_gull_00": {
+      "frame": {
+        "x": 366,
+        "y": 1620,
+        "w": 62,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 4,
+        "w": 62,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "chr_gull_01": {
+      "frame": {
+        "x": 3751,
+        "y": 1620,
+        "w": 62,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 9,
+        "w": 62,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "chr_gull_02": {
+      "frame": {
+        "x": 1713,
+        "y": 1662,
+        "w": 62,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 62,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "chr_gull_03": {
+      "frame": {
+        "x": 401,
+        "y": 1662,
+        "w": 62,
+        "h": 19
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 62,
+        "h": 19
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "chr_gull_shadow": {
+      "frame": {
+        "x": 1915,
+        "y": 1662,
+        "w": 49,
+        "h": 13
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 13,
+        "w": 49,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "chr_native_idle_ne_00": {
+      "frame": {
+        "x": 2629,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_native_idle_ne_01": {
+      "frame": {
+        "x": 2689,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_native_idle_nw_00": {
+      "frame": {
+        "x": 2749,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_native_idle_nw_01": {
+      "frame": {
+        "x": 2809,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_native_idle_se_00": {
+      "frame": {
+        "x": 2869,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_native_idle_se_01": {
+      "frame": {
+        "x": 2929,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_native_idle_sw_00": {
+      "frame": {
+        "x": 2989,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_native_idle_sw_01": {
+      "frame": {
+        "x": 3049,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_refugee_idle_ne_00": {
+      "frame": {
+        "x": 3109,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_refugee_idle_nw_00": {
+      "frame": {
+        "x": 3169,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_refugee_idle_se_00": {
+      "frame": {
+        "x": 3229,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_refugee_idle_sw_00": {
+      "frame": {
+        "x": 3289,
+        "y": 1468,
+        "w": 44,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 44,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_refugee_wave_se_00": {
+      "frame": {
+        "x": 2430,
+        "y": 1468,
+        "w": 52,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 52,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_refugee_wave_se_01": {
+      "frame": {
+        "x": 1133,
+        "y": 1468,
+        "w": 57,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 29,
+        "w": 57,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_refugee_wave_se_02": {
+      "frame": {
+        "x": 2498,
+        "y": 1468,
+        "w": 52,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 52,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_refugee_wave_se_03": {
+      "frame": {
+        "x": 2566,
+        "y": 1468,
+        "w": 47,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 32,
+        "w": 47,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_idle_ne_00": {
+      "frame": {
+        "x": 3349,
+        "y": 1468,
+        "w": 35,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_idle_nw_00": {
+      "frame": {
+        "x": 3400,
+        "y": 1468,
+        "w": 35,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_idle_se_00": {
+      "frame": {
+        "x": 3451,
+        "y": 1468,
+        "w": 35,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_idle_sw_00": {
+      "frame": {
+        "x": 3502,
+        "y": 1468,
+        "w": 35,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_ne_00": {
+      "frame": {
+        "x": 1206,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_ne_01": {
+      "frame": {
+        "x": 3610,
+        "y": 1355,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_ne_02": {
+      "frame": {
+        "x": 1257,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_ne_03": {
+      "frame": {
+        "x": 365,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_nw_00": {
+      "frame": {
+        "x": 1308,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_nw_01": {
+      "frame": {
+        "x": 3675,
+        "y": 1355,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_nw_02": {
+      "frame": {
+        "x": 1359,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_nw_03": {
+      "frame": {
+        "x": 413,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_se_00": {
+      "frame": {
+        "x": 1410,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_se_01": {
+      "frame": {
+        "x": 3740,
+        "y": 1355,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_se_02": {
+      "frame": {
+        "x": 1461,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_se_03": {
+      "frame": {
+        "x": 461,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_sw_00": {
+      "frame": {
+        "x": 1512,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_sw_01": {
+      "frame": {
+        "x": 3805,
+        "y": 1355,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_sw_02": {
+      "frame": {
+        "x": 1563,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scholar_walk_sw_03": {
+      "frame": {
+        "x": 509,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_idle_ne_00": {
+      "frame": {
+        "x": 3553,
+        "y": 1468,
+        "w": 35,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_idle_nw_00": {
+      "frame": {
+        "x": 3604,
+        "y": 1468,
+        "w": 35,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_idle_se_00": {
+      "frame": {
+        "x": 3655,
+        "y": 1468,
+        "w": 35,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_idle_sw_00": {
+      "frame": {
+        "x": 3706,
+        "y": 1468,
+        "w": 35,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_ne_00": {
+      "frame": {
+        "x": 1614,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_ne_01": {
+      "frame": {
+        "x": 3870,
+        "y": 1355,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_ne_02": {
+      "frame": {
+        "x": 1665,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_ne_03": {
+      "frame": {
+        "x": 557,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_nw_00": {
+      "frame": {
+        "x": 1716,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_nw_01": {
+      "frame": {
+        "x": 3935,
+        "y": 1355,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_nw_02": {
+      "frame": {
+        "x": 1767,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_nw_03": {
+      "frame": {
+        "x": 605,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_se_00": {
+      "frame": {
+        "x": 1818,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_se_01": {
+      "frame": {
+        "x": 4000,
+        "y": 1355,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_se_02": {
+      "frame": {
+        "x": 1869,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_se_03": {
+      "frame": {
+        "x": 653,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_sw_00": {
+      "frame": {
+        "x": 1920,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_sw_01": {
+      "frame": {
+        "x": 3853,
+        "y": 1204,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_sw_02": {
+      "frame": {
+        "x": 1971,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 31,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_scientist_walk_sw_03": {
+      "frame": {
+        "x": 701,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_shadow": {
+      "frame": {
+        "x": 482,
+        "y": 1620,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 7,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 36
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.4444444444444444
+      }
+    },
+    "chr_sheep_walk_ne_00": {
+      "frame": {
+        "x": 1749,
+        "y": 1555,
+        "w": 40,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 14,
+        "w": 40,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 60
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8
+      }
+    },
+    "chr_sheep_walk_ne_01": {
+      "frame": {
+        "x": 1805,
+        "y": 1555,
+        "w": 40,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 14,
+        "w": 40,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 60
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8
+      }
+    },
+    "chr_sheep_walk_se_00": {
+      "frame": {
+        "x": 1635,
+        "y": 1555,
+        "w": 41,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 14,
+        "w": 41,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 60
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8
+      }
+    },
+    "chr_sheep_walk_se_01": {
+      "frame": {
+        "x": 1692,
+        "y": 1555,
+        "w": 41,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 14,
+        "w": 41,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 60
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8
+      }
+    },
+    "chr_soldier_idle_ne_00": {
+      "frame": {
+        "x": 2022,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_idle_nw_00": {
+      "frame": {
+        "x": 2073,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_idle_se_00": {
+      "frame": {
+        "x": 2124,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_idle_sw_00": {
+      "frame": {
+        "x": 2175,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_ne_00": {
+      "frame": {
+        "x": 4048,
+        "y": 1204,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_ne_01": {
+      "frame": {
+        "x": 3918,
+        "y": 1204,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_ne_02": {
+      "frame": {
+        "x": 3988,
+        "y": 844,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_ne_03": {
+      "frame": {
+        "x": 749,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_nw_00": {
+      "frame": {
+        "x": 4039,
+        "y": 844,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_nw_01": {
+      "frame": {
+        "x": 3983,
+        "y": 1204,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_nw_02": {
+      "frame": {
+        "x": 4026,
+        "y": 604,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_nw_03": {
+      "frame": {
+        "x": 797,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_se_00": {
+      "frame": {
+        "x": 4016,
+        "y": 320,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_se_01": {
+      "frame": {
+        "x": 3836,
+        "y": 1034,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_se_02": {
+      "frame": {
+        "x": 3880,
+        "y": 8,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_se_03": {
+      "frame": {
+        "x": 845,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_sw_00": {
+      "frame": {
+        "x": 3931,
+        "y": 8,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_sw_01": {
+      "frame": {
+        "x": 3901,
+        "y": 1034,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_sw_02": {
+      "frame": {
+        "x": 3982,
+        "y": 8,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_soldier_walk_sw_03": {
+      "frame": {
+        "x": 893,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_idle_ne_00": {
+      "frame": {
+        "x": 2226,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_idle_nw_00": {
+      "frame": {
+        "x": 2277,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_idle_se_00": {
+      "frame": {
+        "x": 2328,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_idle_sw_00": {
+      "frame": {
+        "x": 2379,
+        "y": 1468,
+        "w": 35,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_ne_00": {
+      "frame": {
+        "x": 4033,
+        "y": 8,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_ne_01": {
+      "frame": {
+        "x": 3966,
+        "y": 1034,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_ne_02": {
+      "frame": {
+        "x": 8,
+        "y": 1468,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_ne_03": {
+      "frame": {
+        "x": 941,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_nw_00": {
+      "frame": {
+        "x": 59,
+        "y": 1468,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_nw_01": {
+      "frame": {
+        "x": 4031,
+        "y": 1034,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_nw_02": {
+      "frame": {
+        "x": 110,
+        "y": 1468,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_nw_03": {
+      "frame": {
+        "x": 989,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_se_00": {
+      "frame": {
+        "x": 161,
+        "y": 1468,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_se_01": {
+      "frame": {
+        "x": 3858,
+        "y": 844,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_se_02": {
+      "frame": {
+        "x": 212,
+        "y": 1468,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_se_03": {
+      "frame": {
+        "x": 1037,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_sw_00": {
+      "frame": {
+        "x": 263,
+        "y": 1468,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_sw_01": {
+      "frame": {
+        "x": 3923,
+        "y": 844,
+        "w": 49,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 49,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_sw_02": {
+      "frame": {
+        "x": 314,
+        "y": 1468,
+        "w": 35,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 30,
+        "w": 35,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_worker_walk_sw_03": {
+      "frame": {
+        "x": 1085,
+        "y": 1468,
+        "w": 32,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 28,
+        "w": 32,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "ship_energy_d00": {
+      "frame": {
+        "x": 1386,
+        "y": 1204,
+        "w": 339,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 201,
+        "w": 339,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d00_part_windmill": {
+      "frame": {
+        "x": 3757,
+        "y": 1468,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 106,
+        "y": 174,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d01": {
+      "frame": {
+        "x": 2526,
+        "y": 604,
+        "w": 286,
+        "h": 185
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 76,
+        "y": 167,
+        "w": 286,
+        "h": 185
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d01_part_windmill": {
+      "frame": {
+        "x": 3819,
+        "y": 1468,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 130,
+        "y": 141,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d02": {
+      "frame": {
+        "x": 831,
+        "y": 604,
+        "w": 213,
+        "h": 220
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 114,
+        "y": 154,
+        "w": 213,
+        "h": 220
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d02_part_windmill": {
+      "frame": {
+        "x": 3881,
+        "y": 1468,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 164,
+        "y": 127,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d03": {
+      "frame": {
+        "x": 2593,
+        "y": 320,
+        "w": 157,
+        "h": 232
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 144,
+        "y": 149,
+        "w": 157,
+        "h": 232
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d03_part_windmill": {
+      "frame": {
+        "x": 3943,
+        "y": 1468,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 190,
+        "y": 123,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d04": {
+      "frame": {
+        "x": 2454,
+        "y": 320,
+        "w": 123,
+        "h": 235
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 167,
+        "y": 148,
+        "w": 123,
+        "h": 235
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d04_part_windmill": {
+      "frame": {
+        "x": 4005,
+        "y": 1468,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 211,
+        "y": 122,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d05": {
+      "frame": {
+        "x": 2766,
+        "y": 320,
+        "w": 156,
+        "h": 232
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 157,
+        "y": 149,
+        "w": 156,
+        "h": 232
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d05_part_windmill": {
+      "frame": {
+        "x": 8,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 232,
+        "y": 123,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d06": {
+      "frame": {
+        "x": 1060,
+        "y": 604,
+        "w": 207,
+        "h": 220
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 134,
+        "y": 154,
+        "w": 207,
+        "h": 220
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d06_part_windmill": {
+      "frame": {
+        "x": 70,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 258,
+        "y": 127,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d07": {
+      "frame": {
+        "x": 2223,
+        "y": 604,
+        "w": 287,
+        "h": 185
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 95,
+        "y": 167,
+        "w": 287,
+        "h": 185
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d07_part_windmill": {
+      "frame": {
+        "x": 132,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 141,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d08": {
+      "frame": {
+        "x": 1741,
+        "y": 1204,
+        "w": 339,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 56,
+        "y": 201,
+        "w": 339,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d08_part_windmill": {
+      "frame": {
+        "x": 194,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 316,
+        "y": 174,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d09": {
+      "frame": {
+        "x": 1402,
+        "y": 844,
+        "w": 286,
+        "h": 171
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 95,
+        "y": 194,
+        "w": 286,
+        "h": 171
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d09_part_windmill": {
+      "frame": {
+        "x": 256,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 208,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d10": {
+      "frame": {
+        "x": 1769,
+        "y": 604,
+        "w": 213,
+        "h": 197
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 130,
+        "y": 183,
+        "w": 213,
+        "h": 197
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d10_part_windmill": {
+      "frame": {
+        "x": 318,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 258,
+        "y": 221,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d11": {
+      "frame": {
+        "x": 1283,
+        "y": 604,
+        "w": 157,
+        "h": 206
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 156,
+        "y": 176,
+        "w": 157,
+        "h": 206
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d11_part_windmill": {
+      "frame": {
+        "x": 380,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 232,
+        "y": 226,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d12": {
+      "frame": {
+        "x": 1627,
+        "y": 604,
+        "w": 126,
+        "h": 206
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 165,
+        "y": 174,
+        "w": 126,
+        "h": 206
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d12_part_windmill": {
+      "frame": {
+        "x": 442,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 211,
+        "y": 227,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d13": {
+      "frame": {
+        "x": 1456,
+        "y": 604,
+        "w": 155,
+        "h": 206
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 144,
+        "y": 176,
+        "w": 155,
+        "h": 206
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d13_part_windmill": {
+      "frame": {
+        "x": 504,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 190,
+        "y": 226,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d14": {
+      "frame": {
+        "x": 1998,
+        "y": 604,
+        "w": 209,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 114,
+        "y": 183,
+        "w": 209,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d14_part_windmill": {
+      "frame": {
+        "x": 566,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 164,
+        "y": 221,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d15": {
+      "frame": {
+        "x": 1099,
+        "y": 844,
+        "w": 287,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 75,
+        "y": 192,
+        "w": 287,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_energy_d15_part_windmill": {
+      "frame": {
+        "x": 628,
+        "y": 1555,
+        "w": 46,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 130,
+        "y": 208,
+        "w": 46,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 456,
+        "h": 440
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6649636363636364
+      }
+    },
+    "ship_fish_d00": {
+      "frame": {
+        "x": 1099,
+        "y": 1204,
+        "w": 271,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 55,
+        "y": 168,
+        "w": 271,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d00_part_fish_cannon": {
+      "frame": {
+        "x": 1683,
+        "y": 1620,
+        "w": 59,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 113,
+        "y": 229,
+        "w": 59,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d00_part_large_net": {
+      "frame": {
+        "x": 1833,
+        "y": 1620,
+        "w": 56,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 95,
+        "y": 222,
+        "w": 56,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d00_part_rod": {
+      "frame": {
+        "x": 2176,
+        "y": 1555,
+        "w": 56,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 121,
+        "y": 221,
+        "w": 56,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d00_part_small_net": {
+      "frame": {
+        "x": 914,
+        "y": 1662,
+        "w": 38,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 234,
+        "w": 38,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d00_part_spear": {
+      "frame": {
+        "x": 722,
+        "y": 1662,
+        "w": 50,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 121,
+        "y": 231,
+        "w": 50,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d01": {
+      "frame": {
+        "x": 3154,
+        "y": 1034,
+        "w": 230,
+        "h": 139
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 66,
+        "y": 177,
+        "w": 230,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d01_part_fish_cannon": {
+      "frame": {
+        "x": 526,
+        "y": 1662,
+        "w": 48,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 128,
+        "y": 218,
+        "w": 48,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d01_part_large_net": {
+      "frame": {
+        "x": 2193,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 107,
+        "y": 200,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d01_part_rod": {
+      "frame": {
+        "x": 1541,
+        "y": 1620,
+        "w": 44,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 137,
+        "y": 216,
+        "w": 44,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d01_part_small_net": {
+      "frame": {
+        "x": 1130,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 116,
+        "y": 212,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d01_part_spear": {
+      "frame": {
+        "x": 2042,
+        "y": 1662,
+        "w": 38,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 137,
+        "y": 222,
+        "w": 38,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d02": {
+      "frame": {
+        "x": 1052,
+        "y": 1034,
+        "w": 164,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 98,
+        "y": 181,
+        "w": 164,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d02_part_fish_cannon": {
+      "frame": {
+        "x": 3157,
+        "y": 1620,
+        "w": 35,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 149,
+        "y": 210,
+        "w": 35,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d02_part_large_net": {
+      "frame": {
+        "x": 2264,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 127,
+        "y": 191,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d02_part_rod": {
+      "frame": {
+        "x": 613,
+        "y": 1620,
+        "w": 28,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 159,
+        "y": 213,
+        "w": 28,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d02_part_small_net": {
+      "frame": {
+        "x": 1183,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 136,
+        "y": 203,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d02_part_spear": {
+      "frame": {
+        "x": 654,
+        "y": 1662,
+        "w": 24,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 158,
+        "y": 213,
+        "w": 24,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d03": {
+      "frame": {
+        "x": 2944,
+        "y": 844,
+        "w": 125,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 121,
+        "y": 179,
+        "w": 125,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d03_part_fish_cannon": {
+      "frame": {
+        "x": 1601,
+        "y": 1620,
+        "w": 25,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 165,
+        "y": 207,
+        "w": 25,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d03_part_large_net": {
+      "frame": {
+        "x": 2335,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 142,
+        "y": 187,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d03_part_rod": {
+      "frame": {
+        "x": 333,
+        "y": 1620,
+        "w": 17,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 175,
+        "y": 210,
+        "w": 17,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d03_part_small_net": {
+      "frame": {
+        "x": 1236,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 151,
+        "y": 199,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d03_part_spear": {
+      "frame": {
+        "x": 370,
+        "y": 1662,
+        "w": 15,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 173,
+        "y": 211,
+        "w": 15,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d04": {
+      "frame": {
+        "x": 3225,
+        "y": 844,
+        "w": 97,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 140,
+        "y": 181,
+        "w": 97,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d04_part_fish_cannon": {
+      "frame": {
+        "x": 333,
+        "y": 1662,
+        "w": 21,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 206,
+        "w": 21,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d04_part_large_net": {
+      "frame": {
+        "x": 1905,
+        "y": 1620,
+        "w": 56,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 155,
+        "y": 186,
+        "w": 56,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d04_part_rod": {
+      "frame": {
+        "x": 657,
+        "y": 1620,
+        "w": 10,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 186,
+        "y": 212,
+        "w": 10,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d04_part_small_net": {
+      "frame": {
+        "x": 968,
+        "y": 1662,
+        "w": 38,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 164,
+        "y": 198,
+        "w": 38,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d04_part_spear": {
+      "frame": {
+        "x": 694,
+        "y": 1662,
+        "w": 12,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 180,
+        "y": 212,
+        "w": 12,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d05": {
+      "frame": {
+        "x": 3085,
+        "y": 844,
+        "w": 124,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 131,
+        "y": 179,
+        "w": 124,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d05_part_fish_cannon": {
+      "frame": {
+        "x": 1642,
+        "y": 1620,
+        "w": 25,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 187,
+        "y": 207,
+        "w": 25,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d05_part_large_net": {
+      "frame": {
+        "x": 2406,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 169,
+        "y": 186,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d05_part_rod": {
+      "frame": {
+        "x": 3362,
+        "y": 1555,
+        "w": 11,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 192,
+        "y": 209,
+        "w": 11,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d05_part_small_net": {
+      "frame": {
+        "x": 1289,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 198,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d05_part_spear": {
+      "frame": {
+        "x": 3714,
+        "y": 1620,
+        "w": 21,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 184,
+        "y": 210,
+        "w": 21,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d06": {
+      "frame": {
+        "x": 1232,
+        "y": 1034,
+        "w": 164,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 114,
+        "y": 181,
+        "w": 164,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d06_part_fish_cannon": {
+      "frame": {
+        "x": 3208,
+        "y": 1620,
+        "w": 35,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 193,
+        "y": 210,
+        "w": 35,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d06_part_large_net": {
+      "frame": {
+        "x": 1977,
+        "y": 1620,
+        "w": 56,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 185,
+        "y": 188,
+        "w": 56,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d06_part_rod": {
+      "frame": {
+        "x": 444,
+        "y": 1620,
+        "w": 22,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 196,
+        "y": 212,
+        "w": 22,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d06_part_small_net": {
+      "frame": {
+        "x": 1342,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 194,
+        "y": 200,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d06_part_spear": {
+      "frame": {
+        "x": 479,
+        "y": 1662,
+        "w": 31,
+        "h": 19
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 188,
+        "y": 212,
+        "w": 31,
+        "h": 19
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d07": {
+      "frame": {
+        "x": 282,
+        "y": 1204,
+        "w": 230,
+        "h": 132
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 81,
+        "y": 184,
+        "w": 230,
+        "h": 132
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d07_part_fish_cannon": {
+      "frame": {
+        "x": 590,
+        "y": 1662,
+        "w": 48,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 201,
+        "y": 218,
+        "w": 48,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d07_part_large_net": {
+      "frame": {
+        "x": 2477,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 208,
+        "y": 196,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d07_part_rod": {
+      "frame": {
+        "x": 559,
+        "y": 1620,
+        "w": 38,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 202,
+        "y": 215,
+        "w": 38,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d07_part_small_net": {
+      "frame": {
+        "x": 1395,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 217,
+        "y": 208,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d07_part_spear": {
+      "frame": {
+        "x": 1980,
+        "y": 1662,
+        "w": 46,
+        "h": 13
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 194,
+        "y": 221,
+        "w": 46,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d08": {
+      "frame": {
+        "x": 2770,
+        "y": 1204,
+        "w": 271,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 51,
+        "y": 179,
+        "w": 271,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d08_part_fish_cannon": {
+      "frame": {
+        "x": 1758,
+        "y": 1620,
+        "w": 59,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 205,
+        "y": 229,
+        "w": 59,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d08_part_large_net": {
+      "frame": {
+        "x": 2049,
+        "y": 1620,
+        "w": 56,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 226,
+        "y": 216,
+        "w": 56,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d08_part_rod": {
+      "frame": {
+        "x": 2248,
+        "y": 1555,
+        "w": 51,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 205,
+        "y": 220,
+        "w": 51,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d08_part_small_net": {
+      "frame": {
+        "x": 1022,
+        "y": 1662,
+        "w": 38,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 235,
+        "y": 228,
+        "w": 38,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d08_part_spear": {
+      "frame": {
+        "x": 788,
+        "y": 1662,
+        "w": 57,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 198,
+        "y": 231,
+        "w": 57,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d09": {
+      "frame": {
+        "x": 3338,
+        "y": 844,
+        "w": 229,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 81,
+        "y": 170,
+        "w": 229,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d09_part_fish_cannon": {
+      "frame": {
+        "x": 1503,
+        "y": 1555,
+        "w": 50,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 199,
+        "y": 235,
+        "w": 50,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d09_part_large_net": {
+      "frame": {
+        "x": 2548,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 215,
+        "y": 238,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d09_part_rod": {
+      "frame": {
+        "x": 1126,
+        "y": 1555,
+        "w": 41,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 200,
+        "y": 227,
+        "w": 41,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d09_part_small_net": {
+      "frame": {
+        "x": 1448,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 224,
+        "y": 250,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d09_part_spear": {
+      "frame": {
+        "x": 2056,
+        "y": 1555,
+        "w": 47,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 194,
+        "y": 236,
+        "w": 47,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d10": {
+      "frame": {
+        "x": 918,
+        "y": 844,
+        "w": 165,
+        "h": 173
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 115,
+        "y": 165,
+        "w": 165,
+        "h": 173
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d10_part_fish_cannon": {
+      "frame": {
+        "x": 874,
+        "y": 1555,
+        "w": 37,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 191,
+        "y": 240,
+        "w": 37,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d10_part_large_net": {
+      "frame": {
+        "x": 2619,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 195,
+        "y": 247,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d10_part_rod": {
+      "frame": {
+        "x": 804,
+        "y": 1555,
+        "w": 27,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 193,
+        "y": 231,
+        "w": 27,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d10_part_small_net": {
+      "frame": {
+        "x": 1501,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 204,
+        "y": 259,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d10_part_spear": {
+      "frame": {
+        "x": 1861,
+        "y": 1555,
+        "w": 32,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 188,
+        "y": 239,
+        "w": 32,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d11": {
+      "frame": {
+        "x": 3760,
+        "y": 320,
+        "w": 124,
+        "h": 176
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 132,
+        "y": 164,
+        "w": 124,
+        "h": 176
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d11_part_fish_cannon": {
+      "frame": {
+        "x": 980,
+        "y": 1555,
+        "w": 26,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 186,
+        "y": 242,
+        "w": 26,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d11_part_large_net": {
+      "frame": {
+        "x": 755,
+        "y": 1620,
+        "w": 55,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 180,
+        "y": 250,
+        "w": 55,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d11_part_rod": {
+      "frame": {
+        "x": 726,
+        "y": 1555,
+        "w": 15,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 189,
+        "y": 231,
+        "w": 15,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d11_part_small_net": {
+      "frame": {
+        "x": 1554,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 189,
+        "y": 262,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d11_part_spear": {
+      "frame": {
+        "x": 1220,
+        "y": 1555,
+        "w": 20,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 184,
+        "y": 240,
+        "w": 20,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d12": {
+      "frame": {
+        "x": 3900,
+        "y": 320,
+        "w": 100,
+        "h": 176
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 138,
+        "y": 162,
+        "w": 100,
+        "h": 176
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d12_part_fish_cannon": {
+      "frame": {
+        "x": 1183,
+        "y": 1555,
+        "w": 21,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 244,
+        "w": 21,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d12_part_large_net": {
+      "frame": {
+        "x": 2121,
+        "y": 1620,
+        "w": 56,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 166,
+        "y": 252,
+        "w": 56,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d12_part_rod": {
+      "frame": {
+        "x": 847,
+        "y": 1555,
+        "w": 11,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 185,
+        "y": 233,
+        "w": 11,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d12_part_small_net": {
+      "frame": {
+        "x": 1076,
+        "y": 1662,
+        "w": 38,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 175,
+        "y": 264,
+        "w": 38,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d12_part_spear": {
+      "frame": {
+        "x": 1329,
+        "y": 1555,
+        "w": 11,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 180,
+        "y": 240,
+        "w": 11,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d13": {
+      "frame": {
+        "x": 2828,
+        "y": 604,
+        "w": 122,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 122,
+        "y": 162,
+        "w": 122,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d13_part_fish_cannon": {
+      "frame": {
+        "x": 1022,
+        "y": 1555,
+        "w": 26,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 165,
+        "y": 242,
+        "w": 26,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d13_part_large_net": {
+      "frame": {
+        "x": 2690,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 153,
+        "y": 252,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d13_part_rod": {
+      "frame": {
+        "x": 690,
+        "y": 1555,
+        "w": 20,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 172,
+        "y": 232,
+        "w": 20,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d13_part_small_net": {
+      "frame": {
+        "x": 861,
+        "y": 1662,
+        "w": 37,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 162,
+        "y": 263,
+        "w": 37,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d13_part_spear": {
+      "frame": {
+        "x": 1256,
+        "y": 1555,
+        "w": 15,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 172,
+        "y": 240,
+        "w": 15,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d14": {
+      "frame": {
+        "x": 2966,
+        "y": 604,
+        "w": 166,
+        "h": 177
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 97,
+        "y": 161,
+        "w": 166,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d14_part_fish_cannon": {
+      "frame": {
+        "x": 927,
+        "y": 1555,
+        "w": 37,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 149,
+        "y": 240,
+        "w": 37,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d14_part_large_net": {
+      "frame": {
+        "x": 683,
+        "y": 1620,
+        "w": 56,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 136,
+        "y": 249,
+        "w": 56,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d14_part_rod": {
+      "frame": {
+        "x": 757,
+        "y": 1555,
+        "w": 31,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 156,
+        "y": 231,
+        "w": 31,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d14_part_small_net": {
+      "frame": {
+        "x": 1607,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 146,
+        "y": 261,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d14_part_spear": {
+      "frame": {
+        "x": 1287,
+        "y": 1555,
+        "w": 26,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 157,
+        "y": 239,
+        "w": 26,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d15": {
+      "frame": {
+        "x": 2510,
+        "y": 844,
+        "w": 230,
+        "h": 163
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 66,
+        "y": 162,
+        "w": 230,
+        "h": 163
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d15_part_fish_cannon": {
+      "frame": {
+        "x": 1569,
+        "y": 1555,
+        "w": 50,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 128,
+        "y": 235,
+        "w": 50,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d15_part_large_net": {
+      "frame": {
+        "x": 2761,
+        "y": 1620,
+        "w": 55,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 114,
+        "y": 242,
+        "w": 55,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d15_part_rod": {
+      "frame": {
+        "x": 1064,
+        "y": 1555,
+        "w": 46,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 135,
+        "y": 228,
+        "w": 46,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d15_part_small_net": {
+      "frame": {
+        "x": 1660,
+        "y": 1662,
+        "w": 37,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 123,
+        "y": 254,
+        "w": 37,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_fish_d15_part_spear": {
+      "frame": {
+        "x": 2119,
+        "y": 1555,
+        "w": 41,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 135,
+        "y": 236,
+        "w": 41,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 376,
+        "h": 392
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.682265306122449
+      }
+    },
+    "ship_mine_d00": {
+      "frame": {
+        "x": 2254,
+        "y": 1355,
+        "w": 204,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 176,
+        "w": 204,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d00_emis_searchlight": {
+      "frame": {
+        "x": 2183,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 236,
+        "y": 224,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d02": {
+      "frame": {
+        "x": 2507,
+        "y": 1204,
+        "w": 115,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 82,
+        "y": 168,
+        "w": 115,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d02_emis_searchlight": {
+      "frame": {
+        "x": 2212,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 182,
+        "y": 268,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d04": {
+      "frame": {
+        "x": 2173,
+        "y": 1204,
+        "w": 57,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 116,
+        "y": 167,
+        "w": 57,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d04_emis_searchlight": {
+      "frame": {
+        "x": 2241,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 138,
+        "y": 273,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d06": {
+      "frame": {
+        "x": 2638,
+        "y": 1204,
+        "w": 116,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 92,
+        "y": 169,
+        "w": 116,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d06_emis_searchlight": {
+      "frame": {
+        "x": 2270,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 94,
+        "y": 268,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d08": {
+      "frame": {
+        "x": 2474,
+        "y": 1355,
+        "w": 204,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 41,
+        "y": 177,
+        "w": 204,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d08_emis_searchlight": {
+      "frame": {
+        "x": 2299,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 224,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d10": {
+      "frame": {
+        "x": 2376,
+        "y": 1204,
+        "w": 115,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 93,
+        "y": 166,
+        "w": 115,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d10_emis_searchlight": {
+      "frame": {
+        "x": 2328,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 94,
+        "y": 180,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d12": {
+      "frame": {
+        "x": 2096,
+        "y": 1204,
+        "w": 61,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 114,
+        "y": 165,
+        "w": 61,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d12_emis_searchlight": {
+      "frame": {
+        "x": 2357,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 138,
+        "y": 174,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d14": {
+      "frame": {
+        "x": 2246,
+        "y": 1204,
+        "w": 114,
+        "h": 125
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 82,
+        "y": 165,
+        "w": 114,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_d14_emis_searchlight": {
+      "frame": {
+        "x": 2386,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 182,
+        "y": 180,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 288,
+        "h": 336
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.706
+      }
+    },
+    "ship_mine_mk2_d00": {
+      "frame": {
+        "x": 1766,
+        "y": 1355,
+        "w": 228,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 185,
+        "w": 228,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d00_emis_searchlight": {
+      "frame": {
+        "x": 2415,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 260,
+        "y": 232,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d02": {
+      "frame": {
+        "x": 957,
+        "y": 1204,
+        "w": 126,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 172,
+        "w": 126,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d02_emis_searchlight": {
+      "frame": {
+        "x": 2096,
+        "y": 1662,
+        "w": 13,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 199,
+        "y": 281,
+        "w": 13,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d04": {
+      "frame": {
+        "x": 3483,
+        "y": 1034,
+        "w": 63,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 125,
+        "y": 170,
+        "w": 63,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d04_emis_searchlight": {
+      "frame": {
+        "x": 2444,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 150,
+        "y": 287,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d06": {
+      "frame": {
+        "x": 669,
+        "y": 1204,
+        "w": 129,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 98,
+        "y": 172,
+        "w": 129,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d06_emis_searchlight": {
+      "frame": {
+        "x": 2125,
+        "y": 1662,
+        "w": 13,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 101,
+        "y": 281,
+        "w": 13,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d08": {
+      "frame": {
+        "x": 2010,
+        "y": 1355,
+        "w": 228,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 41,
+        "y": 186,
+        "w": 228,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d08_emis_searchlight": {
+      "frame": {
+        "x": 2473,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 232,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d10": {
+      "frame": {
+        "x": 814,
+        "y": 1204,
+        "w": 127,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 100,
+        "y": 174,
+        "w": 127,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d10_emis_searchlight": {
+      "frame": {
+        "x": 2502,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 101,
+        "y": 183,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d12": {
+      "frame": {
+        "x": 3400,
+        "y": 1034,
+        "w": 67,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 123,
+        "y": 168,
+        "w": 67,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d12_emis_searchlight": {
+      "frame": {
+        "x": 2154,
+        "y": 1662,
+        "w": 13,
+        "h": 9
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 150,
+        "y": 177,
+        "w": 13,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d14": {
+      "frame": {
+        "x": 528,
+        "y": 1204,
+        "w": 125,
+        "h": 131
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 173,
+        "w": 125,
+        "h": 131
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk2_d14_emis_searchlight": {
+      "frame": {
+        "x": 2531,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 199,
+        "y": 183,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 312,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6988518181818182
+      }
+    },
+    "ship_mine_mk3_d00": {
+      "frame": {
+        "x": 1232,
+        "y": 1355,
+        "w": 251,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 49,
+        "y": 194,
+        "w": 251,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d00_emis_searchlight": {
+      "frame": {
+        "x": 2560,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 287,
+        "y": 241,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d02": {
+      "frame": {
+        "x": 2845,
+        "y": 1034,
+        "w": 139,
+        "h": 141
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 97,
+        "y": 175,
+        "w": 139,
+        "h": 141
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d02_emis_searchlight": {
+      "frame": {
+        "x": 2589,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 220,
+        "y": 295,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d04": {
+      "frame": {
+        "x": 2083,
+        "y": 1034,
+        "w": 69,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 138,
+        "y": 173,
+        "w": 69,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d04_emis_searchlight": {
+      "frame": {
+        "x": 2618,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 166,
+        "y": 302,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d06": {
+      "frame": {
+        "x": 2688,
+        "y": 1034,
+        "w": 141,
+        "h": 141
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 109,
+        "y": 175,
+        "w": 141,
+        "h": 141
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d06_emis_searchlight": {
+      "frame": {
+        "x": 2647,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 112,
+        "y": 295,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d08": {
+      "frame": {
+        "x": 1499,
+        "y": 1355,
+        "w": 251,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 195,
+        "w": 251,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d08_emis_searchlight": {
+      "frame": {
+        "x": 2676,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 241,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d10": {
+      "frame": {
+        "x": 2532,
+        "y": 1034,
+        "w": 140,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 110,
+        "y": 177,
+        "w": 140,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d10_emis_searchlight": {
+      "frame": {
+        "x": 2705,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 112,
+        "y": 187,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d12": {
+      "frame": {
+        "x": 2168,
+        "y": 1034,
+        "w": 73,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 136,
+        "y": 171,
+        "w": 73,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d12_emis_searchlight": {
+      "frame": {
+        "x": 2734,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 166,
+        "y": 181,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d14": {
+      "frame": {
+        "x": 3000,
+        "y": 1034,
+        "w": 138,
+        "h": 141
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 97,
+        "y": 177,
+        "w": 138,
+        "h": 141
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk3_d14_emis_searchlight": {
+      "frame": {
+        "x": 2763,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 220,
+        "y": 187,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 344,
+        "h": 368
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6923252173913044
+      }
+    },
+    "ship_mine_mk4_d00": {
+      "frame": {
+        "x": 652,
+        "y": 1355,
+        "w": 274,
+        "h": 83
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 50,
+        "y": 203,
+        "w": 274,
+        "h": 83
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d00_emis_searchlight": {
+      "frame": {
+        "x": 2792,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 310,
+        "y": 250,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d02": {
+      "frame": {
+        "x": 1750,
+        "y": 1034,
+        "w": 151,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 102,
+        "y": 178,
+        "w": 151,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d02_emis_searchlight": {
+      "frame": {
+        "x": 2821,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 237,
+        "y": 309,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d04": {
+      "frame": {
+        "x": 2851,
+        "y": 844,
+        "w": 77,
+        "h": 161
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 146,
+        "y": 176,
+        "w": 77,
+        "h": 161
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d04_emis_searchlight": {
+      "frame": {
+        "x": 2850,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 316,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d06": {
+      "frame": {
+        "x": 1412,
+        "y": 1034,
+        "w": 154,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 115,
+        "y": 178,
+        "w": 154,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d06_emis_searchlight": {
+      "frame": {
+        "x": 2879,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 119,
+        "y": 309,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d08": {
+      "frame": {
+        "x": 942,
+        "y": 1355,
+        "w": 274,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 204,
+        "w": 274,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d08_emis_searchlight": {
+      "frame": {
+        "x": 2908,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 46,
+        "y": 250,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d10": {
+      "frame": {
+        "x": 1582,
+        "y": 1034,
+        "w": 152,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 117,
+        "y": 181,
+        "w": 152,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d10_emis_searchlight": {
+      "frame": {
+        "x": 2937,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 119,
+        "y": 191,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d12": {
+      "frame": {
+        "x": 2756,
+        "y": 844,
+        "w": 79,
+        "h": 161
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 145,
+        "y": 174,
+        "w": 79,
+        "h": 161
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d12_emis_searchlight": {
+      "frame": {
+        "x": 2966,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 178,
+        "y": 184,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d14": {
+      "frame": {
+        "x": 1917,
+        "y": 1034,
+        "w": 150,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 102,
+        "y": 181,
+        "w": 150,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_mine_mk4_d14_emis_searchlight": {
+      "frame": {
+        "x": 2995,
+        "y": 1662,
+        "w": 13,
+        "h": 8
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 237,
+        "y": 191,
+        "w": 13,
+        "h": 8
+      },
+      "sourceSize": {
+        "w": 368,
+        "h": 384
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6863425
+      }
+    },
+    "ship_pirate_d00": {
+      "frame": {
+        "x": 8,
+        "y": 844,
+        "w": 439,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 69,
+        "y": 184,
+        "w": 439,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d00_anim_flag_00": {
+      "frame": {
+        "x": 3829,
+        "y": 1620,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 246,
+        "y": 184,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d00_anim_flag_01": {
+      "frame": {
+        "x": 2777,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 246,
+        "y": 184,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d00_anim_flag_02": {
+      "frame": {
+        "x": 3389,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 246,
+        "y": 184,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d00_anim_flag_03": {
+      "frame": {
+        "x": 826,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 246,
+        "y": 184,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d00_emis_neon": {
+      "frame": {
+        "x": 3024,
+        "y": 1662,
+        "w": 227,
+        "h": 7
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 122,
+        "y": 333,
+        "w": 227,
+        "h": 7
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d01": {
+      "frame": {
+        "x": 8,
+        "y": 604,
+        "w": 366,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 92,
+        "y": 172,
+        "w": 366,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d01_anim_flag_00": {
+      "frame": {
+        "x": 3894,
+        "y": 1620,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 254,
+        "y": 172,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d01_anim_flag_01": {
+      "frame": {
+        "x": 2315,
+        "y": 1555,
+        "w": 50,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 254,
+        "y": 172,
+        "w": 50,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d01_anim_flag_02": {
+      "frame": {
+        "x": 3454,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 254,
+        "y": 172,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d01_anim_flag_03": {
+      "frame": {
+        "x": 2832,
+        "y": 1620,
+        "w": 49,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 254,
+        "y": 172,
+        "w": 49,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d01_emis_neon": {
+      "frame": {
+        "x": 2694,
+        "y": 1355,
+        "w": 175,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 119,
+        "y": 275,
+        "w": 175,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d02": {
+      "frame": {
+        "x": 542,
+        "y": 320,
+        "w": 251,
+        "h": 257
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 146,
+        "y": 167,
+        "w": 251,
+        "h": 257
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d02_anim_flag_00": {
+      "frame": {
+        "x": 3959,
+        "y": 1620,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 267,
+        "y": 167,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d02_anim_flag_01": {
+      "frame": {
+        "x": 2381,
+        "y": 1555,
+        "w": 50,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 267,
+        "y": 167,
+        "w": 50,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d02_anim_flag_02": {
+      "frame": {
+        "x": 3519,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 267,
+        "y": 167,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d02_anim_flag_03": {
+      "frame": {
+        "x": 891,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 267,
+        "y": 167,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d02_emis_neon": {
+      "frame": {
+        "x": 3373,
+        "y": 1204,
+        "w": 101,
+        "h": 105
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 156,
+        "y": 245,
+        "w": 101,
+        "h": 105
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d03": {
+      "frame": {
+        "x": 3219,
+        "y": 8,
+        "w": 181,
+        "h": 269
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 185,
+        "y": 165,
+        "w": 181,
+        "h": 269
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d03_anim_flag_00": {
+      "frame": {
+        "x": 3259,
+        "y": 1620,
+        "w": 49,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 276,
+        "y": 165,
+        "w": 49,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d03_anim_flag_01": {
+      "frame": {
+        "x": 2842,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 276,
+        "y": 165,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d03_anim_flag_02": {
+      "frame": {
+        "x": 3584,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 276,
+        "y": 165,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d03_anim_flag_03": {
+      "frame": {
+        "x": 956,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 276,
+        "y": 165,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d03_emis_neon": {
+      "frame": {
+        "x": 3057,
+        "y": 1204,
+        "w": 47,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 190,
+        "y": 231,
+        "w": 47,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d04": {
+      "frame": {
+        "x": 3066,
+        "y": 8,
+        "w": 137,
+        "h": 271
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 216,
+        "y": 165,
+        "w": 137,
+        "h": 271
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d04_anim_flag_00": {
+      "frame": {
+        "x": 4024,
+        "y": 1620,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 284,
+        "y": 165,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d04_anim_flag_01": {
+      "frame": {
+        "x": 2447,
+        "y": 1555,
+        "w": 50,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 284,
+        "y": 165,
+        "w": 50,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d04_anim_flag_02": {
+      "frame": {
+        "x": 3649,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 284,
+        "y": 165,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d04_anim_flag_03": {
+      "frame": {
+        "x": 2897,
+        "y": 1620,
+        "w": 49,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 284,
+        "y": 165,
+        "w": 49,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d04_emis_neon": {
+      "frame": {
+        "x": 3183,
+        "y": 1204,
+        "w": 9,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 217,
+        "y": 224,
+        "w": 9,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d05": {
+      "frame": {
+        "x": 3416,
+        "y": 8,
+        "w": 180,
+        "h": 269
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 203,
+        "y": 165,
+        "w": 180,
+        "h": 269
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d05_anim_flag_00": {
+      "frame": {
+        "x": 3324,
+        "y": 1620,
+        "w": 49,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 165,
+        "w": 49,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d05_anim_flag_01": {
+      "frame": {
+        "x": 2907,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 165,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d05_anim_flag_02": {
+      "frame": {
+        "x": 3714,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 165,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d05_anim_flag_03": {
+      "frame": {
+        "x": 1021,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 165,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d05_emis_neon": {
+      "frame": {
+        "x": 3120,
+        "y": 1204,
+        "w": 47,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 332,
+        "y": 231,
+        "w": 47,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d06": {
+      "frame": {
+        "x": 274,
+        "y": 320,
+        "w": 252,
+        "h": 257
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 171,
+        "y": 167,
+        "w": 252,
+        "h": 257
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d06_anim_flag_00": {
+      "frame": {
+        "x": 8,
+        "y": 1662,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 301,
+        "y": 167,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d06_anim_flag_01": {
+      "frame": {
+        "x": 2513,
+        "y": 1555,
+        "w": 50,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 301,
+        "y": 167,
+        "w": 50,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d06_anim_flag_02": {
+      "frame": {
+        "x": 3779,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 301,
+        "y": 167,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d06_anim_flag_03": {
+      "frame": {
+        "x": 1086,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 301,
+        "y": 167,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d06_emis_neon": {
+      "frame": {
+        "x": 3490,
+        "y": 1204,
+        "w": 101,
+        "h": 105
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 312,
+        "y": 245,
+        "w": 101,
+        "h": 105
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d07": {
+      "frame": {
+        "x": 3377,
+        "y": 320,
+        "w": 367,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 111,
+        "y": 172,
+        "w": 367,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d07_anim_flag_00": {
+      "frame": {
+        "x": 73,
+        "y": 1662,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 314,
+        "y": 172,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d07_anim_flag_01": {
+      "frame": {
+        "x": 2579,
+        "y": 1555,
+        "w": 50,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 314,
+        "y": 172,
+        "w": 50,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d07_anim_flag_02": {
+      "frame": {
+        "x": 3844,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 314,
+        "y": 172,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d07_anim_flag_03": {
+      "frame": {
+        "x": 2962,
+        "y": 1620,
+        "w": 49,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 314,
+        "y": 172,
+        "w": 49,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d07_emis_neon": {
+      "frame": {
+        "x": 2885,
+        "y": 1355,
+        "w": 175,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 275,
+        "y": 275,
+        "w": 175,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d08": {
+      "frame": {
+        "x": 463,
+        "y": 844,
+        "w": 439,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 61,
+        "y": 184,
+        "w": 439,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d08_anim_flag_00": {
+      "frame": {
+        "x": 138,
+        "y": 1662,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 322,
+        "y": 184,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d08_anim_flag_01": {
+      "frame": {
+        "x": 2972,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 322,
+        "y": 184,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d08_anim_flag_02": {
+      "frame": {
+        "x": 3909,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 322,
+        "y": 184,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d08_anim_flag_03": {
+      "frame": {
+        "x": 1151,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 322,
+        "y": 184,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d08_emis_neon": {
+      "frame": {
+        "x": 3267,
+        "y": 1662,
+        "w": 227,
+        "h": 7
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 220,
+        "y": 333,
+        "w": 227,
+        "h": 7
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d09": {
+      "frame": {
+        "x": 1689,
+        "y": 320,
+        "w": 366,
+        "h": 236
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 111,
+        "y": 174,
+        "w": 366,
+        "h": 236
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d09_anim_flag_00": {
+      "frame": {
+        "x": 3389,
+        "y": 1620,
+        "w": 49,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 314,
+        "y": 196,
+        "w": 49,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d09_anim_flag_01": {
+      "frame": {
+        "x": 3037,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 314,
+        "y": 196,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d09_anim_flag_02": {
+      "frame": {
+        "x": 3974,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 314,
+        "y": 196,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d09_anim_flag_03": {
+      "frame": {
+        "x": 1216,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 314,
+        "y": 196,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d09_emis_neon": {
+      "frame": {
+        "x": 3076,
+        "y": 1355,
+        "w": 180,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 192,
+        "y": 307,
+        "w": 180,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d10": {
+      "frame": {
+        "x": 3612,
+        "y": 8,
+        "w": 252,
+        "h": 268
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 172,
+        "y": 162,
+        "w": 252,
+        "h": 268
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d10_anim_flag_00": {
+      "frame": {
+        "x": 3454,
+        "y": 1620,
+        "w": 49,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 301,
+        "y": 201,
+        "w": 49,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d10_anim_flag_01": {
+      "frame": {
+        "x": 3102,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 301,
+        "y": 201,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d10_anim_flag_02": {
+      "frame": {
+        "x": 4039,
+        "y": 1555,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 301,
+        "y": 201,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d10_anim_flag_03": {
+      "frame": {
+        "x": 1281,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 301,
+        "y": 201,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d10_emis_neon": {
+      "frame": {
+        "x": 3607,
+        "y": 1204,
+        "w": 107,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 197,
+        "y": 290,
+        "w": 107,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d11": {
+      "frame": {
+        "x": 1902,
+        "y": 8,
+        "w": 180,
+        "h": 276
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 204,
+        "y": 158,
+        "w": 180,
+        "h": 276
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d11_anim_flag_00": {
+      "frame": {
+        "x": 203,
+        "y": 1662,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 203,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d11_anim_flag_01": {
+      "frame": {
+        "x": 2645,
+        "y": 1555,
+        "w": 50,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 203,
+        "w": 50,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d11_anim_flag_02": {
+      "frame": {
+        "x": 8,
+        "y": 1620,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 203,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d11_anim_flag_03": {
+      "frame": {
+        "x": 3027,
+        "y": 1620,
+        "w": 49,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 292,
+        "y": 203,
+        "w": 49,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d11_emis_neon": {
+      "frame": {
+        "x": 3233,
+        "y": 1204,
+        "w": 54,
+        "h": 113
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 206,
+        "y": 279,
+        "w": 54,
+        "h": 113
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d12": {
+      "frame": {
+        "x": 2293,
+        "y": 8,
+        "w": 139,
+        "h": 275
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 215,
+        "y": 157,
+        "w": 139,
+        "h": 275
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d12_anim_flag_00": {
+      "frame": {
+        "x": 3519,
+        "y": 1620,
+        "w": 49,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 284,
+        "y": 203,
+        "w": 49,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d12_anim_flag_01": {
+      "frame": {
+        "x": 3167,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 284,
+        "y": 203,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d12_anim_flag_02": {
+      "frame": {
+        "x": 73,
+        "y": 1620,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 284,
+        "y": 203,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d12_anim_flag_03": {
+      "frame": {
+        "x": 1346,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 284,
+        "y": 203,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d12_emis_neon": {
+      "frame": {
+        "x": 3208,
+        "y": 1204,
+        "w": 9,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 217,
+        "y": 273,
+        "w": 9,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d13": {
+      "frame": {
+        "x": 2098,
+        "y": 8,
+        "w": 179,
+        "h": 276
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 186,
+        "y": 158,
+        "w": 179,
+        "h": 276
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d13_anim_flag_00": {
+      "frame": {
+        "x": 268,
+        "y": 1662,
+        "w": 49,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 276,
+        "y": 203,
+        "w": 49,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d13_anim_flag_01": {
+      "frame": {
+        "x": 2711,
+        "y": 1555,
+        "w": 50,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 276,
+        "y": 203,
+        "w": 50,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d13_anim_flag_02": {
+      "frame": {
+        "x": 138,
+        "y": 1620,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 276,
+        "y": 203,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d13_anim_flag_03": {
+      "frame": {
+        "x": 3092,
+        "y": 1620,
+        "w": 49,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 276,
+        "y": 203,
+        "w": 49,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d13_emis_neon": {
+      "frame": {
+        "x": 3303,
+        "y": 1204,
+        "w": 54,
+        "h": 113
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 309,
+        "y": 279,
+        "w": 54,
+        "h": 113
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d14": {
+      "frame": {
+        "x": 8,
+        "y": 320,
+        "w": 250,
+        "h": 268
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 148,
+        "y": 162,
+        "w": 250,
+        "h": 268
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d14_anim_flag_00": {
+      "frame": {
+        "x": 3584,
+        "y": 1620,
+        "w": 49,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 267,
+        "y": 201,
+        "w": 49,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d14_anim_flag_01": {
+      "frame": {
+        "x": 3232,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 267,
+        "y": 201,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d14_anim_flag_02": {
+      "frame": {
+        "x": 203,
+        "y": 1620,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 267,
+        "y": 201,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d14_anim_flag_03": {
+      "frame": {
+        "x": 1411,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 267,
+        "y": 201,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d14_emis_neon": {
+      "frame": {
+        "x": 3730,
+        "y": 1204,
+        "w": 107,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 265,
+        "y": 290,
+        "w": 107,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d15": {
+      "frame": {
+        "x": 2071,
+        "y": 320,
+        "w": 367,
+        "h": 235
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 91,
+        "y": 174,
+        "w": 367,
+        "h": 235
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d15_anim_flag_00": {
+      "frame": {
+        "x": 3649,
+        "y": 1620,
+        "w": 49,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 254,
+        "y": 196,
+        "w": 49,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d15_anim_flag_01": {
+      "frame": {
+        "x": 3297,
+        "y": 1555,
+        "w": 49,
+        "h": 27
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 254,
+        "y": 196,
+        "w": 49,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d15_anim_flag_02": {
+      "frame": {
+        "x": 268,
+        "y": 1620,
+        "w": 49,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 254,
+        "y": 196,
+        "w": 49,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d15_anim_flag_03": {
+      "frame": {
+        "x": 1476,
+        "y": 1620,
+        "w": 49,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 254,
+        "y": 196,
+        "w": 49,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_pirate_d15_emis_neon": {
+      "frame": {
+        "x": 3272,
+        "y": 1355,
+        "w": 180,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 197,
+        "y": 307,
+        "w": 180,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 568,
+        "h": 496
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6453548387096774
+      }
+    },
+    "ship_raft_d00": {
+      "frame": {
+        "x": 1356,
+        "y": 1555,
+        "w": 131,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 50,
+        "y": 190,
+        "w": 131,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 296
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.7238918918918917
+      }
+    },
+    "ship_raft_d04": {
+      "frame": {
+        "x": 3468,
+        "y": 1355,
+        "w": 55,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 86,
+        "y": 173,
+        "w": 55,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 296
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.7238918918918917
+      }
+    },
+    "ship_raft_d08": {
+      "frame": {
+        "x": 1909,
+        "y": 1555,
+        "w": 131,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 192,
+        "w": 131,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 296
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.7238918918918917
+      }
+    },
+    "ship_raft_d12": {
+      "frame": {
+        "x": 3539,
+        "y": 1355,
+        "w": 55,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 84,
+        "y": 171,
+        "w": 55,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 296
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.7238918918918917
+      }
+    },
+    "ship_refugee_d00": {
+      "frame": {
+        "x": 330,
+        "y": 1355,
+        "w": 306,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 58,
+        "y": 220,
+        "w": 306,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d01": {
+      "frame": {
+        "x": 8,
+        "y": 1204,
+        "w": 258,
+        "h": 135
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 71,
+        "y": 199,
+        "w": 258,
+        "h": 135
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d02": {
+      "frame": {
+        "x": 1906,
+        "y": 844,
+        "w": 185,
+        "h": 169
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 106,
+        "y": 185,
+        "w": 185,
+        "h": 169
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d03": {
+      "frame": {
+        "x": 3148,
+        "y": 604,
+        "w": 140,
+        "h": 177
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 133,
+        "y": 183,
+        "w": 140,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d04": {
+      "frame": {
+        "x": 3899,
+        "y": 604,
+        "w": 111,
+        "h": 177
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 153,
+        "y": 185,
+        "w": 111,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d05": {
+      "frame": {
+        "x": 3304,
+        "y": 604,
+        "w": 140,
+        "h": 177
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 144,
+        "y": 183,
+        "w": 140,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d06": {
+      "frame": {
+        "x": 2309,
+        "y": 844,
+        "w": 185,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 125,
+        "y": 186,
+        "w": 185,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d07": {
+      "frame": {
+        "x": 3583,
+        "y": 844,
+        "w": 259,
+        "h": 135
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 199,
+        "w": 259,
+        "h": 135
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d08": {
+      "frame": {
+        "x": 8,
+        "y": 1355,
+        "w": 306,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 53,
+        "y": 214,
+        "w": 306,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d09": {
+      "frame": {
+        "x": 3562,
+        "y": 1034,
+        "w": 258,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 210,
+        "w": 258,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d10": {
+      "frame": {
+        "x": 1704,
+        "y": 844,
+        "w": 186,
+        "h": 169
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 126,
+        "y": 190,
+        "w": 186,
+        "h": 169
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d11": {
+      "frame": {
+        "x": 3460,
+        "y": 604,
+        "w": 139,
+        "h": 177
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 145,
+        "y": 184,
+        "w": 139,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d12": {
+      "frame": {
+        "x": 3770,
+        "y": 604,
+        "w": 113,
+        "h": 177
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 152,
+        "y": 182,
+        "w": 113,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d13": {
+      "frame": {
+        "x": 3615,
+        "y": 604,
+        "w": 139,
+        "h": 177
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 133,
+        "y": 184,
+        "w": 139,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d14": {
+      "frame": {
+        "x": 2107,
+        "y": 844,
+        "w": 186,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 106,
+        "y": 190,
+        "w": 186,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_refugee_d15": {
+      "frame": {
+        "x": 2257,
+        "y": 1034,
+        "w": 259,
+        "h": 143
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 70,
+        "y": 202,
+        "w": 259,
+        "h": 143
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6731153846153846
+      }
+    },
+    "ship_trader_d00": {
+      "frame": {
+        "x": 8,
+        "y": 1034,
+        "w": 506,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 76,
+        "y": 244,
+        "w": 506,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d01": {
+      "frame": {
+        "x": 2938,
+        "y": 320,
+        "w": 423,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 101,
+        "y": 216,
+        "w": 423,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d02": {
+      "frame": {
+        "x": 2448,
+        "y": 8,
+        "w": 294,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 162,
+        "y": 199,
+        "w": 294,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d03": {
+      "frame": {
+        "x": 645,
+        "y": 8,
+        "w": 213,
+        "h": 289
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 208,
+        "y": 194,
+        "w": 213,
+        "h": 289
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d04": {
+      "frame": {
+        "x": 874,
+        "y": 8,
+        "w": 163,
+        "h": 289
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 243,
+        "y": 197,
+        "w": 163,
+        "h": 289
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d05": {
+      "frame": {
+        "x": 1053,
+        "y": 8,
+        "w": 213,
+        "h": 288
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 228,
+        "y": 195,
+        "w": 213,
+        "h": 288
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d06": {
+      "frame": {
+        "x": 2758,
+        "y": 8,
+        "w": 292,
+        "h": 274
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 192,
+        "y": 199,
+        "w": 292,
+        "h": 274
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d07": {
+      "frame": {
+        "x": 390,
+        "y": 604,
+        "w": 425,
+        "h": 221
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 125,
+        "y": 219,
+        "w": 425,
+        "h": 221
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d08": {
+      "frame": {
+        "x": 530,
+        "y": 1034,
+        "w": 506,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 67,
+        "y": 244,
+        "w": 506,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d09": {
+      "frame": {
+        "x": 809,
+        "y": 320,
+        "w": 423,
+        "h": 246
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 125,
+        "y": 211,
+        "w": 423,
+        "h": 246
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d10": {
+      "frame": {
+        "x": 1282,
+        "y": 8,
+        "w": 294,
+        "h": 286
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 193,
+        "y": 194,
+        "w": 294,
+        "h": 286
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d11": {
+      "frame": {
+        "x": 8,
+        "y": 8,
+        "w": 213,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 228,
+        "y": 188,
+        "w": 213,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d12": {
+      "frame": {
+        "x": 465,
+        "y": 8,
+        "w": 164,
+        "h": 294
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 242,
+        "y": 187,
+        "w": 164,
+        "h": 294
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d13": {
+      "frame": {
+        "x": 237,
+        "y": 8,
+        "w": 212,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 208,
+        "y": 188,
+        "w": 212,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d14": {
+      "frame": {
+        "x": 1592,
+        "y": 8,
+        "w": 294,
+        "h": 285
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 163,
+        "y": 194,
+        "w": 294,
+        "h": 285
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    },
+    "ship_trader_d15": {
+      "frame": {
+        "x": 1248,
+        "y": 320,
+        "w": 425,
+        "h": 245
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 99,
+        "y": 211,
+        "w": 425,
+        "h": 245
+      },
+      "sourceSize": {
+        "w": 648,
+        "h": 552
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.6399130434782608
+      }
+    }
+  },
+  "meta": {
+    "image": "actor_extra@4x.png",
+    "format": "RGBA8888",
+    "scale": "4",
+    "size": {
+      "w": 4096,
+      "h": 1690
+    },
+    "mipmaps": [
+      "mips/actor_extra@4x/01.png",
+      "mips/actor_extra@4x/02.png",
+      "mips/actor_extra@4x/03.png",
+      "mips/actor_extra@4x/04.png",
+      "mips/actor_extra@4x/05.png",
+      "mips/actor_extra@4x/06.png",
+      "mips/actor_extra@4x/07.png",
+      "mips/actor_extra@4x/08.png",
+      "mips/actor_extra@4x/09.png",
+      "mips/actor_extra@4x/10.png",
+      "mips/actor_extra@4x/11.png",
+      "mips/actor_extra@4x/12.png"
+    ]
+  }
+}

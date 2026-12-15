@@ -1,0 +1,938 @@
+{
+  "frames": {
+    "chr_hero_craft_se_00": {
+      "frame": {
+        "x": 1953,
+        "y": 8,
+        "w": 60,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 60,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_craft_se_01": {
+      "frame": {
+        "x": 2029,
+        "y": 8,
+        "w": 60,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 20,
+        "w": 60,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_craft_se_02": {
+      "frame": {
+        "x": 1875,
+        "y": 8,
+        "w": 62,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 62,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_craft_se_03": {
+      "frame": {
+        "x": 2105,
+        "y": 8,
+        "w": 60,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 60,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_fish_se_00": {
+      "frame": {
+        "x": 1232,
+        "y": 8,
+        "w": 78,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 78,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_fish_se_01": {
+      "frame": {
+        "x": 1326,
+        "y": 8,
+        "w": 78,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 20,
+        "w": 78,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_fish_se_02": {
+      "frame": {
+        "x": 1420,
+        "y": 8,
+        "w": 78,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 78,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_fish_se_03": {
+      "frame": {
+        "x": 1514,
+        "y": 8,
+        "w": 78,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 78,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_idle_ne_00": {
+      "frame": {
+        "x": 2325,
+        "y": 8,
+        "w": 51,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 51,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_idle_ne_01": {
+      "frame": {
+        "x": 2392,
+        "y": 8,
+        "w": 51,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 51,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_idle_nw_00": {
+      "frame": {
+        "x": 2459,
+        "y": 8,
+        "w": 51,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 21,
+        "w": 51,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_idle_nw_01": {
+      "frame": {
+        "x": 2526,
+        "y": 8,
+        "w": 51,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 21,
+        "w": 51,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_idle_se_00": {
+      "frame": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 16,
+        "w": 48,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_idle_se_01": {
+      "frame": {
+        "x": 72,
+        "y": 8,
+        "w": 48,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 20,
+        "w": 48,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_idle_sw_00": {
+      "frame": {
+        "x": 2593,
+        "y": 8,
+        "w": 51,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 21,
+        "w": 51,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_idle_sw_01": {
+      "frame": {
+        "x": 2660,
+        "y": 8,
+        "w": 51,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 21,
+        "w": 51,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_salvage_se_00": {
+      "frame": {
+        "x": 1608,
+        "y": 8,
+        "w": 78,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 78,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_salvage_se_01": {
+      "frame": {
+        "x": 1793,
+        "y": 8,
+        "w": 66,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 20,
+        "w": 66,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_salvage_se_02": {
+      "frame": {
+        "x": 2257,
+        "y": 8,
+        "w": 52,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 20,
+        "w": 52,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_salvage_se_03": {
+      "frame": {
+        "x": 2727,
+        "y": 8,
+        "w": 50,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 50,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_salvage_se_04": {
+      "frame": {
+        "x": 2181,
+        "y": 8,
+        "w": 60,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 60,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_salvage_se_05": {
+      "frame": {
+        "x": 1702,
+        "y": 8,
+        "w": 75,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 75,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_ne_00": {
+      "frame": {
+        "x": 432,
+        "y": 8,
+        "w": 51,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 51,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_ne_01": {
+      "frame": {
+        "x": 136,
+        "y": 8,
+        "w": 58,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 58,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_ne_02": {
+      "frame": {
+        "x": 499,
+        "y": 8,
+        "w": 51,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 51,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_ne_03": {
+      "frame": {
+        "x": 968,
+        "y": 8,
+        "w": 50,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 50,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_nw_00": {
+      "frame": {
+        "x": 566,
+        "y": 8,
+        "w": 51,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 21,
+        "w": 51,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_nw_01": {
+      "frame": {
+        "x": 210,
+        "y": 8,
+        "w": 58,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 19,
+        "w": 58,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_nw_02": {
+      "frame": {
+        "x": 633,
+        "y": 8,
+        "w": 51,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 21,
+        "w": 51,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_nw_03": {
+      "frame": {
+        "x": 1034,
+        "y": 8,
+        "w": 50,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 19,
+        "w": 50,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_se_00": {
+      "frame": {
+        "x": 700,
+        "y": 8,
+        "w": 51,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 51,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_se_01": {
+      "frame": {
+        "x": 284,
+        "y": 8,
+        "w": 58,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 58,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_se_02": {
+      "frame": {
+        "x": 767,
+        "y": 8,
+        "w": 51,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 51,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_se_03": {
+      "frame": {
+        "x": 1100,
+        "y": 8,
+        "w": 50,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 50,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_sw_00": {
+      "frame": {
+        "x": 834,
+        "y": 8,
+        "w": 51,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 21,
+        "w": 51,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_sw_01": {
+      "frame": {
+        "x": 358,
+        "y": 8,
+        "w": 58,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 19,
+        "w": 58,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_sw_02": {
+      "frame": {
+        "x": 901,
+        "y": 8,
+        "w": 51,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 21,
+        "w": 51,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    },
+    "chr_hero_walk_sw_03": {
+      "frame": {
+        "x": 1166,
+        "y": 8,
+        "w": 50,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 19,
+        "w": 50,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 120
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.8333333333333334
+      }
+    }
+  },
+  "meta": {
+    "image": "actor@4x.png",
+    "format": "RGBA8888",
+    "scale": "4",
+    "size": {
+      "w": 2785,
+      "h": 100
+    },
+    "mipmaps": [
+      "mips/actor@4x/01.png",
+      "mips/actor@4x/02.png",
+      "mips/actor@4x/03.png",
+      "mips/actor@4x/04.png",
+      "mips/actor@4x/05.png",
+      "mips/actor@4x/06.png",
+      "mips/actor@4x/07.png",
+      "mips/actor@4x/08.png",
+      "mips/actor@4x/09.png",
+      "mips/actor@4x/10.png",
+      "mips/actor@4x/11.png"
+    ]
+  }
+}
