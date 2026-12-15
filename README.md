@@ -6,7 +6,9 @@
 
 <https://liuhongtao1981.github.io/seaworld/>（GitHub Pages，由 `gh-pages` 分支发布）
 
-更新线上版本：`git push origin main main:gh-pages`
+新建筑美术的独立试玩版（分支 `zhou-gm`）：<https://liuhongtao1981.github.io/seaworld/zhou-gm/>。它和主线上版本各是各的画面，但在同一个域名下，浏览器里的存档是共用的。
+
+更新线上版本：先把分支推上去（`git push origin main zhou-gm`），再运行 `python tools/publish_pages.py`。它把 `gh-pages` 重新拼一遍：根目录是 `main` 的全部内容，`zhou-gm/` 子目录是 `zhou-gm` 分支里运行游戏要用的那部分文件（加 `--dry` 只拼不推）。`gh-pages` 因此不再等于 `main`，原来的 `git push origin main main:gh-pages` 会被拒绝，不要再用，更不要加 `--force`（会把试玩版冲掉）。
 
 每次更新改了什么，见 [更新日志](更新日志.md)。
 
@@ -187,6 +189,7 @@ python serve.py 8642 --public
 - `js/render_deck.js` —— 代码生成的水线泡沫、水下船体、甲板磨损与包边、建筑墙根暗影（两种渲染器共用）
 - `js/ui_art.js` —— 界面图标、缩略图、头像、插画的映射
 - `sc/` —— 美术素材；`tools/build_assets.py` —— 素材索引打包脚本
+- `tools/publish_pages.py` —— 发布线上版本：把 `main`（根目录）和独立试玩版分支（子目录）拼成 `gh-pages` 并推送
 - `sc.html` —— 素材清单：每个素材的缩略图、文件名、尺寸格式、中文意思，链接到 `imgs/` 下的单张文件（图集已拆成一帧一个 PNG）；由 `python tools/build_sc_html.py` 生成
 - `tools/replace_building.py` —— 用一张白底的新图替换某座建筑的画面：抠白底、缩放对齐后写回 @2x 图集里原来的位置，并更新缩略图（新图的原稿放在 `sc/src/custom/`）；之后再运行上面两个打包脚本
 - `js/data2.js` —— 第二部的数据包（资源、建筑、科技……结构和 `data.js` 一样）、每个星区的参数表 `SECTORS`（碎片、天体、日照、信号基线、离开的条件），以及切换数据的 `usePart` / `useSector`；界面上随章节变化的文字也在这里
