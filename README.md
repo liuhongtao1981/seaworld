@@ -71,6 +71,7 @@
 - `python tools/build_zhou.py` 把它们抠底、按占地缩放对位、镜像出长方形建筑的第二个朝向、提取发光层，打成 `sc/zhou/atlas/zhou@2x.webp`，另出建成亮相用的高清全景图 `sc/zhou/art/` 和建造列表缩略图 `sc/zhou/icons/`，最后自动重跑 `build_assets.py`。需要 Pillow 和 numpy。
 - 逐座的微调（大小、位置、抠图参数）和运行特效的点位都在 `tools/zhou_fit.json`。`--preview 目录` 只出检查用的总览图，`--grid 目录` 给原图打坐标网格（标点位时对照）。
 - 游戏默认用新图；地址加 `?oldart` 继续用旧图（旧图的部件动画也照旧），`?noart` 仍然是代码画面。
+- **海岛**也换了新图，原图在 `forks/zhou/isl/`（18 张岛体 + 18 张岛上装饰：花、果树、草屋、岩石、废墟、树桩）。`python tools/build_zhou_isl.py` 抠底、缩放后打成 `sc/zhou/atlas/isl@2x.webp` 和 `sc/zhou/isl.json`，再自动重跑 `build_assets.py`；`--preview 目录` 只出检查用的总览图。岛体有青草、半枯、荒石三款地貌，按岛的种类挑（森林、花果岛用青草，矿脉岛用荒石，森林采尽后变半枯），不再给草地染色；`_base`（带沙滩）和 `_grass`（不带沙滩）当成两款岛体轮换着用；大中小三档各有自己的轮廓。圆冠树、杉树、椰子树这批图里没有，还是旧图。同样受 `?oldart` 管。
 - **施工**：成品自下而上显形，上面是全息虚影，施工线上有扫描亮线和焊花，占地一圈黄黑警示边；求生类建筑改用木脚手架和暖色火星。时长没变。
 - **建成**：每种建筑头一回建成，全屏闪现它的高清全景和名字约 1.5 秒（不暂停，点一下或 ESC 跳过）；之后再建同种只在原地闪一下。
 - **运行**：新图没有能单独动的部件，运行起来靠叠特效——发光部位呼吸、停工熄灭，炉火、烟、蒸汽、火星、电弧、水滴、流动的光点、能量柱、炮口闪光，按开工 / 通电 / 夜间 / 交战 / 航行 / 下雨 / 有订单这些条件开关。
@@ -186,6 +187,7 @@ python serve.py 8642 --public
 - `js/bld_fx.js` —— 新建筑图的运行动画：每条特效什么时候开、多亮、出多少（怎么画由两种渲染器各自提供）
 - `js/reveal.js` —— 建成亮相：头一回建成某种建筑时的全屏闪现
 - `forks/zhou/bld/` —— 新建筑设计图的原件；`tools/build_zhou.py` + `tools/zhou_fit.json` 把它打成 `sc/zhou/`
+- `forks/zhou/isl/` —— 新海岛图的原件；`tools/build_zhou_isl.py` 把它打成 `sc/zhou/atlas/isl@2x.webp` + `sc/zhou/isl.json`
 - `js/render_deck.js` —— 代码生成的水线泡沫、水下船体、甲板磨损与包边、建筑墙根暗影（两种渲染器共用）
 - `js/ui_art.js` —— 界面图标、缩略图、头像、插画的映射
 - `sc/` —— 美术素材；`tools/build_assets.py` —— 素材索引打包脚本

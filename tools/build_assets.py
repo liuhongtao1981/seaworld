@@ -58,6 +58,18 @@ def main():
         for fid, f in z['frames'].items():
             frames[fid] = [f[0] + off] + f[1:]
         bld_z, art_z = z['bld'], z.get('art', [])
+    # 新海岛图（tools/build_zhou_isl.py）：帧名是 zi_ + 旧帧名，游戏启动时顶掉同名的旧帧（?oldart 不顶）
+    isl_z = None
+    ipath = os.path.join(SC, 'zhou', 'isl.json')
+    if os.path.isfile(ipath):
+        z = load('zhou/isl.json')
+        if z['scale'] != SCALE:
+            sys.exit('sc/zhou/isl.json 的分辨率和 @%dx 不一致' % SCALE)
+        off = len(pages)
+        pages += z['pages']
+        for fid, f in z['frames'].items():
+            frames[fid] = [f[0] + off] + f[1:]
+        isl_z = {'isl': z['isl'], 'misc': z.get('misc', {})}
 
     bld, ship, isl, misc = {}, {}, {}, {}
     for fn in sorted(os.listdir(os.path.join(SC, 'meta'))):
@@ -94,6 +106,8 @@ def main():
     # sc/art 里现有的整幅插画：过场动画、星区远景这些「有图就用」的插画位靠这张表知道有没有图
     art = sorted(fn[:-5] for fn in os.listdir(os.path.join(SC, 'art')) if fn.endswith('.webp'))
     data = {'scale': SCALE, 'pages': pages, 'frames': frames, 'bld': bld, 'bldZ': bld_z, 'artZ': art_z, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims, 'art': art}
+    if isl_z:
+        data['islZ'] = isl_z
     out = os.path.join(ROOT, 'js', 'assets_data.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('// 由 tools/build_assets.py 根据 sc/ 自动生成，请勿手改。\n')

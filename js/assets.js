@@ -7,6 +7,8 @@ window.A = {
   ready: false, S: 2, pages: [], fr: {}, d: null, clouds: null, _tint: {}, _late: null,
   // 新建筑图（硬写实科幻，tools/build_zhou.py 从 forks/zhou/bld 打包）在用没有；地址加 ?oldart 就继续用旧图
   z: false,
+  // 新海岛图（tools/build_zhou_isl.py 从 forks/zhou/isl 打包）在用没有；同样受 ?oldart 管
+  zi: false,
 
   load() {
     const AD = window.ASSET_DATA;
@@ -14,6 +16,11 @@ window.A = {
     A.d = AD; A.S = AD.scale; A.fr = AD.frames;
     if (AD.bldZ && !/[?&]oldart\b/.test(location.search)) {
       for (const k in AD.bldZ) { AD.bld[k] = AD.bldZ[k]; A.z = true; }   // 同一个键，新图的元数据盖掉旧图的
+      if (AD.islZ) {                                                      // 海岛：zi_ 开头的新帧顶掉同名的旧帧
+        for (const id of Object.keys(AD.frames)) if (id.startsWith('zi_')) AD.frames[id.slice(3)] = AD.frames[id];
+        Object.assign(AD.isl, AD.islZ.isl); Object.assign(AD.misc, AD.islZ.misc);
+        A.zi = true;
+      }
     }
     const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
     const np = AD.pages.length;
