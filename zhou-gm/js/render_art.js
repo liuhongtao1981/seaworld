@@ -12,6 +12,8 @@ function dir4(dx, dy) { return (dx + dy >= 0 ? 's' : 'n') + (dx - dy >= 0 ? 'e' 
 const FISH_GEAR_PART = ['spear', 'rod', 'small_net', 'large_net', 'fish_cannon'];
 const ADD_ANIMS = { holo: 1, plasma: 1, arc: 1, weld: 1, charge: 1, exhaust: 1, fire: 1 };
 const ISLAND_TINT = { forest: 'forest', seeds: 'orchard', animals: 'pasture', ore: 'mineral', relic: 'ruin', natives: 'forest' };
+// 新海岛图：三款地貌（1 青草、2 半枯、3 荒石）按岛的种类挑，不再给草地染色
+const ISLAND_LAND = { forest: [1], seeds: [1], animals: [2, 1], natives: [1, 2], ore: [3], relic: [3, 2] };
 
 Object.assign(C2, {
   // 按元数据登记的灯光（坐标相对画布左上，ax/ay 为锚点）
@@ -279,9 +281,16 @@ Object.assign(C2, {
 
   // ------------------------------------------------------------ 海岛：岛体 + 随机摆放的装饰件
   artIsland(e, T, k, bodyOnly) {
-    const size = e.r < 3.9 ? 'm' : 'l';
-    const name = `isl_base_${size}_0${1 + (e.id % 3)}`, m = A.d.isl[name];
-    if (!m || !A.fr[name + '_base']) return false;
+    let size = e.r < 3.9 ? 'm' : 'l', name = `isl_base_${size}_0${1 + (e.id % 3)}`, body = name + '_base';
+    if (A.zi) {
+      // 新图：大中小三档各有自己的轮廓；地貌跟着岛的种类走（森林采尽了变半枯）；带沙滩 / 不带沙滩两款按编号轮换
+      size = e.r < 3.5 ? 's' : e.r < 4.4 ? 'm' : 'l';
+      const land = e.sub === 'forest' && e.data.depleted ? [2] : ISLAND_LAND[e.sub] || [1];
+      name = `isl_base_${size}_0${land[(e.id >> 1) % land.length]}`;
+      body = name + (e.id % 2 ? '_grass' : '_base');
+    }
+    const m = A.d.isl[name];
+    if (!m || !A.fr[body]) return false;
     const ctx = C2.ctx;
     const sc = (2 * e.r) / m.nom * 0.96, ks = k * sc;
     const p = C2.P(e.x, e.y, 0);
@@ -290,8 +299,8 @@ Object.assign(C2, {
       ctx.fillStyle = 'rgba(120,240,228,0.16)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * 1.55, ry * 1.55, 0, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(150,248,236,0.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * 1.3, ry * 1.3, 0, 0, 7); ctx.fill();
     }
-    A.draw(ctx, name + '_base', p.x, p.y, ks);
-    const tint = m.tints[ISLAND_TINT[e.sub] || 'forest'];
+    A.draw(ctx, body, p.x, p.y, ks);
+    const tint = m.tints && m.tints[ISLAND_TINT[e.sub] || 'forest'];
     if (m.grass && tint) A.drawTinted(ctx, m.grass, tint, p.x, p.y, ks);
     // 装饰件：沿用存档里的随机位置，由近到远排序
     const zt = 13 * sc;
@@ -322,7 +331,11 @@ Object.assign(C2, {
             const rn = `isl_deco_ruin_0${1 + (i % 4)}`;
             A.draw(ctx, rn + '_base', q.x, q.y, dk);
             const lit = C2.baking ? !e.data.studied : (!e.data.studied || Math.sin(T * 3 + i) > 0.85);
-            if (lit) { A.add(ctx, rn + '_emis_neon', q.x, q.y, dk, 0.55 + 0.45 * C2.nightF); C2.light(q.x, q.y - 14 * dk, 22 * k, i % 4 ? '#ff3df2' : '#00f0ff', 0.35 + 0.4 * C2.nightF); }
+            if (lit) {
+              // 新图的废墟没有霓虹层，只留一小团残光；白天压得很淡，免得把废墟本身盖住
+              if (m.z) C2.light(q.x, q.y - 9 * dk, 13 * k, i % 4 ? '#ff3df2' : '#00f0ff', 0.1 + 0.5 * C2.nightF);
+              else { A.add(ctx, rn + '_emis_neon', q.x, q.y, dk, 0.55 + 0.45 * C2.nightF); C2.light(q.x, q.y - 14 * dk, 22 * k, i % 4 ? '#ff3df2' : '#00f0ff', 0.35 + 0.4 * C2.nightF); }
+            }
             continue;
           }
           id = `isl_deco_tree_${i % 4 === 1 ? 'fir' : 'round'}_0${v3}`; break;
