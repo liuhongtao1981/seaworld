@@ -70,6 +70,18 @@ def main():
         for fid, f in z['frames'].items():
             frames[fid] = [f[0] + off] + f[1:]
         isl_z = {'isl': z['isl'], 'misc': z.get('misc', {})}
+    # 新船只图（tools/build_zhou_ship.py）：帧名是 zs_ + 旧帧名，做法同上
+    ship_z = None
+    spath = os.path.join(SC, 'zhou', 'ship.json')
+    if os.path.isfile(spath):
+        z = load('zhou/ship.json')
+        if z['scale'] != SCALE:
+            sys.exit('sc/zhou/ship.json 的分辨率和 @%dx 不一致' % SCALE)
+        off = len(pages)
+        pages += z['pages']
+        for fid, f in z['frames'].items():
+            frames[fid] = [f[0] + off] + f[1:]
+        ship_z = z['ship']
 
     bld, ship, isl, misc = {}, {}, {}, {}
     for fn in sorted(os.listdir(os.path.join(SC, 'meta'))):
@@ -108,6 +120,8 @@ def main():
     data = {'scale': SCALE, 'pages': pages, 'frames': frames, 'bld': bld, 'bldZ': bld_z, 'artZ': art_z, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims, 'art': art}
     if isl_z:
         data['islZ'] = isl_z
+    if ship_z:
+        data['shipZ'] = ship_z
     out = os.path.join(ROOT, 'js', 'assets_data.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('// 由 tools/build_assets.py 根据 sc/ 自动生成，请勿手改。\n')

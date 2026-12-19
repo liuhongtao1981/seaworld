@@ -225,7 +225,9 @@ window.Sim = {
         if (!sh.crewed) { const a = sh.id * 2.1; tx = c.x + Math.cos(a) * (br + 1.2); ty = c.y + Math.sin(a) * (br + 1.2); } // 没人开：停在基地边上
       } else if (sh.type === 'mine') {
         const a = sh.id * 1.3 + s.t * 0.02;
-        tx = c.x + Math.cos(a) * 5; ty = c.y + Math.sin(a) * 5; spd = 0.8;
+        // 第一部的采矿船在海面上绕着基地转：基地大了要绕到外面去，不然就从甲板底下穿过去了
+        const mr = P2() ? 5 : Math.max(5, br + 2);
+        tx = c.x + Math.cos(a) * mr; ty = c.y + Math.sin(a) * mr; spd = 0.8;
         const lv = D.MINE_LVL[sh.lvl];
         for (const r in lv.out) addR(r, lv.out[r] * m);
       } else if (sh.type === 'energy') {
@@ -244,15 +246,16 @@ window.Sim = {
           if (sh.charge >= D.ENERGY_SHIP.cap && !sh.fullNotified) { sh.fullNotified = true; log('一艘新能源收集发电船电池已满，点击它召回卸载。', 'tip'); }
         }
       }
-      // 水面上的船要绕开基地（采矿潜艇从底下过）
-      if (sh.type !== 'mine') { const wp = Hit.route(sh.x, sh.y, tx, ty); if (wp) { tx = wp.x; ty = wp.y; } }
+      // 水面上的船要绕开基地（第二部的采矿机还是从底下过）
+      const surf = sh.type !== 'mine' || !P2();
+      if (surf) { const wp = Hit.route(sh.x, sh.y, tx, ty); if (wp) { tx = wp.x; ty = wp.y; } }
       const dx = tx - sh.x, dy = ty - sh.y, d = Math.hypot(dx, dy);
       if (d > 0.05) {
         const step = Math.min(d, spd * dt);
         sh.x += dx / d * step; sh.y += dy / d * step;
         sh.dir = Math.atan2(dy, dx);
       }
-      if (sh.type !== 'mine') { const p = Hit.push(sh.x, sh.y, Hit.BOAT); if (p) { sh.x = p.x; sh.y = p.y; } }
+      if (surf) { const p = Hit.push(sh.x, sh.y, Hit.BOAT); if (p) { sh.x = p.x; sh.y = p.y; } }
     }
   },
 

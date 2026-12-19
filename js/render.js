@@ -78,7 +78,7 @@ window.C2 = {
     if (launch < 4 && !sp) {
       C2.drawCloudShadows(T, dl);
       for (const e of s.world.entities) if (e.kind === 'school') C2.drawSchool(e, T);
-      for (const sh of s.fleet) if (sh.type === 'mine') C2.drawSub(sh, T);
+      if (!C2.mineUp()) for (const sh of s.fleet) if (sh.type === 'mine') C2.drawSub(sh, T);
       C2.drawBaseUnder(T, lift);
     }
     C2.drawTiles(T, lift);
@@ -97,7 +97,7 @@ window.C2 = {
       if (e.kind === 'school') continue;
       objs.push({ k: e.kind === 'island' || e.kind === 'base' ? e.x + e.y : e.x + e.y + 0.5, f: C2.drawEntity, a: e });
     }
-    if (launch < 2) for (const sh of s.fleet) if (sh.type !== 'mine') objs.push({ k: sh.x + sh.y, f: C2.drawShip, a: sh });
+    if (launch < 2) for (const sh of s.fleet) if (sh.type !== 'mine' || C2.mineUp()) objs.push({ k: sh.x + sh.y, f: C2.drawShip, a: sh });
     if (launch < 2 && s.expeditions) for (const ex of s.expeditions) { const e = World.get(ex.eid); if (e) objs.push({ k: e.x + e.y + 0.02, f: C2.drawExpedition, a: ex }); }
     C2.updateWalkers(T);
     for (const w of C2.walkers) if (!w.asleep) objs.push({ k: bx + w.x + by + w.y, f: C2.drawPerson, a: w });
@@ -1488,13 +1488,13 @@ window.C2 = {
     const ang = sh.dir || 0;
     const p0 = C2.P(sh.x, sh.y, 0);
     if (C2.off(p0, 80)) return;
-    const art = A.ready && C2.artShip(sh.type, sh.x, sh.y, ang, bob, { gear: sh.type === 'fish' ? sh.lvl : undefined, seed: sh.id });
+    const art = A.ready && C2.artShip(sh.type, sh.x, sh.y, ang, bob, { gear: sh.type === 'fish' ? sh.lvl : undefined, seed: sh.id, scale: sh.type === 'mine' ? C2.mineScale(sh.lvl) : 1 });
     if (art) {
       if (C2.baking) return;
       if (sh.type === 'fish') {
         if (!sh.crewed) C2.badge(C2.P(sh.x, sh.y, 30), '👷', '#ff8f3d');
         else if (sh.order) C2.badge(C2.P(sh.x, sh.y, 30), '🎯', 'rgba(0,120,140,0.9)');
-      } else {
+      } else if (sh.type === 'energy') {
         const full = sh.charge / D.ENERGY_SHIP.cap, q = C2.P(sh.x, sh.y, 44);
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(q.x - 14, q.y, 28, 4);
         ctx.fillStyle = full >= 1 ? '#7dff6a' : '#00f0ff'; ctx.fillRect(q.x - 14, q.y, 28 * full, 4);

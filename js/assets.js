@@ -9,6 +9,8 @@ window.A = {
   z: false,
   // 新海岛图（tools/build_zhou_isl.py 从 forks/zhou/isl 打包）在用没有；同样受 ?oldart 管
   zi: false,
+  // 新船只图（tools/build_zhou_ship.py 从 forks/zhou/ship/ship 打包）在用没有；同样受 ?oldart 管
+  zs: false,
 
   load() {
     const AD = window.ASSET_DATA;
@@ -20,6 +22,11 @@ window.A = {
         for (const id of Object.keys(AD.frames)) if (id.startsWith('zi_')) AD.frames[id.slice(3)] = AD.frames[id];
         Object.assign(AD.isl, AD.islZ.isl); Object.assign(AD.misc, AD.islZ.misc);
         A.zi = true;
+      }
+      if (AD.shipZ) {                                                     // 船只：zs_ 开头的新帧，同样的办法
+        for (const id of Object.keys(AD.frames)) if (id.startsWith('zs_')) AD.frames[id.slice(3)] = AD.frames[id];
+        Object.assign(AD.ship, AD.shipZ);
+        A.zs = true;
       }
     }
     const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });

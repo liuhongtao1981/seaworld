@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+__MACOSX/
 Thumbs.db
 node_modules/
 *.tgz
