@@ -246,6 +246,10 @@ Object.assign(C2, {
   },
 
   // ------------------------------------------------------------ 船只
+  // 新图里的采矿船是一条水面上的工程船，不再是水下的潜艇剪影：和别的船一样画在海面上。
+  // 四个型号共用一套图，型号越高个头越大
+  mineUp() { return A.ready && A.zs && !P2(); },
+  mineScale(lvl) { return 1 + 0.08 * (lvl || 0); },
   // kind: fish / energy / mine / mine_mk2… / pirate / trader / refugee / raft
   artShip(kind, wx, wy, ang, z, o) {
     const m = A.d.ship[kind];
@@ -254,8 +258,8 @@ Object.assign(C2, {
     if (!m.dirs['d' + pad2(i)]) { const step = 16 / Object.keys(m.dirs).length; i = (Math.round(i / step) * step) % 16; }
     const dk = 'd' + pad2(i), id = `ship_${kind}_${dk}`, dd = m.dirs[dk];
     if (!dd || !A.fr[id]) return false;
-    const ctx = C2.ctx, k = C2.cam.zoom, p = C2.P(wx, wy, z), T = C2.baking ? 0 : C2.T;
     o = o || {};
+    const ctx = C2.ctx, k = C2.cam.zoom * (o.scale || 1), p = C2.P(wx, wy, z), T = C2.baking ? 0 : C2.T;
     const al = o.alpha === undefined ? 1 : o.alpha;
     A.draw(ctx, id, p.x, p.y, k, al);
     for (const pt of dd.parts) {

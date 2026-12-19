@@ -587,7 +587,7 @@ window.PX = {
         }
         PX.addLight(p.x, p.y, e.r * 20, e.r * 10, 0x4ff0ff, 0.25 * nightF * eAlpha);
       }
-      for (const sh of s.fleet) {
+      if (!C2.mineUp()) for (const sh of s.fleet) {
         if (sh.type !== 'mine') continue;
         const p = ISO(sh.x, sh.y, -3);
         const sp = PX.under.get(); sp.texture = PX.tSub; sp.anchor.set(0.5); sp.position.set(p.x, p.y); sp.scale.set(0.5); sp.alpha = eAlpha; sp.tint = 0xffffff;
@@ -798,16 +798,18 @@ window.PX = {
     if (s.expeditions && eAlpha > 0.02) for (const ex of s.expeditions) PX.drawExpedition(ex, T, eAlpha);
     // ---- 我方船只
     if (eAlpha > 0.02) for (const sh of s.fleet) {
-      if (sh.type === 'mine') continue;
+      if (sh.type === 'mine' && !C2.mineUp()) continue;
       const p = ISO(sh.x, sh.y);
       if (!seen(p.x - 80, p.y - 60, 160, 110)) continue;
       const sb = Math.sin(T * 1.8 + sh.id) * 2;
-      const r = PX.fleetRec(sh.type, PX.dirOf(sh.dir || 0), sh.type === 'fish' ? sh.lvl : 0);
+      const r = PX.fleetRec(sh.type, PX.dirOf(sh.dir || 0), sh.type === 'energy' ? 0 : sh.lvl);
       PX.putRec(r, p.x, p.y - sb, sh.x + sh.y, eAlpha);
       if (sh.type === 'fish') {
         PX.addLight(p.x - 6, p.y - 14, 12, 12, 0xffd98a, 0.7 * nightF);
         const bn = !sh.crewed ? 'staff' : sh.order ? 'order' : null;
         if (bn) { const sp = PX.badges.get(); sp.texture = PX.tBadge[bn]; sp.position.set(p.x, p.y - 30); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff; }
+      } else if (sh.type === 'mine') {
+        PX.addLight(p.x, p.y - 12, 13, 13, 0xffd23f, 0.6 * nightF);
       } else {
         const full = clamp(sh.charge / D.ENERGY_SHIP.cap, 0, 1), q = PX.P(sh.x, sh.y, 44);
         PX.uiG.rect(q.x - 14, q.y, 28, 4).fill({ color: 0x000000, alpha: 0.5 }).rect(q.x - 14, q.y, 28 * full, 4).fill({ color: full >= 1 ? 0x7dff6a : 0x00f0ff });
