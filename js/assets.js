@@ -11,6 +11,8 @@ window.A = {
   zi: false,
   // 新船只图（tools/build_zhou_ship.py 从 forks/zhou/ship/ship 打包）在用没有；同样受 ?oldart 管
   zs: false,
+  // 雷暴云（新云图里才有，tools/build_zhou_tex.py）：下雨、暴风雨时顶掉一部分白云；没有就是 null
+  storm: null,
 
   load() {
     const AD = window.ASSET_DATA;
@@ -31,7 +33,10 @@ window.A = {
     }
     const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
     const np = AD.pages.length;
-    const jobs = AD.pages.map(img).concat([1, 2, 3, 4].map(n => img(`sc/tex/tex_cloud_0${n}@1x.png`)));
+    // 云：新图在 sc/zhou/tex（四张白云 + 雷暴云），?oldart 或者没打包就还是 sc/tex 里的旧云
+    const tz = A.z && AD.texZ && AD.texZ.clouds.length >= 4 ? AD.texZ : null;
+    const clouds = tz ? tz.clouds.slice(0, 4).concat(tz.storm || []) : [1, 2, 3, 4].map(n => `sc/tex/tex_cloud_0${n}@1x.png`);
+    const jobs = AD.pages.map(img).concat(clouds.map(img));
     const all = Promise.all(jobs);
     const timeout = new Promise(res => setTimeout(() => res(null), 20000));
     return Promise.race([all, timeout]).then(list => {
@@ -46,7 +51,8 @@ window.A = {
     if (!list || list.slice(0, np).some(x => !x)) { console.warn('[海洋崛起] 美术素材加载失败，使用程序化画面'); return false; }
     A.pages = list.slice(0, np);
     const cl = list.slice(np);
-    if (cl.every(x => x)) A.clouds = cl;
+    if (cl.slice(0, 4).every(x => x)) A.clouds = cl.slice(0, 4);
+    if (cl.length > 4 && cl.slice(4).every(x => x)) A.storm = cl.slice(4);
     A.ready = true;
     return true;
   },

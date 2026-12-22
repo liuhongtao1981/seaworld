@@ -122,6 +122,10 @@ def main():
         data['islZ'] = isl_z
     if ship_z:
         data['shipZ'] = ship_z
+    # 新云（tools/build_zhou_tex.py）：{'clouds': [四张白云], 'storm': [雷暴云]}，游戏启动时按这张表去读图
+    tpath = os.path.join(SC, 'zhou', 'tex.json')
+    if os.path.isfile(tpath):
+        data['texZ'] = load('zhou/tex.json')
     out = os.path.join(ROOT, 'js', 'assets_data.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('// 由 tools/build_assets.py 根据 sc/ 自动生成，请勿手改。\n')

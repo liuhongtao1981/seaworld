@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """把 forks/zhou/ship/ship 的新船只图（三维模型渲染的 16 个朝向，透明底）接进游戏。
 
-输入 forks/zhou/ship/ship/ship_<种类>_dNN.png，种类：fish 捕鱼船、energy 发电船、mine 采矿船、
+输入 ship_<种类>_dNN.png，种类：fish 捕鱼船、energy 发电船、mine 采矿潜艇、
 pirate 海盗船、trader 商船、refugee 难民船；d00 朝右，顺时针每 22.5° 一张（和旧素材一样）。
+图放在 forks/zhou/ship/ 或者 forks/zhou/ship/ship/ 里；两边都有的话用 forks/zhou/ship/ 里的（后来补发的图放这里）。
 同一种船的 16 张共用一块画布，模型的转轴在画布正中，所以只要定一个缩放、一个落脚点。
 
 输出：
@@ -24,17 +25,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_zhou as Z
 
 ROOT = Z.ROOT
-SRC = os.path.join(ROOT, 'forks', 'zhou', 'ship', 'ship')
+SRCS = [os.path.join(ROOT, 'forks', 'zhou', 'ship'), os.path.join(ROOT, 'forks', 'zhou', 'ship', 'ship')]
 OUT = Z.OUT
 S = Z.SCALE
 BASE_W = 512        # 画布按这个宽度对齐（采矿船有 8 张是两倍多的分辨率）
 
 # w = 朝右那张（d00）在图集里的宽度（@2x 像素），比旧图略大一点，细节才看得清。
 # light = 舱灯：t 沿船身的位置（船头 +0.5、船尾 -0.5），h 离水面多高（逻辑像素），r 半径，c 颜色；都只在夜里亮
+# water = 0：不做吃水的渐隐（潜艇整个在水下）；py = 落脚点的纵向位置（占画布高度的比例），不写就按船底往上半个船宽算
 SHIPS = {
     'fish': {'w': 170, 'light': {'t': 0.2, 'h': 13, 'r': 7, 'c': '#ffd98a'}},
     'energy': {'w': 200, 'light': {'t': 0, 'h': 36, 'r': 5, 'c': '#7dff6a'}},
-    'mine': {'w': 150, 'light': {'t': 0.24, 'h': 12, 'r': 7, 'c': '#ffd23f'}},
+    'mine': {'w': 176, 'water': 0, 'py': 0.52},      # 潜艇：探照灯由游戏另画
     'pirate': {'w': 250, 'light': {'t': -0.38, 'h': 14, 'r': 6, 'c': '#ff7a4a'}},
     'trader': {'w': 285, 'light': {'t': -0.38, 'h': 24, 'r': 8, 'c': '#ffd98a'}},
     'refugee': {'w': 180, 'light': {'t': -0.26, 'h': 9, 'r': 5, 'c': '#ffd98a'}},
@@ -64,9 +66,10 @@ def waterline(im, n):
 def process(kind, cfg):
     ims = []
     for i in range(16):
-        p = os.path.join(SRC, 'ship_%s_d%02d.png' % (kind, i))
-        if not os.path.isfile(p):
-            sys.exit('缺图：' + p)
+        fn = 'ship_%s_d%02d.png' % (kind, i)
+        p = next((os.path.join(d, fn) for d in SRCS if os.path.isfile(os.path.join(d, fn))), None)
+        if not p:
+            sys.exit('缺图：' + fn)
         im = Image.open(p).convert('RGBA')
         n = BASE_W / im.size[0]                      # 归到 512 宽的画布上
         ims.append((im, n, bbox(im)))
@@ -76,7 +79,7 @@ def process(kind, cfg):
     # 落脚点（船身中心在水面上的投影）：横向是画布正中；纵向 = 侧视图的船底往上半个船宽（船宽在画面上压扁了一半）
     px = BASE_W / 2
     beam = ((nb[4][2] - nb[4][0]) + (nb[12][2] - nb[12][0])) / 2
-    py = (nb[0][3] + nb[8][3]) / 2 - beam * 0.25
+    py = cfg['py'] * H0 if 'py' in cfg else (nb[0][3] + nb[8][3]) / 2 - beam * 0.25
     ax, ay = px * k, py * k                          # @2x 像素
     L = cfg['w'] / S                                 # 船长（逻辑像素）
     out = {'kind': kind, 'a': [ax, ay], 'cv': [BASE_W * k, H0 * k], 'frames': [], 'L': L}
@@ -84,7 +87,8 @@ def process(kind, cfg):
         c = im.crop(bb)
         kk = k * n
         spr = Z.resize(c, (max(1, round(c.size[0] * kk)), max(1, round(c.size[1] * kk))))
-        spr = waterline(spr, WATER)
+        if cfg.get('water', 1):
+            spr = waterline(spr, WATER)
         th = i * math.pi / 8
         lt = cfg.get('light')
         lights = []

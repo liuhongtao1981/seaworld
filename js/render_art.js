@@ -246,10 +246,14 @@ Object.assign(C2, {
   },
 
   // ------------------------------------------------------------ 船只
-  // 新图里的采矿船是一条水面上的工程船，不再是水下的潜艇剪影：和别的船一样画在海面上。
-  // 四个型号共用一套图，型号越高个头越大
-  mineUp() { return A.ready && A.zs && !P2(); },
+  // 新图的采矿潜艇四个型号共用一套图，型号越高个头越大
   mineScale(lvl) { return 1 + 0.08 * (lvl || 0); },
+  // 雷暴云：暴风雨时所有的云都换成它，下雨时换一半；i 是第几朵云。没有雷暴云素材返回 null
+  stormCloud(i) {
+    if (!A.storm) return null;
+    const w = G.s.world.weather;
+    return w === 'storm' || (w === 'rain' && i % 2 === 0) ? A.storm[(i >> 1) % A.storm.length] : null;
+  },
   // kind: fish / energy / mine / mine_mk2… / pirate / trader / refugee / raft
   artShip(kind, wx, wy, ang, z, o) {
     const m = A.d.ship[kind];
