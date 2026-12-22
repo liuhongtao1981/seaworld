@@ -457,24 +457,47 @@ window.FX = {
       ps.push({ x, y, vx: rand(-26, 26), vy: rand(-42, -8), life, max: life, size: 1.3, c: 0xffe9a0, type: 4 });
     }
   },
-  // 夜里航行：基地后缘在海里搅起一串发蓝光的浮游生物，留在原地慢慢熄灭
-  wake(bx, by) {
-    const ps = PX.parts, hd = G.heading, list = tileList();
-    if (!hd || !list.length || ps.length > 440) return;
-    for (let n = 0; n < 3; n++) {
-      const q = list[Math.floor(Math.random() * list.length)];
-      const back = (hd.x > 0.3 && q.bx) || (hd.x < -0.3 && q.ex) || (hd.y > 0.3 && q.by) || (hd.y < -0.3 && q.ey);
-      if (!back) continue;
-      const p = ISO(bx + q.x + Math.random() - hd.x * 0.7, by + q.y + Math.random() - hd.y * 0.7, -2);
-      const life = 2 + Math.random() * 1.6;
-      ps.push({ x: p.x, y: p.y, vx: rand(-2, 2), vy: rand(-1, 1), life, max: life, size: 4 + Math.random() * 5, c: 0x38e8ff, type: 5 });
+  // 夜里航行：基地后缘在海里搅起一串发蓝光的浮游生物，留在原地慢慢熄灭。
+  // 画在甲板下面那一层（水面上、基地下，自己一组加色的精灵），不会压在建筑上把基地盖住；
+  // 冒多少跟航速和后缘有多宽走、和帧率无关 —— 原来每帧冒三个，帧率高的机器上几百个叠成一团白光。
+  // on = 这一帧要不要接着冒新的；已经冒出来的照常画到熄灭。每帧调一次
+  wk: [], wkP: null, _wkAcc: 0, _wkAt: null,
+  wake(bx, by, dt, on) {
+    const wk = FX.wk, hd = G.heading;
+    if (!on && !wk.length) { FX._wkAt = null; FX._wkAcc = 0; if (FX.wkP) { FX.wkP.begin(); FX.wkP.end(); } return; }
+    if (!FX.wkP || FX.wkP.c.parent !== PX.wLow) FX.wkP = PX.pool(PX.wLow, 'add', 0.5);
+    const pool = FX.wkP;
+    pool.begin();
+    if (on && hd && dt) {
+      const at = FX._wkAt, sp = at ? Math.min(3, Math.hypot(bx - at.x, by - at.y) / dt) : 0;   // 航速（格/秒）
+      FX._wkAt = { x: bx, y: by };
+      const rear = tileList().filter(q => (hd.x > 0.3 && q.bx) || (hd.x < -0.3 && q.ex) || (hd.y > 0.3 && q.by) || (hd.y < -0.3 && q.ey));
+      if (rear.length && wk.length < 160) {
+        FX._wkAcc += Math.min(40, rear.length * (1.2 + 5 * sp)) * dt;
+        while (FX._wkAcc >= 1) {
+          FX._wkAcc -= 1;
+          const q = rear[Math.floor(Math.random() * rear.length)];
+          const back = 0.9 + Math.random() * 0.9, side = Math.random() - 0.5;   // 落在后缘外面 1–2 格的水里
+          const p = ISO(bx + q.x + 0.5 - hd.x * back - hd.y * side, by + q.y + 0.5 - hd.y * back + hd.x * side, -2);
+          const life = 2 + Math.random() * 1.6;
+          wk.push({ x: p.x, y: p.y, life, max: life, size: 6 + Math.random() * 7 });
+        }
+      }
+    } else if (!on) { FX._wkAt = null; FX._wkAcc = 0; }
+    for (let i = wk.length - 1; i >= 0; i--) {
+      const p = wk[i];
+      if ((p.life -= dt) <= 0) { wk.splice(i, 1); continue; }
+      const a = p.life / p.max, r = p.size * (2.6 - a);
+      const sp = pool.get();
+      sp.texture = PX.tGlow; sp.position.set(p.x, p.y); sp.scale.set(r / 32, r * 0.5 / 32);
+      sp.tint = 0x38e8ff; sp.alpha = Math.min(1, (1 - a) * 5) * Math.sqrt(a) * 0.6 * PX.nightF;
     }
+    pool.end();
   },
-  // 由 PX.drawParticles 调用：type 3 火星  4 焊花火星  5 荧光  6 焊接闪光。返回 true 表示已经画了
+  // 由 PX.drawParticles 调用：type 3 火星  4 焊花火星  6 焊接闪光。返回 true 表示已经画了
   particle(p, a, dt) {
     if (p.type === 3) { PX.addLight(p.x, p.y, p.size * 2.4, p.size * 2.4, a > 0.5 ? 0xffb050 : 0xff5a28, Math.min(1, a * 1.6) * (0.7 + 0.3 * Math.sin(p.life * 23))); return true; }
     if (p.type === 4) { p.vy += 150 * dt; PX.addLight(p.x, p.y, p.size * 2.2, p.size * 2.2, p.c, Math.min(1, a * 2)); return true; }
-    if (p.type === 5) { const r = p.size * (2.6 - a); PX.addLight(p.x, p.y, r, r * 0.5, p.c, Math.min(1, (1 - a) * 5) * Math.sqrt(a) * 0.85 * PX.nightF); return true; }
     if (p.type === 6) { PX.addLight(p.x, p.y, p.size * (1.5 - 0.5 * a), p.size * (1.5 - 0.5 * a), p.c, a); return true; }
     return false;
   },
