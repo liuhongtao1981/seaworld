@@ -78,7 +78,7 @@ window.C2 = {
     if (launch < 4 && !sp) {
       C2.drawCloudShadows(T, dl);
       for (const e of s.world.entities) if (e.kind === 'school') C2.drawSchool(e, T);
-      if (!C2.mineUp()) for (const sh of s.fleet) if (sh.type === 'mine') C2.drawSub(sh, T);
+      for (const sh of s.fleet) if (sh.type === 'mine') C2.drawSub(sh, T);
       C2.drawBaseUnder(T, lift);
     }
     C2.drawTiles(T, lift);
@@ -97,7 +97,7 @@ window.C2 = {
       if (e.kind === 'school') continue;
       objs.push({ k: e.kind === 'island' || e.kind === 'base' ? e.x + e.y : e.x + e.y + 0.5, f: C2.drawEntity, a: e });
     }
-    if (launch < 2) for (const sh of s.fleet) if (sh.type !== 'mine' || C2.mineUp()) objs.push({ k: sh.x + sh.y, f: C2.drawShip, a: sh });
+    if (launch < 2) for (const sh of s.fleet) if (sh.type !== 'mine') objs.push({ k: sh.x + sh.y, f: C2.drawShip, a: sh });
     if (launch < 2 && s.expeditions) for (const ex of s.expeditions) { const e = World.get(ex.eid); if (e) objs.push({ k: e.x + e.y + 0.02, f: C2.drawExpedition, a: ex }); }
     C2.updateWalkers(T);
     for (const w of C2.walkers) if (!w.asleep) objs.push({ k: bx + w.x + by + w.y, f: C2.drawPerson, a: w });
@@ -1471,7 +1471,9 @@ window.C2 = {
     const ctx = C2.ctx, k = C2.cam.zoom;
     const p = C2.P(sh.x, sh.y, -3);
     if (C2.off(p, 40)) return;
-    if (A.ready && C2.artShip('mine' + (sh.lvl ? '_mk' + (sh.lvl + 1) : ''), sh.x, sh.y, sh.dir || 0, -3, { alpha: 0.62, seed: sh.id })) {
+    const zs = A.zs;   // 新图：一套潜艇图按型号放大；旧图：四个型号各一套
+    if (A.ready && C2.artShip(zs ? 'mine' : 'mine' + (sh.lvl ? '_mk' + (sh.lvl + 1) : ''), sh.x, sh.y, sh.dir || 0, -3, { alpha: zs ? 0.72 : 0.62, seed: sh.id, scale: zs ? C2.mineScale(sh.lvl) : 1 })) {
+      if (zs) C2.light(p.x, p.y, 13 * k, '#ffd23f', 0.4 + 0.3 * Math.sin(T * 3 + sh.id));
       if (!G.paused && Math.random() < 0.1) G.particles.push({ x: sh.x + rand(-0.3, 0.3), y: sh.y + rand(-0.3, 0.3), z: 0, vx: 0, vy: 0, vz: 6, life: 1, max: 1, size: 2, c: '220,250,255', type: 'bubble' });
       return;
     }
@@ -1488,13 +1490,13 @@ window.C2 = {
     const ang = sh.dir || 0;
     const p0 = C2.P(sh.x, sh.y, 0);
     if (C2.off(p0, 80)) return;
-    const art = A.ready && C2.artShip(sh.type, sh.x, sh.y, ang, bob, { gear: sh.type === 'fish' ? sh.lvl : undefined, seed: sh.id, scale: sh.type === 'mine' ? C2.mineScale(sh.lvl) : 1 });
+    const art = A.ready && C2.artShip(sh.type, sh.x, sh.y, ang, bob, { gear: sh.type === 'fish' ? sh.lvl : undefined, seed: sh.id });
     if (art) {
       if (C2.baking) return;
       if (sh.type === 'fish') {
         if (!sh.crewed) C2.badge(C2.P(sh.x, sh.y, 30), '👷', '#ff8f3d');
         else if (sh.order) C2.badge(C2.P(sh.x, sh.y, 30), '🎯', 'rgba(0,120,140,0.9)');
-      } else if (sh.type === 'energy') {
+      } else {
         const full = sh.charge / D.ENERGY_SHIP.cap, q = C2.P(sh.x, sh.y, 44);
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(q.x - 14, q.y, 28, 4);
         ctx.fillStyle = full >= 1 ? '#7dff6a' : '#00f0ff'; ctx.fillRect(q.x - 14, q.y, 28 * full, 4);
@@ -1845,7 +1847,7 @@ window.C2 = {
       const y = hash(i, 4) * SH - (C2.cam.x + C2.cam.y) * 5 * k;
       const xx = ((x % SW) + SW) % SW - 600, yy = ((y % SH) + SH) % SH - 300;
       const sc = 0.8 + hash(i, 5) * 1.1;
-      ctx.drawImage(C2.cloudSprites[i % 4], xx, yy, 460 * sc, 240 * sc);
+      ctx.drawImage(C2.stormCloud(i) || C2.cloudSprites[i % 4], xx, yy, 460 * sc, 240 * sc);
     }
     ctx.globalAlpha = 1;
   },
