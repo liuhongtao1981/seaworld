@@ -605,6 +605,7 @@ window.PX = {
         if (dt && Math.random() < 0.1) PX.parts.push({ x: p.x + rand(-10, 10), y: p.y + rand(-5, 5), vx: 0, vy: -6, life: 1, max: 1, size: 2, c: 0xdcfaff, type: 1 });
       }
     }
+    FX.wake(bx, by, dt, FX.live && nightF > 0.3 && G.moving && lift < 2);
     PX.under.end();
 
     // ---- 甲板
@@ -627,8 +628,6 @@ window.PX = {
         PX.addLight(p.x, p.y + 26, 9, 30 * wob, powered && q.t !== 'w' ? hexInt(NEONS[Math.floor(q.h * 40) % 3]) : 0xffb860, 0.34 * nightF * wob);
       }
     }
-
-    if (FX.live && dt && nightF > 0.3 && G.moving && lift < 2) FX.wake(bx, by);
 
     // ---- 建筑
     PX.aoP.begin(); C2._aoBudget = 2;
