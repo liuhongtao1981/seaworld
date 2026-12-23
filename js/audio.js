@@ -32,7 +32,7 @@ const THEME = [
 
 window.Snd = {
   ctx: null, ready: false, KEY: 'ocean_rise_audio',
-  cfg: { music: 0.55, amb: 0.5, mute: false },
+  cfg: { music: 0.55, amb: 0.5, sfx: 0.7, mute: false },
   beat: 60 / 66, stepI: 0, nextT: 0, mood: 'day', arpLv: 0, battleLv: 0, mel: 7, _u: 0,
 
   init() {
@@ -48,6 +48,7 @@ window.Snd = {
   save() { try { localStorage.setItem(Snd.KEY, JSON.stringify(Snd.cfg)); } catch (e) { /* 忽略 */ } },
   setMusic(v) { Snd.cfg.music = clamp(+v, 0, 1); Snd.save(); Snd._u = 0; },
   setAmb(v) { Snd.cfg.amb = clamp(+v, 0, 1); Snd.save(); Snd._u = 0; },
+  setSfx(v) { Snd.cfg.sfx = clamp(+v, 0, 1); Snd.save(); if (Snd.ready) Snd.sfxBus.gain.value = Snd.cfg.sfx; },
   toggleMute() { Snd.cfg.mute = !Snd.cfg.mute; Snd.save(); if (Snd.ready) Snd.master.gain.setTargetAtTime(Snd.cfg.mute ? 0 : 1, Snd.ctx.currentTime, 0.05); return Snd.cfg.mute; },
 
   unlock() {
@@ -69,6 +70,7 @@ window.Snd = {
     Snd.an = c.createAnalyser(); Snd.an.fftSize = 2048; comp.connect(Snd.an); // 仅用于测量输出电平
     Snd.musicBus = G_(Snd.cfg.music); Snd.musicBus.connect(Snd.master);
     Snd.ambBus = G_(Snd.cfg.amb); Snd.ambBus.connect(Snd.master);
+    Snd.sfxBus = G_(Snd.cfg.sfx); Snd.sfxBus.connect(Snd.master);   // 操作和战斗的音效（sfx.js）
 
     // 混响（合成的脉冲响应：像空旷的海面与铁皮船舱）与延迟
     const len = Math.floor(c.sampleRate * 3.4), ir = c.createBuffer(2, len, c.sampleRate);

@@ -324,6 +324,7 @@ window.UI2 = {
       <div class="kv"><span>工蜂需求（建筑各班）</span><b class="${need > p.worker ? 'no' : ''}">${need} / ${p.worker}</b></div>
       <div class="kv"><span>现在的班次</span><b>${D.SHIFTS[Sim.shiftNow()].name}（${D.SHIFTS[Sim.shiftNow()].hours}）</b></div>
       <p class="dim">每台工蜂每天只工作一班（8 小时），其余时间回充电坞充电。建筑默认只开早班；在建筑面板里加开中班、夜班，就要多配一倍、两倍的工蜂。</p>
+      ${Ease.shiftBtns()}
       <div class="kv"><span>每分钟消耗</span><b>⚡${(n * D.PER_CAPITA.power).toFixed(1)} 💧${(n * D.PER_CAPITA.water).toFixed(1)}</b></div>
       <div class="kv"><span>意识完整度</span><b>${Math.round(s.health)}%</b></div>${bar(s.health / 100, s.health > 50 ? '#7dff6a' : '#ff3b6b')}
       <p class="dim">电力或冷却液任何一样用光，意识完整度都会下降；降到零之后机体会一台台停机，最后轮到你。</p>
@@ -393,7 +394,8 @@ window.UI2 = {
       <p><b>时间：</b>和第一部一样，1 天 = 现实 24 分钟，所有「/分」都指现实分钟。</p>
       <h4>操作</h4>
       <ul>
-        <li><b>左键</b>：点击碎片捕获 / 选择建筑、残骸、卫星</li>
+        <li><b>左键</b>：点击碎片捕获 / 选择建筑、残骸、卫星；接着点会排队，按住碎片<b>拖过一串</b>一次全排上，有牵引钩之后底栏可以开「自动打捞」</li>
+        <li><b>B</b>：收起 / 展开建造栏；右侧小条会告诉你<b>现在卡在哪</b>，点一下跳过去</li>
         <li><b>右键空处</b>：设定变轨方向（需要推进器）；<b>WASD</b>：手动变轨</li>
         <li><b>拖动</b>：平移视角；<b>滚轮</b>：缩放；<b>空格</b>：回到基地</li>
         <li><b>F</b> 采冰 · <b>E</b> 扩建 · <b>G</b> 搬迁 · <b>X</b> 拆除 · <b>T</b> 科技树 · <b>P</b> 机体 · <b>L</b> 排行榜</li>
@@ -434,12 +436,14 @@ window.UI2 = {
       <h4>声音</h4>
       <div class="kv"><span>音乐</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.music * 100)}" oninput="Snd.setMusic(this.value / 100)"></div>
       <div class="kv"><span>环境声</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.amb * 100)}" oninput="Snd.setAmb(this.value / 100)"></div>
+      <div class="kv"><span>音效</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.sfx * 100)}" oninput="Snd.setSfx(this.value / 100)" onchange="sfx('pickup')"></div>
       <h4>小岛与存档</h4>
       <p class="dim">当前小岛：<b>${escHtml(G.island || '未登录')}</b>。第二部的进度存在同一座小岛的档位里（第一部的通关成绩保留）。</p>
-      <div class="btns"><button data-act="logout">保存并切换小岛</button>${G.island ? '<button data-act="restartAsk">↺ 重新开始</button>' : ''}</div>
+      <div class="btns"><button data-act="logout">保存并切换小岛</button>${G.island ? '<button data-act="exportSave">⬇ 导出存档</button><button data-act="restartAsk">↺ 重新开始</button>' : ''}</div>
       <h4>画面</h4>
       <p class="dim">渲染器：${G.renderer || ''}<br>显卡：${G.gpuName || '未知'}</p>
       <div class="kv"><span>光影特效</span>${fxRow}</div>
+      <div class="kv"><span>挨打时画面震动</span><input type="checkbox" ${BX.quake ? 'checked' : ''} onchange="BX.setQuake(this.checked)"></div>
       </div>`, '', 'help');
   },
 };

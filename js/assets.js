@@ -36,7 +36,9 @@ window.A = {
     // 云：新图在 sc/zhou/tex（四张白云 + 雷暴云），?oldart 或者没打包就还是 sc/tex 里的旧云
     const tz = A.z && AD.texZ && AD.texZ.clouds.length >= 4 ? AD.texZ : null;
     const clouds = tz ? tz.clouds.slice(0, 4).concat(tz.storm || []) : [1, 2, 3, 4].map(n => `sc/tex/tex_cloud_0${n}@1x.png`);
-    const jobs = AD.pages.map(img).concat(clouds.map(img));
+    // 旧建筑图集（5 MB）只有 ?oldart 用得到；平时拿一张空画布占住页号，不下载
+    const blank = document.createElement('canvas'); blank.width = blank.height = 1;
+    const jobs = AD.pages.map((p, i) => A.z && AD.old && AD.old.includes(i) ? blank : img(p)).concat(clouds.map(img));
     const all = Promise.all(jobs);
     const timeout = new Promise(res => setTimeout(() => res(null), 20000));
     return Promise.race([all, timeout]).then(list => {

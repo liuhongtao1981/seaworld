@@ -128,13 +128,86 @@ const Saves = {
     if (!n) return '没有这座小岛';
     if (Saves.idx[n].pw !== Saves.hash(n, pw || '')) return '密码不对';
     G.island = n;
-    if (!load()) { newGame(); save(true); }
+    if (!load()) {
+      // 有存档、但是读不了：绝不能开一局新的盖上去。原样留着，告诉玩家原因
+      if (Saves.why) { G.island = null; return `「${n}」的存档打不开：${Saves.why}。原来的存档没有动，可以先导出留底`; }
+      newGame(); save(true);
+    }
     try { localStorage.setItem(Saves.LAST, n); } catch (e) { /* 忽略 */ }
     return '';
   },
   logout() { G.island = null; },
+
+  why: '',   // 上一次读档失败的原因；空 = 没失败，或者根本还没有存档
+  // 检查一份存档读不读得了：返回 { s: 存档 } 或 { err: 原因 }
+  parse(raw) {
+    let s;
+    try { s = JSON.parse(raw); } catch (e) { return { err: '内容已经损坏' }; }
+    if (!s || typeof s !== 'object') return { err: '内容已经损坏' };
+    if (s.ver !== 1) return { err: '来自不兼容的版本' };
+    if (!(s.base && s.base.tiles && Array.isArray(s.base.buildings) && s.res && s.pop && s.tech && s.queues && s.world && Array.isArray(s.world.entities))) return { err: '缺少必要的内容' };
+    if (!Object.keys(s.base.tiles).length) return { err: '里面没有基地' };
+    const P = D.PARTS[s.part === 2 ? 2 : 1];
+    if (s.base.buildings.some(b => !P.BUILD[b.type])) return { err: '里面有这个版本没有的建筑，应该是更新的版本存的' };
+    const yard = P.SHIPYARD.concat(P.MILITARY);
+    if (['shipyard', 'military'].some(q => (s.queues[q] || []).some(it => !yard.some(x => x.id === it.id)))) return { err: '里面有这个版本没有的产品，应该是更新的版本存的' };
+    return { s };
+  },
+  // ---- 导出 / 导入：存档只在这个浏览器里，清缓存、换电脑就没了，所以给一个能带走的文件
+  // 不含登录密码和在线榜的口令：文件可能会发给别人
+  exportText(name) {
+    const n = Saves.find(name), raw = n && localStorage.getItem(Saves.PREFIX + n);
+    if (!raw) return null;
+    const m = Saves.idx[n], out = { app: 'ocean-rise', format: 1, name: n, exported: new Date().toISOString(), day: m.day || 1, pop: m.pop || 1, best: m.best || null, clearDay: m.clearDay || null };
+    try { out.save = JSON.parse(raw); } catch (e) { out.raw = raw; }   // 坏掉的存档也原样带走，也许以后修得好
+    return JSON.stringify(out);
+  },
+  // 读一个导出的文件：返回 { name, day, pop, part, best, clearDay, s } 或 { err }
+  readExport(text) {
+    let o;
+    try { o = JSON.parse(text); } catch (e) { return { err: '这不是存档文件' }; }
+    if (!o || o.app !== 'ocean-rise') return { err: '这不是海洋崛起的存档文件' };
+    if (!o.save) return { err: '这个文件里的存档在导出之前就已经损坏了' };
+    const r = Saves.parse(JSON.stringify(Saves.scrub(o.save)));
+    if (r.err) return { err: '这份存档读不了：' + r.err };
+    const s = r.s, day = dayOf(+s.t || 0), pop = 1 + ['worker', 'soldier', 'scholar', 'scientist'].reduce((a, k) => a + (+s.pop[k] || 0), 0);
+    const best = o.best && +o.best.score > 0 ? { score: Math.round(+o.best.score), day: +o.best.day || day, cleared: !!o.best.cleared } : null;
+    return { name: Saves.norm(Saves.scrub(String(o.name || ''))).slice(0, Saves.NAME_MAX), day, pop, part: s.part === 2 ? 2 : 1, best, clearDay: +o.clearDay || 0, s };
+  },
+  // 文件可能是别人给的：里面的文字会拼进界面的 HTML，把能当标签用的符号去掉，奇怪的键也不要
+  scrub(v, deep) {
+    if (typeof v === 'string') return v.replace(/[<>&"'`]/g, '');
+    if (!v || typeof v !== 'object') return v;
+    if ((deep = deep || 0) > 12) return null;
+    if (Array.isArray(v)) return v.map(x => Saves.scrub(x, deep + 1));
+    const o = {};
+    for (const k of Object.keys(v)) if (k !== '__proto__' && /^[\w,.\-\u4e00-\u9fff]{1,60}$/.test(k)) o[k] = Saves.scrub(v[k], deep + 1);
+    return o;
+  },
+  // 把读好的导出文件存成一座小岛；成功返回 ''
+  importAs(x, name, pw) {
+    const err = Saves.checkName(name) || Saves.checkPw(pw);
+    if (err) return err;
+    const n = Saves.norm(name);
+    x.s.island = n;
+    try {
+      localStorage.setItem(Saves.PREFIX + n, JSON.stringify(x.s));
+      Saves.idx[n] = { pw: Saves.hash(n, pw), saved: Date.now(), day: x.day, pop: x.pop };
+      Saves.record(n, x.s);
+      const m = Saves.idx[n];
+      if (x.best && x.best.score > m.best.score) m.best = x.best;
+      if (m.clearedEver && x.clearDay && x.clearDay < m.clearDay) m.clearDay = x.clearDay;
+      Saves.write();
+    } catch (e) {
+      delete Saves.idx[n]; localStorage.removeItem(Saves.PREFIX + n);
+      return '浏览器存储空间不足，没法导入';
+    }
+    return '';
+  },
 };
 
+// 响一声（js/sfx.js）。p 里给世界坐标 x、y 就从那个方向传来
+function sfx(name, p) { if (window.Sfx) Sfx.play(name, p); }
 function rand(a, b) { return a + Math.random() * (b - a); }
 function randi(a, b) { return Math.floor(rand(a, b + 1)); }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -207,12 +280,15 @@ function save(silent) {
 }
 function load() {
   const n = G.island;
+  Saves.why = '';
   if (!n) return false;
+  const prev = G.s, part = D.part;
   try {
     const raw = localStorage.getItem(Saves.PREFIX + n);
     if (!raw) return false;
-    const s = JSON.parse(raw);
-    if (!s || s.ver !== 1) return false;
+    const r = Saves.parse(raw);
+    if (r.err) { Saves.why = r.err; return false; }
+    const s = r.s;
     usePart(s.part === 2 ? 2 : 1);   // 这份存档是第几部的，就换上第几部的数据
     if (s.part === 2) useSector(s.sector || 1);   // 第二部：再换上所在星区的
     for (const r in D.RES) if (s.res[r] === undefined) s.res[r] = 0;
@@ -230,7 +306,14 @@ function load() {
       log('规则更新：① 建筑要挨着空的浮力块（通路）才能工作；② 工人每天只上一班 8 小时，建筑默认只开早班，在建筑面板里可以加开中班、夜班。', 'tip');
     }
     return true;
-  } catch (e) { console.error(e); return false; }
+  } catch (e) {
+    // 读到一半出错：换回原来的画面（标题背后的临时世界），存档不动
+    console.error(e);
+    Saves.why = '读取时出错';
+    usePart(part); G.s = prev;
+    if (prev) rebuildMaps();
+    return false;
+  }
 }
 
 // 建筑可旋转 90°：返回（可能旋转后的）建筑定义

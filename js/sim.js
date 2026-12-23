@@ -83,6 +83,7 @@ window.Sim = {
       b.staffed = !!d.workers && !b.down;
       if (!b.staffed) { b.staff = 0; b.resting = false; }
     }
+    if (s.autoShift && window.Ease) Ease.shifts(list, avail);
     for (let sh = 0; sh < 3; sh++) for (const b of list) {
       if (!b.staffed || sh >= (b.shifts || 1)) continue;
       const k = Math.min(D.BUILD[b.type].workers, avail);
@@ -104,6 +105,7 @@ window.Sim = {
       delete b.build; b.down = !b.on;
       done = true;
       const d = bdef(b);
+      sfx('done', { x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2 });
       if (window.Reveal) Reveal.done(b);   // 建成亮相：这种建筑头一回建成全屏闪现，之后只在原地闪一下
       else G.fx.push({ type: 'boom', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, life: 0.7, max: 0.7, soft: true });
       G.fx.push({ type: 'text', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, h: d.ht, text: '✔ 建成', life: 2, color: '#7dff6a' });
@@ -130,7 +132,7 @@ window.Sim = {
     let rndEff = 0, computeEff = 0, rndBase = 0;
     for (const b of blds) {
       const d = D.BUILD[b.type];
-      if (b.down) { b.eff = 0; b.unpowered = false; b.starved = false; continue; }
+      if (b.down) { b.eff = 0; b.unpowered = false; b.starved = false; b.jamT = 0; continue; }
       let ratio = d.workers ? b.staff / d.workers : 1;
       // 常驻耗电
       if (d.idle) {
@@ -140,21 +142,23 @@ window.Sim = {
         b.unpowered = !ok;
       }
       if (d.in || d.out) {
-        let f = ratio;
+        let f = ratio, lack = '';   // lack：卡在哪（缺什么 / 什么存满了），给「现在卡在哪」用
         if (d.in) for (const r in d.in) {
           const need = d.in[r] * m;
-          if (need > 0) f = Math.min(f, getR(r) / need);
+          if (need > 0 && getR(r) / need < f) { f = getR(r) / need; lack = 'lack:' + r; }
         }
         if (d.out && f > 0) {
           let anyRoom = false;
           for (const r in d.out) if (r === 'rp' || getR(r) < capC(r) - 1e-6) anyRoom = true;
-          if (!anyRoom) f = 0;
+          if (!anyRoom) { f = 0; lack = 'full:' + Object.keys(d.out)[0]; }
         }
         f = clamp(f, 0, 1);
         if (d.in) for (const r in d.in) addR(r, -d.in[r] * m * f);
         if (d.out) for (const r in d.out) addR(r, d.out[r] * m * f);
         b.eff = f;
         b.starved = f < ratio - 0.01;
+        b.jamT = clamp((b.jamT || 0) + m * (b.starved ? 60 : -120), 0, 20);   // 连着卡了几秒：偶尔断一下不算
+        if (b.starved) b.lack = lack;
         if (d.out && f > 0.01) { const r0 = Object.keys(d.out)[0]; Sim.puff(b, r0 === 'rp' ? '🔬' : D.RES[r0].icon, m * 60); }
       } else {
         b.eff = ratio;
@@ -265,6 +269,7 @@ window.Sim = {
     let thirst = false, hunger = false;
     if (s.res.water >= wNeed) s.res.water -= wNeed; else { s.res.water = 0; thirst = true; }
     if (!eatFood(n * D.PER_CAPITA.food * m)) hunger = true;
+    if ((thirst && !G.thirst) || (hunger && !G.hunger)) sfx('warn');
     G.thirst = thirst; G.hunger = hunger;
     const dh = (thirst ? -5 : 0) + (hunger ? -2.5 : 0) + (!thirst && !hunger ? 4 : 0);
     s.health = clamp(s.health + dh * m, 0, 100);
@@ -338,8 +343,8 @@ window.Sim = {
           let c = yard ? { x: s.base.x + yard.x + bdef(yard).w / 2, y: s.base.y + yard.y + bdef(yard).h / 2 } : baseCenter();
           c = Hit.push(c.x, c.y, Hit.BOAT) || c;
           s.fleet.push({ id: s.base.nextId++, type: src.ship, lvl: 0, x: c.x, y: c.y, charge: 0, state: 'out' });
-          log(`${src.name} 下水了！`, 'good');
-        } else log(`${src.name} 生产完成。`, 'good');
+          log(`${src.name} 下水了！`, 'good'); sfx('horn', { x: c.x, y: c.y });
+        } else { log(`${src.name} 生产完成。`, 'good'); sfx('craft', { ...baseCenter(), vol: 0.6 }); }
       }
     }
   },
@@ -498,6 +503,7 @@ window.Combat = {
     if (!e.maxhp) Combat.arm(e);
     s.battle = { eid: e.id, t: 0, byEnemy: !!byEnemy };
     log(byEnemy ? `⚠ ${e.name} 向你发起了攻击！` : `向 ${e.name} 发起进攻！`, 'warn');
+    if (window.BX) BX.start(e, byEnemy);   // 警报、镜头
     UI.onBattle();
   },
   arm(e) {
@@ -529,9 +535,7 @@ window.Combat = {
       t.b.cool = (t.b.cool || 0) - dt;
       if (t.b.cool <= 0) {
         t.b.cool = 0.6 + Math.random() * 0.6;
-        const d = bdef(t.b);
-        G.fx.push({ type: 'shot', from: { x: s.base.x + t.b.x + d.w / 2, y: s.base.y + t.b.y + d.h / 2, z: d.ht },
-          to: { x: e.x + rand(-1, 1), y: e.y + rand(-1, 1) }, life: 0.5, max: 0.5, color: t.b.type === 'plasma' ? '#d07bff' : t.b.type === 'bow' ? '#ffe9a8' : '#ffb347', kind: t.b.type });
+        if (window.BX) BX.fire({ e, b: t.b });   // 只是画面和声音，伤害在下面按每秒火力算
       }
     }
     e.hp -= dps * dt;
@@ -539,11 +543,10 @@ window.Combat = {
     G.enemyCool = (G.enemyCool || 0) - dt;
     if (G.enemyCool <= 0 && e.atk > 0) {
       G.enemyCool = 0.5 + Math.random() * 0.5;
-      const t = nearestTileWorld(e.x, e.y);
-      G.fx.push({ type: 'shot', from: { x: e.x, y: e.y, z: 10 }, to: { x: t.x + rand(-1, 1), y: t.y + rand(-1, 1) }, life: 0.6, max: 0.6, color: '#ff3b6b', kind: 'enemy' });
+      if (window.BX) BX.fire({ e, foe: true });
     }
-    if (e.hp <= 0) Combat.win(e);
-    else if (s.base.hp <= 0) Combat.lose(e);
+    if (e.hp <= 0) { if (window.BX) BX.sink(e); Combat.win(e); }
+    else if (s.base.hp <= 0) { if (window.BX) BX.lost(); Combat.lose(e); }
   },
   win(e) {
     if (P2()) return S2.win(e);
@@ -590,6 +593,7 @@ window.Combat = {
     if (!b) return;
     const e = s.world.entities.find(x => x.id === b.eid);
     s.battle = null;
+    sfx('horn');
     if (e) {
       e.calm = s.t + 120;
       if (b.byEnemy) {

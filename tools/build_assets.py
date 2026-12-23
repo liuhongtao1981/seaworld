@@ -4,6 +4,11 @@
 为什么需要：双击 index.html（file://）时浏览器不允许 fetch 本地 JSON，
 所以把游戏运行时要用的索引写成一个普通的 <script>。图片本身仍然直接从 sc/ 读取。
 
+顺带把开局要下载的图集瘦身（需要 Pillow；png 是原件，不动）：
+  sc/atlas/world@2x.webp、actor@2x.webp   同名 png 转成 WebP，坐标不变
+  sc/atlas/scaf@2x.webp                   施工脚手架，从旧建筑图集里单独拼出来
+旧建筑图集 build@2x.png 只有地址加 ?oldart 时才用得到，记在 old 里，平时不下载。
+
 用法：python tools/build_assets.py   （素材更新后重新运行一次）
 """
 import json, os, re, sys
@@ -12,6 +17,34 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SC = os.path.join(ROOT, 'sc')
 SCALE = 2  # 运行时使用 @2x 图集
 PAGES = ['world@2x', 'build@2x', 'actor@2x']
+OLD = 'build@2x'            # 旧建筑图：有新图时平时不下载
+SCAF = 'bld_construct_'     # 旧建筑图集里，新图还在用的只有这几帧（施工脚手架）
+
+
+def slim(frames, pages):
+    """转 WebP、把脚手架挪到单独的一页；返回平时不用下载的页号"""
+    from PIL import Image
+    at = os.path.join(SC, 'atlas')
+    for i, p in enumerate(PAGES):
+        if p == OLD:
+            continue
+        src, dst = os.path.join(at, p + '.png'), os.path.join(at, p + '.webp')
+        if not os.path.isfile(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+            Image.open(src).convert('RGBA').save(dst, 'WEBP', quality=90, method=6)
+        pages[i] = 'sc/atlas/%s.webp' % p
+    o = PAGES.index(OLD)
+    ids = sorted(k for k in frames if k.startswith(SCAF) and frames[k][0] == o)
+    pad, big = 2, Image.open(os.path.join(at, OLD + '.png')).convert('RGBA')
+    page = Image.new('RGBA', (sum(frames[k][3] + pad for k in ids) + pad, max(frames[k][4] for k in ids) + pad * 2))
+    x = pad
+    for k in ids:
+        f = frames[k]
+        page.paste(big.crop((f[1], f[2], f[1] + f[3], f[2] + f[4])), (x, pad))
+        frames[k] = [len(pages), x, pad] + f[3:]
+        x += f[3] + pad
+    page.save(os.path.join(at, 'scaf@2x.webp'), 'WEBP', quality=92, method=6)
+    pages.append('sc/atlas/scaf@2x.webp')
+    return [o]
 
 
 def load(rel):
@@ -83,6 +116,8 @@ def main():
             frames[fid] = [f[0] + off] + f[1:]
         ship_z = z['ship']
 
+    old = slim(frames, pages) if bld_z else []
+
     bld, ship, isl, misc = {}, {}, {}, {}
     for fn in sorted(os.listdir(os.path.join(SC, 'meta'))):
         if not fn.endswith('.json'): continue
@@ -117,7 +152,7 @@ def main():
     anims = {k: {'f': v['frames'], 'fps': v.get('fps', 12), 'loop': 1 if v.get('loop', True) else 0} for k, v in load('meta/animations.json').items()}
     # sc/art 里现有的整幅插画：过场动画、星区远景这些「有图就用」的插画位靠这张表知道有没有图
     art = sorted(fn[:-5] for fn in os.listdir(os.path.join(SC, 'art')) if fn.endswith('.webp'))
-    data = {'scale': SCALE, 'pages': pages, 'frames': frames, 'bld': bld, 'bldZ': bld_z, 'artZ': art_z, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims, 'art': art}
+    data = {'scale': SCALE, 'pages': pages, 'old': old, 'frames': frames, 'bld': bld, 'bldZ': bld_z, 'artZ': art_z, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims, 'art': art}
     if isl_z:
         data['islZ'] = isl_z
     if ship_z:

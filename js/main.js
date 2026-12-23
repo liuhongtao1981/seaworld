@@ -50,6 +50,7 @@ function moveBuilding(x, y) {
   pathWarn(b, lost);
   const d = bdef(b);
   G.fx.push({ type: 'boom', x: s.base.x + x + d.w / 2, y: s.base.y + y + d.h / 2, life: 0.6, max: 0.6, soft: true });
+  sfx('place', { x: s.base.x + x + d.w / 2, y: s.base.y + y + d.h / 2 });
   G.mode = null; G.moveId = null; G.buildType = null;
   UI.renderActions(); UI.refreshSide(true); UI.renderBuild(true);
   return true;
@@ -81,6 +82,7 @@ function reclaimTile(x, y) {
   delete s.base.tiles[k];
   s.res.floats += 1; s.seen.floats = true;
   tilesChanged();
+  sfx('tile', { x: s.base.x + x, y: s.base.y + y });
   UI.renderActions();
   return true;
 }
@@ -104,6 +106,7 @@ function placeBuilding(type, x, y, rot) {
   rebuildMaps();
   pathWarn(b, lost);
   G.fx.push({ type: 'boom', x: s.base.x + x + d.w / 2, y: s.base.y + y + d.h / 2, life: 0.6, max: 0.6, soft: true });
+  sfx('place', { x: s.base.x + x + d.w / 2, y: s.base.y + y + d.h / 2 });
   if (d.housing && !s.flags_housing) { s.flags_housing = true; }
   if (!canPay(d.cost)) { G.mode = null; UI.renderActions(); }
   UI.renderBuild(true);
@@ -115,6 +118,7 @@ function demolish(b) {
   const i = s.base.buildings.indexOf(b);
   if (i < 0) return;
   s.base.buildings.splice(i, 1);
+  sfx('demolish', { x: s.base.x + b.x, y: s.base.y + b.y });
   const half = !(b.build > 0); // 还没建好就取消：材料全额退回
   for (const r in d.cost) addR(r, half ? Math.floor(d.cost[r] * 0.5) : d.cost[r]);
   rebuildMaps();
@@ -146,6 +150,7 @@ function placeTile(x, y) {
   s.res.floats -= 1;
   s.base.tiles[k] = P2() || countB('shipyard') ? 's' : 'w';
   tilesChanged();
+  sfx('tile', { x: s.base.x + x, y: s.base.y + y });
   Hit.eject();
   UI.renderActions();
   return true;
@@ -192,6 +197,7 @@ function rotateBase(dir) {
   G.mode = null; G.moveId = null; G.buildType = null;
   Hit.eject();
   G.fx.push({ type: 'boom', x: c.x, y: c.y, life: 0.8, max: 0.8, soft: true });
+  sfx('turn');
   toast(`基地已${cw ? '顺' : '逆'}时针转过 90°`);
   Input.rehover();
   UI.renderActions(); UI.refreshSide(true); UI.renderBuild(true);
@@ -217,6 +223,8 @@ const Input = {
       if (e.button !== 0) return;
       Input.down = { x: e.clientX, y: e.clientY, cx: R.cam.offX, cy: R.cam.offY };
       Input.dragged = false;
+      const de = !G.mode && G.s && Input.pickEntity(e.clientX, e.clientY);   // 从够得着的漂浮物上按住拖：一路排进打捞队列，不移动镜头
+      Input.haul = de && de.kind === 'debris' && World.inRange(de) ? de : null;
       if (G.mode === 'expand') Input.paint(e);
     });
     window.addEventListener('mousemove', e => {
@@ -225,6 +233,12 @@ const Input = {
       const dx = e.clientX - Input.down.x, dy = e.clientY - Input.down.y;
       if (G.mode === 'expand') { Input.paint(e); return; }
       if (!Input.dragged && Math.hypot(dx, dy) > 6) Input.dragged = true;
+      if (Input.dragged && Input.haul) {
+        Ease.add(Input.haul);
+        const de = Input.pickEntity(e.clientX, e.clientY);
+        if (de && de.kind === 'debris' && World.inRange(de)) { Input.haul = de; Ease.add(de); }
+        return;
+      }
       if (Input.dragged) {
         const k = R.cam.zoom;
         const a = -dx / (TW / 2 * k), b = -dy / (TH / 2 * k);
@@ -292,6 +306,7 @@ const Input = {
       if (UI.modalKey === 'title' || UI.modalKey === 'over' || UI.modalKey === 'intro') return;
       if (k === ' ') { R.cam.offX = R.cam.offY = 0; e.preventDefault(); }
       if (k === 'f') World.fish();
+      if (k === 'b') UI.act('toggleLeft');
       if (k === 'm') UI.act('mute');
       if (k === 'g') UI.act('movepick');
       if (k === 'r' && (G.mode === 'build' || G.mode === 'move')) { G.buildRot = G.buildRot ? 0 : 1; Input.rehover(); }
@@ -333,7 +348,7 @@ const Input = {
     const k = R.cam.zoom;
     for (const e of G.s.world.entities) {
       const p = R.P(e.x, e.y, e.kind === 'island' ? 10 : 4);
-      const rr = e.kind === 'debris' ? 18 : e.kind === 'school' ? e.r * TW * 0.5 * k : e.r * TW * 0.55 * k + 10;
+      const rr = e.kind === 'debris' ? (P2() ? 18 : Math.max(18, 15 * C2.debK(k) * k)) : e.kind === 'school' ? e.r * TW * 0.5 * k : e.r * TW * 0.55 * k + 10;
       const d = Math.hypot((p.x - sx), (p.y - sy) * (e.kind === 'debris' ? 1 : 1.8));
       if (d < rr) {
         const pri = d / rr + (e.kind === 'island' || e.kind === 'base' ? 1 : e.kind === 'school' ? 1.5 : 0);
@@ -398,7 +413,7 @@ const Input = {
     }
     const e = Input.pickEntity(sx, sy);
     if (e && (!bid || e.kind === 'debris' || e.kind === 'survivor')) {
-      if (e.kind === 'debris' && World.inRange(e)) { World.salvage(e); return; }
+      if (e.kind === 'debris' && World.inRange(e)) { Ease.click(e); return; }
       G.selected = { kind: 'entity', id: e.id };
       UI.refreshSide(true);
       return;
@@ -461,7 +476,11 @@ function frame(now) {
   }
   // 过场动画盖住整个画面，播放期间不用再画游戏
   if (Cut.on) { try { Cut.update(rdt); } catch (err) { console.error(err); Cut.stop(); } }
-  else try { R.draw(now); } catch (err) { console.error(err); }
+  else try {
+    const q = G.s ? BX.frame(rdt) : null;   // 战斗的镜头、方向箭头；挨打时画面抖一下
+    if (q) { R.cam.x += q.x; R.cam.y += q.y; }
+    try { R.draw(now); } finally { if (q) { R.cam.x -= q.x; R.cam.y -= q.y; } }
+  } catch (err) { console.error(err); }
   Snd.update();
   requestAnimationFrame(frame);
 }
@@ -498,6 +517,7 @@ window.addEventListener('load', async () => {
   UI.init();
   Input.init(cv);
   Snd.init();
+  BX.init();
   // 标题画面背景：一个临时世界。登录小岛之前不读任何存档
   Saves.init();
   newGame();

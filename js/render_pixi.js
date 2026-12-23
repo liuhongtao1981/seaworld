@@ -48,7 +48,7 @@ void main() {
   col += (mid - .5) * .12 * (.5 + uEnv.x * .5);
   float crest = smoothstep(.66, .86, fine * .7 + mid * .3);    // 浪尖高光
   vec3 hl = mix(vec3(.45, .9, 1.), vec3(1.), uEnv.x);
-  col += crest * hl * (.08 + .20 * uEnv.x) * (1. - uEnv.w * .4) * amp;
+  col += crest * hl * (.07 + .12 * uEnv.x) * (1. - uEnv.w * .4) * amp;
   float cl = smoothstep(.56, .74, noise(q * .035 + vec2(t * .012, -t * .004)));
   col *= 1. - .16 * cl * uEnv.x;                              // 云影
   for (int i = 0; i < 6; i++) {                               // 海岛周围的浅滩与浪花
@@ -774,10 +774,12 @@ window.PX = {
       let r, it;
       if (e.kind === 'debris') {
         r = PX.debrisRec(e.sub, e.id % 2);
-        it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, e.x + e.y + 0.5);
+        const dz = p2 || !A.ready ? 1 : C2.debK(k) / C2.DEB, big = p2 || !A.ready ? 14 : 15 * C2.debK(k);   // 拉远时放大；大小见 C2.artDebris
+        if (!p2 && A.ready) { const sh = PX.rings.get(); sh.texture = PX.tDebS || (PX.tDebS = PX.tex(C2.debrisShade())); sh.position.set(p.x, p.y); sh.scale.set(44 * C2.debK(k) / 128); sh.tint = 0xffffff; sh.alpha = eAlpha; }
+        it = PX.item(r.day, p.x, p.y - ebob, r.s * dz, eAlpha, e.x + e.y + 0.5);
         it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T + e.seed) * 0.2;
         PX.recLights(r, p.x, p.y - ebob, eAlpha);
-        if (World.inRange(e) && k > 0.5) { const sp = PX.rings.get(); sp.texture = PX.tRingSolid; sp.position.set(p.x, p.y); sp.scale.set(14 / 60); sp.tint = 0xffe9a8; sp.alpha = (0.5 + 0.3 * Math.sin(T * 5)) * eAlpha; }
+        if (World.inRange(e)) { if (!p2) PX.addLight(p.x, p.y, big * 1.8, big * 1.2, 0xffe9a8, 0.4 * nightF * eAlpha); const sp = PX.rings.get(); sp.texture = PX.tRingSolid; sp.position.set(p.x, p.y); sp.scale.set(big / 60); sp.tint = Ease.queued(e) ? 0x00f0ff : 0xffe9a8; sp.alpha = (0.5 + 0.3 * Math.sin(T * 5)) * eAlpha; }
       } else if (e.kind === 'survivor') {
         r = p2 ? SP.pxSat() : PX.survivorRec();
         it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, e.x + e.y + 0.5);
@@ -797,8 +799,8 @@ window.PX = {
         if (dt && !p2 && Math.hypot(e.vx, e.vy) > 0.05 && Math.random() < 0.2) { const q = ISO(e.x - Math.cos(ang) * 1.2, e.y - Math.sin(ang) * 1.2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.5, max: 1.5, size: 3, c: 0xffffff, type: 2 }); }
       }
       if (e.maxhp && s.battle && s.battle.eid === e.id) {
-        const q = PX.P(e.x, e.y, 60);
-        PX.uiG.rect(q.x - 31, q.y - 1, 62, 8).fill({ color: 0x000000, alpha: 0.6 }).rect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 6).fill({ color: 0xff3b6b });
+        const q = PX.P(e.x, e.y, 50); q.y += 9;   // 压在名牌正下方，不盖住名字
+        PX.uiG.rect(q.x - 31, q.y - 1, 62, 7).fill({ color: 0x000000, alpha: 0.6 }).rect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 5).fill({ color: 0xff3b6b });
       }
     }
     PX.rings.end();
@@ -911,8 +913,21 @@ window.PX = {
     }
     ps.length = Math.min(n, 500);
   },
+  // 图集里的一帧直接摆到特效层：能转、能加色（炮弹、爆炸、水花用）。(x, y) 是等距像素坐标，对着帧的锚点
+  bxFrame(id, x, y, s, rot, a, add) {
+    const t = id && PX.frameTex(id);
+    if (!t) return null;
+    const f = t._f, sp = PX.bxP.get();
+    sp.texture = t; sp.anchor.set((f[7] - f[5]) / f[3], (f[8] - f[6]) / f[4]); sp.position.set(x, y); sp.scale.set(s / A.S); sp.rotation = rot || 0;
+    sp.alpha = a === undefined ? 1 : a; sp.tint = 0xffffff; sp.blendMode = add ? 'add' : 'normal';
+    return sp;
+  },
   drawFx(dt, T, k) {
-    G.fx = G.fx.filter(f => (f.life -= dt) > 0);
+    BX.step(dt);
+    if (!PX.bxP) { PX.bxP = PX.pool(PX.wHigh); PX.wHigh.setChildIndex(PX.bxP.c, PX.wHigh.getChildIndex(PX.fxP.c)); }
+    PX.bxP.begin();
+    PX._bio.k = k; BX.scars(PX._bio, (x, y, z) => ISO(x, y, z), T, dt);
+    const p2 = P2();
     let nt = 0;
     for (const f of G.fx) {
       if (f.type === 'text') {
@@ -927,17 +942,47 @@ window.PX = {
       } else if (f.type === 'shot') {
         const t = 1 - f.life / f.max;
         const a = ISO(f.from.x, f.from.y, (f.from.z || 0) + PX.lift), b = ISO(f.to.x, f.to.y, 4);
+        if (f.from.ox !== undefined) { a.x += f.from.ox; a.y += f.from.oy; }
         const arc = f.kind === 'missile' || f.kind === 'cannon' ? 40 : 10;
         const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * arc;
         const t0 = Math.max(0, t - 0.12), x0 = a.x + (b.x - a.x) * t0, y0 = a.y + (b.y - a.y) * t0 - Math.sin(t0 * Math.PI) * arc;
         const col = hexInt(f.color);
         PX.fxG.moveTo(x0, y0).lineTo(x, y).stroke({ color: col, width: f.kind === 'plasma' ? 4 : 1.8, alpha: 0.6 });
-        const sp = PX.fxP.get(); sp.texture = PX.tDot; sp.position.set(x, y); sp.scale.set((f.kind === 'plasma' ? 5 : 2.5) / 15); sp.tint = col; sp.alpha = 1;
+        const pj = A.ready && !p2 && { bow: 'fx_proj_arrow', cannon: 'fx_proj_shell', missile: 'fx_proj_missile', enemy: 'fx_proj_enemy' }[f.kind] || (f.kind === 'plasma' && A.ready && A.anim('fx_proj_plasma', T));
+        const pa = Math.atan2(y - y0, x - x0);
+        if (f.kind === 'missile' && A.ready) PX.bxFrame(A.anim('fx_proj_missile_flame', T), x, y, 1, pa);
+        if (!pj || !PX.bxFrame(pj, x, y, 1.15, f.kind === 'plasma' ? 0 : pa, 1, f.kind === 'plasma')) { const sp = PX.fxP.get(); sp.texture = PX.tDot; sp.position.set(x, y); sp.scale.set((f.kind === 'plasma' ? 5 : 2.5) / 15); sp.tint = col; sp.alpha = 1; }
         PX.addLight(x, y, 18, 18, col, 0.8);
-        if (f.life < 0.05 && !f.done) { f.done = true; G.fx.push({ type: 'boom', x: f.to.x, y: f.to.y, life: 0.4, max: 0.4, small: true }); }
+      } else if (f.type === 'flash') {
+        const a = ISO(f.from.x, f.from.y, f.from.z || 0), t = f.life / f.max;
+        if (f.from.ox !== undefined) { a.x += f.from.ox; a.y += f.from.oy; }
+        const sp = PX.fxP.get(); sp.texture = PX.tSoft; sp.position.set(a.x, a.y); sp.scale.set(7 * f.s * (1.4 - t) / 26, 5 * f.s * (1.4 - t) / 26); sp.tint = 0xfffae6; sp.alpha = t;
+        PX.addLight(a.x, a.y, 30 * f.s, 30 * f.s, hexInt(f.color), t);
+      } else if (f.type === 'column') {   // 炮弹打进水里
+        const t = 1 - f.life / f.max, p = ISO(f.x, f.y), q = BX.columnAt(t);
+        if (A.ready) PX.bxFrame(A.animAt('fx_splash', t), p.x, p.y + 2, 1.3 * f.s, 0, q.a);
+        const sp = PX.bxP.get(); sp.texture = PX.tCol || (PX.tCol = PX.tex(BX.columnCv())); sp.anchor.set(0.5, 1); sp.position.set(p.x, p.y + 2); sp.rotation = 0;
+        sp.scale.set(34 * f.s * (0.8 + t * 0.5) / 96, 54 * f.s * q.h / 150); sp.alpha = q.a; sp.tint = 0xffffff; sp.blendMode = 'normal';
+      } else if (f.type === 'spark') {
+        const p = ISO(f.x, f.y, 8);
+        if (A.ready) PX.bxFrame(A.animAt('fx_spark', 1 - f.life / f.max), p.x, p.y, 1.2, 0, 1, true);
+        PX.addLight(p.x, p.y, 20, 20, 0xffc070, f.life / f.max);
+      } else if (f.type === 'wreck') {
+        const q = BX.wreckAt(f), p = ISO(f.x, f.y), r = PX.npcShipRec(f.sub, PX.dirOf(f.ang));
+        const top = r.y0 + q.sink, cut = clamp(Math.round((q.clip - top) / 2) * 2, 0, Math.floor(r.h / 2) * 2);
+        if (cut > 2 && q.a > 0.02) {
+          const sp = PX.bxP.get(); sp.texture = PX.cutTex(r, 'day', 0, cut); sp.anchor.set(0.5, 1); sp.position.set(p.x + r.x0 + r.w / 2, p.y + top + cut); sp.scale.set(r.s); sp.rotation = q.tilt; sp.alpha = q.a; sp.tint = PX.nightF > 0.6 ? 0x5a68a0 : PX.nightF > 0.25 ? 0x9aa4c8 : 0xffffff; sp.blendMode = 'normal';
+          PX.fxG.ellipse(p.x, p.y + 6, 46 + 26 * q.t, 20 + 11 * q.t).stroke({ color: 0xffffff, width: 1.5, alpha: 0.5 * q.a });
+        }
+        if (dt && q.t < 0.75) { PX._bio.p = p; if (Math.random() < 9 * dt) PX._bio.puff(rand(-24, 24), -8, 5, 22, 2.4); PX.addLight(p.x, p.y - 10, 34 * (1 - q.t), 34 * (1 - q.t), 0xff8a3a, 0.7 * (1 - q.t)); }
       } else if (f.type === 'boom') {
         const t = 1 - f.life / f.max, p = ISO(f.x, f.y, 6);
+        if (t < 0) continue;   // 排着队、还没轮到炸
         const rr = (f.small ? 10 : 40) * (0.3 + t);
+        if (A.ready && PX.bxFrame(A.animAt(f.soft ? 'fx_boom_soft' : f.small ? 'fx_boom_s' : 'fx_boom_l', t), p.x, p.y, f.soft ? 1.3 : f.small ? 1 : 1.25, 0, f.soft ? 0.9 : 1, f.soft)) {
+          PX.addLight(p.x, p.y, rr * 2.2, rr * 2.2, f.soft ? 0x00f0ff : 0xff9a3d, 1 - t);
+          continue;
+        }
         const sp = PX.fxP.get(); sp.texture = PX.tSoft; sp.position.set(p.x, p.y); sp.scale.set(rr / 22);
         sp.tint = f.soft ? 0x00f0ff : (0xff0000 | (Math.round(180 - t * 120) << 8) | 0x3c); sp.alpha = (1 - t) * (f.soft ? 0.7 : 1);
         const rg = PX.fxP.get(); rg.texture = PX.tRingSolid; rg.position.set(p.x, p.y + 4); rg.scale.set(rr * 1.5 / 60); rg.tint = 0xffffff; rg.alpha = (1 - t) * 0.8;
@@ -952,6 +997,7 @@ window.PX = {
         PX.fxG.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: hexInt(f.color), width: 1 / k, alpha: f.life / f.max });
       }
     }
+    PX.bxP.end();
     for (let i = nt; i < PX.fxTexts.length; i++) PX.fxTexts[i].visible = false;
   },
   // 登岛的探索队：木筏、绕岛走一圈的人、运输车（木筏和车用矢量画在特效层）
@@ -1123,7 +1169,7 @@ window.PX = {
     }
     if (w === 'storm') {
       G.flash = Math.max(0, (G.flash || 0) - dt * 3);
-      if (dt && Math.random() < 0.003) { G.flash = 1; if (FX.live) FX.strike(); }
+      if (dt && Math.random() < 0.003) { G.flash = 1; sfx('thunder', { delay: 0.3 + Math.random() * 1.4, vol: 0.5 + Math.random() * 0.5 }); if (FX.live) FX.strike(); }
     } else G.flash = 0;
     if (FX.live) FX.drawBolt(dt, PX.cam.zoom);
     PX.flash.visible = G.flash > 0.01 && !FX.live; PX.flash.alpha = G.flash * 0.5; PX.flash.tint = 0xe6f0ff;

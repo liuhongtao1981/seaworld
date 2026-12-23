@@ -13,6 +13,7 @@ window.UI = {
       if (!el) return;
       e.stopPropagation();
       UI.shift = e.shiftKey;
+      sfx('click');
       UI.act(el.dataset.act, el.dataset.arg, el);
     });
     $('#build-list').addEventListener('mouseover', e => {
@@ -32,7 +33,7 @@ window.UI = {
     UI.tipInit();
     UI.renderBuild();
     setInterval(() => { if (G.s) { UI.renderTop(); } }, 250);
-    setInterval(() => { if (G.s) { UI.refreshSide(); UI.renderBuild(); UI.renderBattle(); UI.refreshModal(); } }, 700);
+    setInterval(() => { if (G.s) { UI.refreshSide(); UI.renderBuild(); UI.renderBattle(); UI.refreshModal(); UI.tidy(); } }, 700);
   },
 
   // ------------------------------------------------------------ 提示框
@@ -112,7 +113,7 @@ window.UI = {
         if (!techAvailable(arg)) return;
         if (s.rp < t.cost) { toast('科研点不足'); return; }
         s.rp -= t.cost; s.tech[arg] = true;
-        log(`科技「${t.name}」研究完成！解锁：${t.desc}`, 'good');
+        log(`科技「${t.name}」研究完成！解锁：${t.desc}`, 'good'); sfx('research');
         UI.showTech(); UI.renderBuild(true);
         break;
       }
@@ -120,9 +121,10 @@ window.UI = {
         const c = D.CRAFT.find(x => x.id === arg);
         if (!techOk(c.tech)) return;
         if (!pay(c.cost)) { toast('材料不足'); return; }
+        sfx('craft');
         if (c.give) for (const r in c.give) addR(r, c.give[r]);
         if (c.tool) { s.hero.tool = c.tool; log(`你做出了${c.name}。`, 'good'); }
-        if (c.hook) { s.hero.hook = Math.max(s.hero.hook, c.hook); log(`你做出了${c.name}，打捞距离提升到 ${D.HOOK_RANGE[s.hero.hook]} 格。`, 'good'); }
+        if (c.hook) { if (!s.hero.hook) { s.hero.auto = true; log('自动打捞已打开：手空着就会去捞够得着的漂浮物，底栏可以关。', 'tip'); } s.hero.hook = Math.max(s.hero.hook, c.hook); log(`你做出了${c.name}，打捞距离提升到 ${D.HOOK_RANGE[s.hero.hook]} 格。`, 'good'); }
         UI.refreshSide(true);
         break;
       }
@@ -146,7 +148,7 @@ window.UI = {
         break;
       }
       case 'toggle': { const b = G.bmap.get(+arg); if (b) { b.on = !b.on; UI.refreshSide(true); } break; }
-      case 'shifts': { const [id, n] = arg.split(':'), b = G.bmap.get(+id); if (b) { b.shifts = clamp(+n, 1, 3); Sim.staff(); UI.refreshSide(true); } break; }
+      case 'shifts': { const [id, n] = arg.split(':'), b = G.bmap.get(+id); if (b) { b.shifts = clamp(+n, 1, 3); if (G.s.autoShift) b.shiftLock = 1; Sim.staff(); UI.refreshSide(true); } break; }
       case 'raze': { const b = G.bmap.get(+arg); if (b) demolish(b); break; }
       case 'train': {
         const n = +arg;
@@ -186,6 +188,14 @@ window.UI = {
       case 'dismantle': { const e = World.get(+arg); if (e) { if (!World.inRange(e)) { toast('太远了'); return; } World.dismantle(e); UI.closeModal(); } break; }
       case 'goto': { const e = World.get(+arg); if (e) { s.base.nav = { x: e.x, y: e.y }; s.base.steer = null; toast('航向已设定：' + e.name); } break; }
       case 'retreat': Combat.retreat(); break;
+      case 'autoShift': Ease.setAuto(!G.s.autoShift); toast(G.s.autoShift ? '自动排班已打开' : '自动排班已关掉，班次保持现在的样子'); UI.refreshSide(true); UI.refreshModal(); break;
+      case 'allShift': Ease.setAll(+arg); UI.refreshSide(true); UI.refreshModal(); break;
+      case 'autoHaul': G.s.hero.auto = !G.s.hero.auto; toast(G.s.hero.auto ? '自动打捞：手空着就捞够得着的漂浮物' : '自动打捞已关掉'); UI.renderActions(); break;
+      case 'jam': Ease.go(arg); UI.refreshSide(true); break;
+      case 'none': break;
+      case 'sideOpen': UI.pref.side = !UI.pref.side; UI.savePref(); UI.refreshSide(true); break;
+      case 'pinLeft': UI.pref.pin = !UI.pref.pin; UI.savePref(); if (UI.pref.pin) $('#left').classList.remove('collapsed'); $('#left').classList.toggle('pinned', UI.pref.pin); break;
+      case 'lookAt': { const e = World.get(+arg); if (e) BX.look(e); break; }
       // 船
       case 'upgradeShip': {
         const sh = s.fleet.find(x => x.id === +arg); if (!sh) return;
@@ -222,9 +232,17 @@ window.UI = {
       case 'createIsland': UI.createIsland(); break;
       case 'login': {
         const err = Saves.login($('#isl-name').value, $('#isl-pw').value);
-        if (err) { UI.titleErr(err); $('#isl-pw').value = ''; $('#isl-pw').focus(); break; }
-        UI.inTitle = false; UI.closeModal(); UI.afterStart(); log(`欢迎回到「${G.island}」，舰长。`, 'story');
-        if (G.s.launched) { $('#hud').classList.add('hidden'); UI.showVictory(); } // 已经通关的小岛：直接回到结算卡
+        if (err) { UI.titleErr(err); if (!Saves.why) { $('#isl-pw').value = ''; $('#isl-pw').focus(); } break; }   // 存档打不开时密码留着，好接着点「导出存档」
+        UI.enterIsland();
+        break;
+      }
+      case 'exportSave': UI.exportSave(arg === 'title'); break;
+      case 'importDo': {
+        if (!UI._imp) { UI.titleErr('先选择一个存档文件'); break; }
+        const name = $('#isl-new').value, pw = $('#isl-newpw').value, err = Saves.importAs(UI._imp, name, pw) || Saves.login(name, pw);
+        if (err) { UI.titleErr(err); break; }
+        UI._imp = null;
+        UI.enterIsland();
         break;
       }
       case 'logout': save(true); Saves.logout(); newGame(); UI.afterStart(); UI.showTitle(); break;
@@ -233,12 +251,84 @@ window.UI = {
       case 'replayEnd': UI.closeModal(); Cut.play('jump', { onDone: UI2.showEnding }); break;   // 第二部的结局动画
       case 'replayMem': { const r = D.RELICS[arg]; if (r && r.mem) { UI.closeModal(); Cut.play(r.mem); } break; }   // 重看一段记忆回放
       case 'autoShip': { const sh = s.fleet.find(x => x.id === +arg); if (sh) { sh.order = null; UI.refreshSide(true); } break; }
-      case 'toggleLeft': $('#left').classList.toggle('collapsed'); break;
+      case 'toggleLeft': $('#left').classList.toggle('collapsed'); UI._leftT = performance.now(); break;
       case 'center': R.cam.offX = R.cam.offY = 0; break;
       case 'deselect': G.selected = null; UI.refreshSide(true); break;
     }
   },
+  // 登录 / 导入成功之后进到小岛里
+  enterIsland() {
+    UI.inTitle = false; UI.closeModal(); UI.afterStart(); log(`欢迎回到「${G.island}」，舰长。`, 'story');
+    if (G.s.launched) { $('#hud').classList.add('hidden'); UI.showVictory(); } // 已经通关的小岛：直接回到结算卡
+  },
+  // 把小岛的存档下载成一个文件。标题画面里要先输对密码（和登录一个规矩）
+  exportSave(fromTitle) {
+    let name = G.island;
+    if (fromTitle) {
+      name = Saves.find($('#isl-name').value);
+      if (!name) return;
+      if (Saves.idx[name].pw !== Saves.hash(name, $('#isl-pw').value || '')) { UI.titleErr('先输入这座小岛的密码，再导出'); return; }
+    } else if (!name) { toast('还没有登录小岛，没有可以导出的存档'); return; }
+    else if (!G.s.over) save(true);   // 先把眼下的进度存进去
+    const text = Saves.exportText(name);
+    if (!text) { if (fromTitle) UI.titleErr('这座小岛还没有存档'); else toast('没有可以导出的存档'); return; }
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.href = url; a.download = `海洋崛起_${name.replace(/[\\/:*?"<>|]/g, '_')}_第${Saves.idx[name].day || 1}天.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (fromTitle) UI.titleErr(''); else toast('存档已导出，换电脑或换浏览器时在标题画面「导入存档」');
+  },
+  // 选好了要导入的文件：读一遍，把名字填进表单
+  async importRead(file) {
+    UI._imp = null;
+    const info = $('#imp-info');
+    if (!file) return;
+    if (file.size > 8e6) { UI.titleErr('文件太大了，不像是存档'); return; }
+    const x = Saves.readExport(await file.text());
+    if (!info || !document.contains(info)) return;   // 读的时候界面已经切走
+    if (x.err) { info.textContent = ''; UI.titleErr(x.err); return; }
+    UI._imp = x; UI.titleErr('');
+    let nm = x.name || '导入的小岛';
+    for (let i = 2; Saves.find(nm) && i < 99; i++) nm = [...(x.name || '导入的小岛')].slice(0, Saves.NAME_MAX - String(i).length).join('') + i;   // 本机已经有同名的：另起一个名字，不覆盖
+    $('#isl-new').value = nm;
+    info.textContent = `「${x.name}」 · ${x.part === 2 ? '第二部 · ' : ''}第 ${x.day} 天 · ${x.pop} 人${nm !== x.name && x.name ? '（本机已有同名小岛，改名导入）' : ''}`;
+    $('#isl-newpw').focus();
+  },
+  // ------------------------------------------------------------ 界面收放（这台设备上记住）
+  pref: (() => { try { return Object.assign({ side: false, pin: false }, JSON.parse(localStorage.getItem('ocean_rise_ui') || '{}')); } catch (e) { return { side: false, pin: false }; } })(),
+  savePref() { try { localStorage.setItem('ocean_rise_ui', JSON.stringify(UI.pref)); } catch (e) { /* 忽略 */ } },
+  // 建造面板：没钉住、没在放建筑、鼠标也不在上面，过 15 秒自己收起来。刚开局还没建工作台时一直开着
+  tidy(now) {
+    const el = $('#left');
+    if (UI.pref.pin || el.classList.contains('collapsed')) return;
+    if (!now && (G.mode === 'build' || !countB('workbench') || el.matches(':hover'))) { UI._leftT = performance.now(); return; }
+    if (now || performance.now() - (UI._leftT || 0) > 15000) el.classList.add('collapsed');
+  },
+  // 底栏按钮：用得上了才出现。快捷键一直有效
+  can(n) {
+    const s = G.s;
+    if (P2()) return n !== 'autoHaul' || s.hero.hook > 0;
+    switch (n) {
+      case 'autoHaul': return s.hero.hook > 0;
+      case 'expand': return s.res.floats >= 1 || !!s.seen.floats || tileCount() > 4;
+      case 'edit': return s.base.buildings.length > 0;
+      case 'tech': return s.rp >= 1 || s.base.buildings.some(b => b.type === 'workbench');
+      case 'pop': return popTotal() > 1 || s.base.buildings.some(b => D.BUILD[b.type].workers);
+      case 'fleet': return s.fleet.length > 0 || !!s.tech.shipyard;
+      case 'rotate': return tileCount() >= 8;
+      case 'stop': return !!s.base.nav || !!s.tech.sailing || s.base.buildings.some(b => D.BUILD[b.type].thrust);
+    }
+    return true;
+  },
+  // 刚出现的按钮亮几秒
+  fresh(n) {
+    const A = UI._acts || (UI._acts = {}), t = performance.now();
+    if (A[n] === undefined) A[n] = UI._actsInit ? -1e9 : t;
+    return t - A[n] < 8000 ? ' fresh' : '';
+  },
   afterStart() {
+    Ease.reset(); UI._acts = {}; UI._actsInit = true; UI._leftT = performance.now();
+    $('#left').classList.toggle('pinned', UI.pref.pin); $('#left').classList.toggle('collapsed', !UI.pref.pin && countB('workbench') > 0);
     $('#hud').classList.remove('hidden');
     G.launchT = 0; G.fx = []; G.particles = []; G.selected = null; G.mode = null; G.rates = {}; G.rateSnap = null;
     if (!D.CATS.some(c => c.id === UI.cat)) UI.cat = D.CATS[0].id;
@@ -248,6 +338,7 @@ window.UI = {
     $('#logbox').innerHTML = '';
     for (const l of G.s.log.slice(-6)) UI.pushLog(l.msg, l.type);
     UI.renderBuild(true); UI.renderActions(); UI.refreshSide(true); UI.renderTop(true); UI.renderZoom();
+    UI._actsInit = false;
   },
 
   // ------------------------------------------------------------ 顶栏
@@ -329,14 +420,15 @@ window.UI = {
     const ai = (n, e) => (UA.on ? UA.ico(UA.action(n), 'big') : e);
     $('#actions').innerHTML = `
       <button data-act="fish" title="快捷键 F">${UA.on && UA.p2() ? ai('ice', D.T.gatherIcon) : D.T.gatherAi ? ai(D.T.gatherAi, D.T.gatherIcon) : D.T.gatherIcon} ${D.T.gatherBtn}<small>${(D.TOOLS[s.hero.tool] || {}).name || ''}</small></button>
-      <button class="${m === 'expand' ? 'on' : ''}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>${D.T.tile} ×${Math.floor(s.res.floats)}</small></button>
-      <button class="${m === 'movepick' || m === 'move' ? 'on' : ''}" data-act="movepick" title="快捷键 G">${UA.on ? '<span class="glyph">✥</span>' : '✥'} 搬迁<small>${m === 'move' ? '选新位置' : '免费'}</small></button>
-      <button class="${m === 'demolish' ? 'on' : ''}" data-act="demolish" title="快捷键 X">${ai('demolish', '🔨')} 拆除<small>返还 50%</small></button>
-      <button data-act="tech" title="快捷键 T">${ai('tech', '🧬')} 科技树<small>科研点 ${fmt(s.rp)}</small></button>
-      <button data-act="pop" title="快捷键 P">${ai('crew', '👥')} ${D.T.popBtn}<small>${popTotal()} ${D.T.popUnit}</small></button>
-      ${P2() ? '' : `<button data-act="fleet" title="快捷键 V">${ai('fleet', '⛵')} 船队<small>${s.fleet.length} 艘</small></button>`}
-      <button data-act="rotate" title="整座基地顺时针转 90°（快捷键 Q）；按住 Shift 逆时针">${UA.on ? '<span class="glyph">⟳</span>' : '⟳'} 转向<small>转 90°</small></button>
-      <button data-act="stop">${D.T.stopIcon} ${D.T.stopBtn}<small>${s.base.nav ? D.T.moving : D.T.drifting}</small></button>
+      ${UI.can('autoHaul') ? `<button class="${s.hero.auto ? 'on' : ''}${UI.fresh('autoHaul')}" data-act="autoHaul" title="手空着就自动打捞够得着的漂浮物">${UA.on ? '<span class="glyph">⛓</span>' : '⛓️'} 自动打捞<small>${s.hero.auto ? '开着' : '关着'}</small></button>` : ''}
+      ${!UI.can('expand') ? '' : `<button class="${m === 'expand' ? 'on' : ''}${UI.fresh('expand')}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>${D.T.tile} ×${Math.floor(s.res.floats)}</small></button>`}
+      ${!UI.can('edit') ? '' : `<button class="${m === 'movepick' || m === 'move' ? 'on' : ''}${UI.fresh('edit')}" data-act="movepick" title="快捷键 G">${UA.on ? '<span class="glyph">✥</span>' : '✥'} 搬迁<small>${m === 'move' ? '选新位置' : '免费'}</small></button>
+      <button class="${m === 'demolish' ? 'on' : ''}" data-act="demolish" title="快捷键 X">${ai('demolish', '🔨')} 拆除<small>返还 50%</small></button>`}
+      ${!UI.can('tech') ? '' : `<button class="${UI.fresh('tech')}" data-act="tech" title="快捷键 T">${ai('tech', '🧬')} 科技树<small>科研点 ${fmt(s.rp)}</small></button>`}
+      ${!UI.can('pop') ? '' : `<button class="${UI.fresh('pop')}" data-act="pop" title="快捷键 P">${ai('crew', '👥')} ${D.T.popBtn}<small>${popTotal()} ${D.T.popUnit}</small></button>`}
+      ${P2() || !UI.can('fleet') ? '' : `<button class="${UI.fresh('fleet')}" data-act="fleet" title="快捷键 V">${ai('fleet', '⛵')} 船队<small>${s.fleet.length} 艘</small></button>`}
+      ${!UI.can('rotate') ? '' : `<button class="${UI.fresh('rotate')}" data-act="rotate" title="整座基地顺时针转 90°（快捷键 Q）；按住 Shift 逆时针">${UA.on ? '<span class="glyph">⟳</span>' : '⟳'} 转向<small>转 90°</small></button>`}
+      ${!UI.can('stop') ? '' : `<button class="${UI.fresh('stop')}" data-act="stop">${D.T.stopIcon} ${D.T.stopBtn}<small>${s.base.nav ? D.T.moving : D.T.drifting}</small></button>`}
       ${canLaunch ? `<button class="launch" data-act="launch">${ai('launch', '🚀')} ${P2() ? (SEC().final ? '跃迁' : '转移') : '升空'}</button>` : ''}
       <button class="sm" data-act="mute" title="音乐与环境声 开/关（M）">${Snd.cfg.mute ? '🔇' : '🔊'}</button>
       <button class="sm" data-act="rank" title="排行榜（L）">🏆</button>
@@ -350,14 +442,14 @@ window.UI = {
     const html = UI.sideHTML();
     if (!force && html === UI._side) return;
     UI._side = html;
-    $('#side').innerHTML = UA.html(html);
+    $('#side').innerHTML = UA.html(html); $('#side').classList.toggle('mini', !UI.pref.side && html.startsWith('<div class="mini'));
     if (Math.random() < 0.5 || force) UI.renderActions();
   },
   sideHTML() {
     const s = G.s, sel = G.selected;
     if (sel && sel.kind === 'building') {
       const b = G.bmap.get(sel.id);
-      if (b) return UI.buildingHTML(b);
+      if (b) return UI.buildingHTML(b) + Ease.nextBtn(b);
     }
     if (sel && sel.kind === 'entity') {
       const e = World.get(sel.id);
@@ -371,7 +463,12 @@ window.UI = {
     const sp = Sim.speed();
     const thr = Sim.thrust(true);
     const hp = s.base.hp, mhp = maxBaseHP();
-    return `<h3>${D.T.baseTitle}</h3>
+    const hint = `<div class="hint">${P2() ? UI2.hint() : UI.hint()}</div>`;
+    const jam = Ease.jamHTML(UI.pref.side ? 6 : 2);
+    if (!UI.pref.side) {   // 没选中东西时只留一小条：耐久、航速，加上最要紧的卡点（没有卡点就给提示）
+      return `<div class="mini-row" data-act="sideOpen" data-tip="展开基地概况"><b>${D.T.baseTitle}</b><span class="${hp < mhp * 0.5 ? 'no' : ''}">❤️ ${Math.round(hp)}/${mhp}</span>${sp > 0 ? `<span>${sp.toFixed(2)} 格/秒</span>` : ''}<i>▾</i></div>${jam}${!jam || !countB('workbench') ? hint : ''}`;
+    }
+    return `<h3>${D.T.baseTitle}<button class="x" data-act="sideOpen" data-tip="收起">▴</button></h3>
       <div class="kv"><span>${D.T.tile}</span><b>${tileCount()} 块（库存 ${Math.floor(s.res.floats)}）</b></div>
       <div class="kv"><span>耐久</span><b>${Math.round(hp)} / ${mhp}</b></div>
       ${bar(hp / mhp, '#7dff6a')}
@@ -381,11 +478,11 @@ window.UI = {
       <div class="kv"><span>火力</span><b>${Combat.dps()} /秒</b></div>
       <div class="kv"><span>${D.T.idle}</span><b>${G.idleWorkers || 0}</b></div>
       <hr>
-      <div class="hint">${P2() ? UI2.hint() : UI.hint()}</div>`;
+      ${jam}${hint}`;
   },
   hint() {
     const s = G.s;
-    const lost = Path.blocked();
+    const lost = UI.pref.side ? 0 : Path.blocked();   // 展开时卡点列表里已经有了
     if (lost) return `🚧 有 <b>${lost}</b> 座建筑没有通路，已经停工。每座建筑至少要有一边挨着连成片的空浮力块：用「搬迁」把它挪到路边，或者扩建出新的空地。`;
     if (!countB('workbench')) return '💡 打捞木材和废料，在「求生」分类里建造<b>工作台</b>——它会慢慢产出科研点。';
     if (!countB('rain')) return '💡 淡水很宝贵。建造<b>集雨器</b>，下雨时就能收集淡水。';
@@ -706,6 +803,7 @@ window.UI = {
       <div class="kv"><span>工人需求（建筑各班 + 船员）</span><b class="${needWorkers > p.worker ? 'no' : ''}">${needWorkers} / ${p.worker}</b></div>
       <div class="kv"><span>现在的班次</span><b>${D.SHIFTS[Sim.shiftNow()].name}（${D.SHIFTS[Sim.shiftNow()].hours}）</b></div>
       <p class="dim">每名工人每天只上一班（8 小时），下班回住处休息。建筑默认只开早班；在建筑面板里加开中班、夜班，就要多配一倍、两倍的工人。</p>
+      ${Ease.shiftBtns()}
       <div class="kv"><span>每分钟消耗</span><b>💧${(popTotal() * D.PER_CAPITA.water).toFixed(1)} 🍽️${(popTotal() * D.PER_CAPITA.food).toFixed(1)}</b></div>
       <div class="kv"><span>健康度</span><b>${Math.round(s.health)}%</b></div>${bar(s.health / 100, s.health > 50 ? '#7dff6a' : '#ff3b6b')}
       <h4>💂 兵营训练（工人 → 战士）</h4>
@@ -751,6 +849,7 @@ window.UI = {
   // 捡到遗物时的小故事
   showRelic(id, rp, where, seen) {
     const R = D.RELICS[id], t = D.TECH[R.tech], miss = techMissing(R.tech);
+    sfx('relic');
     // 第二部：每件遗物带一段记忆回放，先播完再出这张卡
     if (R.mem && !seen && Cut.SEQ[R.mem]) { UI.closeModal(); Cut.play(R.mem, { onDone: () => UI.showRelic(id, rp, where, true) }); return; }
     UI.modal(`<div class="relic"><div class="ri">${R.icon}</div><small>在${escHtml(where)}发现${R.frag ? ` · 真相碎片「${R.frag}」` : ''}</small><h2>${R.name}</h2>
@@ -775,6 +874,8 @@ window.UI = {
       <h4>操作</h4>
       <ul>
         <li><b>左键</b>：点击漂浮物打捞 / 选择建筑、船只、海岛等</li>
+        <li><b>连续打捞</b>：忙着的时候接着点会排队（青色圈，再点一下取消）；按住漂浮物<b>拖过一串</b>，一次全排上。做出打捞钩之后底栏可以开「自动打捞」</li>
+        <li><b>B</b>：收起 / 展开建造栏（不用时会自己收起，点 📌 钉住）；右侧小条会告诉你<b>现在卡在哪</b>，点一下跳过去</li>
         <li><b>右键海面</b>：设定航向（需要风帆或发动机）；<b>WASD</b>：手动驾驶</li>
         <li><b>拖动</b>：平移视角；<b>滚轮</b>：缩放；<b>空格</b>：回到基地</li>
         <li><b>F</b> 捕鱼 · <b>E</b> 扩建 · <b>G</b> 搬迁 · <b>X</b> 拆除 · <b>T</b> 科技树 · <b>P</b> 人员 · <b>V</b> 船队 · <b>L</b> 排行榜</li>
@@ -813,13 +914,16 @@ window.UI = {
       <p class="dim">背景音乐与环境声由程序实时合成，会随昼夜、天气、战斗变化。按 <b>M</b> 或底部的 🔊 可以静音。</p>
       <div class="kv"><span>音乐</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.music * 100)}" oninput="Snd.setMusic(this.value / 100)"></div>
       <div class="kv"><span>海浪与风</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.amb * 100)}" oninput="Snd.setAmb(this.value / 100)"></div>
+      <div class="kv"><span>音效</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.sfx * 100)}" oninput="Snd.setSfx(this.value / 100)" onchange="sfx('pickup')"></div>
       <h4>小岛与存档</h4>
       <p class="dim">当前小岛：<b>${escHtml(G.island || '未登录')}</b>。每 60 秒和关闭页面时自动保存到这座小岛的档位，也可点底部的保存按钮。</p>
-      <div class="btns"><button data-act="logout">保存并切换小岛</button>${G.island ? '<button data-act="restartAsk">↺ 重新开始</button>' : ''}</div>
+      <p class="dim">存档只在这个浏览器里，清除浏览数据或换电脑就没有了。隔一阵子<b>导出</b>一份留底；在标题画面可以把它<b>导入</b>回来。</p>
+      <div class="btns"><button data-act="logout">保存并切换小岛</button>${G.island ? '<button data-act="exportSave">⬇ 导出存档</button><button data-act="restartAsk">↺ 重新开始</button>' : ''}</div>
       <h4>画面</h4>
       <p class="dim">渲染器：${G.renderer || ''}<br>显卡：${G.gpuName || '未知'}<br>
       有显卡加速时使用 PixiJS (WebGL)；没有时自动改用 Canvas2D。地址后加 <b>?pixi</b> 或 <b>?canvas</b> 可强制指定。</p>
       <div class="kv"><span>光影特效：泛光、调色、倒影、投影、朝向受光、天气光效${FX.autoOff ? '（帧率偏低，已自动关闭）' : ''}</span>${fxRow}</div>
+      <div class="kv"><span>挨打时画面震动</span><input type="checkbox" ${BX.quake ? 'checked' : ''} onchange="BX.setQuake(this.checked)"></div>
       </div>`, '', 'help');
   },
   showLog() {
@@ -829,26 +933,38 @@ window.UI = {
   showTitle(view) {
     UI.inTitle = true;
     const list = Saves.list();
-    if (!list.length || (view !== 'create' && view !== 'login')) view = list.length ? 'login' : 'create';
+    if (view !== 'import' && (!list.length || (view !== 'create' && view !== 'login'))) view = list.length ? 'login' : 'create';
     const last = Saves.last();
-    const form = view === 'login' ? `
+    UI._imp = null;
+    const form = view === 'import' ? `
+        <label class="filebtn">选择存档文件<input id="imp-file" type="file" accept=".json,application/json" aria-label="选择存档文件"></label>
+        <p class="dim impinfo" id="imp-info">选一个之前「导出存档」得到的 .json 文件。</p>
+        <input id="isl-new" type="text" maxlength="${Saves.NAME_MAX}" placeholder="小岛的名字" autocomplete="off" aria-label="小岛的名字">
+        <input id="isl-newpw" type="password" maxlength="3" placeholder="给它设一个登录密码（3 位）" autocomplete="off" aria-label="登录密码">
+        <p class="err" id="isl-err"></p>
+        <button class="big" data-act="importDo" data-primary>导入并登录</button>
+        <button class="big ghost" data-act="titleView">返回</button>
+        <p class="dim hint">导入会新建一座小岛，不会覆盖本机已有的存档。</p>` : view === 'login' ? `
         <select id="isl-name" aria-label="选择小岛">${list.map(i => `<option value="${escHtml(i.name)}" ${i.name === last ? 'selected' : ''}>${escHtml(i.name)}（第 ${i.day || 1} 天 · ${i.pop || 1} 人）</option>`).join('')}</select>
         <input id="isl-pw" type="password" maxlength="3" placeholder="登录密码（3 位）" autocomplete="off" aria-label="登录密码">
         <p class="err" id="isl-err"></p>
         <button class="big" data-act="login" data-primary>登录小岛</button>
         <button class="big ghost" data-act="titleView" data-arg="create">创建新小岛</button>
-        <button class="big ghost" data-act="rank">排行榜</button>` : `
+        <button class="big ghost" data-act="rank">排行榜</button>
+        <div class="saveio"><button data-act="exportSave" data-arg="title">导出存档</button><button data-act="titleView" data-arg="import">导入存档</button></div>` : `
         <input id="isl-new" type="text" maxlength="${Saves.NAME_MAX}" placeholder="小岛的名字（不能重复）" autocomplete="off" aria-label="小岛的名字">
         <input id="isl-newpw" type="password" maxlength="3" placeholder="登录密码（3 位数字或字母）" autocomplete="off" aria-label="登录密码">
         <p class="err" id="isl-err"></p>
         <button class="big" data-act="createIsland" data-primary>创建并启航</button>
         ${list.length ? '<button class="big ghost" data-act="titleView" data-arg="login">返回登录</button><button class="big ghost" data-act="rank">排行榜</button>' : ''}
+        <div class="saveio"><button data-act="titleView" data-arg="import">导入存档</button></div>
         <p class="dim hint">存档以小岛名字保存在这台设备的浏览器里，密码之后登录要用，忘了无法找回。</p>`;
     UI.modal(`<div class="title">
       ${UA.on ? '<img class="logoimg" src="sc/ui/logo.png" alt="海洋崛起 RISE FROM THE OCEAN" draggable="false">' : '<div class="logo">海洋崛起</div><div class="sub">RISE FROM THE OCEAN</div>'}
       <p class="desc">失去记忆的你，在一座漂泊的小平台上醒来……</p>
       <div class="loginform">${form}</div>
       <p class="dim">三部曲 · 第一部　|　单机 · 2.5D · 赛博朋克 × 宫崎骏</p></div>`, 'titlecard', 'title', 'art_title');
+    if (view === 'import') { $('#imp-file').addEventListener('change', e => UI.importRead(e.target.files[0])); return; }
     const first = $(view === 'login' ? '#isl-pw' : '#isl-new');
     if (first) first.focus();
     if (first && view !== 'login') first.addEventListener('input', () => Cut.preload('opening'), { once: true });   // 开始起名字了：开场成片先缓冲着
@@ -934,7 +1050,7 @@ window.UI = {
       <p>${G.island ? `当前进度会先保存到小岛「<b>${escHtml(G.island)}</b>」，再回到首页。` : '将回到首页。'}</p>
       <div class="btns"><button class="danger" data-act="logout">保存并退出</button><button data-act="closeModal">继续游戏</button></div>
       <p class="dim">按 <b>Enter</b> 确认，按 <b>ESC</b> 继续游戏。</p>
-      ${G.island ? '<hr><div class="btns"><button data-act="restartAsk">↺ 重新开始</button></div><p class="dim">对现在这一局不满意？可以在这座小岛上从头再来。</p>' : ''}`, 'quitcard', 'quit');
+      ${G.island ? '<hr><div class="btns"><button data-act="exportSave">⬇ 导出存档</button><button data-act="restartAsk">↺ 重新开始</button></div><p class="dim">导出的文件可以在别的电脑上导入。对现在这一局不满意，也可以在这座小岛上从头再来。</p>' : ''}`, 'quitcard', 'quit');
   },
   // 重新开始前再确认一次
   showRestart() {
@@ -1007,7 +1123,10 @@ function chip(icon, val, title, cls, rate) {
 }
 function bar(f, c) { return `<div class="bar"><i style="width:${clamp(f, 0, 1) * 100}%;background:${c}"></i></div>`; }
 let _toastT = null;
+// 说「不行」的短提示：配一声低低的否定音
+const TOAST_NO = /不足|不能|不了|没法|太远|需要|放不下|只能|最多|最后一|已满|满了|正忙|没有|挡|不够|至少|断成|尚未|开不动/;
 function toast(msg) {
+  if (TOAST_NO.test(msg)) sfx('deny');
   const t = $('#toast');
   t.textContent = msg; t.classList.add('show');
   clearTimeout(_toastT); _toastT = setTimeout(() => t.classList.remove('show'), 2200);
