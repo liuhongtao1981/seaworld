@@ -128,11 +128,31 @@ const Saves = {
     if (!n) return '没有这座小岛';
     if (Saves.idx[n].pw !== Saves.hash(n, pw || '')) return '密码不对';
     G.island = n;
-    if (!load()) { newGame(); save(true); }
+    if (!load()) {
+      // 有存档、但是读不了：绝不能开一局新的盖上去。原样留着，告诉玩家原因
+      if (Saves.why) { G.island = null; return `「${n}」的存档打不开：${Saves.why}。原来的存档没有动`; }
+      newGame(); save(true);
+    }
     try { localStorage.setItem(Saves.LAST, n); } catch (e) { /* 忽略 */ }
     return '';
   },
   logout() { G.island = null; },
+
+  why: '',   // 上一次读档失败的原因；空 = 没失败，或者根本还没有存档
+  // 检查一份存档读不读得了：返回 { s: 存档 } 或 { err: 原因 }
+  parse(raw) {
+    let s;
+    try { s = JSON.parse(raw); } catch (e) { return { err: '内容已经损坏' }; }
+    if (!s || typeof s !== 'object') return { err: '内容已经损坏' };
+    if (s.ver !== 1) return { err: '来自不兼容的版本' };
+    if (!(s.base && s.base.tiles && Array.isArray(s.base.buildings) && s.res && s.pop && s.tech && s.queues && s.world && Array.isArray(s.world.entities))) return { err: '缺少必要的内容' };
+    if (!Object.keys(s.base.tiles).length) return { err: '里面没有基地' };
+    const P = D.PARTS[s.part === 2 ? 2 : 1];
+    if (s.base.buildings.some(b => !P.BUILD[b.type])) return { err: '里面有这个版本没有的建筑，应该是更新的版本存的' };
+    const yard = P.SHIPYARD.concat(P.MILITARY);
+    if (['shipyard', 'military'].some(q => (s.queues[q] || []).some(it => !yard.some(x => x.id === it.id)))) return { err: '里面有这个版本没有的产品，应该是更新的版本存的' };
+    return { s };
+  },
 };
 
 function rand(a, b) { return a + Math.random() * (b - a); }
@@ -207,12 +227,15 @@ function save(silent) {
 }
 function load() {
   const n = G.island;
+  Saves.why = '';
   if (!n) return false;
+  const prev = G.s, part = D.part;
   try {
     const raw = localStorage.getItem(Saves.PREFIX + n);
     if (!raw) return false;
-    const s = JSON.parse(raw);
-    if (!s || s.ver !== 1) return false;
+    const r = Saves.parse(raw);
+    if (r.err) { Saves.why = r.err; return false; }
+    const s = r.s;
     usePart(s.part === 2 ? 2 : 1);   // 这份存档是第几部的，就换上第几部的数据
     if (s.part === 2) useSector(s.sector || 1);   // 第二部：再换上所在星区的
     for (const r in D.RES) if (s.res[r] === undefined) s.res[r] = 0;
@@ -226,7 +249,14 @@ function load() {
       log('规则更新：① 建筑要挨着空的浮力块（通路）才能工作；② 工人每天只上一班 8 小时，建筑默认只开早班，在建筑面板里可以加开中班、夜班。', 'tip');
     }
     return true;
-  } catch (e) { console.error(e); return false; }
+  } catch (e) {
+    // 读到一半出错：换回原来的画面（标题背后的临时世界），存档不动
+    console.error(e);
+    Saves.why = '读取时出错';
+    usePart(part); G.s = prev;
+    if (prev) rebuildMaps();
+    return false;
+  }
 }
 
 // 建筑可旋转 90°：返回（可能旋转后的）建筑定义

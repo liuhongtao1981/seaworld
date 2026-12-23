@@ -529,28 +529,10 @@ window.World = {
   annex(e) {
     const s = G.s;
     if (!World.inRange(e)) { toast('太远了，需靠近到 6 格内'); return; }
-    const n = e.data.tiles;
-    const c = baseCenter();
-    const dir = { x: e.x - c.x, y: e.y - c.y };
-    const l = Math.hypot(dir.x, dir.y) || 1; dir.x /= l; dir.y /= l;
-    const tiles = s.base.tiles;
-    const bc = baseBounds();
-    // 附近有没有别的海岛 / 浮台：有的话新地块要避开它们
-    const crowded = World.ents().some(o => o !== e && Hit.heavy(o) && distToBase(o.x, o.y) < (o.kind === 'island' ? o.r : Hit.ext(o)) + n + 2);
-    for (let i = 0; i < n; i++) {
-      let best = null, bs = -1e9;
-      for (const k in tiles) {
-        const [x, y] = k.split(',').map(Number);
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const nk = key(x + dx, y + dy);
-          if (tiles[nk]) continue;
-          if (crowded && Hit.tileBlocked(x + dx, y + dy, e)) continue;
-          const sc = (x + dx + 0.5 - bc.cx) * dir.x + (y + dy + 0.5 - bc.cy) * dir.y - Math.hypot(x + dx + 0.5 - bc.cx, y + dy + 0.5 - bc.cy) * 0.6 + Math.random() * 0.3;
-          if (sc > bs) { bs = sc; best = nk; }
-        }
-      }
-      if (best) tiles[best] = 'n';
-    }
+    const n = e.data.tiles, tiles = s.base.tiles;
+    // 整块拖过来靠上：保留它原来的形状。实在没有地方能整块靠（被岛和别的浮台挤着），才一块块地贴
+    const cells = World.dockSpot(e) || World.dockLoose(e, n);
+    for (const [x, y] of cells) tiles[key(x, y)] = 'n';
     if (e.data.loot) World.scavengeRuin(e);
     s.stats.annexed++;
     tilesChanged();
@@ -558,6 +540,48 @@ window.World = {
     G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1, max: 1, soft: true });
     World.remove(e);
     Hit.eject();
+  },
+  // 浮台整块靠到基地上的位置：在基地四周平移它的形状，挑一个不重叠、不压到别的岛和浮台、挨得上基地的，
+  // 离它现在漂着的地方越近越好，挨着的边越多越好。返回本地格 [[x, y], …]；没有合适的返回 null
+  dockSpot(e) {
+    const base = G.s.base, tiles = base.tiles, lay = e.data.layout, b = baseBounds();
+    if (!lay || !lay.length) return null;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const [x, y] of lay) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const ix = e.x - 0.5 - base.x, iy = e.y - 0.5 - base.y;      // 它现在的位置（本地坐标，可能不是整数）
+    const cand = [];
+    for (let oy = b.y0 - y1 - 1; oy <= b.y1 - y0; oy++) for (let ox = b.x0 - x1 - 1; ox <= b.x1 - x0; ox++) {
+      let touch = 0, bad = false;
+      for (const [x, y] of lay) {
+        const tx = x + ox, ty = y + oy;
+        if (tiles[key(tx, ty)]) { bad = true; break; }
+        for (const [dx, dy] of Path.DIRS) if (tiles[key(tx + dx, ty + dy)]) touch++;
+      }
+      if (!bad && touch) cand.push({ ox, oy, sc: Math.hypot(ox - ix, oy - iy) - Math.min(touch, 10) * 0.45 });
+    }
+    cand.sort((p, q) => p.sc - q.sc);
+    for (const c of cand) if (!lay.some(([x, y]) => Hit.tileBlocked(x + c.ox, y + c.oy, e))) return lay.map(([x, y]) => [x + c.ox, y + c.oy]);
+    return null;
+  },
+  // 没法整块靠上时的退路：从最靠近它的那条边开始，一圈圈往外长，尽量是方的一团
+  dockLoose(e, n) {
+    const base = G.s.base, got = Object.assign({}, base.tiles), out = [], b = baseBounds();
+    const px = clamp(e.x - base.x, b.x0, b.x1), py = clamp(e.y - base.y, b.y0, b.y1);   // 基地边上离它最近的一点
+    for (let i = 0; i < n; i++) {
+      let best = null, bs = 1e9;
+      for (const k in got) {
+        const j = k.indexOf(','), x = +k.slice(0, j), y = +k.slice(j + 1);
+        for (const [dx, dy] of Path.DIRS) {
+          const tx = x + dx, ty = y + dy;
+          if (got[key(tx, ty)]) continue;
+          const sc = Math.max(Math.abs(tx + 0.5 - px), Math.abs(ty + 0.5 - py)) + Math.hypot(tx + 0.5 - px, ty + 0.5 - py) * 0.2;
+          if (sc < bs && !Hit.tileBlocked(tx, ty, e)) { bs = sc; best = [tx, ty]; }
+        }
+      }
+      if (!best) break;
+      got[key(best[0], best[1])] = 'n'; out.push(best);
+    }
+    return out;
   },
   dismantle(e) {
     const n = e.data.tiles;
