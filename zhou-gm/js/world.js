@@ -147,6 +147,7 @@ window.World = {
         if (e.stock <= 0) { World.remove(e); continue; }
       }
       if (e.kind === 'ship') World.shipAI(e, dt, d);
+      if (e.kind === 'base' && e.raid) Proj.drift(e, dt);
       // 不能和主基地重叠：压到了就推出去。只改位置不改速度，漂浮物会贴着基地边缘滑过去
       const hr = Hit.R[e.kind];
       if (hr) {
@@ -232,7 +233,7 @@ window.World = {
     if (P2()) return S2.shipAI(e, dt, d);
     const s = G.s, c = baseCenter();
     if (e.sub === 'pirate' && e.hostile && !e.leaving && !(e.calm > s.t) && s.t > 600) {
-      if (d < 22) {
+      if (d < 22 || e.raid) {
         const sp = 0.5 + e.lvl * 0.03;
         const dx = c.x - e.x, dy = c.y - e.y, l = Math.hypot(dx, dy) || 1;
         e.vx = dx / l * sp; e.vy = dy / l * sp;
@@ -326,6 +327,7 @@ window.World = {
     if (h.t > 0) return;
     s.hero.busy = null;
     if (h.type === 'salvage') { World.collect(e, false); return; }
+    if (h.wreck) { log(`你从沉船里带上来：${Ev.gain(h.wreck)}`, 'good'); sfx('pickup', { x: s.base.x + H.x, y: s.base.y + H.y, k: 'metal' }); return; }   // 随机事件「沉船信号」
     if (P2()) { S2.gather(H); return; }   // 第二部：采冰
     const tool = D.TOOLS[s.hero.tool];
     // 附近有鱼群加成
@@ -457,6 +459,7 @@ window.World = {
           e.data.pool[r] -= g;
           if (g > 0) got.push(D.RES[r].icon + '+' + (Number.isInteger(g) ? g : g.toFixed(1)));   // 仓库快满时只装得下零头
         }
+        if (!empty && !ex.auto) s.stats.land = (s.stats.land || 0) + 1;
         if (empty) log(`${e.name} 的资源已被采集殆尽。`, 'info');
         else if (ex.auto) { if (got.length) G.fx.push({ type: 'text', x: e.x, y: e.y, text: got.join(' '), life: 2.2, color: '#ffe9a8' }); }   // 自主探测坞派的：不写日志，只飘一行字
         else { log(D.T.expBack(e.name, got.join(' ')), 'good'); sfx('pickup', { x: e.x, y: e.y }); }
@@ -515,6 +518,7 @@ window.World = {
     UI.refreshSide();
   },
   payTribute(e) {
+    if (e.raid) { toast('他们是冲着工程来的，不能用东西打发'); return; }
     const cost = { fish: 5 * e.lvl, scrap: 5 * e.lvl };
     if (!canPay(cost)) { toast('物资不足'); return; }
     pay(cost);

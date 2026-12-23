@@ -298,6 +298,7 @@ function load() {
       s.seenBuilt = {};
       for (const b of s.base.buildings) if (!(b.build > 0)) s.seenBuilt[b.type] = 1;
     }
+    if (s.part !== 2 && window.Goals) Goals.migrate(s);   // 旧存档：过去的时代算完成，不补发奖励
     for (const id in D.RELICS) if (s.tech[D.RELICS[id].tech]) s.relics[id] = true; // 旧存档里已经研究过的科技：对应的遗物直接补上
     G.s = s;
     rebuildMaps();
@@ -411,6 +412,11 @@ function pay(cost) {
   if (!canPay(cost)) return false;
   for (const r in cost) { if (r === 'rp') G.s.rp -= cost[r]; else G.s.res[r] -= cost[r]; }
   return true;
+}
+// 船坞、军工里一件东西现在的价钱：第一艘采矿船便宜
+function queueCost(src) {
+  const s = G.s;
+  return src.first && !P2() && !s.stats.mine && !s.fleet.some(f => f.type === src.ship) && !s.queues.shipyard.some(q => q.id === src.id) ? src.first : src.cost;
 }
 function costStr(cost) {
   return Object.entries(cost).map(([r, n]) => {
