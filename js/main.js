@@ -98,7 +98,8 @@ function placeBuilding(type, x, y, rot) {
   }
   const lost = Path.blocked();
   pay(d.cost);
-  const bt = buildTime(type);
+  let bt = buildTime(type);
+  if (s.ev && s.ev.fast) { bt = Math.round(bt / 2); delete s.ev.fast; log(`老技师带着大家盖${d.name}，只要一半时间。`, 'info'); }   // 随机事件「难民中的技师」
   const b = { id: s.base.nextId++, type, x, y, on: true, staff: 0, eff: 0, bt, build: bt, down: true };
   if (window.Reveal && !(s.seenBuilt && s.seenBuilt[type])) Reveal.preload(type);   // 头一回建这种建筑：先把建成亮相的全景图读进来
   if (rot && d.w !== d.h) b.rot = 1;
@@ -464,6 +465,7 @@ function frame(now) {
       // 大倍速时拆分步长，保证稳定
       let t = rdt * sp;
       while (t > 0) { const st = Math.min(t, 0.1); Sim.tick(st); t -= st; }
+      Ev.frame(rdt);
     }
     if (G.s.over && UI.modalKey !== 'over') UI.showGameOver();
     if (G.launchT) {

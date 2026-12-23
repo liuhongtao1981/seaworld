@@ -5,8 +5,9 @@
 window.D = {};
 
 D.DAY_SECONDS = 24 * 60;          // 一个游戏日 = 1440 现实秒
-D.SCIENTIST_PERIOD_DAYS = 10;     // 每 10 游戏天
-D.SCHOLARS_PER_SCIENTIST = 100;   // 每 100 学者产生 1 名科学家
+D.SCIENTIST_PERIOD_DAYS = 3;      // 每 3 游戏天
+D.SCHOLARS_PER_SCIENTIST = 25;    // 每 25 名学者产生 1 名科学家
+D.SCHOLAR_RP = 0.8;               // 第一部每名学者的科研 /分（第二部的线程是 0.3，见 Sim.brains）
 D.PER_CAPITA = { water: 0.3, food: 0.3 }; // 每人每分钟消耗
 
 // ---------------------------------------------------------------- 资源
@@ -123,7 +124,7 @@ D.BUILD = {
   sm6: { name: '一体化钢厂', icon: '🏗️', cat: 'industry', w: 4, h: 2, ht: 40, color: '#4f6fa8', style: 'arc', tech: 'steel6',
     cost: { steel: 1200, rare: 120 }, workers: 6, in: { power: 100, iron: 600 }, out: { steel: 300 }, desc: '占地 8，电 100 + 铁矿石 600 → 钢 300 /分。' },
   shipyard: { name: '造船厂', icon: '⚓', cat: 'industry', w: 3, h: 3, ht: 26, color: '#4c8a8f', style: 'crane', tech: 'shipyard',
-    cost: { steel: 30, wood: 30, scrap: 20 }, workers: 4, idle: { power: 2 }, queue: 'shipyard',
+    cost: { steel: 15, wood: 30, scrap: 20 }, workers: 4, idle: { power: 2 }, queue: 'shipyard',
     desc: '生产浮力块、捕鱼船、采矿船、新能源收集发电船。' },
   military: { name: '军用工业中心', icon: '🎖️', cat: 'industry', w: 3, h: 2, ht: 30, color: '#6b6f45', style: 'factory', tech: 'cannon',
     cost: { steel: 80, scrap: 40 }, workers: 4, idle: { power: 4 }, queue: 'military', desc: '生产火炮、导弹、无人机、等离子炮组件。' },
@@ -158,10 +159,10 @@ D.BUILD = {
     cost: { wood: 20, scrap: 15 }, workers: 1, trainer: 'soldier', desc: '把工人训练为战士（每名 30 秒，消耗 2 食物）。' },
   univ: { name: '大学', icon: '🎓', cat: 'science', w: 3, h: 3, ht: 40, color: '#8f7fbf', style: 'academy', tech: 'education',
     cost: { steel: 40, wood: 40 }, workers: 3, idle: { power: 6 }, seats: 60,
-    desc: '工人入学成为学者（60 席位）。每 10 游戏天，每 100 名学者产生 1 名科学家。' },
+    desc: '工人入学成为学者（60 席位）。每 3 游戏天，每 25 名学者产生 1 名科学家。' },
   rnd: { name: '研发中心', icon: '🔬', cat: 'science', w: 2, h: 2, ht: 36, color: '#5f8fbf', style: 'antenna', tech: 'research',
     cost: { steel: 30, scrap: 30 }, workers: 2, in: { power: 6 }, research: 6,
-    desc: '科研 +6/分；全体科学家每人 +8/分、学者每人 +0.3/分（与科学家数量正相关）。' },
+    desc: '科研 +6/分；全体科学家每人 +8/分、学者每人 +0.8/分（与科学家数量正相关）。' },
   compute: { name: '算力中心', icon: '🧠', cat: 'science', w: 2, h: 2, ht: 44, color: '#3f5a8a', style: 'server', tech: 'ai',
     cost: { steel: 150, rare: 40 }, workers: 2, in: { power: 60 }, computeBoost: 0.5, desc: '研发速度 +50%（可叠加）。' },
 
@@ -220,6 +221,68 @@ D.BUILD = {
 D.ERAS = [['survival', '漂流时代'], ['woodwork', '木筏时代'], ['coal1', '蒸汽时代'], ['steel1', '钢铁时代'], ['shipyard', '造船时代'],
   ['nuke1', '原子时代'], ['ai', '智能时代'], ['fusion', '聚变时代'], ['antigrav', '反重力时代'], ['skycarrier', '空天时代']];
 
+// 阶段目标：每个时代三个。达成的判断在 js/goals.js 的 Goals.V 里；give 是奖励（rp = 科研点）
+D.GOALS = {
+  survival: [
+    { id: 'bench', name: '建成工作台', tip: '木材 5、废料 2。它会慢慢产出科研点', give: { wood: 8, scrap: 6 } },
+    { id: 'rain', name: '建成集雨器', tip: '下雨时收集淡水', give: { wood: 8, scrap: 6 } },
+    { id: 'first', name: '收留第一个人', tip: '先建草棚，再开近海上的落水求救者', give: { wood: 8, scrap: 6 } },
+  ],
+  woodwork: [
+    { id: 'tiles12', name: '地块到 12', tip: '在工作台做浮力块，再点「扩建」', give: { wood: 15, floats: 1 } },
+    { id: 'sail30', name: '航行 30 格', tip: '研究航海术、建风帆，右键海面设定航向', give: { wood: 15, floats: 1 } },
+    { id: 'land', name: '登岛采集一次', tip: '开到海岛 6 格内，点它的「登岛采集」', give: { wood: 15, floats: 1 } },
+  ],
+  coal1: [
+    { id: 'fire', name: '火电厂开工', tip: '要有煤、有工人、有通路', give: { coal: 40, rp: 15 } },
+    { id: 'power100', name: '存电 100', tip: '建电池组才存得下', give: { coal: 40, rp: 15 } },
+    { id: 'pop8', name: '人口到 8', tip: '救人、招土著、接难民；先备好住处', give: { coal: 40, rp: 15 } },
+  ],
+  steel1: [
+    { id: 'steel50', name: '累计炼钢 50', tip: '钢厂要煤和铁矿石', give: { steel: 15, rp: 25 } },
+    { id: 'relic', name: '找到第一件遗物', tip: '遗迹岛必得一件；登岛、数据胶囊也可能有', give: { steel: 15, rp: 25 } },
+    { id: 'gun', name: '建一座武器', tip: '研究军事训练后可以建弓箭塔', give: { steel: 15, rp: 25 } },
+  ],
+  shipyard: [
+    { id: 'yard', name: '建成造船厂', tip: '钢材 15、木材 30、废料 20', give: { steel: 40, rp: 60 } },
+    { id: 'sub', name: '第一艘采矿船下水', tip: '第一艘只要钢材 15，不耗电', give: { steel: 40, rp: 60 } },
+    { id: 'rnd', name: '建成研发中心', tip: '研究科学方法后可以建', give: { steel: 40, rp: 60 } },
+  ],
+  nuke1: [
+    { id: 'nuke', name: '核电厂开工', tip: '核燃料加工厂把铀矿变成核燃料', give: { rare: 40, rp: 400 } },
+    { id: 'kill5', name: '累计击败 5 个敌人', tip: '海盗船、海盗浮城都算', give: { rare: 40, rp: 400 } },
+    { id: 'sci3', name: '有 3 名科学家', tip: '大学每 3 天把每 25 名学者中的 1 名培养成科学家', give: { rare: 40, rp: 400 } },
+  ],
+  ai: [
+    { id: 'compute', name: '建成算力中心', tip: '研发速度 +50%，可以叠加', give: { rare: 80, rp: 800 } },
+    { id: 'drone', name: '建成无人机平台', tip: '军用工业中心先造无人机组件', give: { rare: 80, rp: 800 } },
+    { id: 'pop40', name: '人口到 40', tip: '生态塔能住很多人', give: { rare: 80, rp: 800 } },
+  ],
+  fusion: [
+    { id: 'fusion', name: '聚变电厂开工', tip: '不用燃料，每分钟 50000 度电', give: { rare: 150, rp: 1000 } },
+    { id: 'tiles100', name: '地块到 100', tip: '造船厂可以批量生产浮力块', give: { rare: 150, rp: 1000 } },
+    { id: 'plasma', name: '建成等离子炮', tip: '军用工业中心先造等离子组件', give: { rare: 150, rp: 1000 } },
+  ],
+  antigrav: [
+    { id: 'agrav2', name: '反重力引擎 2 台', tip: '升空一共要 4 台', give: { steel: 1000, rare: 200 } },
+    { id: 'power25k', name: '存电 25000', tip: '多建超导储能阵列；升空要 50000', give: { steel: 1000, rare: 200 } },
+    { id: 'pop50', name: '人口到 50', tip: '升空要 60 人', give: { steel: 1000, rare: 200 } },
+  ],
+  skycarrier: [
+    { id: 'bridge', name: '建成空天母舰舰桥', tip: '钢材 5000、稀土 1500', give: { steel: 1000 } },
+    { id: 'agrav4', name: '反重力引擎 4 台', tip: '升空条件之一', give: { steel: 1000 } },
+    { id: 'big', name: '地块 120 且人口 60', tip: '升空条件之二', give: { steel: 1000 } },
+  ],
+};
+
+// 后期三项科技是分段工程：付完科研点开工，再 ① 交材料 ② 稳定供电 secs 秒（每分钟 power 度）③ 顶住 raid 里的袭击
+// lvl：来袭海盗的等级上限。海域危险度随天数一直涨，不封顶的话玩得慢的人会被堵死在这里
+D.PROJECTS = {
+  fusion: { mat: { steel: 1500, rare: 300 }, power: 3000, secs: 180, raid: ['ship'], lvl: 14 },
+  antigrav: { mat: { steel: 2000, rare: 400 }, power: 20000, secs: 180, raid: ['base'], lvl: 16 },
+  skycarrier: { mat: { steel: 3000, rare: 600 }, power: 30000, secs: 180, raid: ['base', 'ship', 'ship'], lvl: 18 },
+};
+
 // 升空条件
 D.LAUNCH = { agrav: 4, bridge: 1, power: 50000, tiles: 120, pop: 60 };
 
@@ -243,7 +306,7 @@ D.SHIPYARD = [
   { id: 'float', name: '浮力块', icon: '🧱', cost: { steel: 5, power: 5 }, time: 10, give: { floats: 1 }, desc: '钢制浮力块（电力+钢材）。' },
   { id: 'float10', name: '浮力块 ×10', icon: '🧱', cost: { steel: 50, power: 50 }, time: 80, give: { floats: 10 }, desc: '批量生产。' },
   { id: 'fishboat', name: '捕鱼船', icon: '🚤', cost: { steel: 20, wood: 15 }, time: 40, ship: 'fish', desc: '需 2 名工人驾驶，自动寻找鱼群捕鱼。' },
-  { id: 'minesub', name: '采矿船', icon: '🛥️', cost: { steel: 40, power: 20 }, time: 60, ship: 'mine', desc: '自动潜艇，下潜海底开采煤和铁矿石。' },
+  { id: 'minesub', name: '采矿船', icon: '🛥️', cost: { steel: 40, power: 20 }, first: { steel: 15 }, time: 60, ship: 'mine', desc: '自动潜艇，下潜海底开采煤和铁矿石。' },
   { id: 'energyship', name: '新能源收集发电船', icon: '🔆', cost: { steel: 30, rare: 5 }, time: 60, ship: 'energy', tech: 'newenergy', desc: '收集风能和太阳能存入电池，需要召回基地卸载。' },
 ];
 D.MILITARY = [
@@ -306,9 +369,9 @@ D.TECH = {
   nuke3:     { name: '三代核电', cost: 5000, col: 10, pre: ['nuke2'], desc: '三代核发电厂、核动力推进器。' },
   nuke4:     { name: '四代核电', cost: 7000, col: 11, pre: ['nuke3', 'ai'], desc: '四代核发电厂（占地仅 4）。' },
   plasma:    { name: '等离子物理', cost: 8000, col: 11, pre: ['nuke3', 'missile'], desc: '等离子组件、等离子炮。' },
-  fusion:    { name: '可控核聚变', cost: 12000, col: 12, pre: ['nuke4', 'plasma'], desc: '核聚变发电厂。' },
-  antigrav:  { name: '反重力', cost: 18000, col: 13, pre: ['fusion'], desc: '反重力引擎。' },
-  skycarrier:{ name: '空天母舰', cost: 25000, col: 14, pre: ['antigrav', 'steel6'], desc: '空天母舰舰桥。升空，飞向群星！' },
+  fusion:    { name: '可控核聚变', cost: 5000, col: 12, pre: ['nuke4', 'plasma'], desc: '核聚变发电厂。' },
+  antigrav:  { name: '反重力', cost: 6500, col: 13, pre: ['fusion'], desc: '反重力引擎。' },
+  skycarrier:{ name: '空天母舰', cost: 9000, col: 14, pre: ['antigrav', 'steel6'], desc: '空天母舰舰桥。升空，飞向群星！' },
 };
 
 // ---------------------------------------------------------------- 遗物

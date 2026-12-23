@@ -19,6 +19,7 @@ window.Sim = {
     Sim.movement(dt, m);
     World.tick(dt);
     Combat.tick(dt);
+    if (!P2() && window.Goals) { Goals.tick(dt); Proj.tick(dt); Ev.tick(dt); }   // 第一部：阶段目标、后期工程、随机事件
     if (P2()) S2.signal(dt, m);   // 第二部：信号值和它引来的东西
     Sim.trackRates(dt);
   },
@@ -133,7 +134,7 @@ window.Sim = {
     for (const b of blds) {
       const d = D.BUILD[b.type];
       if (b.down) { b.eff = 0; b.unpowered = false; b.starved = false; b.jamT = 0; continue; }
-      let ratio = d.workers ? b.staff / d.workers : 1;
+      let ratio = d.workers ? b.staff / d.workers * (window.Ev ? Ev.work(d) : 1) : 1;
       // 常驻耗电
       if (d.idle) {
         let ok = true;
@@ -152,9 +153,9 @@ window.Sim = {
           for (const r in d.out) if (r === 'rp' || getR(r) < capC(r) - 1e-6) anyRoom = true;
           if (!anyRoom) { f = 0; lack = 'full:' + Object.keys(d.out)[0]; }
         }
-        f = clamp(f, 0, 1);
+        f = clamp(f, 0, Math.max(1, ratio));   // 赶工时能到 1.2
         if (d.in) for (const r in d.in) addR(r, -d.in[r] * m * f);
-        if (d.out) for (const r in d.out) addR(r, d.out[r] * m * f);
+        if (d.out) for (const r in d.out) { const g = addR(r, d.out[r] * m * f); if (r === 'steel') s.stats.steel = (s.stats.steel || 0) + g; }
         b.eff = f;
         b.starved = f < ratio - 0.01;
         b.jamT = clamp((b.jamT || 0) + m * (b.starved ? 60 : -120), 0, 20);   // 连着卡了几秒：偶尔断一下不算
@@ -171,12 +172,14 @@ window.Sim = {
     }
     // 研发：与科学家数量正相关
     if (rndEff > 0) {
-      const per = rndBase + rndEff * (s.pop.scientist * 8 + s.pop.scholar * 0.3);
+      const per = rndBase + rndEff * Sim.brains();
       addR('rp', per * (1 + computeEff) * m);
     }
     // 主角用瓶子接雨
     if (Sim.raining()) addR('water', 0.4 * m);
   },
+  // 科学家和学者的科研 /分（第二部是分身和线程，系数不同）
+  brains() { const p = G.s.pop; return p.scientist * 8 + p.scholar * (P2() ? 0.3 : D.SCHOLAR_RP); },
   researchRate() {
     const s = G.s;
     let base = 0, eff = 0, comp = 0, wb = 0;
@@ -186,7 +189,7 @@ window.Sim = {
       if (d.computeBoost) comp += d.computeBoost * (b.eff || 0);
       if (d.out && d.out.rp) wb += d.out.rp * (b.eff || 0);
     }
-    return wb + (eff > 0 ? (base + eff * (s.pop.scientist * 8 + s.pop.scholar * 0.3)) * (1 + comp) : 0);
+    return wb + (eff > 0 ? (base + eff * Sim.brains()) * (1 + comp) : 0);
   },
 
   // ------------------------------------------------------------ 舰队
@@ -271,7 +274,7 @@ window.Sim = {
     if (!eatFood(n * D.PER_CAPITA.food * m)) hunger = true;
     if ((thirst && !G.thirst) || (hunger && !G.hunger)) sfx('warn');
     G.thirst = thirst; G.hunger = hunger;
-    const dh = (thirst ? -5 : 0) + (hunger ? -2.5 : 0) + (!thirst && !hunger ? 4 : 0);
+    const dh = (thirst ? -5 : 0) + (hunger ? -2.5 : 0) + (!thirst && !hunger ? (s.ev && s.ev.cat ? 4.8 : 4) : 0);
     s.health = clamp(s.health + dh * m, 0, 100);
     if (s.health <= 0) {
       s.deathT = (s.deathT || 0) + dt;
@@ -300,17 +303,18 @@ window.Sim = {
       }
     } else tr.prog = 0;
 
-    // 科学家：每 10 游戏天，每 100 名学者产生 1 名
-    const period = Math.floor((dayOf(s.t) - 1) / D.SCIENTIST_PERIOD_DAYS);
-    if (s.world.sciPeriod === undefined) s.world.sciPeriod = period;
-    if (period > s.world.sciPeriod) {
-      s.world.sciPeriod = period;
+    // 科学家：大学每 SCIENTIST_PERIOD_DAYS 天，把每 SCHOLARS_PER_SCIENTIST 名学者中的 1 名培养成科学家
+    // sciNext = 下次结算是第几天（旧的 sciPeriod 是十天一算的老办法留下的，主线版还在用，不动它）
+    const day = dayOf(s.t);
+    if (s.world.sciNext === undefined) s.world.sciNext = day + D.SCIENTIST_PERIOD_DAYS;
+    if (day >= s.world.sciNext) {
+      s.world.sciNext = day + D.SCIENTIST_PERIOD_DAYS;
       const univOk = s.base.buildings.some(b => D.BUILD[b.type].seats && b.staffed && !b.unpowered && b.crew[0] + b.crew[1] + b.crew[2] > 0); // 看有没有排上班，不看结算这一刻
       const k = Math.floor(s.pop.scholar / D.SCHOLARS_PER_SCIENTIST);
       if (univOk && k > 0) {
         s.pop.scholar -= k; s.pop.scientist += k;
         log(`大学培养出 ${k} 名科学家！研发速度提升。`, 'good');
-      } else if (s.pop.scholar > 0) log(`本期学者不足 100 人，未能产生科学家。`, 'warn');
+      } else if (s.pop.scholar > 0) log(univOk ? `本期学者不足 ${D.SCHOLARS_PER_SCIENTIST} 人，未能产生科学家。` : '大学没有开课（缺人或缺电），本期没有产生科学家。', 'warn');
     }
 
     // 基地耐久恢复
@@ -342,6 +346,7 @@ window.Sim = {
           const yard = s.base.buildings.find(b => D.BUILD[b.type].queue === 'shipyard');
           let c = yard ? { x: s.base.x + yard.x + bdef(yard).w / 2, y: s.base.y + yard.y + bdef(yard).h / 2 } : baseCenter();
           c = Hit.push(c.x, c.y, Hit.BOAT) || c;
+          if (src.ship === 'mine') s.stats.mine = (s.stats.mine || 0) + 1;
           s.fleet.push({ id: s.base.nextId++, type: src.ship, lvl: 0, x: c.x, y: c.y, charge: 0, state: 'out' });
           log(`${src.name} 下水了！`, 'good'); sfx('horn', { x: c.x, y: c.y });
         } else { log(`${src.name} 生产完成。`, 'good'); sfx('craft', { ...baseCenter(), vol: 0.6 }); }
@@ -571,6 +576,7 @@ window.Combat = {
       e.defeated = true; e.hostile = false; e.sub = 'ruin'; e.name = e.name + '（残骸）';
       UI.showAnnex(e);
     } else World.remove(e);
+    if (e.raid && window.Proj) Proj.won(e);   // 顶住了试车引来的一波
     UI.onBattle();
   },
   lose(e) {
