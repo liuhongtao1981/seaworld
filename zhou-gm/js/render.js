@@ -1260,16 +1260,16 @@ window.C2 = {
     else if (e.kind === 'ship') C2.drawNpcShip(e, T, k, bob);
     else if (e.kind === 'base') C2.drawNpcBase(e, T, k);
     if (e.maxhp && G.s.battle && G.s.battle.eid === e.id) {
-      const q = C2.P(e.x, e.y, 60);
-      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(q.x - 31, q.y - 1, 62, 8);
-      ctx.fillStyle = '#ff3b6b'; ctx.fillRect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 6);
+      const q = C2.P(e.x, e.y, 50); q.y += 9;   // 压在名牌正下方，不盖住名字
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(q.x - 31, q.y - 1, 62, 7);
+      ctx.fillStyle = '#ff3b6b'; ctx.fillRect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 5);
     }
   },
   drawDebris(e, p, T, k) {
     const ctx = C2.ctx;
     if (P2()) { SP.debris(e, p, T, k); return; }
     if (A.ready && C2.artDebris(e, p, T, k)) {
-      if (!C2.baking && World.inRange(e) && k > 0.5) { ctx.strokeStyle = `rgba(255,233,168,${0.45 + 0.3 * Math.sin(T * 5)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 16 * k, 8 * k, 0, 0, 7); ctx.stroke(); }
+      if (!C2.baking && World.inRange(e)) { if (C2.nightF > 0.2) C2.light(p.x, p.y, 26 * C2.debK(k) * k, '#ffe9a8', 0.4 * C2.nightF); ctx.strokeStyle = Ease.queued(e) ? '#00f0ff' : `rgba(255,233,168,${0.5 + 0.3 * Math.sin(T * 5)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15 * C2.debK(k) * k, 7.5 * C2.debK(k) * k, 0, 0, 7); ctx.stroke(); }
       return;
     }
     ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, (11 + Math.sin(T * 2 + e.seed) * 1.5) * k, 4 * k, 0, 0, 7); ctx.fill();
@@ -1621,7 +1621,8 @@ window.C2 = {
   drawFx() {
     const ctx = C2.ctx, k = C2.cam.zoom;
     const dt = G.paused ? 0 : (G.frameDt || 0.016);
-    G.fx = G.fx.filter(f => (f.life -= dt) > 0);
+    BX.step(dt);
+    C2._bio.k = k; BX.scars(C2._bio, (x, y, z) => C2.P(x, y, z), C2.T, dt);
     for (const f of G.fx) {
       if (f.type === 'text') {
         const p = C2.P(f.x, f.y, 30 + (f.h || 0) + (2 - f.life) * 20);
@@ -1633,6 +1634,7 @@ window.C2 = {
       } else if (f.type === 'shot') {
         const t = 1 - f.life / f.max;
         const a = C2.P(f.from.x, f.from.y, f.from.z || 0), b = C2.P(f.to.x, f.to.y, 4);
+        if (f.from.ox !== undefined) { a.x += f.from.ox * k; a.y += f.from.oy * k; }
         const arc = (f.kind === 'missile' || f.kind === 'cannon' ? 40 : 10) * k;
         const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * arc;
         const t0 = Math.max(0, t - 0.12);
@@ -1649,9 +1651,33 @@ window.C2 = {
           ctx.beginPath(); ctx.arc(x, y, (f.kind === 'plasma' ? 5 : 2.5) * k, 0, 7); ctx.fill();
         }
         C2.light(x, y, 18 * k, f.color, 0.8);
-        if (f.life < 0.05 && !f.done) { f.done = true; G.fx.push({ type: 'boom', x: f.to.x, y: f.to.y, life: 0.4, max: 0.4, small: true }); }
+      } else if (f.type === 'flash') {
+        const a = C2.P(f.from.x, f.from.y, f.from.z || 0), t = f.life / f.max;
+        if (f.from.ox !== undefined) { a.x += f.from.ox * k; a.y += f.from.oy * k; }
+        ctx.fillStyle = `rgba(255,250,230,${t})`; ctx.beginPath(); ctx.ellipse(a.x, a.y, 5 * f.s * k * (1.4 - t), 3.4 * f.s * k * (1.4 - t), 0, 0, 7); ctx.fill();
+        C2.light(a.x, a.y, 30 * f.s * k, f.color, t);
+      } else if (f.type === 'column') {   // 炮弹打进水里
+        const t = 1 - f.life / f.max, p = C2.P(f.x, f.y, 0), q = BX.columnAt(t), w = 34 * f.s * k * (0.8 + t * 0.5), h = 54 * f.s * k * q.h;
+        const sf = A.ready && A.animAt('fx_splash', t);
+        if (sf) A.draw(ctx, sf, p.x, p.y + 2 * k, k * 1.3 * f.s, q.a);
+        ctx.globalAlpha = q.a; ctx.drawImage(BX.columnCv(), p.x - w / 2, p.y - h, w, h + 2 * k); ctx.globalAlpha = 1;
+      } else if (f.type === 'spark') {
+        const p = C2.P(f.x, f.y, 8), sf = A.ready && A.animAt('fx_spark', 1 - f.life / f.max);
+        if (sf) A.add(ctx, sf, p.x, p.y, k * 1.2, 1);
+      } else if (f.type === 'wreck') {
+        const q = BX.wreckAt(f), p = C2.P(f.x, f.y, 0);
+        if (A.ready && q.a > 0.02) {
+          ctx.save();
+          ctx.beginPath(); ctx.rect(p.x - 220 * k, p.y - 320 * k, 440 * k, (320 + q.clip) * k); ctx.clip();
+          ctx.translate(p.x, p.y + q.sink * k); ctx.rotate(q.tilt); ctx.translate(-p.x, -p.y);
+          C2.artShip(f.sub, f.x, f.y, f.ang, 0, { alpha: q.a });
+          ctx.restore();
+          ctx.strokeStyle = `rgba(255,255,255,${0.5 * q.a})`; ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6 * k, (46 + 26 * q.t) * k, (20 + 11 * q.t) * k, 0, 0, 7); ctx.stroke();
+        }
+        if (dt && q.t < 0.75) { C2._bio.p = p; C2._bio.k = k; if (Math.random() < 9 * dt) C2._bio.puff(rand(-24, 24), -8, 5, 22, 2.4); C2.light(p.x, p.y - 10 * k, 34 * k * (1 - q.t), '#ff8a3a', 0.7 * (1 - q.t)); }
       } else if (f.type === 'boom') {
         const t = 1 - f.life / f.max;
+        if (t < 0) continue;   // 排着队、还没轮到炸
         const p = C2.P(f.x, f.y, 6);
         const rr = (f.small ? 10 : 40) * k * (0.3 + t);
         const bf = A.ready && A.animAt(f.soft ? 'fx_boom_soft' : f.small ? 'fx_boom_s' : 'fx_boom_l', t);
@@ -1779,7 +1805,7 @@ window.C2 = {
       ctx.stroke();
       if (storm) {
         G.flash = Math.max(0, (G.flash || 0) - (G.frameDt || 0.016) * 3);
-        if (!G.paused && Math.random() < 0.003) G.flash = 1;
+        if (!G.paused && Math.random() < 0.003) { G.flash = 1; sfx('thunder', { delay: 0.3 + Math.random() * 1.4, vol: 0.5 + Math.random() * 0.5 }); }
         if (G.flash > 0) { ctx.fillStyle = `rgba(230,240,255,${G.flash * 0.5})`; ctx.fillRect(0, 0, C2.W, C2.H); }
       }
     }

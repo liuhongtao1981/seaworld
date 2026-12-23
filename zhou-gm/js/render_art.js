@@ -277,9 +277,44 @@ Object.assign(C2, {
   },
 
   // ------------------------------------------------------------ 漂浮物
+  // 漂浮物是开局一直要点的东西，画得比原图大一圈、描一道亮边；镜头拉远时再放大些，不至于小得看不见
+  DEB: 1.5,
+  debK(k) { return C2.DEB * clamp(0.8 / k, 1, 1.5); },
+  _debO: {},
+  // 描边：剪影往八个方向各挪一点叠起来，染成浅黄（只做一次，缓存成 @2x 画布，四周多留 PAD）
+  debrisEdge(id) {
+    let c = C2._debO[id];
+    if (c) return c;
+    const f = A.fr[id], PAD = 6, w = f[3] + PAD * 2, h = f[4] + PAD * 2;
+    // 图里自带一圈半透明的浪花，不能跟着描：透明度自乘十次，半透明的就没了，只剩物体本身（不读像素，双击打开 file:// 时也能用）
+    const m = document.createElement('canvas'); m.width = f[3]; m.height = f[4];
+    const mx = m.getContext('2d'), put = () => mx.drawImage(A.pages[f[0]], f[1], f[2], f[3], f[4], 0, 0, f[3], f[4]);
+    put(); mx.globalCompositeOperation = 'destination-in'; for (let i = 0; i < 9; i++) put();
+    c = C2._debO[id] = document.createElement('canvas'); c.width = w; c.height = h; c.pad = PAD;
+    const x = c.getContext('2d');
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.drawImage(m, PAD + Math.cos(a) * 1.6, PAD + Math.sin(a) * 1.6); }
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff1bf'; x.fillRect(0, 0, w, h);
+    return c;
+  },
+  // 漂浮物底下压暗一块水面，浪尖的反光就不会和它混在一起
+  debrisShade() {
+    if (C2._debS) return C2._debS;
+    const c = C2._debS = document.createElement('canvas'); c.width = 128; c.height = 64;
+    const x = c.getContext('2d'); x.scale(1, 0.5);
+    const g = x.createRadialGradient(64, 64, 8, 64, 64, 64);
+    g.addColorStop(0, 'rgba(8,34,60,0.62)'); g.addColorStop(0.55, 'rgba(8,34,60,0.4)'); g.addColorStop(1, 'rgba(8,34,60,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    return c;
+  },
   artDebris(e, p, T, k) {
-    const v = `ent_debris_${e.sub}_0${1 + ((e.id || 0) % 2)}`;
-    if (!A.draw(C2.ctx, v + '_base', p.x, p.y, k)) return false;
+    const v = `ent_debris_${e.sub}_0${1 + ((e.id || 0) % 2)}`, f = A.fr[v + '_base'];
+    if (!f) return false;
+    const ctx = C2.ctx;
+    if (!C2.baking) { const w = 44 * C2.debK(k) * k; ctx.drawImage(C2.debrisShade(), p.x - w / 2, p.y - w / 4, w, w / 2); }
+    k *= C2.baking ? C2.DEB : C2.debK(k);
+    const o = C2.debrisEdge(v + '_base'), q = k / A.S;
+    ctx.globalAlpha = 0.85; ctx.drawImage(o, p.x + (f[5] - f[7] - o.pad) * q, p.y + (f[6] - f[8] - o.pad) * q, o.width * q, o.height * q); ctx.globalAlpha = 1;
+    A.draw(ctx, v + '_base', p.x, p.y, k);
     if (e.sub === 'capsule') {
       A.add(C2.ctx, v + '_emis_neon', p.x, p.y, k, C2.baking ? 0.8 : 0.6 + 0.3 * Math.sin(T * 4));
       C2.light(p.x, p.y - 2 * k, 12 * k, '#00f0ff', C2.pulse(4, 0, 0.3, 0.15));

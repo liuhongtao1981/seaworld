@@ -236,7 +236,7 @@ window.World = {
         const sp = 0.5 + e.lvl * 0.03;
         const dx = c.x - e.x, dy = c.y - e.y, l = Math.hypot(dx, dy) || 1;
         e.vx = dx / l * sp; e.vy = dy / l * sp;
-        if (!e.warned) { e.warned = true; log(`⚠ 海盗船「${e.name}」(Lv${e.lvl}) 正朝你驶来！`, 'warn'); }
+        if (!e.warned) { e.warned = true; sfx('warn'); log(`⚠ 海盗船「${e.name}」(Lv${e.lvl}) 正朝你驶来！`, 'warn'); }
         if (distToBase(e.x, e.y) < 3.5 && !s.battle) { e.vx = e.vy = 0; Combat.start(e, true); }
       }
     } else if (e.leaving) {
@@ -255,16 +255,18 @@ window.World = {
   },
 
   // ------------------------------------------------------------ 主角：打捞 / 捕鱼
-  salvage(e) {
+  // auto = 自动打捞；玩家自己点的可以打断它
+  salvage(e, auto) {
     const s = G.s;
-    if (s.hero.busy) { toast('你正忙着……'); return; }
+    if (s.hero.busy && !s.hero.busy.auto) { toast('你正忙着……'); return; }
     if (!World.inRange(e)) { toast(`太远了（打捞距离 ${D.HOOK_RANGE[s.hero.hook]} 格），靠近一点`); return; }
     const dur = [1.4, 1.0, 0.6][s.hero.hook];
     s.hero.busy = { type: 'salvage', eid: e.id, t: dur, max: dur };
+    if (auto) s.hero.busy.auto = 1;
   },
   fish() {
     const s = G.s;
-    if (s.hero.busy) { toast('你正忙着……'); return; }
+    if (s.hero.busy && !s.hero.busy.auto) { toast('你正忙着……'); return; }
     s.hero.busy = { type: 'fish', t: 3, max: 3 };
   },
   // 主角在基地上的位置（本地坐标，不存档）。只站在通路上；脚下没地方站了就挪到最近的空地
@@ -304,7 +306,7 @@ window.World = {
   heroTick(dt) {
     const s = G.s, h = s.hero.busy, H = World.hero();
     if (H.ver !== Path._ver) { H.ver = Path._ver; H.goal = null; if (h && !h.at) delete h.spot; } // 基地变了：重新找路
-    if (!h) { World.heroStep(H, dt); return; }
+    if (!h) { World.heroStep(H, dt); if (window.Ease) Ease.next(dt); return; }
     let e = null;
     if (h.type === 'salvage') {
       e = World.get(h.eid);
@@ -319,7 +321,7 @@ window.World = {
     World.heroGo(H, h.spot);
     if (!World.heroStep(H, dt)) return;
     H.dir = h.type === 'salvage' ? Path.dir(e.x - s.base.x - H.x, e.y - s.base.y - H.y) : h.spot.dir;
-    if (!h.at) { h.at = true; return; }
+    if (!h.at) { h.at = true; sfx('cast', { x: s.base.x + H.x, y: s.base.y + H.y }); if (h.type === 'fish' && !P2()) sfx('splash', { x: s.base.x + H.x, y: s.base.y + H.y, delay: 0.3, vol: 0.5 }); return; }
     h.t -= dt;
     if (h.t > 0) return;
     s.hero.busy = null;
@@ -333,8 +335,10 @@ window.World = {
       const n = randi(...tool.catch) + (near ? 1 : 0);
       const got = addR('fish', n);
       G.fx.push({ type: 'text', x: fx, y: fy, text: '🐟+' + got, life: 1.6, color: '#9ff' });
+      sfx('catch', { x: fx, y: fy });
       if (got < n) toast('食物仓库满了');
     } else {
+      sfx('miss', { x: fx, y: fy });
       G.fx.push({ type: 'text', x: fx, y: fy, text: '鱼跑了…', life: 1.4, color: '#ccc' });
     }
   },
@@ -349,6 +353,7 @@ window.World = {
       if (g > 0) got.push((r === 'rp' ? '🔬' : D.RES[r].icon) + '+' + fmt(g));
     }
     s.stats.salvaged++;
+    sfx('pickup', { x: e.x, y: e.y, vol: byNet ? 0.35 : 1, k: d.loot.rp ? 'data' : d.loot.wood ? 'wood' : e.sub === 'bottle' ? 'glass' : 'metal' });
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: got.join(' ') || '仓库满了', life: 1.8, color: '#ffe9a8' });
     if (e.sub === 'capsule' && !s.capsLogged) { s.capsLogged = true; log('数据胶囊里存着旧世界的碎片记忆……科研点增加了。', 'good'); }
     if (e.sub === 'capsule' && Math.random() < D.EXPEDITION.capsuleChance) World.findRelic('数据胶囊里');
@@ -386,6 +391,7 @@ window.World = {
       World.remove(e);
     }
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: '👷+' + k, life: 2, color: '#ffd166' });
+    sfx('rescue', { x: e.x, y: e.y });
     UI.refreshSide();
   },
   // quiet：自主探测坞派的，不写日志
@@ -453,7 +459,7 @@ window.World = {
         }
         if (empty) log(`${e.name} 的资源已被采集殆尽。`, 'info');
         else if (ex.auto) { if (got.length) G.fx.push({ type: 'text', x: e.x, y: e.y, text: got.join(' '), life: 2.2, color: '#ffe9a8' }); }   // 自主探测坞派的：不写日志，只飘一行字
-        else log(D.T.expBack(e.name, got.join(' ')), 'good');
+        else { log(D.T.expBack(e.name, got.join(' ')), 'good'); sfx('pickup', { x: e.x, y: e.y }); }
         if (Object.values(e.data.pool).every(v => v <= 0)) e.data.depleted = true;
         if (!empty && Math.random() < D.EXPEDITION.relicChance) World.findRelic(e.name + ' 上');
       }
@@ -478,7 +484,7 @@ window.World = {
       if (k === 0) { toast('没有空余住处'); return; }
       eatFood(k * 3);
       e.data.people -= k;
-      log(`土著接受了你的礼物，${k} 人加入了你的海上家园！`, 'good');
+      log(`土著接受了你的礼物，${k} 人加入了你的海上家园！`, 'good'); sfx('rescue', { x: e.x, y: e.y });
     }
     if (e.data.people <= 0) { e.data.depleted = true; }
     UI.refreshSide();
@@ -493,6 +499,7 @@ window.World = {
     e.data.studied = true; e.data.depleted = true;
     log(D.T.studyLog(e.name, rp), 'good');
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: '🔬+' + rp, life: 2.5, color: '#c88bff' });
+    sfx('pickup', { x: e.x, y: e.y, k: 'data' });
     World.findRelic(e.name + (P2() ? D.ISLANDS.relic.at || ' 里' : ' 的废墟里'), true);
     UI.refreshSide();
   },
@@ -504,7 +511,7 @@ window.World = {
     pay(o.want);
     for (const r in o.give) addR(r, o.give[r]);
     o.left--;
-    log(`与 ${e.name} 完成交易。`, 'good');
+    log(`与 ${e.name} 完成交易。`, 'good'); sfx('trade');
     UI.refreshSide();
   },
   payTribute(e) {
@@ -522,6 +529,7 @@ window.World = {
     const got = [];
     for (const r in e.data.loot) { const g = addR(r, e.data.loot[r]); if (g > 0) got.push(D.RES[r].icon + '+' + g); }
     e.data.loot = null;
+    sfx('pickup', { x: e.x, y: e.y, k: 'metal' });
     log(got.length ? `在 ${e.name} 上搜刮到 ${got.join(' ')}` : `${e.name} 上的物资仓库放不下了。`, got.length ? 'good' : 'warn');
     UI.refreshSide();
   },
@@ -529,41 +537,66 @@ window.World = {
   annex(e) {
     const s = G.s;
     if (!World.inRange(e)) { toast('太远了，需靠近到 6 格内'); return; }
-    const n = e.data.tiles;
-    const c = baseCenter();
-    const dir = { x: e.x - c.x, y: e.y - c.y };
-    const l = Math.hypot(dir.x, dir.y) || 1; dir.x /= l; dir.y /= l;
-    const tiles = s.base.tiles;
-    const bc = baseBounds();
-    // 附近有没有别的海岛 / 浮台：有的话新地块要避开它们
-    const crowded = World.ents().some(o => o !== e && Hit.heavy(o) && distToBase(o.x, o.y) < (o.kind === 'island' ? o.r : Hit.ext(o)) + n + 2);
-    for (let i = 0; i < n; i++) {
-      let best = null, bs = -1e9;
-      for (const k in tiles) {
-        const [x, y] = k.split(',').map(Number);
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const nk = key(x + dx, y + dy);
-          if (tiles[nk]) continue;
-          if (crowded && Hit.tileBlocked(x + dx, y + dy, e)) continue;
-          const sc = (x + dx + 0.5 - bc.cx) * dir.x + (y + dy + 0.5 - bc.cy) * dir.y - Math.hypot(x + dx + 0.5 - bc.cx, y + dy + 0.5 - bc.cy) * 0.6 + Math.random() * 0.3;
-          if (sc > bs) { bs = sc; best = nk; }
-        }
-      }
-      if (best) tiles[best] = 'n';
-    }
+    const n = e.data.tiles, tiles = s.base.tiles;
+    // 整块拖过来靠上：保留它原来的形状。实在没有地方能整块靠（被岛和别的浮台挤着），才一块块地贴
+    const cells = World.dockSpot(e) || World.dockLoose(e, n);
+    for (const [x, y] of cells) tiles[key(x, y)] = 'n';
     if (e.data.loot) World.scavengeRuin(e);
     s.stats.annexed++;
     tilesChanged();
     log(`${e.name} 的 ${n} 个浮力块被拼接到了你的基地上！`, 'good');
+    sfx('turn', { x: e.x, y: e.y }); sfx('place', { x: e.x, y: e.y, delay: 0.5 });
     G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1, max: 1, soft: true });
     World.remove(e);
     Hit.eject();
+  },
+  // 浮台整块靠到基地上的位置：在基地四周平移它的形状，挑一个不重叠、不压到别的岛和浮台、挨得上基地的，
+  // 离它现在漂着的地方越近越好，挨着的边越多越好。返回本地格 [[x, y], …]；没有合适的返回 null
+  dockSpot(e) {
+    const base = G.s.base, tiles = base.tiles, lay = e.data.layout, b = baseBounds();
+    if (!lay || !lay.length) return null;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const [x, y] of lay) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const ix = e.x - 0.5 - base.x, iy = e.y - 0.5 - base.y;      // 它现在的位置（本地坐标，可能不是整数）
+    const cand = [];
+    for (let oy = b.y0 - y1 - 1; oy <= b.y1 - y0; oy++) for (let ox = b.x0 - x1 - 1; ox <= b.x1 - x0; ox++) {
+      let touch = 0, bad = false;
+      for (const [x, y] of lay) {
+        const tx = x + ox, ty = y + oy;
+        if (tiles[key(tx, ty)]) { bad = true; break; }
+        for (const [dx, dy] of Path.DIRS) if (tiles[key(tx + dx, ty + dy)]) touch++;
+      }
+      if (!bad && touch) cand.push({ ox, oy, sc: Math.hypot(ox - ix, oy - iy) - Math.min(touch, 10) * 0.45 });
+    }
+    cand.sort((p, q) => p.sc - q.sc);
+    for (const c of cand) if (!lay.some(([x, y]) => Hit.tileBlocked(x + c.ox, y + c.oy, e))) return lay.map(([x, y]) => [x + c.ox, y + c.oy]);
+    return null;
+  },
+  // 没法整块靠上时的退路：从最靠近它的那条边开始，一圈圈往外长，尽量是方的一团
+  dockLoose(e, n) {
+    const base = G.s.base, got = Object.assign({}, base.tiles), out = [], b = baseBounds();
+    const px = clamp(e.x - base.x, b.x0, b.x1), py = clamp(e.y - base.y, b.y0, b.y1);   // 基地边上离它最近的一点
+    for (let i = 0; i < n; i++) {
+      let best = null, bs = 1e9;
+      for (const k in got) {
+        const j = k.indexOf(','), x = +k.slice(0, j), y = +k.slice(j + 1);
+        for (const [dx, dy] of Path.DIRS) {
+          const tx = x + dx, ty = y + dy;
+          if (got[key(tx, ty)]) continue;
+          const sc = Math.max(Math.abs(tx + 0.5 - px), Math.abs(ty + 0.5 - py)) + Math.hypot(tx + 0.5 - px, ty + 0.5 - py) * 0.2;
+          if (sc < bs && !Hit.tileBlocked(tx, ty, e)) { bs = sc; best = [tx, ty]; }
+        }
+      }
+      if (!best) break;
+      got[key(best[0], best[1])] = 'n'; out.push(best);
+    }
+    return out;
   },
   dismantle(e) {
     const n = e.data.tiles;
     const got = [];
     for (const [r, k] of [['steel', 3], ['scrap', 6], ['wood', 3]]) { const g = addR(r, n * k); if (g > 0) got.push(D.RES[r].icon + '+' + g); }
-    log(`拆解 ${e.name}，获得 ${got.join(' ')}`, 'good');
+    log(`拆解 ${e.name}，获得 ${got.join(' ')}`, 'good'); sfx('demolish', { x: e.x, y: e.y });
     World.remove(e);
   },
   recall(sh) {
