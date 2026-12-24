@@ -312,9 +312,10 @@ window.PX = {
   _ft: {}, _pg: [],
 
   // ------------------------------------------------------------ 烘焙：借用 Canvas2D 画师把物体画进离屏画布
-  bakeRaw(b, Z, night, fn) {
-    const cv = document.createElement('canvas');
-    cv.width = Math.max(2, Math.ceil((b.ix1 - b.ix0) * Z)); cv.height = Math.max(2, Math.ceil((b.iy1 - b.iy0) * Z));
+  // into：画到这张现成的画布上（甲板补一小块时用），不另开新的
+  bakeRaw(b, Z, night, fn, into) {
+    const cv = into || document.createElement('canvas');
+    if (!into) { cv.width = Math.max(2, Math.ceil((b.ix1 - b.ix0) * Z)); cv.height = Math.max(2, Math.ceil((b.iy1 - b.iy0) * Z)); }
     const base = G.s ? G.s.base : { x: 0, y: 0 }; // 启动时还没有存档状态
     const sv = { ctx: C2.ctx, W: C2.W, H: C2.H, cam: C2.cam, dl: C2.dl, nightF: C2.nightF, dusk: C2.dusk, T: C2.T, lights: C2.lights, bx: base.x, by: base.y, powered: C2.powered };
     C2.ctx = cv.getContext('2d'); C2.W = -2 * b.ix0 * Z; C2.H = -2 * b.iy0 * Z; C2.cam = { x: 0, y: 0, zoom: Z };
@@ -454,24 +455,73 @@ window.PX = {
   },
   // 甲板：整块基地地板烘焙成两张贴图（白天/夜晚），外加投影与泡沫的蒙版
   bakeDeck() {
-    const bb = baseBounds(), powered = PX.isPowered();
-    const key = G.tileVer + ':' + powered;
-    if (PX.deckKey === key) return;
-    const now = performance.now();
-    if (PX.deckKey && PX.deckAt && now - PX.deckAt < 140) return; // 连续铺设时限流
-    PX.deckAt = now; PX.deckKey = key;
-    if (PX.deckRec) { PX.freeRec(PX.deckRec); for (const t of PX.deckUnderTex) t.destroy(true); }
+    const powered = PX.isPowered(), key = G.tileVer + ':' + powered;
+    if (PX.deckKey === key) { if (PX.deckLate) PX.deckSettle(); return; }
+    const bb = baseBounds(), now = C2.deckSnap(false), St = PX.deckSt;
     const b = { ix0: (bb.x0 - bb.y1) * 32 - 20, ix1: (bb.x1 - bb.y0) * 32 + 20, iy0: (bb.x0 + bb.y0) * 16 - 8, iy1: (bb.x1 + bb.y1) * 16 + 30 };
     const Z = Math.min(BAKE_Z, 4096 / (b.ix1 - b.ix0), 4096 / (b.iy1 - b.iy0));
+    const diff = PX.deckKey && St && St.powered === powered && St.Z === Z && C2.deckDiff(St.snap, now);
+    PX.deckKey = key;
+    if (diff) {   // 只变了几格：补那一小块，先用小贴图盖上去；整张贴图和水线等停手以后再更新
+      St.snap = now;
+      if (diff.length) PX.deckPatch(diff, b, Z);
+      return;
+    }
+    PX.dropPatches(); PX.deckLate = PX.deckDay._o = PX.deckNight._o = null;
+    if (PX.deckRec) { PX.freeRec(PX.deckRec); for (const t of PX.deckUnderTex) t.destroy(true); }
     PX.deckRec = PX.bake(b, Z, () => C2.drawTiles(0, 0), true, true);
-    // 水线：水下船体、海面暗影和泡沫（画布由 render_deck.js 生成）
-    const ul = C2.underLayers();
-    C2._ul = null;   // 画布交给下面的贴图了，贴图销毁时一并释放
-    PX.deckUnderTex = [ul.hull, ...ul.foam].map(c => PX.tex(c));
-    PX.deckM = { x0: ul.box.ix0, y0: ul.box.iy0, sx: ul.w / ul.hull.width, sy: ul.h / ul.hull.height };
+    PX.deckSt = { powered, Z, snap: now, box: b, day: PX.deckRec.day.source.resource, night: PX.deckRec.night.source.resource };
     PX.deckDay.texture = PX.deckRec.day; PX.deckNight.texture = PX.deckRec.night;
     for (const s of [PX.deckDay, PX.deckNight]) s.scale.set(PX.deckRec.s);
+    PX.deckUnderTex = null;
+    const ul = C2.underLayers();
+    C2._ul = null;   // 画布交给下面的贴图了，贴图销毁时一并释放
+    PX.setUnder(ul);
+  },
+  // 水线：水下船体、海面暗影和泡沫（画布由 render_deck.js 生成）
+  setUnder(ul) {
+    if (PX.deckUnderTex) for (const t of PX.deckUnderTex) t.destroy(true);
+    PX.deckUnderTex = [ul.hull, ...ul.foam].map(c => PX.tex(c));
+    PX.deckM = { x0: ul.box.ix0, y0: ul.box.iy0, sx: ul.w / ul.hull.width, sy: ul.h / ul.hull.height };
     [PX.deckUnder, ...PX.deckFoam].forEach((s, i) => { s.texture = PX.deckUnderTex[i]; s.scale.set(PX.deckM.sx, PX.deckM.sy); });
+  },
+  deckPatches: [], deckLate: null, deckSt: null,
+  deckPatch(diff, want, Z) {
+    const St = PX.deckSt, g = C2.deckGrow(St.day, St.box, want, Z), h = C2.deckGrow(St.night, St.box, want, Z);
+    St.day = g.cv; St.night = h.cv; St.box = g.box;
+    if (!PX.deckPL) { PX.deckPL = new PIXI.Container(); PX.wHigh.addChildAt(PX.deckPL, PX.wHigh.getChildIndex(PX.deckNight) + 1); }
+    for (const c of diff) {
+      const part = (cv, night) => {
+        let r = null;
+        PX.bakeRaw(St.box, Z, night, () => { r = C2.deckRegion(St.box, Z, c, () => C2.drawTiles(0, 0)); }, cv);
+        if (!r) return null;
+        const n = document.createElement('canvas'); n.width = r[2]; n.height = r[3];
+        n.getContext('2d').drawImage(cv, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+        const s = new PIXI.Sprite(PX.tex(n)); s.scale.set(1 / Z); s._o = [St.box.ix0 + r[0] / Z, St.box.iy0 + r[1] / Z]; s._n = night;
+        return s;
+      };
+      const d = part(St.day, false), n = part(St.night, true);
+      if (d) { PX.deckPL.addChild(d, n); PX.deckPatches.push(d, n); }
+    }
+    PX.deckLate = { at: performance.now(), step: 0, job: null };
+    if (diff.removed || PX.deckPatches.length > 200) PX.deckLate.at = -1e9;   // 拿掉地块时小贴图盖不住旧的，马上换整张
+  },
+  dropPatches() { for (const s of PX.deckPatches) s.destroy({ texture: true, textureSource: true }); PX.deckPatches.length = 0; },
+  // 停手以后收尾，每帧做一步：换白天、夜晚两张大贴图，再重做水线
+  deckSettle() {
+    const L = PX.deckLate, St = PX.deckSt, R0 = PX.deckRec;
+    if (performance.now() - L.at < (G.mode === 'expand' && !L.step ? 2500 : 500)) return;   // 还在铺的话多等一会儿，免得每铺一块收一次尾
+    if (L.step < 2) {
+      const which = L.step ? 'night' : 'day', sp = L.step ? PX.deckNight : PX.deckDay, cv = St[which];
+      if (R0[which].source.resource === cv) R0[which].source.update();
+      else { const t = PX.tex(cv), o = R0[which]; sp.texture = R0[which] = t; o.destroy(true); }
+      sp._o = [St.box.ix0, St.box.iy0];
+      if (L.step++) { R0.x0 = St.box.ix0; R0.y0 = St.box.iy0; PX.deckDay._o = PX.deckNight._o = null; PX.dropPatches(); }
+      return;
+    }
+    if (!L.job) L.job = C2.underSteps();
+    const r = L.job.next();
+    if (r.done) { PX.setUnder(r.value); PX.deckLate = null; }
   },
 
   // ------------------------------------------------------------ 每帧绘制
@@ -612,8 +662,10 @@ window.PX = {
     PX.bakeDeck();
     const bo = ISO(bx, by);
     const dr = PX.deckRec, dm = PX.deckM;
-    PX.deckDay.position.set(bo.x + dr.x0, bo.y + dr.y0 - bz); PX.deckDay.visible = nightF < 0.98;
-    PX.deckNight.position.set(bo.x + dr.x0, bo.y + dr.y0 - bz); PX.deckNight.alpha = PX.deckDay.visible ? nightF : 1; PX.deckNight.visible = nightF > 0.02;
+    for (const s of [PX.deckDay, PX.deckNight]) s.position.set(bo.x + (s._o ? s._o[0] : dr.x0), bo.y + (s._o ? s._o[1] : dr.y0) - bz);
+    PX.deckDay.visible = nightF < 0.98;
+    for (const s of PX.deckPatches) { s.position.set(bo.x + s._o[0], bo.y + s._o[1] - bz); s.visible = s._n ? nightF > 0.02 : nightF < 0.98; s.alpha = s._n && nightF < 0.98 ? nightF : 1; }
+    PX.deckNight.alpha = PX.deckDay.visible ? nightF : 1; PX.deckNight.visible = nightF > 0.02;
     PX.deckUnder.position.set(bo.x + dm.x0, bo.y + dm.y0);
     PX.deckUnder.alpha = clamp(1 - lift / 60, 0, 1);
     PX.deckUnder.visible = PX.deckUnder.alpha > 0.02 && !p2;   // 太空里没有水线

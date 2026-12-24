@@ -226,6 +226,7 @@ const Input = {
       Input.dragged = false;
       const de = !G.mode && G.s && Input.pickEntity(e.clientX, e.clientY);   // 从够得着的漂浮物上按住拖：一路排进打捞队列，不移动镜头
       Input.haul = de && de.kind === 'debris' && World.inRange(de) ? de : null;
+      Input.noFloat = false;
       if (G.mode === 'expand') Input.paint(e);
     });
     window.addEventListener('mousemove', e => {
@@ -392,6 +393,7 @@ const Input = {
   rehover() { if (Input.last) Input.hover(Input.last.x, Input.last.y); },
   paint(e) {
     const c = Input.cellAt(e.clientX, e.clientY);
+    if (G.s.res.floats < 1) { if (Input.noFloat) return; Input.noFloat = true; }   // 用完了：一次拖动只提示一遍
     placeTile(c.x, c.y);
   },
   click(sx, sy) {
