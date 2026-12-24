@@ -228,7 +228,10 @@ Object.assign(C2, {
   figFrame(type, dir, moving, act, T) {
     const d = dir || 'se';
     let id, flip = false;
-    if (act === 'salvage') { id = A.anim('chr_hero_salvage_se', T); flip = d[1] === 'w'; }
+    if (act === 'salvage') {   // 新图四个动作跟着打捞进度走：举钩、后甩、抛出、往回拉；旧图是循环播
+      const h = A.zn && G.s.hero.busy, t = h ? 1 - h.t / h.max : 0;
+      id = h ? `chr_hero_salvage_se_0${t < 0.12 ? 0 : t < 0.25 ? 1 : t < 0.55 ? 2 : 3}` : A.anim('chr_hero_salvage_se', T); flip = d[1] === 'w';
+    }
     else if (act === 'fish' && d[0] === 's') { id = A.anim('chr_hero_fish_se', T); flip = d === 'sw'; }
     else if (act === 'wave') id = A.anim('chr_refugee_wave_se', T);
     else if (moving && !act) id = `chr_${type}_walk_${d}_${pad2(Math.floor(T * 8) % 4)}`;
@@ -237,7 +240,7 @@ Object.assign(C2, {
     return [id, flip];
   },
   artFigure(q, type, k, dir, moving, act) {
-    const ctx = C2.ctx, [id, flip] = C2.figFrame(type, dir, moving, act, C2.baking ? 0 : C2.T);
+    const ctx = C2.ctx, [id, flip] = C2.figFrame(type, dir, moving, act, C2.baking ? 0 : C2.T + (C2.figPh || 0));
     if (!A.fr[id]) return false;
     A.draw(ctx, 'chr_shadow', q.x, q.y, k, 0.55);
     if (flip) { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(-1, 1); A.draw(ctx, id, 0, 0, k); ctx.restore(); }
@@ -278,8 +281,10 @@ Object.assign(C2, {
 
   // ------------------------------------------------------------ 漂浮物
   // 漂浮物是开局一直要点的东西，画得比原图大一圈、描一道亮边；镜头拉远时再放大些，不至于小得看不见
-  DEB: 1.5,
+  // DEB = 图要放大多少（新图本来就画得够大，不用放大）；debR = 圈、压暗的水面、点击范围的大小
+  get DEB() { return A.zn ? 1 : 1.5; },
   debK(k) { return C2.DEB * clamp(0.8 / k, 1, 1.5); },
+  debR(k) { return (A.zn ? 1.75 : 1.5) * clamp(0.8 / k, 1, 1.5); },
   _debO: {},
   // 描边：剪影往八个方向各挪一点叠起来，染成浅黄（只做一次，缓存成 @2x 画布，四周多留 PAD）
   debrisEdge(id) {
@@ -310,8 +315,13 @@ Object.assign(C2, {
     const v = `ent_debris_${e.sub}_0${1 + ((e.id || 0) % 2)}`, f = A.fr[v + '_base'];
     if (!f) return false;
     const ctx = C2.ctx;
-    if (!C2.baking) { const w = 44 * C2.debK(k) * k; ctx.drawImage(C2.debrisShade(), p.x - w / 2, p.y - w / 4, w, w / 2); }
+    if (!C2.baking) { const w = 44 * C2.debR(k) * k; ctx.drawImage(C2.debrisShade(), p.x - w / 2, p.y - w / 4, w, w / 2); }
     k *= C2.baking ? C2.DEB : C2.debK(k);
+    if (A.zn) {   // 新图没有自带水纹：底下画一圈浪花
+      ctx.strokeStyle = 'rgba(226,246,250,0.5)'; ctx.lineWidth = 1.2 * k; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 1.5 * k, 14.5 * k, 5.6 * k, 0, 0.15, Math.PI - 0.1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(226,246,250,0.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1.5 * k, 14.5 * k, 5.6 * k, 0, Math.PI + 0.3, Math.PI * 1.8); ctx.stroke();
+    }
     const o = C2.debrisEdge(v + '_base'), q = k / A.S;
     ctx.globalAlpha = 0.85; ctx.drawImage(o, p.x + (f[5] - f[7] - o.pad) * q, p.y + (f[6] - f[8] - o.pad) * q, o.width * q, o.height * q); ctx.globalAlpha = 1;
     A.draw(ctx, v + '_base', p.x, p.y, k);
@@ -350,7 +360,7 @@ Object.assign(C2, {
     const items = e.data.trees.map((t, i) => ({ t, i, p: C2.P(e.x + t[0] * e.r * 0.86, e.y + t[1] * e.r * 0.86, zt) })).sort((a, b) => a.p.y - b.p.y);
     const dk = k * 0.8;
     for (const it of items) {
-      const q = it.p, i = it.i, v3 = 1 + (i % 3), ds = dk * (0.85 + (it.t[2] - 0.7) * 0.4);
+      const q = it.p, i = it.i, v3 = 1 + (A.zn ? Math.floor(i / 3) + e.id : i) % 3, ds = dk * (0.85 + (it.t[2] - 0.7) * 0.4);
       let id = null;
       switch (e.sub) {
         case 'forest': id = e.data.depleted && i % 3 ? `isl_deco_stump_0${1 + (i % 2)}` : `isl_deco_tree_${i % 3 === 1 ? 'fir' : 'round'}_0${v3}`; break;
@@ -397,22 +407,33 @@ Object.assign(C2, {
     if (!e.data._lay) e.data._lay = e.data.layout.slice().sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
     ctx.fillStyle = 'rgba(255,255,255,0.2)';
     for (const t of e.data._lay) C2.diamond(e.x + t[0] - 0.65, e.y + t[1] - 0.65, 1.3, 1.3, -3, true);
-    for (const t of e.data._lay) {
-      const p = C2.P(e.x + t[0] - 0.5, e.y + t[1] - 0.5, bob);
-      A.draw(ctx, `ent_base_${sub}_tile_0${1 + Math.floor(hash(t[0] * 3 + 1, t[1] * 5 + 2) * 3)}`, p.x, p.y, k);
+    // 新图：楼体、标志物各占一格，底下铺空地块；杂物地块少铺一点。两座楼随机到同一格时只画第一座
+    const at = new Map(), z = A.zn;
+    if (z) {
+      for (const b of e.data.boxes) { const kk = key(b.x, b.y); if (!at.has(kk)) at.set(kk, b); }
+      const free = e.data._lay.filter(t => !at.has(key(t[0], t[1])));
+      if (free.length) { const t = free[Math.floor(hash(e.seed, 3) * free.length)]; at.set(key(t[0], t[1]), { x: t[0], y: t[1], mark: true }); }
     }
-    const boxes = e.data.boxes.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y));
+    for (const t of e.data._lay) {
+      const p = C2.P(e.x + t[0] - 0.5, e.y + t[1] - 0.5, bob), h = hash(t[0] * 3 + 1, t[1] * 5 + 2);
+      const n = z ? (at.has(key(t[0], t[1])) || h < 0.6 ? 1 : h < 0.8 ? 2 : 3) : 1 + Math.floor(h * 3);
+      A.draw(ctx, `ent_base_${sub}_tile_0${n}`, p.x, p.y, k);
+    }
+    const boxes = (z ? [...at.values()] : e.data.boxes.slice()).sort((a, b) => (a.x + a.y) - (b.x + b.y));
     for (const b of boxes) {
-      const cls = b.ht < 20 ? 'low' : b.ht < 30 ? 'mid' : 'high', id = `ent_base_${sub}_blk_${cls}`;
       const p = C2.P(e.x + b.x - 0.5, e.y + b.y - 0.5, bob);
+      if (b.mark) { A.draw(ctx, `ent_base_${sub}_marker_base`, p.x, p.y, k); continue; }
+      const cls = b.ht < 20 ? 'low' : b.ht < 30 ? 'mid' : 'high', id = `ent_base_${sub}_blk_${cls}`;
       A.draw(ctx, id + '_base', p.x, p.y, k);
       if (sub === 'pirate') A.add(ctx, id + '_emis_neon', p.x, p.y, k, 0.4 + 0.6 * C2.nightF);
       else if (sub === 'trader') A.add(ctx, id + '_emis_win', p.x, p.y, k, C2.nightF * 0.95);
-      if (sub !== 'ruin') C2.light(p.x, p.y + 6 * k, 28 * k, F.color, 0.25 + 0.45 * C2.nightF);
+      if (sub !== 'ruin') C2.light(p.x, p.y + 6 * k, 28 * k, F.color, z ? 0.2 * C2.nightF : 0.25 + 0.45 * C2.nightF);
     }
-    const c = C2.P(e.x - 0.5, e.y - 0.5, bob);
-    A.draw(ctx, `ent_base_${sub}_marker_base`, c.x, c.y, k);
-    if (sub === 'pirate') { const f = A.anim('ent_base_pirate_marker_flag', C2.baking ? 0 : T, e.seed); if (f) A.draw(ctx, f, c.x, c.y, k); }
+    if (!z) {
+      const c = C2.P(e.x - 0.5, e.y - 0.5, bob);
+      A.draw(ctx, `ent_base_${sub}_marker_base`, c.x, c.y, k);
+      if (sub === 'pirate') { const f = A.anim('ent_base_pirate_marker_flag', C2.baking ? 0 : T, e.seed); if (f) A.draw(ctx, f, c.x, c.y, k); }
+    }
     return true;
   },
 

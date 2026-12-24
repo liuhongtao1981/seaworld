@@ -349,7 +349,7 @@ const Input = {
     const k = R.cam.zoom;
     for (const e of G.s.world.entities) {
       const p = R.P(e.x, e.y, e.kind === 'island' ? 10 : 4);
-      const rr = e.kind === 'debris' ? (P2() ? 18 : Math.max(18, 15 * C2.debK(k) * k)) : e.kind === 'school' ? e.r * TW * 0.5 * k : e.r * TW * 0.55 * k + 10;
+      const rr = e.kind === 'debris' ? (P2() ? 18 : Math.max(18, 15 * C2.debR(k) * k)) : e.kind === 'school' ? e.r * TW * 0.5 * k : e.r * TW * 0.55 * k + 10;
       const d = Math.hypot((p.x - sx), (p.y - sy) * (e.kind === 'debris' ? 1 : 1.8));
       if (d < rr) {
         const pri = d / rr + (e.kind === 'island' || e.kind === 'base' ? 1 : e.kind === 'school' ? 1.5 : 0);

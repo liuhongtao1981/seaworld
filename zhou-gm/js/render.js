@@ -1024,7 +1024,15 @@ window.C2 = {
   // 钓鱼线的三个点（相对脚下，逻辑像素）：竿梢、落水点。朝上两个方向没有钓鱼帧，竿子也要自己画
   fishLine(dir) {
     const sx = dir[1] === 'e' ? 1 : -1, sy = dir[0] === 's' ? 1 : -1;
+    if (A.zn && sy > 0) return { hand: [sx * 5, -14], tip: [sx * 11.2, -23.9], water: [sx * 27, 16.5], rod: true };   // 新图上的竿子太细，缩小后看不见，照着它的位置再画一根
     return { hand: [sx * 3, -11], tip: [sx * (sy > 0 ? 9 : 12), sy > 0 ? -21 : -24], water: [sx * 27, sy * 13.5 + 3], rod: sy < 0 || !A.ready };
+  },
+  // 打捞的绳子：从哪里出手（相对脚下，逻辑像素）、飞到了几成（0–1）。新图跟着抛钩的动作走：前两步还在蓄力，没有绳子
+  hookLine(h) {
+    const t = 1 - h.t / h.max;
+    if (!A.zn || P2()) return { x: 3, y: -14, f: Math.min(1, t * 2) };
+    const sx = G.hero.dir[1] === 'e' ? 1 : -1;
+    return t < 0.25 ? { f: 0 } : t < 0.55 ? { x: sx * 15.8, y: -20.1, f: (t - 0.25) / 0.3 } : { x: sx * 14.7, y: -7.5, f: 1 };
   },
   drawHero(p, T, lift) {
     const ctx = C2.ctx, k = C2.cam.zoom, s = G.s, H = G.hero;
@@ -1036,11 +1044,12 @@ window.C2 = {
     if (h && h.type === 'salvage') {
       const e = World.get(h.eid);
       if (e) {
-        const prog = 1 - h.t / h.max;
-        const ep = C2.P(e.x, e.y, 2);
-        const hx = q.x + (ep.x - q.x) * Math.min(1, prog * 2), hy = q.y - 14 * k + (ep.y - q.y + 14 * k) * Math.min(1, prog * 2);
-        ctx.strokeStyle = '#e8d9a0'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(q.x + 3 * k, q.y - 14 * k); ctx.quadraticCurveTo((q.x + hx) / 2, Math.min(q.y, hy) - 20 * k, hx, hy); ctx.stroke();
+        const L = C2.hookLine(h), ep = C2.P(e.x, e.y, 2);
+        if (L.f > 0) {
+          const ax = q.x + L.x * k, ay = q.y + L.y * k, hx = ax + (ep.x - ax) * L.f, hy = ay + (ep.y - ay) * L.f;
+          ctx.strokeStyle = '#e8d9a0'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ax + hx) / 2, Math.min(ay, hy) - 6 * k * L.f, hx, hy); ctx.stroke();
+        }
       }
     } else if (h && h.type === 'fish' && P2()) { // 第二部：伸出机械臂采冰
       const L = SP.gatherPts(H.dir, T), cx = q.x + L.c[0] * k, cy = q.y + L.c[1] * k;
@@ -1192,7 +1201,7 @@ window.C2 = {
     const q = C2.P(s.base.x + w.x, s.base.y + w.y, bob + (w.moving ? Math.abs(Math.sin((T + w.ph) * 7)) * 1.4 : 0));
     if (C2.off(q, 20)) return;
     if (w.moving) w.dir = dir4(w.tx - w.x, w.ty - w.y);
-    C2.figure(q, w.type, k, w.dir, w.moving);
+    C2.figPh = w.ph || 0; C2.figure(q, w.type, k, w.dir, w.moving); C2.figPh = 0;   // 每人错开半拍，免得齐步走
   },
 
   // ------------------------------------------------------------ 登岛的探索队：木筏、绕岛走一圈的人、运输车
@@ -1269,7 +1278,7 @@ window.C2 = {
     const ctx = C2.ctx;
     if (P2()) { SP.debris(e, p, T, k); return; }
     if (A.ready && C2.artDebris(e, p, T, k)) {
-      if (!C2.baking && World.inRange(e)) { if (C2.nightF > 0.2) C2.light(p.x, p.y, 26 * C2.debK(k) * k, '#ffe9a8', 0.4 * C2.nightF); ctx.strokeStyle = Ease.queued(e) ? '#00f0ff' : `rgba(255,233,168,${0.5 + 0.3 * Math.sin(T * 5)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15 * C2.debK(k) * k, 7.5 * C2.debK(k) * k, 0, 0, 7); ctx.stroke(); }
+      if (!C2.baking && World.inRange(e)) { if (C2.nightF > 0.2) C2.light(p.x, p.y, 26 * C2.debR(k) * k, '#ffe9a8', 0.4 * C2.nightF); ctx.strokeStyle = Ease.queued(e) ? '#00f0ff' : `rgba(255,233,168,${0.5 + 0.3 * Math.sin(T * 5)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15 * C2.debR(k) * k, 7.5 * C2.debR(k) * k, 0, 0, 7); ctx.stroke(); }
       return;
     }
     ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, (11 + Math.sin(T * 2 + e.seed) * 1.5) * k, 4 * k, 0, 0, 7); ctx.fill();

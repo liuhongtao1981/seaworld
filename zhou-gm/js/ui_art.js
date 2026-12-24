@@ -13,7 +13,9 @@ window.UA = {
     const dir = !sp && window.A && A.z && (A.d.artZ || []).indexOf(id) >= 0 ? 'sc/zhou/icons' : 'sc/ui/icons';
     return `<img class="ico bldico" src="${dir}/ico_${sp ? 'sp_' : ''}bld_${id}.png" alt="" draggable="false">`;
   },
-  avatar(id) { return `<img class="avatar" src="sc/ui/portraits/avatar_${id}.png" alt="" draggable="false">`; },
+  // 第一部的人物换了新图之后，头像用从新图里裁出来的那套
+  avatar(id) { return `<img class="avatar" src="${A.zn && UA.AVA.includes(id) ? 'sc/zhou/avatar' : 'sc/ui/portraits'}/avatar_${id}.png" alt="" draggable="false">`; },
+  AVA: ['hero', 'worker', 'soldier', 'scholar', 'scientist'],
   art(name) { return `sc/art/${name}.webp`; },
   // sc/art 里有没有这张插画（名单由 tools/build_assets.py 写进 js/assets_data.js；放进新图之后要重新运行它）
   hasArt(name) { return UA.on && !!window.ASSET_DATA && (ASSET_DATA.art || []).indexOf(name) >= 0; },
