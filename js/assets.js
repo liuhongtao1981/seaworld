@@ -11,6 +11,8 @@ window.A = {
   zi: false,
   // 新船只图（tools/build_zhou_ship.py 从 forks/zhou/ship/ship 打包）在用没有；同样受 ?oldart 管
   zs: false,
+  // 第三批新图：浮台、人物、漂浮物、树（tools/build_zhou_npc.py 从 forks/zhou/sc 打包）在用没有；同样受 ?oldart 管
+  zn: false,
   // 雷暴云（新云图里才有，tools/build_zhou_tex.py）：下雨、暴风雨时顶掉一部分白云；没有就是 null
   storm: null,
 
@@ -29,6 +31,11 @@ window.A = {
         for (const id of Object.keys(AD.frames)) if (id.startsWith('zs_')) AD.frames[id.slice(3)] = AD.frames[id];
         Object.assign(AD.ship, AD.shipZ);
         A.zs = true;
+      }
+      if (AD.npcZ) {                                                      // 浮台、人物、漂浮物、树：zn_ 开头的新帧
+        for (const id of Object.keys(AD.frames)) if (id.startsWith('zn_')) AD.frames[id.slice(3)] = AD.frames[id];
+        Object.assign(AD.anims, AD.npcZ.anims);
+        A.zn = true;
       }
     }
     const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });

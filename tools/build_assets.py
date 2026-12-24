@@ -115,6 +115,18 @@ def main():
         for fid, f in z['frames'].items():
             frames[fid] = [f[0] + off] + f[1:]
         ship_z = z['ship']
+    # 第三批新图：浮台、人物、漂浮物、树（tools/build_zhou_npc.py），帧名是 zn_ + 旧帧名；anims 是换图之后的动画表
+    npc_z = None
+    npath = os.path.join(SC, 'zhou', 'npc.json')
+    if os.path.isfile(npath):
+        z = load('zhou/npc.json')
+        if z['scale'] != SCALE:
+            sys.exit('sc/zhou/npc.json 的分辨率和 @%dx 不一致' % SCALE)
+        off = len(pages)
+        pages += z['pages']
+        for fid, f in z['frames'].items():
+            frames[fid] = [f[0] + off] + f[1:]
+        npc_z = {'anims': z['anims']}
 
     old = slim(frames, pages) if bld_z else []
 
@@ -157,6 +169,8 @@ def main():
         data['islZ'] = isl_z
     if ship_z:
         data['shipZ'] = ship_z
+    if npc_z:
+        data['npcZ'] = npc_z
     # 新云（tools/build_zhou_tex.py）：{'clouds': [四张白云], 'storm': [雷暴云]}，游戏启动时按这张表去读图
     tpath = os.path.join(SC, 'zhou', 'tex.json')
     if os.path.isfile(tpath):

@@ -774,8 +774,8 @@ window.PX = {
       let r, it;
       if (e.kind === 'debris') {
         r = PX.debrisRec(e.sub, e.id % 2);
-        const dz = p2 || !A.ready ? 1 : C2.debK(k) / C2.DEB, big = p2 || !A.ready ? 14 : 15 * C2.debK(k);   // 拉远时放大；大小见 C2.artDebris
-        if (!p2 && A.ready) { const sh = PX.rings.get(); sh.texture = PX.tDebS || (PX.tDebS = PX.tex(C2.debrisShade())); sh.position.set(p.x, p.y); sh.scale.set(44 * C2.debK(k) / 128); sh.tint = 0xffffff; sh.alpha = eAlpha; }
+        const dz = p2 || !A.ready ? 1 : C2.debK(k) / C2.DEB, big = p2 || !A.ready ? 14 : 15 * C2.debR(k);   // 拉远时放大；大小见 C2.artDebris
+        if (!p2 && A.ready) { const sh = PX.rings.get(); sh.texture = PX.tDebS || (PX.tDebS = PX.tex(C2.debrisShade())); sh.position.set(p.x, p.y); sh.scale.set(44 * C2.debR(k) / 128); sh.tint = 0xffffff; sh.alpha = eAlpha; }
         it = PX.item(r.day, p.x, p.y - ebob, r.s * dz, eAlpha, e.x + e.y + 0.5);
         it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T + e.seed) * 0.2;
         PX.recLights(r, p.x, p.y - ebob, eAlpha);
@@ -1038,9 +1038,11 @@ window.PX = {
     if (h.type === 'salvage') {
       const e = World.get(h.eid);
       if (e) {
-        const prog = Math.min(1, (1 - h.t / h.max) * 2), ep = ISO(e.x, e.y, 2);
-        const hx = p.x + (ep.x - p.x) * prog, hy = p.y - 14 + (ep.y - p.y + 14) * prog;
-        g.moveTo(p.x + 3, p.y - 14).quadraticCurveTo((p.x + hx) / 2, Math.min(p.y, hy) - 20, hx, hy).stroke({ color: 0xe8d9a0, width: 1.2 / k });
+        const L = C2.hookLine(h), ep = ISO(e.x, e.y, 2);
+        if (L.f > 0) {
+          const ax = p.x + L.x, ay = p.y + L.y, hx = ax + (ep.x - ax) * L.f, hy = ay + (ep.y - ay) * L.f;
+          g.moveTo(ax, ay).quadraticCurveTo((ax + hx) / 2, Math.min(ay, hy) - 6 * L.f, hx, hy).stroke({ color: 0xe8d9a0, width: 1.2 / k });
+        }
       }
     } else if (h.type === 'fish' && P2()) { // 第二部：伸出机械臂采冰
       const L = SP.gatherPts(G.hero.dir, T), cx = p.x + L.c[0], cy = p.y + L.c[1];

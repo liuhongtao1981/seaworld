@@ -63,7 +63,7 @@
 
 正式素材放在 `sc/`（按 `美术素材.md` 制作）。游戏启动时加载 `@2x` 图集和界面图标；任何一项缺失都会自动退回代码绘制的画面，地址后加 `?noart` 可以强制关闭素材。
 
-- 素材更新后运行一次 `python tools/build_assets.py`，它会把 `sc/atlas`、`sc/meta` 的索引打包成 `js/assets_data.js`（双击打开时浏览器不允许直接读取本地 JSON）；顺带把开局要下载的图集转成 WebP（`world@2x.webp`、`actor@2x.webp`、`scaf@2x.webp`，png 是原件；需要 Pillow）。开局下载的图集一共约 7.2 MB，旧建筑图集只有 `?oldart` 时才下载。
+- 素材更新后运行一次 `python tools/build_assets.py`，它会把 `sc/atlas`、`sc/meta` 的索引打包成 `js/assets_data.js`（双击打开时浏览器不允许直接读取本地 JSON）；顺带把开局要下载的图集转成 WebP（`world@2x.webp`、`actor@2x.webp`、`scaf@2x.webp`，png 是原件；需要 Pillow）。开局下载的图集一共约 7.5 MB，旧建筑图集只有 `?oldart` 时才下载。
 - 双击 `index.html` 时只能用 Canvas2D 渲染（浏览器不允许把本地图片上传成 WebGL 纹理）。想在有显卡的机器上用 PixiJS，请双击 `启动游戏.bat` 或运行 `python serve.py`。
 
 ### 新建筑美术（硬写实科幻）
@@ -76,6 +76,7 @@
 - **海岛**也换了新图，原图在 `forks/zhou/isl/`（18 张岛体 + 18 张岛上装饰：花、果树、草屋、岩石、废墟、树桩）。`python tools/build_zhou_isl.py` 抠底、缩放后打成 `sc/zhou/atlas/isl@2x.webp` 和 `sc/zhou/isl.json`，再自动重跑 `build_assets.py`；`--preview 目录` 只出检查用的总览图。岛体有青草、半枯、荒石三款地貌，按岛的种类挑（森林、花果岛用青草，矿脉岛用荒石，森林采尽后变半枯），不再给草地染色；`_base`（带沙滩）和 `_grass`（不带沙滩）当成两款岛体轮换着用；大中小三档各有自己的轮廓。圆冠树、杉树、椰子树这批图里没有，还是旧图。同样受 `?oldart` 管。
 - **船只**也换了新图，原图在 `forks/zhou/ship/ship/`：捕鱼船、发电船、采矿船、海盗船、商船、难民船六种，每种 16 个朝向（三维模型渲染，透明底）。`python tools/build_zhou_ship.py` 缩放、定落脚点和舱灯后打成 `sc/zhou/atlas/ship@2x.webp` 和 `sc/zhou/ship.json`，再自动重跑 `build_assets.py`；`--preview 目录` 只出检查用的总览图。新图是整张的，捕鱼船五级渔具、发电船风机、海盗旗这些旧图里的活动部件没有了。采矿船是潜艇（后来补发的图放在 `forks/zhou/ship/`，脚本优先用这里的）：照旧半透明地画在水下、从基地底下穿过，四个型号共用一套图，型号越高个头越大。`forks/zhou/ship/ship/` 里那套水面工程船造型的 `ship_mine_*` 已经不用了。同样受 `?oldart` 管。
 - **云**也换了新图，原图在 `forks/zhou/tex/`（四张白云、两张雷暴云，白底整图）。`python tools/build_zhou_tex.py` 抠底后存成 `sc/zhou/tex/*.webp` 和 `sc/zhou/tex.json`，再自动重跑 `build_assets.py`；`--preview 目录` 只出检查用的总览图。雷暴云以前有素材但没用上，现在下雨时一半的云换成它，暴风雨时全部换成它。同样受 `?oldart` 管。
+- **浮台、人物、漂浮物、树**也换了新图，原图在 `forks/zhou/sc/`（77 张，透明底，规格见 `forks/zhou/第三批素材要求.md`）。`python tools/build_zhou_npc.py` 缩放、镜像、提取夜灯，打成 `sc/zhou/atlas/npc@2x.webp`（约 280 KB）和 `sc/zhou/npc.json`，并从人物图裁出界面头像 `sc/zhou/avatar/`。地址加 `?oldart` 同样回到旧图。
 - **施工**：成品自下而上显形，上面是全息虚影，施工线上有扫描亮线和焊花，占地一圈黄黑警示边；求生类建筑改用木脚手架和暖色火星。时长没变。
 - **建成**：每种建筑头一回建成，全屏闪现它的高清全景和名字约 1.5 秒（不暂停，点一下或 ESC 跳过）；之后再建同种只在原地闪一下。
 - **运行**：新图没有能单独动的部件，运行起来靠叠特效——发光部位呼吸、停工熄灭，炉火、烟、蒸汽、火星、电弧、水滴、流动的光点、能量柱、炮口闪光，按开工 / 通电 / 夜间 / 交战 / 航行 / 下雨 / 有订单这些条件开关。
@@ -205,6 +206,7 @@ python serve.py 8642 --public
 - `forks/zhou/isl/` —— 新海岛图的原件；`tools/build_zhou_isl.py` 把它打成 `sc/zhou/atlas/isl@2x.webp` + `sc/zhou/isl.json`
 - `forks/zhou/ship/`、`forks/zhou/ship/ship/` —— 新船只图的原件；`tools/build_zhou_ship.py` 把它打成 `sc/zhou/atlas/ship@2x.webp` + `sc/zhou/ship.json`
 - `forks/zhou/tex/` —— 新云图的原件；`tools/build_zhou_tex.py` 把它打成 `sc/zhou/tex/` + `sc/zhou/tex.json`
+- `forks/zhou/sc/` —— 浮台、人物、漂浮物、树的原件；`tools/build_zhou_npc.py` 把它打成 `sc/zhou/atlas/npc@2x.webp` + `sc/zhou/npc.json` + `sc/zhou/avatar/`
 - `js/render_deck.js` —— 代码生成的水线泡沫、水下船体、甲板磨损与包边、建筑墙根暗影（两种渲染器共用）
 - `js/ui_art.js` —— 界面图标、缩略图、头像、插画的映射
 - `sc/` —— 美术素材；`tools/build_assets.py` —— 素材索引打包脚本
