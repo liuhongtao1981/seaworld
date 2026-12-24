@@ -7,6 +7,10 @@
       chr_refugee_wave_1/2，chr_native_idle，chr_sheep_{se,ne}
   debris/ent_debris_<种类>.png      tree/isl_deco_tree_{round,fir,palm}_01..03.png
 
+另有 forks/zhou/chr/：三维模型渲染的整套人物，四个朝向各自一套、走路 4 帧，文件名就是游戏里的帧名
+  chr_<职业>_idle_{se,sw,ne,nw}_00.png、chr_<职业>_walk_{se,sw,ne,nw}_00..03.png（00、02 迈步，01、03 并脚）
+  某个职业这里有整套图就用这里的，没有才用 sc/chr 里的（目前有：工人）。
+
 输出：
   sc/zhou/atlas/npc@2x.webp   图集
   sc/zhou/npc.json            帧表（帧名 = zn_ + 旧帧名）+ 新的动画表
@@ -37,6 +41,9 @@ S = Z.SCALE
 CELL = 128 / 896          # 浮台：原图里一格宽 896 像素，图集里（@2x）是 128
 SEAM = 1.02               # 地块放大一点点，拼起来不露缝
 PERSON = 46 / 360         # 居民原图高 360，图集里高 46（游戏里 23 逻辑像素）；主角、羊同一个比例
+SRC3 = os.path.join(ROOT, 'forks', 'zhou', 'chr')     # 三维渲染的整套人物
+PERSON3 = 47 / 420        # 这批图里人站直高 420；缩到和其他居民差不多高
+FOOT3 = (259, 431)        # 落脚点 = 模型原点：各朝向迈步时两脚的中点
 DEBRIS = 58 / 400         # 漂浮物原图宽 400，图集里宽 58
 TREE = 0.165              # 树：杉树高 640 → 106，比旁边的果树（100）略高
 FOES = ('pirate', 'trader', 'ruin')
@@ -55,6 +62,18 @@ def load(d, name):
     if not os.path.isfile(p):
         sys.exit('缺图：%s/%s.png' % (d, name))
     return Image.open(p).convert('RGBA')
+
+
+def full_set(t):
+    """这个职业有没有三维渲染的整套图：{帧名: 路径}；一张都没有返回 None，缺几张就报错"""
+    want = ['chr_%s_idle_%s_00' % (t, d) for d in ('se', 'sw', 'ne', 'nw')] + ['chr_%s_walk_%s_0%d' % (t, d, i) for d in ('se', 'sw', 'ne', 'nw') for i in range(4)]
+    paths = {n: os.path.join(SRC3, n + '.png') for n in want}
+    lack = [n for n, q in paths.items() if not os.path.isfile(q)]
+    if len(lack) == len(want):
+        return None
+    if lack:
+        sys.exit('forks/zhou/chr 里的图不全，缺：' + '、'.join(lack))
+    return paths
 
 
 class Pack:
@@ -125,6 +144,12 @@ def main():
     # ---- 人物。落脚点 = 脚底中心 (256, 460)
     foot = (256, 458)
     for t in FOLK:
+        full = full_set(t)
+        if full:
+            for fid, q in full.items():
+                P.put(fid, Image.open(q).convert('RGBA'), PERSON3, *FOOT3)
+            print('%s：用 forks/zhou/chr 的整套图' % t)
+            continue
         for d, m in (('se', 'sw'), ('ne', 'nw')):
             for pose, n in (('idle', None), ('walk_a', 1), ('walk_b', 3)):
                 im = load('chr', 'chr_%s_%s_%s' % (t, d, pose))
@@ -196,7 +221,8 @@ def main():
     d = np.clip(np.hypot(xx - 50, yy - 40) / 110, 0, 1)[..., None]
     bg = Image.fromarray((np.array([46, 128, 134]) * (1 - d) + np.array([14, 52, 66]) * d).astype(np.uint8)).convert('RGBA')
     for t in FOLK:
-        im = load('chr', 'chr_%s_se_idle' % t)
+        full = full_set(t)
+        im = Image.open(full['chr_%s_idle_se_00' % t]).convert('RGBA') if full else load('chr', 'chr_%s_se_idle' % t)
         al = np.asarray(im)[..., 3] > 60
         top = int(np.argmax(al.any(1)))
         xs = np.where(al[top:top + 45].any(0))[0]                       # 头那一段的左右边界（主角的围巾在更下面）
