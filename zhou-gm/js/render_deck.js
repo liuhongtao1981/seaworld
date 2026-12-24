@@ -16,6 +16,53 @@ Object.assign(C2, {
     dst.restore();
   },
 
+  // ------------------------------------------------------------ 甲板只重画一小块
+  // 甲板是整张烘焙好的。铺一块、拆一块、放一座建筑只影响旁边几格，不用整张重来（大基地整张画一遍要一两百毫秒，连着铺会一顿一顿的）。
+  // 做法：记住上次烘焙时的地块和建筑，和现在比，找出变了的格子；在旧画布上圈出那一小块，擦掉重画。
+
+  // 现在的地块和建筑，留着下次比
+  deckSnap(withB) {
+    const m = new Map();
+    if (withB) for (const b of G.s.base.buildings) { const d = bdef(b); m.set(b.id, [b.x, b.y, b.x + d.w, b.y + d.h, b.type + (b.rot ? 1 : 0) + (b.build > 0 ? 'b' : '')].join()); }
+    return { t: Object.assign({}, G.s.base.tiles), b: m };
+  },
+  // 比出变了的范围：[[x0, y0, x1, y1]…]（格，已经往外扩一格）；变得太多返回 null = 整张重画。removed = 有地块被拿掉
+  deckDiff(old, now) {
+    const out = [], add = (x0, y0, x1, y1) => out.push([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
+    const cell = k => { const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1); add(x, y, x + 1, y + 1); };
+    out.removed = false;
+    for (const k in now.t) if (old.t[k] !== now.t[k]) { cell(k); if (out.length > 24) return null; }
+    for (const k in old.t) if (!(k in now.t)) { cell(k); out.removed = true; if (out.length > 24) return null; }
+    const foot = v => { const q = v.split(','); add(+q[0], +q[1], +q[2], +q[3]); };
+    for (const [id, v] of now.b) { const o = old.b.get(id); if (o !== v) { foot(v); if (o) foot(o); } }
+    for (const [id, v] of old.b) if (!now.b.has(id)) foot(v);
+    return out.length > 24 ? null : out;
+  },
+  // 在 C2.ctx（画布范围 b、倍率 Z）上重画格子范围 c 那一块；draw 照常画整块甲板，这里只给它看得见的那几格
+  // 返回重画的矩形 [x, y, w, h]（画布像素）
+  deckRegion(b, Z, c, draw) {
+    const ctx = C2.ctx, W = ctx.canvas.width, H = ctx.canvas.height, full = tileList();
+    const x0 = clamp(Math.floor(((c[0] - c[3]) * 32 - 6 - b.ix0) * Z), 0, W), x1 = clamp(Math.ceil(((c[2] - c[1]) * 32 + 6 - b.ix0) * Z), 0, W);
+    const y0 = clamp(Math.floor(((c[0] + c[1]) * 16 - 6 - b.iy0) * Z), 0, H), y1 = clamp(Math.ceil(((c[2] + c[3]) * 16 + 26 - b.iy0) * Z), 0, H);
+    if (x1 <= x0 || y1 <= y0) return null;
+    const M = 10, ix0 = x0 / Z + b.ix0 - M, ix1 = x1 / Z + b.ix0 + M, iy0 = y0 / Z + b.iy0 - M, iy1 = y1 / Z + b.iy0 + M;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+    G._tl = full.filter(q => { const x = (q.x - q.y) * 32, y = (q.x + q.y) * 16; return x + 32 > ix0 && x - 32 < ix1 && y + 52 > iy0 && y < iy1; });
+    C2._tp = null; C2._only = [x0, y0, x1, y1];
+    try { draw(); } finally { G._tl = full; C2._tp = null; C2._only = null; ctx.restore(); }
+    return [x0, y0, x1 - x0, y1 - y0];
+  },
+  // 画布不够大了：往外扩（多留 96 逻辑像素，免得每铺一块扩一次），旧画面按整像素挪过去。返回 { cv, box }；放得下就原样返回
+  deckGrow(cv, box, want, Z) {
+    const PADDING = 96, n = v => (v > 1e-6 ? Math.ceil((v + PADDING) * Z) : 0);
+    const l = n(box.ix0 - want.ix0), t = n(box.iy0 - want.iy0), r = n(want.ix1 - (box.ix0 + cv.width / Z)), d = n(want.iy1 - (box.iy0 + cv.height / Z));
+    if (!l && !t && !r && !d) return { cv, box };
+    const c = document.createElement('canvas'); c.width = cv.width + l + r; c.height = cv.height + t + d;
+    c.getContext('2d').drawImage(cv, l, t);
+    return { cv: c, box: { ix0: box.ix0 - l / Z, iy0: box.iy0 - t / Z, ix1: box.ix1 + r / Z, iy1: box.iy1 + d / Z } };
+  },
+
   // ------------------------------------------------------------ 水线：水下船体、海面上的暗影、三圈泡沫
   // 泡沫：沿露在外面的边撒一团团白沫，由近到远三圈，运行时轮流亮起来，看着像一波波往外推。
   // 返回三圈各自的 [u, v, 半径, 不透明度, ...]（u/v 是相对基地原点的格坐标，半径是等距像素）
@@ -57,6 +104,12 @@ Object.assign(C2, {
   // 返回 { box, w, h, hull, foam[2] }：画布按基地原点对齐，box 是等距像素（镜头 1 倍）下的范围
   underLayers() {
     if (C2._ul && C2._ul.ver === G.tileVer) return C2._ul;
+    const g = C2.underSteps(); let r;
+    while (!(r = g.next()).done);
+    return C2._ul = r.value;
+  },
+  // 同一件事分几步做（每次 next() 一步），铺完地块以后每帧做一步，不会卡一下
+  *underSteps() {
     const bb = baseBounds(), list = tileList();
     const box = { ix0: (bb.x0 - bb.y1) * 32 - 72, ix1: (bb.x1 - bb.y0) * 32 + 72, iy0: (bb.x0 + bb.y0) * 16 - 40, iy1: (bb.x1 + bb.y1) * 16 + 84 };
     const bw = box.ix1 - box.ix0, bh = box.iy1 - box.iy0;
@@ -75,6 +128,7 @@ Object.assign(C2, {
     // 船体：一块大而柔的暗影压在海面上，再加一截沉在水下、越深越淡的船身
     const [hull, hx] = mk();
     C2.softStamp(hx, mask('#03122a'), 7 * S, 15 * S, 15 * S, 10 * S, 18, 0.4);
+    yield;
     const deep = mask('#0a3550');
     hx.save(); hx.setTransform(1, 0, 0, 1, 0, 0);
     for (let i = 0; i < 7; i++) { hx.globalAlpha = 0.34 * (1 - i / 7); hx.drawImage(deep, 0, (9 + i * 3.5) * S); }
@@ -82,6 +136,7 @@ Object.assign(C2, {
 
     const fb = C2.foamBlobs().rings, foam = [];
     for (let j = 0; j < 3; j++) {
+      yield;
       const [raw, x] = mk(), r = fb[j];
       x.fillStyle = '#fff';
       for (let i = 0; i < r.length; i += 4) { x.globalAlpha = r[i + 3]; x.beginPath(); x.ellipse((r[i] - r[i + 1]) * 32, (r[i] + r[i + 1]) * 16 + 8, r[i + 2], r[i + 2] * 0.5, 0, 0, 7); x.fill(); }
@@ -99,7 +154,7 @@ Object.assign(C2, {
       if (j) foam.push(soft);
       else { hx.save(); hx.setTransform(1, 0, 0, 1, 0, 0); hx.globalAlpha = 0.9; hx.drawImage(soft, 0, 0); hx.restore(); }   // 贴身那圈并进船体层，少叠一张整幅的贴图
     }
-    return C2._ul = { ver: G.tileVer, box, w: bw, h: bh, hull, foam };
+    return { ver: G.tileVer, box, w: bw, h: bh, hull, foam };
   },
   // Canvas2D 用：同样的东西画成矢量路径（没有显卡时，整张半透明贴图盖上去太慢）。
   // 只取露在外面的前沿那一圈地块，里面的反正被甲板挡住。
@@ -271,8 +326,8 @@ Object.assign(C2, {
     for (const b of s.base.buildings) {
       const p = C2.P(s.base.x + b.x, s.base.y + b.y, z);
       if (!all && (p.x < -340 * k || p.x > C2.W + 340 * k || p.y < -340 * k || p.y > C2.H + 20 * k)) continue;
-      const r = C2.contactRec(b);
-      if (!r) continue;
+      const r = C2.contactRec(b), O = C2._only;
+      if (!r || (O && (p.x + (r.x0 + r.w) * k < O[0] || p.x + r.x0 * k > O[2] || p.y + (r.y0 + r.h) * k < O[1] || p.y + r.y0 * k > O[3]))) continue;
       ctx.globalAlpha = b.build > 0 ? 0.4 : 1;
       ctx.drawImage(r.cv, p.x + r.x0 * k, p.y + r.y0 * k, r.w * k, r.h * k);
     }

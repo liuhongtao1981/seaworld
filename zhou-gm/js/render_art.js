@@ -179,22 +179,33 @@ Object.assign(C2, {
     // 墙根暗影也一起画进这张缓存（逐帧一座座画在没有显卡的机器上太费），所以建筑有变动也要重画
     let sig = s.base.buildings.length;
     for (const q of s.base.buildings) sig = (sig * 33 + q.id * 7 + q.x * 13 + q.y * 17 + (q.rot ? 3 : 0) + (q.build > 0 ? 1 : 0)) | 0;
-    const nb = Math.round(C2.nightF * 4), key = G.tileVer + ':' + Zc.toFixed(3) + ':' + nb + ':' + isPowered() + ':' + sig + ':' + A.spVer + D.part;
+    const nb = Math.round(C2.nightF * 4), rest = Zc.toFixed(3) + ':' + nb + ':' + isPowered() + ':' + A.spVer + D.part, key = G.tileVer + ':' + sig + ':' + rest;
     if (C2._deckKey !== key) {
-      C2._deckKey = key;
-      if (!C2._deckCv) C2._deckCv = document.createElement('canvas');
-      const cv = C2._deckCv; cv.width = cw; cv.height = ch;
-      const sv = { ctx: C2.ctx, W: C2.W, H: C2.H, cam: C2.cam, nightF: C2.nightF, bx: s.base.x, by: s.base.y };
-      C2.ctx = cv.getContext('2d'); C2.W = -2 * b.ix0 * Zc; C2.H = -2 * b.iy0 * Zc; C2.cam = { x: 0, y: 0, zoom: Zc }; C2.nightF = nb / 4;
-      s.base.x = 0; s.base.y = 0;
-      try { C2.artTilesDirect(0); C2.drawContact(0, 0, true); } finally {
-        s.base.x = sv.bx; s.base.y = sv.by;
-        C2.ctx = sv.ctx; C2.W = sv.W; C2.H = sv.H; C2.cam = sv.cam; C2.nightF = sv.nightF;
+      const old = C2._deckKey && C2._deckRest === rest && C2._deckOld, now = C2.deckSnap(true), diff = old && C2.deckDiff(old, now);
+      C2._deckKey = key; C2._deckRest = rest; C2._deckOld = now;
+      const paint = (cv, box, fn) => {
+        const sv = { ctx: C2.ctx, W: C2.W, H: C2.H, cam: C2.cam, nightF: C2.nightF, bx: s.base.x, by: s.base.y };
+        C2.ctx = cv.getContext('2d'); C2.W = -2 * box.ix0 * Zc; C2.H = -2 * box.iy0 * Zc; C2.cam = { x: 0, y: 0, zoom: Zc }; C2.nightF = nb / 4;
+        s.base.x = 0; s.base.y = 0;
+        try { fn(); } finally {
+          s.base.x = sv.bx; s.base.y = sv.by;
+          C2.ctx = sv.ctx; C2.W = sv.W; C2.H = sv.H; C2.cam = sv.cam; C2.nightF = sv.nightF;
+        }
+      };
+      const all = () => { C2.artTilesDirect(0); C2.drawContact(0, 0, true); };
+      if (diff) {   // 只变了几格：在旧画布上补那一小块（render_deck.js）
+        const g = C2.deckGrow(C2._deckCv, C2._deckBox, b, Zc);
+        C2._deckCv = g.cv; C2._deckBox = g.box;
+        if (diff.length) paint(g.cv, g.box, () => { for (const c of diff) C2.deckRegion(g.box, Zc, c, all); });
+      } else {
+        const cv = C2._deckCv = C2._deckCv || document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        C2._deckBox = b;
+        paint(cv, b, all);
       }
-      C2._deckBox = b;
     }
+    const db = C2._deckBox, dcv = C2._deckCv;
     const o = C2.P(s.base.x, s.base.y, z);
-    C2.ctx.drawImage(C2._deckCv, o.x + b.ix0 * k, o.y + b.iy0 * k, cw / C2.dpr, ch / C2.dpr);
+    C2.ctx.drawImage(dcv, o.x + db.ix0 * k, o.y + db.iy0 * k, dcv.width / C2.dpr, dcv.height / C2.dpr);
     C2._deckAo = true;
     return true;
   },
