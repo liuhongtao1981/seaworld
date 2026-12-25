@@ -21,7 +21,7 @@ REMOTE = 'origin'
 ROOT = 'main'
 SUBS = {'zhou-gm': 'zhou-gm'}          # 子目录 : 分支
 KEEP = ['index.html', 'style.css', 'js', 'lib',
-        'sc/ui', 'sc/atlas', 'sc/zhou', 'sc/art', 'sc/tex', 'sc/video']
+        'sc/ui', 'sc/atlas', 'sc/zhou', 'sc/art', 'sc/tex', 'sc/video', 'sc/audio']
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

@@ -3,7 +3,7 @@
 // 一段动画 = 若干幕；一幕 = 时长 + 画面函数 + 字幕 + 声音 + 可选的按钮（等玩家点了才往下走）。
 // 插画位：整幅插画画好之后把名字写进 Cut.ART，那一幕就改成「插画铺底 + 缓慢推近」，代码只叠加会动的东西（闪光、粒子、倒计时）。
 // 剧情和分镜见《宇宙篇设计.md》第 3 节。
-// 开场和「坠落」另有整段做好的成片（sc/video/，见下面的 VIDEO）：能播就播成片，播不了才用这里代码画的。
+// 大部分另有做好的视频（sc/video/，见下面的 VIDEO）：能播就播视频，播不了才用这里代码画的。
 // 现在有九段：fall（第一部结尾的「坠落」）、transfer（星区转移，画面按出发地和目的地换）、mem1 – mem6（找到遗物时的记忆回放）、jump（第二部的结局）。
 'use strict';
 
@@ -74,7 +74,7 @@
     ],
     // 记忆回放四 · 哈勃主镜「不是第一个」
     mem4: [
-      { id: 'm4ark', dur: 11.2, art: 'art_mem4', snd: { mood: 'void', music: 0.3, pad: 520 },
+      { id: 'm4ark', clip: 'mem4', dur: 11.2, art: 'art_mem4', snd: { mood: 'void', music: 0.3, pad: 520 },
         sub: [[0.7, 2.8, '镜子最后对准的，是带里的一艘船。'], [4, 2.8, '不是我们造的。也不是它们造的。'], [7.4, 3, '船上的人和我们一样——是被追到这里的。']] },
       { id: 'm4map', dur: 13.8, snd: { mood: 'night', music: 0.4, pad: 600 },
         sub: [[0.6, 2.6, '他们留下了一张星图。'], [3.6, 3, '几十个世界，每一个旁边都标着同一个符号。'], [7.2, 2.6, '每一个，都已经不在了。'], [10.6, 2.6, '地球不是第一个。']] },
@@ -83,7 +83,7 @@
     mem5: [
       { id: 'm5code', dur: 11.8, snd: { mood: 'night', music: 0.5, pad: 700 },
         sub: [[0.6, 2.6, '人类写给陌生人的第一封信。'], [3.6, 3, '采气站的人在背面一行行对照着刻。他们抓到过一根听针。'], [7.2, 2.4, '译到最后，只剩一句话。']] },
-      { id: 'm5hall', dur: 13.6, art: 'art_mem5', snd: { mood: 'void', music: 0.2, pad: 420 },
+      { id: 'm5hall', clip: 'mem5', dur: 13.6, art: 'art_mem5', snd: { mood: 'void', music: 0.2, pad: 420 },
         sub: [[0.6, 2.8, '这是谁下的命令？沿着指令链一直往上找。'], [5.4, 2.4, '尽头是一座大厅。'], [8, 2.2, '空了六千万年。'], [10.4, 2.8, '新神不是神。是一条没有人能关掉的规则。']] },
     ],
     // 记忆回放六 · 旅行者金唱片「原因」
@@ -97,7 +97,7 @@
     jump: [
       { id: 'e1ring', dur: 9.6, art: 'art_end_01', hold: '跃迁', snd: { mood: 'storm', wind: 0.35, pad: 1300 }, ev: [[1.1, 'thump', 1], [3.7, 'thump', 1], [6.3, 'thump', 1]],
         sub: [[0.6, 2.4, '又一击偏开了。'], [3.4, 2.6, '充能完成。四台核心同步。', TIDE], [6.6, 99, '它们等这一下，等了三百一十二年。走吗？', TIDE]] },
-      { id: 'e1fold', dur: 8.4, cutIn: true, cutOut: true, snd: { mood: 'launch', arp: 0.9, pad: 2000 }, ev: [[7.2, 'boom'], [7.5, 'setCue', { mood: 'void', music: 0, pad: 400 }]],
+      { id: 'e1fold', dur: 8.4, cutIn: true, cutOut: true, snd: { mood: 'launch', track: 'jump', arp: 0.9, pad: 2000 }, ev: [[7.2, 'boom'], [7.5, 'setCue', { mood: 'void', music: 0, pad: 400 }]],
         sub: [[0.5, 2.8, '你弯曲了时空。这一次，是故意的。'], [4, 2.6, '那只环在身后亮成了一条线。']] },
       { id: 'e1far', dur: 13.6, art: 'art_end_02', cutIn: true, snd: { mood: 'night', theme: true, music: 0.9, pad: 760 },
         sub: [[1.6, 3, '太阳成了身后一颗普通的星星。'], [5.2, 3, '规则的源头，还在两千三百光年外。'], [9, 3.6, '你带着六块碎片，和一个问题：它能不能被改写。']] },
@@ -106,12 +106,20 @@
   };
 
   // ---------------------------------------------------------------- 成片
-  // 整段做好的视频（sc/video/），自带配音和烧在画面里的字幕。有、能播就播它；
+  // 做好的视频（sc/video/，由 tools/build_av.py 从交付的原片压缩）。画面里没有字，字幕和片名由这里叠上去。
   // 文件没有、解不了码、迟迟缓冲不上来，就退回上面代码画的分镜（开场没有分镜，退回那几行文字）。
-  // hold: [时刻（秒）, 按钮文字]——放到这里停住，等玩家点了再往下放。时刻都选在两句对白之间的静音处。
+  // hold: [时刻（秒）, 按钮文字]——放到这里停住，等玩家点了再往下放。时刻都选在没有对白的地方。
+  // card: [开始, 结束, 大字, 上面的小字, 下面的小字]。字幕在 js/audio_data.js 的 CUT_SUBS 里
+  // one: 只是某段过场里的一幕（SEQ 里写了 clip 的那一幕换成它）
   const VIDEO = {
-    opening: { src: 'sc/video/opening.mp4' },   // 第一部开场《留一盏灯》：洪水、电台、冷冻舱坠海、在木板上醒来
-    fall: { src: 'sc/video/fall.mp4', hold: [[68.4, '答应它'], [108.35, '把灯打开']] },   // 第一部结尾《坠落》
+    opening: { src: 'sc/video/opening.mp4', card: [[77.9, 80.7, '留 一 盏 灯', '第 一 部 　海 洋 崛 起']] },
+    fall: { src: 'sc/video/fall.mp4', hold: [[68.4, '答应它'], [108.35, '把灯打开']], card: [[84.4, 90.4, '312 年', '距 离 上 一 次 心 跳'], [114.4, 120.2, '群 星 余 烬', '第 二 部', 'EMBERS AMONG THE STARS']] },
+    jump: { src: 'sc/video/jump.mp4', hold: [[8.55, '跃迁']], card: [[32.2, 40.6, '群 星 余 烬', '第 二 部 · 完'], [35.6, 40.6, '', '', '第 三 部　　静 默 之 律']] },
+    mem2: { src: 'sc/video/mem2.mp4', hold: [[34.05, '……我想起来了']] },
+    mem3: { src: 'sc/video/mem3.mp4' },
+    mem6: { src: 'sc/video/mem6.mp4', hold: [[24.12, '我明白了']] },
+    mem4: { src: 'sc/video/mem4.mp4', one: true },
+    mem5: { src: 'sc/video/mem5.mp4', one: true },
   };
   const VIDEO_WAIT = 10;   // 等缓冲最多等这么多秒
 
@@ -123,7 +131,7 @@
 
     init() {
       Cut.el = $('#cut'); Cut.cv = $('#cut-cv'); Cut.x = Cut.cv.getContext('2d', { alpha: false });
-      Cut.subEl = $('#cut-sub'); Cut.actEl = $('#cut-act'); Cut.msgEl = $('#cut-msg');
+      Cut.subEl = $('#cut-sub'); Cut.actEl = $('#cut-act'); Cut.msgEl = $('#cut-msg'); Cut.cardEl = $('#cut-card');
       document.addEventListener('visibilitychange', () => {   // 切到别的标签页时成片也停住
         const v = Cut.v;
         if (!v || Cut.vs !== 'play' || Cut.held) return;
@@ -162,9 +170,10 @@
     play(id, opt) {
       if (!SEQ[id] && !VIDEO[id]) return;
       if (!Cut.el) Cut.init();
+      Cut.dropVideo();   // 上一段还没收场就又开一段
       Cut.opt = opt || {}; Cut.on = true; Cut.sawVideo = false;
       Cut.el.classList.remove('hidden');
-      if (Cut.videoOk(id)) Cut.playVideo(id);
+      if (VIDEO[id] && !VIDEO[id].one && Cut.videoOk(id)) Cut.playVideo(id);
       else if (SEQ[id]) Cut.playSeq(id);
       else Cut.stop();
     },
@@ -173,8 +182,9 @@
       Cut.seq = SEQ[id]; Cut.i = -1; Cut.T = 0; Cut._sh = null;
       Cut.vars = Object.assign({ day: s.launchDay || dayOf(s.t), name: G.island ? `「${G.island}」` : '这座基地', pop: popTotal() }, Cut.opt.vars);
       Cut.resize(); Cut.loadArt();
+      for (const sc of Cut.seq) if (sc.clip) Cut.preload(sc.clip);
       Cut.next();
-      Cut.render();
+      if (!Cut.v) Cut.render();
     },
 
     // ---------------------------------------------------------------- 成片
@@ -192,21 +202,47 @@
     playVideo(id) {
       Cut.preload(id);
       const v = Cut.v = Cut._pre[id]; delete Cut._pre[id];
-      Cut.vid = VIDEO[id]; Cut.vidId = id; Cut.vi = 0; Cut.held = false; Cut.vs = 'load'; Cut.vT = 0;
+      Cut.vid = VIDEO[id]; Cut.vidId = id; Cut.vi = 0; Cut.held = false; Cut.vs = 'load'; Cut.vT = 0; Cut._line = null; Cut._card = '';
       Cut.el.classList.add('video');
       Cut.subEl.textContent = ''; Cut.actEl.textContent = ''; Cut.msgEl.textContent = '载入中…';
       v.muted = !!(Snd.cfg && Snd.cfg.mute);   // 游戏静音了，成片也不出声
-      v.onended = () => { if (Cut.v === v) Cut.stop(); };
-      v.onerror = () => { if (Cut.v === v) { if (Cut.sawVideo) Cut.stop(); else Cut.videoFail(); } };
+      v.onended = () => { if (Cut.v !== v) return; const h = Cut.vid.hold && Cut.vid.hold[Cut.vi]; if (h) { if (!Cut.held) { Cut.held = true; Cut.button(h[1]); } } else Cut.endVideo(); };
+      v.onerror = () => { if (Cut.v === v) { if (Cut.vs === 'play') Cut.endVideo(); else Cut.videoFail(); } };
       v.onwaiting = () => { if (Cut.v === v && Cut.vs === 'play') Cut.msgEl.textContent = '缓冲中…'; };
       v.onplaying = () => { if (Cut.v === v) Cut.msgEl.textContent = ''; };
       if (v.currentTime > 0) v.currentTime = 0;
-      Cut.el.insertBefore(v, Cut.subEl);
+      Cut.el.insertBefore(v, Cut.cardEl);   // 压在片名、字幕下面
       Cut.placeAct();
       Snd.setCue({ mood: 'void', music: 0 });   // 成片自带声音，游戏这边的音乐和环境声全部收掉
     },
+    // 视频放完了：整段的就收场；只是一幕的接着放下一幕
+    endVideo() { if (Cut.vid.one) { Cut.dropVideo(); Cut.next(); } else Cut.stop(); },
+    // 字幕和片名跟着视频的时间走
+    videoText(t) {
+      const l = (window.CUT_SUBS && CUT_SUBS[Cut.vidId] || []).find(q => t >= q[0] && t < q[1]) || null;
+      if (l !== Cut._line) {
+        Cut._line = l; Cut.subEl.textContent = '';
+        if (l) {
+          const p = document.createElement('p');
+          if (l[3]) { p.className = 'tide'; const b = document.createElement('b'); b.textContent = l[3]; p.appendChild(b); }
+          p.appendChild(document.createTextNode(l[2])); Cut.subEl.appendChild(p);
+        }
+      }
+      const cs = (Cut.vid.card || []).filter(q => t >= q[0] && t < q[1]), key = cs.map(q => q[0]).join();
+      if (key !== Cut._card) {
+        Cut._card = key;
+        const old = new Set(cs.map(q => String(q[0])));
+        for (const e of [...Cut.cardEl.children]) if (!old.has(e.dataset.k)) { e.classList.add('out'); setTimeout(() => e.remove(), 1200); }
+        for (const [a, , big, up, down] of cs) if (!Cut.cardEl.querySelector(`[data-k="${a}"]:not(.out)`)) {
+          const d = document.createElement('div'); d.dataset.k = a;
+          for (const [c, x] of [['up', up], ['big', big], ['down', down]]) { const e = document.createElement('div'); e.className = c; e.textContent = x || '\u00a0'; d.appendChild(e); }
+          Cut.cardEl.appendChild(d);
+        }
+      }
+    },
     updateVideo(dt) {
       const v = Cut.v;
+      if (Cut.vs === 'play') Cut.videoText(v.currentTime);
       if (Cut.vs === 'load') {
         // 浏览器估计能一口气播完就开始；等够了时间、手头又有 8 秒以上的缓冲也开始；再不行就不等了
         Cut.vT += dt;
@@ -232,10 +268,12 @@
       try { p = v.play(); } catch (e) { no(e); return; }
       if (p && p.then) p.then(ok, no); else ok();
     },
-    // 按钮放在画面（16:9、居中）里字幕条的上面一点，窗口是什么比例都不挡字幕
+    // 字幕压在画面（16:9、居中）下沿，按钮在字幕上面一点；字号跟着画面大小走
     placeAct() {
       const W = window.innerWidth, H = window.innerHeight, h = Math.min(H, W * 9 / 16);
-      Cut.actEl.style.bottom = Math.round((H - h) / 2 + h * 0.13) + 'px';
+      Cut.actEl.style.bottom = Math.round((H - h) / 2 + h * 0.17) + 'px';
+      Cut.subEl.style.bottom = Math.round((H - h) / 2 + h * 0.045) + 'px';
+      Cut.el.style.setProperty('--cut-fs', Math.round(clamp(h * 0.04, 17, 44)) + 'px');
     },
     button(text) {
       Cut.actEl.textContent = '';
@@ -246,12 +284,14 @@
       const id = Cut.vidId, v = Cut.v;
       console.warn('[海洋崛起] 成片 ' + id + (slow ? ' 缓冲太慢' : ' 播不了') + '，改用' + (SEQ[id] ? '代码画的分镜' : '文字开场'));
       if (slow) { Cut.dropVideo(true); Cut._pre[id] = v; } else { Cut._bad[id] = true; Cut.dropVideo(); }
-      if (SEQ[id]) Cut.playSeq(id); else Cut.stop();
+      if (VIDEO[id].one) Cut.scene();   // 只是一幕：这一幕用代码画
+      else if (SEQ[id]) Cut.playSeq(id); else Cut.stop();
     },
     dropVideo(keep) {
       const v = Cut.v;
       if (!v) return;
       Cut.v = null; Cut.vid = null; Cut.vs = ''; Cut.held = false;
+      Cut.subEl.textContent = ''; Cut.cardEl.textContent = ''; Cut.subEl.style.bottom = '';
       v.onended = v.onerror = v.onwaiting = v.onplaying = null;
       try { v.pause(); } catch (e) {}
       v.remove();
@@ -261,6 +301,12 @@
     next() {
       if (++Cut.i >= Cut.seq.length) { Cut.stop(); return; }
       const sc = Cut.sc = Cut.seq[Cut.i];
+      if (sc.clip && Cut.videoOk(sc.clip)) { Cut.playVideo(sc.clip); return; }
+      Cut.scene();
+    },
+    // 从头开始代码画的这一幕
+    scene() {
+      const sc = Cut.sc;
       Cut.st = 0; Cut.held = false; Cut.subI = 0; Cut.evI = 0; Cut.beatT = 0.4; Cut.lines = [];
       Cut.subEl.textContent = ''; Cut.actEl.textContent = '';
       Snd.setCue(sc.snd || { mood: 'void' });
@@ -280,7 +326,10 @@
       if (!Cut.on) return;
       if (Cut.v) {
         if (Cut.vs === 'gate') { Cut.actEl.textContent = ''; Cut.startVideo(); }
-        else if (Cut.held) { Cut.held = false; Cut.vi++; Cut.actEl.textContent = ''; Cut.v.play().catch(() => {}); }
+        else if (Cut.held) {
+          Cut.held = false; Cut.vi++; Cut.actEl.textContent = '';
+          if (Cut.v.ended || Cut.v.duration - Cut.v.currentTime < 0.4) Cut.endVideo(); else Cut.v.play().catch(() => {});
+        }
       } else if (Cut.held) Cut.next();
     },
 
@@ -295,7 +344,7 @@
           if (Cut.sc.hold) {
             Cut.st = Cut.sc.dur; Cut.held = true;
             const b = document.createElement('button'); b.className = 'big'; b.textContent = Cut.sc.hold; Cut.actEl.appendChild(b);
-          } else { Cut.next(); if (!Cut.on) return; }
+          } else { Cut.next(); if (!Cut.on || Cut.v) return; }
         }
       }
       Cut.subs(); Cut.events(dt); Cut.render();

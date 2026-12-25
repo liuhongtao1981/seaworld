@@ -272,6 +272,7 @@ window.UI2 = {
     return `💡 目标：${SEC().goal}。`;
   },
   entityHTML(e) {
+    if (e.kind === 'island' && e.sub === 'relic' && !e.data.studied) { const r = D.RELICS[World.nextRelic()]; if (r && r.mem) Cut.preload(r.mem); }   // 点开遗物所在的天体：记忆回放先缓冲着
     const s = G.s, inR = World.inRange(e);
     const dist = Math.max(0, distToBase(e.x, e.y) - (e.kind === 'debris' ? 0 : e.r));
     let h = `<h3>${UI.entIcon(e)} ${e.name}<button class="x" data-act="deselect">✕</button></h3>`;
@@ -608,6 +609,7 @@ Object.assign(S2, {
     const s = G.s;
     s.res.power -= D.LAUNCH.power;
     s.jump = { t: 180, max: 180, next: 18 };
+    Cut.preload('jump');   // 充能要三分钟，结局的视频趁这会儿先缓冲
     s.sig = 100; s.strike = null;
     log('四台跃迁核心开始充能。基地周围的时空一点点弯了下去。', 'story');
     log('⚠ 那只环醒了。充能要 180 秒：这期间它每 40 秒落下一击，核心和舰桥一台都不能少。把白框里的建筑搬出去，或者让偏导护盾去挡。', 'bad');

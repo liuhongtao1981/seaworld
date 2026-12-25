@@ -13,3 +13,5 @@ node_modules/
 data/
 # 过场成片的原片（每个一百多 MB，超过 GitHub 单文件上限）；游戏用的是 sc/video/ 里压缩过的
 sec/*.mp4
+# 影音交付的原件（1.6 GB：原片、分轨、WAV）；游戏用的由 tools/build_av.py 压缩到 sc/audio、sc/video
+forks/zhou/海上世界_影音交付/

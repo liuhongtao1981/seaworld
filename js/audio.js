@@ -1,4 +1,5 @@
-// 海洋崛起 —— 背景音乐与环境声（Web Audio 实时合成，不需要任何音频文件）
+// 海洋崛起 —— 背景音乐与环境声：决定现在该放什么、多大声
+// 平时放 sc/audio/ 里的声音文件（audio_files.js）；文件没有、放不出来时，用下面这套 Web Audio 实时合成的顶上。
 // 主题：末日之后的海上求生。孤独、空旷，但留着一点希望。
 //   · 环境声：海浪、风、雨，远处偶尔传来的浮标钟
 //   · 音乐：D 小调的慢速铺底和弦 + 稀疏的"八音盒"旋律（白天）；有电之后，夜里加入合成器琶音（赛博朋克的一面）
@@ -42,21 +43,23 @@ window.Snd = {
     window.addEventListener('keydown', go, true);
     document.addEventListener('visibilitychange', () => {
       if (!Snd.ctx) return;
-      if (document.hidden) Snd.ctx.suspend(); else Snd.ctx.resume();
+      if (document.hidden) { Snd.ctx.suspend(); Beds.hide(); } else Snd.ctx.resume();
     });
   },
   save() { try { localStorage.setItem(Snd.KEY, JSON.stringify(Snd.cfg)); } catch (e) { /* 忽略 */ } },
   setMusic(v) { Snd.cfg.music = clamp(+v, 0, 1); Snd.save(); Snd._u = 0; },
   setAmb(v) { Snd.cfg.amb = clamp(+v, 0, 1); Snd.save(); Snd._u = 0; },
   setSfx(v) { Snd.cfg.sfx = clamp(+v, 0, 1); Snd.save(); if (Snd.ready) Snd.sfxBus.gain.value = Snd.cfg.sfx; },
-  toggleMute() { Snd.cfg.mute = !Snd.cfg.mute; Snd.save(); if (Snd.ready) Snd.master.gain.setTargetAtTime(Snd.cfg.mute ? 0 : 1, Snd.ctx.currentTime, 0.05); return Snd.cfg.mute; },
+  toggleMute() { Snd.cfg.mute = !Snd.cfg.mute; Snd.save(); Beds.setMute(Snd.cfg.mute); if (Snd.ready) Snd.master.gain.setTargetAtTime(Snd.cfg.mute ? 0 : 1, Snd.ctx.currentTime, 0.05); return Snd.cfg.mute; },
 
   unlock() {
+    Beds.mute = Snd.cfg.mute; Beds.unlock();
     if (Snd.ctx) { if (Snd.ctx.state === 'suspended' && !document.hidden) Snd.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try { Snd.ctx = new AC(); Snd.build(); } catch (e) { console.warn('[海洋崛起] 音频初始化失败：', e); Snd.ctx = null; return; }
     Snd.ready = true;
+    if (window.Sfx) Sfx.load();
     Snd.nextT = Snd.ctx.currentTime + 0.3;
     setInterval(Snd.schedule, 100);
   },
@@ -190,6 +193,7 @@ window.Snd = {
   },
   // 远处的浮标钟
   bell(t) {
+    if (Sfx.clip('amb_buoy_bell', Snd.ambBus, t, 1)) return;
     const c = Snd.ctx, f = pick([392, 440, 523.25]);
     for (const [mul, lv, tc] of [[1, 0.1, 1.4], [2.76, 0.05, 0.8], [5.4, 0.025, 0.4]]) {
       const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f * mul;
@@ -215,7 +219,7 @@ window.Snd = {
   },
   // 一声很低的轰鸣（地球碎裂）
   boom() {
-    if (!Snd.ready) return;
+    if (!Snd.ready || Sfx.clip('cut_boom', Snd.ambBus, Snd.ctx.currentTime, 1)) return;
     const c = Snd.ctx, t = c.currentTime + 0.02;
     const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(26, t + 2.8);
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.03); g.gain.setTargetAtTime(0, t + 0.3, 1.1);
@@ -227,7 +231,7 @@ window.Snd = {
   },
   // 心跳：咚、咚两下
   thump(vel) {
-    if (!Snd.ready) return;
+    if (!Snd.ready || Sfx.clip('cut_heart', Snd.ambBus, Snd.ctx.currentTime, vel || 1)) return;
     const c = Snd.ctx;
     for (const [dt, lv] of [[0, 1], [0.17, 0.6]]) {
       const t = c.currentTime + 0.02 + dt;
@@ -241,6 +245,7 @@ window.Snd = {
   schedule() {
     const c = Snd.ctx;
     if (!c || c.state !== 'running') return;
+    if (Snd.fileMusic) { Snd.nextT = c.currentTime + 0.1; return; }   // 配乐在放文件，合成的不用编了
     if (Snd.nextT < c.currentTime - 1) Snd.nextT = c.currentTime + 0.1; // 页面被挂起很久之后重新对齐
     while (Snd.nextT < c.currentTime + 0.4) { Snd.step(Snd.stepI++, Snd.nextT); Snd.nextT += Snd.beat / 2; }
   },
@@ -286,6 +291,19 @@ window.Snd = {
     }
   },
 
+  // ------------------------------------------------------------ 放哪一首（声音文件）
+  track(o) {
+    const s = G.s, q = o.q;
+    if (q) return q.music === 0 ? null : q.track || (q.mood === 'night' && q.theme ? 'title' : { launch: 'launch', void: 'void', storm: 'storm', night: 'night' }[q.mood] || 'void');
+    if (o.title) return 'title';
+    if (o.launch) return 'launch';
+    if (o.over) return 'gameover';
+    if (UI.modalKey === 'victory' || UI.modalKey === 'ending' || s.launched) return 'victory';
+    if (o.sp) return o.battle || s.strike || s.jump ? 'strike' : o.dl < 0.35 ? 'night' : 'void';
+    if (o.battle) return 'battle';
+    if (o.w === 'storm') return 'storm';
+    return o.dl < 0.35 ? (s.tech.coal1 && isPowered() ? 'night_neon' : 'night') : 'day';
+  },
   // ------------------------------------------------------------ 跟随游戏状态（每帧调用，内部限流）
   update() {
     if (!Snd.ready) return;
@@ -300,23 +318,39 @@ window.Snd = {
     const sp = !title && P2(); // 第二部：没有海浪、风和雨，白天用那组空和弦
     Snd.mood = q ? q.mood : launch ? 'launch' : battle ? 'battle' : sp ? (dl < 0.35 ? 'night' : 'void') : w === 'storm' ? 'storm' : dl < 0.35 ? 'night' : 'day';
     const set = (p, v, tc) => p.setTargetAtTime(v, t, tc || 1.5);
-    set(Snd.windG.gain, q ? q.wind || 0 : sp ? 0.015 : launch ? 0.3 : { clear: 0.05, cloudy: 0.1, rain: 0.2, storm: 0.42 }[w], q ? 0.6 : 1.5);
-    set(Snd.rainG.gain, q || launch || sp ? 0 : w === 'storm' ? 0.28 : w === 'rain' ? 0.13 : 0);
-    set(Snd.waveG.gain, launch ? 0.1 : w === 'storm' ? 0.75 : 0.5);
-    set(Snd.seaBus.gain, q ? q.sea || 0 : sp ? 0 : 1, 0.5);
+    // 环境声：先看声音文件管不管得了，管得了就把合成的那份收掉（amb 返回要给合成的留多大）
+    const amb = (k, g, synth, tc) => (Beds.set('amb', k, g * Snd.cfg.amb, tc) ? 0 : synth);
+    const storm = w === 'storm', land = !q && !sp && !launch;   // land：第一部、平时
+    set(Snd.windG.gain, amb('wind', q ? (q.wind || 0) * 1.4 : sp ? 0 : launch ? 0.8 : { clear: 0.2, cloudy: 0.35, rain: 0.55, storm: 1 }[w],
+      q ? q.wind || 0 : sp ? 0.015 : launch ? 0.3 : { clear: 0.05, cloudy: 0.1, rain: 0.2, storm: 0.42 }[w], q ? 0.8 : 3), q ? 0.6 : 1.5);
+    set(Snd.rainG.gain, amb('rain', land ? (storm ? 0.9 : w === 'rain' ? 0.6 : 0) : 0, land ? (storm ? 0.28 : w === 'rain' ? 0.13 : 0) : 0, 3));
+    set(Snd.waveG.gain, launch ? 0.1 : storm ? 0.75 : 0.5);
+    const sea = amb('sea', q ? q.sea || 0 : sp ? 0 : launch ? 0.25 : storm ? 0 : 1, q ? q.sea || 0 : sp ? 0 : 1, q || launch ? 0.8 : 4);
+    set(Snd.seaBus.gain, storm && land && amb('storm_sea', 1.1, 1, 4) === 0 ? 0 : sea, 0.5);
+    if (!storm || !land) Beds.set('amb', 'storm_sea', 0, 4);
+    // 只有文件、没有合成的两种：选中正在开工的钢厂、火电厂时的炉火；人多起来之后的人声
+    const sb = land && !title && G.selected && G.selected.kind === 'building' && G.bmap.get(G.selected.id);
+    Beds.set('amb', 'furnace', sb && /^(sm|pp)\d/.test(sb.type) && sb.eff > 0 ? 0.35 : 0, 0.8);
+    Beds.set('amb', 'crowd', land && !title && !battle && !storm && popTotal() >= 12 && R.cam.zoom >= 1 ? 0.16 : 0, 4);
+    if (Snd.fileMusic && land && !title && !battle && Math.random() < 0.006) Snd.bell(t);   // 合成配乐会自己敲浮标钟，放文件时在这里敲
     set(Snd.padFilter.frequency, q ? q.pad || 700 : 430 + 720 * dl + (launch ? 900 : 0), q ? 1.2 : 3);
     // 合成器琶音：有电之后的夜晚才出现——从孤独的木筏，到霓虹的浮城
     const arpT = q ? q.arp || 0 : launch ? 0.75 : (!title && (s.tech.coal1 || s.tech.smelt) && dl < 0.45 ? (isPowered() ? 0.8 : 0.35) : 0);
     Snd.arpLv += (arpT - Snd.arpLv) * (q ? 0.5 : 0.2); set(Snd.arpBus.gain, Snd.arpLv, 1);
     Snd.battleLv += ((battle && !q ? 1 : 0) - Snd.battleLv) * 0.35; set(Snd.drumBus.gain, Snd.battleLv * 0.9, 0.4);
     set(Snd.pluckBus.gain, battle ? 0.2 : dl < 0.35 ? 0.38 : 0.5);
-    set(Snd.musicBus.gain, Snd.cfg.music * (q ? (q.music === undefined ? 1 : q.music) : over ? 0.35 : 1), q ? 0.3 : 0.6);
+    const mv = q ? (q.music === undefined ? 1 : q.music) : 1;
+    Snd.fileMusic = Beds.music(Snd.track({ q, title, launch, over, battle, sp, dl, w }), Math.min(1, Snd.cfg.music * 1.25) * mv, q ? 0.9 : battle ? 0.8 : 3);
+    set(Snd.musicBus.gain, Snd.fileMusic ? 0 : Snd.cfg.music * (over ? 0.35 : mv), q ? 0.3 : 0.6);
+    // 说来就来的那几首先下载好
+    if (!title && !q && !over && t > 25) { if (sp) { if (s.sig > 20) Beds.prefetch('music', 'strike'); } else if (s.t > 500) Beds.prefetch('music', 'battle'); }
     set(Snd.ambBus.gain, Snd.cfg.amb, 0.3);
     const sg = sp && !q ? s.sig || 0 : 0;
-    set(Snd.humG.gain, sp && !q ? 0.05 : 0, 2);
-    set(Snd.radioG.gain, sp && !q ? 0.012 : 0, 2);
-    set(Snd.dissG.gain, clamp((sg - 40) / 60, 0, 1) * 0.022, 3);
-    set(Snd.aimG.gain, sp && !q && s.strike ? 0.012 : 0, 0.4);
+    const sig = clamp((sg - 40) / 60, 0, 1), aim = sp && !q && !!s.strike;
+    set(Snd.humG.gain, amb('hull', sp && !q ? 0.5 : 0, sp && !q ? 0.05 : 0, 3), 2);
+    set(Snd.radioG.gain, amb('radio', sp && !q ? 0.16 : 0, sp && !q ? 0.012 : 0, 3), 2);
+    set(Snd.dissG.gain, amb('signal', sig * 0.35, sig * 0.022, 4), 3);
+    set(Snd.aimG.gain, amb('strike_aim', aim ? 0.3 : 0, aim ? 0.012 : 0, 0.6), 0.4);
   },
   // 输出电平（调试 / 测试用）
   level() {

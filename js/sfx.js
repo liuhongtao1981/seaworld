@@ -1,4 +1,5 @@
-// 海洋崛起 —— 操作和战斗的音效（Web Audio 实时合成，不需要任何音频文件；输出接在 audio.js 的总线上）
+// 海洋崛起 —— 操作和战斗的音效（输出接在 audio.js 的总线上）
+// 平时用 sc/audio/sfx.mp3 里录好的（所有音效拼成一个文件，js/audio_data.js 记着每个在哪、多大声）；没取到时用下面的配方实时合成。
 //   sfx('pickup', { x, y })   在世界坐标 (x, y) 处响一声：越靠画面边上越偏左 / 右，跑出画面、镜头拉远就变轻
 //   sfx('click')              不给坐标 = 界面的声音，居中
 //   其他参数：delay 晚几秒响、vol 再乘一个音量、k 变体（打捞：wood 木 / metal 铁 / glass 玻璃 / data 数据）
@@ -17,20 +18,48 @@ window.Sfx = {
     bow: [0.6, 0.09, 0.3], cannon: [0.65, 0.09, 0.7], missile: [0.8, 0.12, 0.9], drone: [0.9, 0.09, 0.3], plasma: [0.8, 0.12, 0.7], enemy: [0.75, 0.09, 0.6],
     hit: [0.6, 0.09, 0.4], hurt: [0.8, 0.12, 0.5], column: [0.6, 0.1, 0.7], explode: [0.62, 0.2, 1.8],
     win: [0.8, 1, 1.8], lose: [0.8, 1, 2.2], thunder: [0.9, 0.8, 3],
+    pdc: [0.9, 0.09, 0.3], rail: [0.65, 0.09, 0.7], emp: [0.8, 0.12, 0.7], lance: [0.8, 0.12, 0.8], cat: [0.7, 2, 0.6],   // 这几个只有录好的
   },
-  // 第二部的武器没有自己的声音，借用相近的
-  ALIAS: { pdc: 'drone', rail: 'cannon', emp: 'plasma', lance: 'plasma' },
+  // 没有录好的声音时，第二部的武器借用相近的合成音
+  ALIAS: { pdc: 'drone', rail: 'cannon', emp: 'plasma', lance: 'plasma', cat: 'warn' },
+
+  // ------------------------------------------------------------ 录好的
+  buf: null, off: 0, _v: {},
+  load() {
+    const d = window.Beds && Beds.on && AUDIO_DATA.sfx;
+    if (!d || !d.src || Sfx.buf || Sfx._loading || !/^http/.test(location.protocol)) return;   // 双击打开时读不了文件，用合成的
+    Sfx._loading = true;
+    fetch(d.src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((y, n) => Snd.ctx.decodeAudioData(b, y, n))).then(b => {
+      // 各家浏览器解 MP3，开头多出来的空白不一样长：找到对时用的短音，算出差多少
+      const x = b.getChannelData(0), n = Math.min(x.length, b.sampleRate); let i = 0;
+      while (i < n && Math.abs(x[i]) < 0.2) i++;
+      if (i >= n) throw new Error('没有对时音');
+      Sfx.off = i / b.sampleRate - d.sync; Sfx.buf = b;
+    }).catch(e => { console.warn('[海洋崛起] 音效文件没取到，用合成的：', e); }).then(() => { Sfx._loading = false; });
+  },
+  // 放一个录好的：同一种有几个版本就换着放。没有返回 false
+  clip(name, dest, at, vol) {
+    const L = Sfx.buf && AUDIO_DATA.sfx.clips[name];
+    if (!L) return false;
+    let i = Math.floor(Math.random() * L.length);
+    if (L.length > 1 && i === Sfx._v[name]) i = (i + 1) % L.length;
+    Sfx._v[name] = i;
+    const c = Snd.ctx, s = c.createBufferSource(), g = c.createGain(), [t, d, k] = L[i];
+    s.buffer = Sfx.buf; g.gain.value = k * vol; s.connect(g); g.connect(dest); s.start(at, Math.max(0, t + Sfx.off - 0.001), d + 0.004);
+    return true;
+  },
 
   play(name, p) {
-    name = Sfx.ALIAS[name] || name;
+    p = p || {};
+    const file = name === 'pickup' ? 'pickup_' + (p.k || 'wood') : name, rec = !!Sfx.buf && !!AUDIO_DATA.sfx.clips[file];
+    if (!rec) name = Sfx.ALIAS[name] || name;
     const L = Sfx.LV[name];
     if (!L || !Snd.ready || Snd.cfg.mute || !(Snd.cfg.sfx > 0) || Snd.ctx.state !== 'running') return;
     if (window.Cut && Cut.on) return;                       // 过场动画有自己的声音
     const c = Snd.ctx, now = c.currentTime;
-    p = p || {};
     const at = now + 0.005 + (p.delay || 0);
     if (at - (Sfx.last[name] === undefined ? -9 : Sfx.last[name]) < L[1] && at >= Sfx.last[name] - 3) return;
-    let v = L[0] * (p.vol === undefined ? 1 : p.vol), pan = 0;
+    let v = (rec ? 1 : L[0]) * (p.vol === undefined ? 1 : p.vol), pan = 0;   // 录好的已经按合成音的响度校准过
     if (p.x !== undefined) {
       const s = Sfx.place(p.x, p.y);
       if (!s) return;
@@ -41,7 +70,7 @@ window.Sfx = {
     Sfx.last[name] = at; Sfx.live.push(at + L[2]);
     const g = c.createGain(); g.gain.value = v;
     if (pan && c.createStereoPanner) { const s = c.createStereoPanner(); s.pan.value = pan; g.connect(s); s.connect(Snd.sfxBus); } else g.connect(Snd.sfxBus);
-    Sfx.R[name]({ c, out: g, nb: Sfx.noise(c) }, at, p);
+    if (rec) Sfx.clip(file, g, at, 1); else Sfx.R[name]({ c, out: g, nb: Sfx.noise(c) }, at, p);
   },
   // 世界坐标 → 左右位置和远近；离得太远返回 null
   place(x, y) {
