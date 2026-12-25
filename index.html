@@ -10,6 +10,62 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- 加载画面：样式和脚本都写在这里，别的文件一个没下来也能显示 -->
+<div id="boot" style="position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 24px;background:#0b1a3d;color:#e8f4ff;font:15px/1.7 'Microsoft YaHei',sans-serif;text-align:center">
+  <b style="font-size:30px;letter-spacing:10px;text-indent:10px;color:#9ff4ff">海洋崛起</b>
+  <div style="width:min(320px,70vw);height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden"><i id="boot-bar" style="display:block;width:3%;height:100%;background:#00f0ff;transition:width .3s"></i></div>
+  <div id="boot-msg">正在加载……</div>
+  <button id="boot-btn" onclick="Boot.reload()" style="display:none;padding:8px 28px;border:1px solid #00f0ff;border-radius:6px;background:#14305c;color:#e8f4ff;font:inherit;cursor:pointer">重新加载</button>
+</div>
+<script>
+// 开局之前的进度、出错提示。脚本没下成：自动重来两次，还不行就写明缺哪个文件，不会只剩一片底色
+window.Boot = {
+  on: true, bad: [], n: 0, KEY: 'ocean_rise_boot',
+  $(id) { return document.getElementById(id); },
+  say(msg, frac) {
+    if (!Boot.on) return;
+    Boot.$('boot-msg').textContent = msg;
+    Boot.$('boot-btn').style.display = 'none';
+    if (frac !== undefined) Boot.$('boot-bar').style.width = Math.max(3, Math.min(100, frac * 100)) + '%';
+    // 25 秒没有任何进展：给出重新加载的按钮，但不打断还在下的文件
+    clearTimeout(Boot.timer);
+    Boot.timer = setTimeout(() => {
+      Boot.$('boot-msg').textContent = msg + '　网络很慢，还在等；等太久可以点「重新加载」，已经下好的不用重下';
+      Boot.$('boot-btn').style.display = '';
+    }, 25000);
+  },
+  fail(msg) {
+    if (!Boot.on) return;
+    Boot.say(msg);
+    clearTimeout(Boot.timer);
+    Boot.$('boot-btn').style.display = '';
+  },
+  tries(v) {   // 这个标签页里已经自动重来了几次；存不了就当作次数用完，免得反复刷新
+    try { if (v === undefined) return +sessionStorage.getItem(Boot.KEY) || 0; sessionStorage.setItem(Boot.KEY, v); return v; } catch (e) { return 9; }
+  },
+  reload() { Boot.tries(0); location.reload(); },
+  // 脚本都有结果了。返回 false = 缺文件，不能开局
+  scriptsOk() {
+    if (!Boot.bad.length) return true;
+    const t = Boot.tries();
+    if (t < 2 && Boot.tries(t + 1) !== 9) { Boot.say('有文件没下成，正在自动重试（' + (t + 1) + ' / 2）……'); setTimeout(() => location.reload(), 1500); }
+    else Boot.fail('网络不稳，这些文件没下成：' + Boot.bad.join('、'));
+    return false;
+  },
+  done() { Boot.on = false; clearTimeout(Boot.timer); Boot.tries(0); Boot.$('boot').remove(); },
+};
+Boot.say('正在加载程序……');
+document.addEventListener('load', e => {
+  if (Boot.on && e.target.tagName === 'SCRIPT') { Boot.n++; Boot.say('正在加载程序……', Boot.n / 34 * 0.4); }
+}, true);
+window.addEventListener('error', e => {
+  if (!Boot.on) return;
+  if (e.target && e.target.tagName === 'SCRIPT') Boot.bad.push(e.target.getAttribute('src'));
+  else if (e.message && !Boot.bad.length) Boot.fail('启动出错：' + e.message);   // 缺文件引起的连带报错不算
+}, true);
+window.addEventListener('unhandledrejection', e => { if (Boot.on) Boot.fail('启动出错：' + ((e.reason && e.reason.message) || e.reason)); });
+window.addEventListener('load', () => Boot.scriptsOk());
+</script>
 <canvas id="game"></canvas>
 
 <div id="hud" class="hidden">
