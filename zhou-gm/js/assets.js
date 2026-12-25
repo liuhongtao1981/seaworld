@@ -38,7 +38,15 @@ window.A = {
         A.zn = true;
       }
     }
-    const img = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+    let got = 0, sum = 0;
+    // 一张图没下成就再试两次（双击打开时是本地文件，重试没用）；每下完一张，加载画面走一格
+    const img = src => new Promise(res => {
+      let left = location.protocol === 'file:' ? 0 : 2;
+      const end = i => { got++; tell(); res(i); };
+      const go = () => { const i = new Image(); i.onload = () => end(i); i.onerror = () => left-- > 0 ? setTimeout(go, 800) : end(null); i.src = src; };
+      sum++; go();
+    });
+    const tell = () => { if (window.Boot) Boot.say(`正在加载美术素材…… ${got} / ${sum}`, 0.4 + 0.6 * got / sum); };
     const np = AD.pages.length;
     // 云：新图在 sc/zhou/tex（四张白云 + 雷暴云），?oldart 或者没打包就还是 sc/tex 里的旧云
     const tz = A.z && AD.texZ && AD.texZ.clouds.length >= 4 ? AD.texZ : null;
@@ -46,6 +54,7 @@ window.A = {
     // 旧建筑图集（5 MB）只有 ?oldart 用得到；平时拿一张空画布占住页号，不下载
     const blank = document.createElement('canvas'); blank.width = blank.height = 1;
     const jobs = AD.pages.map((p, i) => A.z && AD.old && AD.old.includes(i) ? blank : img(p)).concat(clouds.map(img));
+    tell();
     const all = Promise.all(jobs);
     const timeout = new Promise(res => setTimeout(() => res(null), 20000));
     return Promise.race([all, timeout]).then(list => {

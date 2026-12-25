@@ -500,6 +500,7 @@ function artArrived(list) {
 }
 
 window.addEventListener('load', async () => {
+  if (Boot.bad.length) return;   // 有脚本没下成：index.html 里的 Boot 会自动重来，或者写明缺什么
   // 优先使用 PixiJS (WebGL)；不可用时退回 Canvas2D。地址加 ?canvas 可强制使用 Canvas2D。
   let cv = $('#game');
   // 美术素材（sc/）。加载失败时自动使用程序化画面。
@@ -536,6 +537,7 @@ window.addEventListener('load', async () => {
   // 地址加 ?cut：直接试播过场动画（不动存档）。?cut=opening / mem1 / mem2 / transfer 试播别的几段；再加 &novideo 不播成片、看代码画的
   const cm = /[?&]cut(?:=(\w+))?(?:&|$)/.exec(q);
   if (cm) Cut.play(Cut.SEQ[cm[1]] || Cut.VIDEO[cm[1]] ? cm[1] : 'fall', cm[1] === 'transfer' ? { vars: { from: D.SECTORS[1].name, fromBg: D.SECTORS[1].bg, to: D.SECTORS[2].name, toBg: D.SECTORS[2].bg, ord: D.SECTORS[2].ord } } : undefined);
+  Boot.done();
   requestAnimationFrame(frame);
   // 网络慢、开局时图集还没下完：下完了再换上
   if (!artOk && A._late) A._late.then(artArrived);
