@@ -98,7 +98,7 @@ window.Ev = {
     const l = Ev.LIST.filter(e => !v.recent.includes(e.id) && (!e.when || e.when(s)));
     if (!l.length) { v.next = s.t + 60; return; }
     v.cur = { id: pick(l).id, k: Math.round(Ev.scale() * 2) / 2, left: Ev.WAIT };
-    sfx('warn');
+    sfx(v.cur.id === 'cat' ? 'cat' : 'warn');
     if (UI.renderEvent) UI.renderEvent();
   },
   // 倒计时走现实时间；main.js 每帧调用，暂停时不调

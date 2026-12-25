@@ -405,7 +405,16 @@ input[type=range] { accent-color: var(--neon); width: 180px; }
 #cut-skip:hover { opacity: 1; }
 /* 成片：整段视频铺满（保持 16:9，多出来的地方留黑），代码画的画布和字幕条收起来 */
 .cut-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
-#cut.video #cut-cv, #cut.video #cut-sub { display: none; }
+#cut.video #cut-cv { display: none; }
+#cut.video #cut-sub { height: auto; }
+#cut.video #cut-sub p { font-size: var(--cut-fs, 26px); line-height: 1.5; text-shadow: 0 0 4px #000, 0 0 8px #000, 0 2px 14px #000; }
+#cut.video #cut-sub p.tide b { font-size: calc(var(--cut-fs, 26px) * .56); }
+#cut-card { position: absolute; inset: 0; pointer-events: none; }
+#cut-card > div { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-family: "KaiTi", "STKaiti", "Noto Serif SC", serif; text-shadow: 0 2px 24px #000, 0 0 6px rgba(0, 0, 0, .8); animation: fadein 1.4s both; transition: opacity 1.1s; }
+#cut-card > div.out { opacity: 0; animation: none; }
+#cut-card .up { color: #8ff4ff; font-size: calc(var(--cut-fs, 26px) * .95); }
+#cut-card .big { color: #f6ecd6; font-size: calc(var(--cut-fs, 26px) * 2.7); line-height: 1.5; min-height: 1.5em; }
+#cut-card .down { color: #a9bcd8; font-size: calc(var(--cut-fs, 26px) * .85); letter-spacing: 3px; }
 #cut-msg { position: absolute; left: 0; right: 0; top: 47%; text-align: center; font: 15px/1 "KaiTi", "STKaiti", "Noto Serif SC", serif; letter-spacing: 6px; color: var(--cream); opacity: .6; pointer-events: none; }
 .title .next { margin: 14px auto 2px; padding: 8px 12px; max-width: 340px; border: 1px dashed rgba(0, 240, 255, .4); border-radius: 8px; color: var(--dim); font-size: 13px; line-height: 1.7; }
 .title .next b { color: var(--neon); letter-spacing: 2px; }
