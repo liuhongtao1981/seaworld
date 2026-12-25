@@ -89,13 +89,16 @@ def main():
     msg = '发布：' + ' + '.join(parts)
     if trailer:
         msg += '\n\n' + trailer
-    commit = git('commit-tree', tree, *(['-p', old] if old else []), '-m', msg)
+    # 把各分支也记成这个提交的来源：它们的文件服务器上已经有了，git 才知道不用重传（否则每次换大素材都要再传一遍，网慢时传不完）
+    src = [git('rev-parse', '%s/%s' % (REMOTE, b)) for b in [ROOT, *SUBS.values()]]
+    commit = git('commit-tree', tree, *[a for q in ([old] if old else []) + src for a in ('-p', q)], '-m', msg)
     print(msg.splitlines()[0])
     if dry:
         print('--dry：没有推送（提交 %s）' % commit[:7])
         return
     # 默认的 postBuffer 下这一推被 GitHub 回过 408，调大之后才过；网慢时要等几分钟
-    git('-c', 'http.postBuffer=524288000', 'push', REMOTE, '%s:refs/heads/gh-pages' % commit)
+    # pack.useSparse=false：默认的比对只看相同路径，而这里的文件挪到了子目录下，会认不出来
+    git('-c', 'http.postBuffer=524288000', '-c', 'pack.useSparse=false', 'push', REMOTE, '%s:refs/heads/gh-pages' % commit)
     print('已推送到 gh-pages（%s）。GitHub Pages 过一两分钟生效。' % commit[:7])
 
 
