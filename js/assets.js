@@ -76,6 +76,15 @@ window.A = {
   },
   has(id) { return A.ready && !!A.fr[id]; },
 
+  // 这座岛用哪张岛体图（只有新图；旧图、程序化画面返回 null）：大中小三档各有自己的轮廓；
+  // 地貌跟着岛的种类走（森林采尽了变半枯）；带沙滩 / 不带沙滩两款按编号轮换。画图和碰撞都用它
+  islBody(e) {
+    if (!A.zi) return null;
+    const size = e.r < 3.5 ? 's' : e.r < 4.4 ? 'm' : 'l';
+    const land = e.sub === 'forest' && e.data.depleted ? [2] : ISLAND_LAND[e.sub] || [1];
+    return { name: `isl_base_${size}_0${land[(e.id >> 1) % land.length]}`, v: e.id % 2 ? 'grass' : 'base' };
+  },
+
   // 第二部（太空篇）的图集：索引在 js/space_data.js（由 tools/build_space.py 生成），进第二部时才去读图。
   // 读完之前、或者读不到，A.sp 是 null，第二部的画面照旧由代码画（render_space.js）
   sp: null, spVer: 0, _spJob: null,

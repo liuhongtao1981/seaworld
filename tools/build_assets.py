@@ -18,6 +18,7 @@ SC = os.path.join(ROOT, 'sc')
 SCALE = 2  # 运行时使用 @2x 图集
 PAGES = ['world@2x', 'build@2x', 'actor@2x']
 OLD = 'build@2x'            # 旧建筑图：有新图时平时不下载
+HULL_N = 64                 # 岛的轮廓分多少个方向
 SCAF = 'bld_construct_'     # 旧建筑图集里，新图还在用的只有这几帧（施工脚手架）
 
 
@@ -50,6 +51,33 @@ def slim(frames, pages):
 def load(rel):
     with open(os.path.join(SC, rel), encoding='utf-8') as f:
         return json.load(f)
+
+
+def hulls(frames, pages, isl):
+    """岛体图的轮廓，给碰撞用（js/collide.js）：从落脚点往 HULL_N 个方向看，图最远伸到哪里。
+    方向和距离都是海面上的（格），按岛的半径 = 1 存；和 js/render_art.js 的 artIsland 用同一个缩放"""
+    import numpy as np
+    from PIL import Image
+    cache = {}
+    for name, m in isl.items():
+        sc = 2 / m['nom'] * 0.96
+        m['hull'] = {}
+        for v in ('base', 'grass'):
+            f = frames.get('zi_%s_%s' % (name, v))
+            if not f:
+                continue
+            if f[0] not in cache:
+                cache[f[0]] = np.asarray(Image.open(os.path.join(ROOT, pages[f[0]])).convert('RGBA'))[..., 3]
+            al = cache[f[0]][f[2]:f[2] + f[4], f[1]:f[1] + f[3]]
+            ys, xs = np.nonzero(al > 128)
+            u = (xs + 0.5 + f[5] - f[7]) / SCALE * sc / 32    # 屏幕 → 海面：x - y
+            w = (ys + 0.5 + f[6] - f[8]) / SCALE * sc / 16    # x + y
+            gx, gy = (u + w) / 2, (w - u) / 2
+            d = np.hypot(gx, gy)
+            i = np.round(np.arctan2(gy, gx) / (2 * np.pi) * HULL_N).astype(int) % HULL_N
+            h = np.zeros(HULL_N)
+            np.maximum.at(h, i, d)
+            m['hull'][v] = [round(float(x), 3) for x in h]
 
 
 def r2(v):
@@ -166,6 +194,7 @@ def main():
     art = sorted(fn[:-5] for fn in os.listdir(os.path.join(SC, 'art')) if fn.endswith('.webp'))
     data = {'scale': SCALE, 'pages': pages, 'old': old, 'frames': frames, 'bld': bld, 'bldZ': bld_z, 'artZ': art_z, 'ship': ship, 'isl': isl, 'misc': misc, 'anims': anims, 'art': art}
     if isl_z:
+        hulls(frames, pages, isl_z['isl'])
         data['islZ'] = isl_z
     if ship_z:
         data['shipZ'] = ship_z

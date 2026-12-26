@@ -82,7 +82,7 @@ D.BUILD = {
   rain: { name: '集雨器', icon: '☔', cat: 'survive', w: 1, h: 1, ht: 10, color: '#6fa8c9', style: 'rain',
     cost: { wood: 4, scrap: 2 }, rain: 2.5, storage: { water: 10 },
     desc: '下雨时收集淡水（雨天 2.5/分，暴雨 5/分）。' },
-  shelter: { name: '草棚', icon: '⛺', cat: 'survive', w: 1, h: 1, ht: 16, color: '#c9a66b', style: 'hut',
+  shelter: { name: '简易棚屋', icon: '⛺', cat: 'survive', w: 1, h: 1, ht: 16, color: '#c9a66b', style: 'hut',
     cost: { wood: 6, scrap: 1 }, housing: 2, desc: '可住 2 人。' },
   crate: { name: '储物箱', icon: '📦', cat: 'survive', w: 1, h: 1, ht: 10, color: '#a0703c', style: 'box',
     cost: { wood: 6 }, storage: { general: 40, food: 30 }, desc: '通用 +40，食物 +30 储量。' },
@@ -136,8 +136,8 @@ D.BUILD = {
     cost: { steel: 30, scrap: 20 }, workers: 1, in: { coal: 6, power: 2 }, out: { gas: 3 }, desc: '煤 6 + 电 2 → 汽油 3 /分。' },
 
   // ---- 民生
-  cabin: { name: '木屋', icon: '🏠', cat: 'life', w: 2, h: 2, ht: 26, color: '#d0905a', style: 'house', tech: 'woodwork',
-    cost: { wood: 24, scrap: 6 }, housing: 8, desc: '可住 8 人。宫崎骏式的红顶小屋。' },
+  cabin: { name: '小型公寓', icon: '🏠', cat: 'life', w: 2, h: 2, ht: 26, color: '#d0905a', style: 'house', tech: 'woodwork',
+    cost: { wood: 24, scrap: 6 }, housing: 8, desc: '可住 8 人。两层的模块化小公寓。' },
   apartment: { name: '浮城公寓', icon: '🏢', cat: 'life', w: 2, h: 2, ht: 58, color: '#5a6f9c', style: 'tower', tech: 'city',
     cost: { steel: 40, wood: 20 }, housing: 30, idle: { power: 1 }, desc: '可住 30 人。霓虹招牌闪烁的高层公寓。' },
   arcology: { name: '霓虹生态塔', icon: '🌆', cat: 'life', w: 3, h: 3, ht: 96, color: '#3c4f7a', style: 'tower', tech: 'ai',
@@ -207,8 +207,8 @@ D.BUILD = {
     cost: { steel: 60, w_drone: 1 }, weapon: { dmg: 140, crew: 2, power: 10 }, desc: '伤害 140/秒，需 2 名战士，战斗时耗电 10/分。' },
   plasma: { name: '等离子炮', icon: '🔮', cat: 'military', w: 2, h: 2, ht: 30, color: '#5a3a8a', style: 'turret', tech: 'plasma',
     cost: { steel: 200, w_plasma: 1 }, weapon: { dmg: 600, crew: 3, power: 200 }, desc: '伤害 600/秒，需 3 名战士，战斗时耗电 200/分。' },
-  armor: { name: '装甲板', icon: '🛡️', cat: 'military', w: 1, h: 1, ht: 6, color: '#7a8a9a', style: 'plate', tech: 'steel1',
-    cost: { steel: 15 }, armor: 100, desc: '基地耐久 +100。' },
+  armor: { name: '防护罩', icon: '🛡️', cat: 'military', w: 1, h: 1, ht: 6, color: '#7a8a9a', style: 'plate', tech: 'steel1',
+    cost: { steel: 15 }, armor: 100, desc: '基地耐久 +100。能升到三级，每升一级防护力变成 4 倍：一座三级抵 16 座一级。不需要通路。' },
 
   // ---- 空天
   agrav: { name: '反重力引擎', icon: '🌌', cat: 'sky', w: 2, h: 2, ht: 34, color: '#8a5cff', style: 'agrav', tech: 'antigrav',
@@ -226,7 +226,7 @@ D.GOALS = {
   survival: [
     { id: 'bench', name: '建成工作台', tip: '木材 5、废料 2。它会慢慢产出科研点', give: { wood: 8, scrap: 6 } },
     { id: 'rain', name: '建成集雨器', tip: '下雨时收集淡水', give: { wood: 8, scrap: 6 } },
-    { id: 'first', name: '收留第一个人', tip: '先建草棚，再开近海上的落水求救者', give: { wood: 8, scrap: 6 } },
+    { id: 'first', name: '收留第一个人', tip: '先建简易棚屋，再开近海上的落水求救者', give: { wood: 8, scrap: 6 } },
   ],
   woodwork: [
     { id: 'tiles12', name: '地块到 12', tip: '在工作台做浮力块，再点「扩建」', give: { wood: 15, floats: 1 } },
@@ -276,6 +276,13 @@ D.GOALS = {
 };
 
 // 后期三项科技是分段工程：付完科研点开工，再 ① 交材料 ② 稳定供电 secs 秒（每分钟 power 度）③ 顶住 raid 里的袭击
+// 防护罩的三级（b.lvl = 1–3，没写就是一级）：armor 是这一级总共加多少耐久，cost 是从上一级升上来的花费。
+// 每点耐久花的钢材和一级一样，多花一点稀土，省下的是地方
+D.SHIELD_LVL = [
+  { armor: 100, color: '#5fe8ff' },
+  { armor: 400, cost: { steel: 45 }, tech: 'steel2', color: '#8f9bff' },
+  { armor: 1600, cost: { steel: 180, rare: 10 }, tech: 'steel3', color: '#ffd23f' },
+];
 // lvl：来袭海盗的等级上限。海域危险度随天数一直涨，不封顶的话玩得慢的人会被堵死在这里
 D.PROJECTS = {
   fusion: { mat: { steel: 1500, rare: 300 }, power: 3000, secs: 180, raid: ['ship'], lvl: 14 },
@@ -336,14 +343,14 @@ D.ENERGY_SHIP = { cap: 300, rate: 12 }; // 每分钟充电，夜间仅风能 40%
 // ---------------------------------------------------------------- 科技树
 // col: 列（时代），解锁内容由建筑/制作的 tech 字段反查
 D.TECH = {
-  survival:  { name: '求生本能', cost: 0, col: 0, pre: [], desc: '工作台、集雨器、草棚、储物箱、晒鱼架。' },
+  survival:  { name: '求生本能', cost: 0, col: 0, pre: [], desc: '工作台、集雨器、简易棚屋、储物箱、晒鱼架。' },
   sailing:   { name: '航海术', cost: 15, col: 1, pre: ['survival'], desc: '风帆、打捞网、钓竿。' },
-  woodwork:  { name: '木工建筑', cost: 20, col: 1, pre: ['survival'], desc: '木屋、通用仓库。' },
+  woodwork:  { name: '木工建筑', cost: 20, col: 1, pre: ['survival'], desc: '小型公寓、通用仓库。' },
   drill:     { name: '军事训练', cost: 35, col: 1, pre: ['survival'], desc: '兵营、弓箭塔。' },
   husbandry: { name: '畜牧', cost: 40, col: 2, pre: ['woodwork'], desc: '生态牧场。' },
   fishgear:  { name: '渔具改良', cost: 60, col: 2, pre: ['sailing'], desc: '捕鱼船小型/大型渔网。' },
   coal1:     { name: '高压火电', cost: 50, col: 2, pre: ['woodwork'], desc: '高压火电厂、燃煤仓库、电池组。' },
-  steel1:    { name: '冶金学', cost: 80, col: 3, pre: ['coal1'], desc: '吹转炉钢厂、铁矿石仓库、装甲板、机械打捞臂。' },
+  steel1:    { name: '冶金学', cost: 80, col: 3, pre: ['coal1'], desc: '吹转炉钢厂、铁矿石仓库、防护罩、机械打捞臂。' },
   desal:     { name: '海水淡化', cost: 60, col: 3, pre: ['coal1'], desc: '海水淡化中心、冷库。' },
   shipyard:  { name: '造船工业', cost: 120, col: 4, pre: ['steel1'], desc: '造船厂、重工业仓库。' },
   hydro:     { name: '无土栽培', cost: 120, col: 4, pre: ['desal'], desc: '无土栽培中心、中心厨房。' },
@@ -353,11 +360,11 @@ D.TECH = {
   city:      { name: '城市规划', cost: 250, col: 5, pre: ['shipyard'], desc: '浮城公寓。' },
   cannon:    { name: '火炮', cost: 250, col: 5, pre: ['shipyard', 'drill'], desc: '军用工业中心、火炮、鱼炮。' },
   coal2:     { name: '亚临界火电', cost: 300, col: 5, pre: ['steel1'], desc: '亚临界火电厂。' },
-  steel2:    { name: '平炉炼钢', cost: 300, col: 5, pre: ['steel1'], desc: '平炉钢厂。' },
+  steel2:    { name: '平炉炼钢', cost: 300, col: 5, pre: ['steel1'], desc: '平炉钢厂、二级防护罩。' },
   deepmine:  { name: '深海采矿', cost: 400, col: 6, pre: ['shipyard'], desc: '采矿船 Mk2（稀土矿）、稀土提炼中心。' },
   newenergy: { name: '新能源', cost: 450, col: 6, pre: ['coal2', 'deepmine'], desc: '新能源收集发电船、电力推进器、超导储能。' },
   coal3:     { name: '超临界火电', cost: 700, col: 6, pre: ['coal2'], desc: '超临界火电厂。' },
-  steel3:    { name: '碱性转炉', cost: 700, col: 6, pre: ['steel2'], desc: '碱性转炉钢厂。' },
+  steel3:    { name: '碱性转炉', cost: 700, col: 6, pre: ['steel2'], desc: '碱性转炉钢厂、三级防护罩。' },
   missile:   { name: '导弹技术', cost: 1000, col: 7, pre: ['cannon', 'deepmine'], desc: '导弹组件、导弹发射架。' },
   coal4:     { name: '超超临界火电', cost: 1200, col: 7, pre: ['coal3'], desc: '超超临界火电厂。' },
   steel4:    { name: '氧气转炉', cost: 1200, col: 7, pre: ['steel3'], desc: '氧气转炉钢厂。' },

@@ -87,22 +87,18 @@ window.C2 = {
 
     // 深度排序的物体
     const objs = [];
-    const bx = s.base.x, by = s.base.y;
-    for (const b of s.base.buildings) {
-      const d = bdef(b);
-      objs.push({ k: bx + b.x + d.w + by + b.y + d.h - 0.5, f: C2.drawBuilding, a: b });
-    }
-    for (const q of tileList()) if (q.prop && !G.occ.has(q.k) && q.k !== C2._heroSpot) objs.push({ k: bx + q.x + by + q.y + 1.2, f: C2.drawProp, a: q });
+    C2.updateWalkers(T);
+    const hero = C2.heroPos(), dk = Depth.frame(hero);   // 先后顺序见 depth.js
+    for (const b of s.base.buildings) objs.push({ k: dk(b), f: C2.drawBuilding, a: b });
+    for (const q of tileList()) if (q.prop && !G.occ.has(q.k) && q.k !== C2._heroSpot) objs.push({ k: dk(q), f: C2.drawProp, a: q });
     if (launch < 2) for (const e of s.world.entities) {
       if (e.kind === 'school') continue;
-      objs.push({ k: e.kind === 'island' || e.kind === 'base' ? e.x + e.y : e.x + e.y + 0.5, f: C2.drawEntity, a: e });
+      objs.push({ k: dk(e), f: C2.drawEntity, a: e });
     }
-    if (launch < 2) for (const sh of s.fleet) if (sh.type !== 'mine') objs.push({ k: sh.x + sh.y, f: C2.drawShip, a: sh });
-    if (launch < 2 && s.expeditions) for (const ex of s.expeditions) { const e = World.get(ex.eid); if (e) objs.push({ k: e.x + e.y + 0.02, f: C2.drawExpedition, a: ex }); }
-    C2.updateWalkers(T);
-    for (const w of C2.walkers) if (!w.asleep) objs.push({ k: bx + w.x + by + w.y, f: C2.drawPerson, a: w });
-    const hero = C2.heroPos();
-    objs.push({ k: hero.x + hero.y, f: C2.drawHero, a: hero });
+    if (launch < 2) for (const sh of s.fleet) if (sh.type !== 'mine') objs.push({ k: dk(sh), f: C2.drawShip, a: sh });
+    if (launch < 2 && s.expeditions) for (const ex of s.expeditions) { const e = World.get(ex.eid); if (e) objs.push({ k: dk(e) + 0.02, f: C2.drawExpedition, a: ex }); }
+    for (const w of C2.walkers) if (!w.asleep) objs.push({ k: dk(w), f: C2.drawPerson, a: w });
+    objs.push({ k: dk('hero'), f: C2.drawHero, a: hero });
     objs.sort((a, b) => a.k - b.k);
     for (const o of objs) o.f(o.a, T, lift);
     if (sp) SP.overlay(T);   // 裁定打击的落点（画在建筑上面，免得被挡住）
@@ -1278,7 +1274,7 @@ window.C2 = {
     const ctx = C2.ctx;
     if (P2()) { SP.debris(e, p, T, k); return; }
     if (A.ready && C2.artDebris(e, p, T, k)) {
-      if (!C2.baking && World.inRange(e)) { if (C2.nightF > 0.2) C2.light(p.x, p.y, 26 * C2.debR(k) * k, '#ffe9a8', 0.4 * C2.nightF); ctx.strokeStyle = Ease.queued(e) ? '#00f0ff' : `rgba(255,233,168,${0.5 + 0.3 * Math.sin(T * 5)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15 * C2.debR(k) * k, 7.5 * C2.debR(k) * k, 0, 0, 7); ctx.stroke(); }
+      if (!C2.baking && World.inRange(e)) { if (C2.nightF > 0.2) C2.light(p.x, p.y, 26 * C2.debR(k, e.sub) * k, '#ffe9a8', 0.4 * C2.nightF); ctx.strokeStyle = Ease.queued(e) ? '#00f0ff' : `rgba(255,233,168,${0.5 + 0.3 * Math.sin(T * 5)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15 * C2.debR(k, e.sub) * k, 7.5 * C2.debR(k, e.sub) * k, 0, 0, 7); ctx.stroke(); }
       return;
     }
     ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, (11 + Math.sin(T * 2 + e.seed) * 1.5) * k, 4 * k, 0, 0, 7); ctx.fill();
@@ -1924,7 +1920,7 @@ window.C2 = {
       C2.lights.length = 0;
       C2.nightF = 1;
       C2.drawTiles(T, fl);
-      for (const b of G.s.base.buildings.slice().sort((p, q) => (p.x + p.y) - (q.x + q.y))) C2.drawBuilding(b, T, fl);
+      for (const b of Depth.buildings()) C2.drawBuilding(b, T, fl);
       ctx.globalAlpha = 1;
       C2.drawLights();
     }

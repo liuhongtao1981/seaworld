@@ -385,7 +385,7 @@ window.World = {
     if (!World.inRange(e)) { toast('太远了，靠近一些'); return; }
     const n = e.data.people;
     const k = addPeople('worker', n);
-    if (k === 0) { toast('没有空余住处！先建造草棚或木屋'); return; }
+    if (k === 0) { toast('没有空余住处！先建造简易棚屋或小型公寓'); return; }
     s.stats.rescued += k;
     if (k < n) { e.data.people -= k; log(`救起 ${k} 人，还有 ${e.data.people} 人等待救援（住处不足）。`, 'warn'); }
     else {
@@ -415,7 +415,8 @@ window.World = {
     if (!e) return [];
     const u = clamp(1 - ex.t / ex.max, 0, 1), from = nearestTileWorld(e.x, e.y) || baseCenter();
     const a0 = Math.atan2(from.y - e.y, from.x - e.x), R = e.r * 0.5;
-    const shore = { x: e.x + Math.cos(a0) * e.r * 0.98, y: e.y + Math.sin(a0) * e.r * 0.98 };
+    const sr = P2() ? e.r * 0.98 : Math.max(e.r * 0.8, Hit.islR(e, a0) - 0.3);   // 木筏停在岸边
+    const shore = { x: e.x + Math.cos(a0) * sr, y: e.y + Math.sin(a0) * sr };
     const dock = { x: from.x - Math.cos(a0) * 0.9, y: from.y - Math.sin(a0) * 0.9 }; // 基地边上、朝着岛的水面
     const lerp = (a, b, f) => ({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
     const out = [], GO = 0.16, BACK = 0.84;

@@ -291,24 +291,27 @@ Object.assign(C2, {
   },
 
   // ------------------------------------------------------------ 漂浮物
-  // 漂浮物是开局一直要点的东西，画得比原图大一圈、描一道亮边；镜头拉远时再放大些，不至于小得看不见
-  // DEB = 图要放大多少（新图本来就画得够大，不用放大）；debR = 圈、压暗的水面、点击范围的大小
-  get DEB() { return A.zn ? 1 : 1.5; },
-  debK(k) { return C2.DEB * clamp(0.8 / k, 1, 1.5); },
-  debR(k) { return (A.zn ? 1.75 : 1.5) * clamp(0.8 / k, 1, 1.5); },
+  // 新图 7 种都画成一样宽（29 逻辑像素），真正的大小在这里定：以主角（高 26，约 1.75 米）为准，
+  // 木板约 1.8 米、油桶和货箱齐腰；罐头、瓶子比真的大一些，不然认不出来
+  DEB_SZ: { plank: 0.95, junk: 0.75, crate: 0.62, barrel: 0.6, capsule: 0.5, bottle: 0.4, can: 0.36 },
+  // debBase = 图放大多少（旧图一律 1.5 倍）。必须是函数：写成 getter 会在 Object.assign 时就被取值定死，那时新图还没载入
+  debBase(sub) { return A.zn ? C2.DEB_SZ[sub] || 0.6 : 1.5; },
+  // debK = 加上镜头的影响：拉远时再放大些，新图在屏幕上至少 12 像素宽；debR = 圈、压暗的水面、点击范围的大小
+  debK(k, sub) { const z = C2.debBase(sub) * clamp(0.8 / k, 1, 1.5); return A.zn ? Math.max(z, 12 / (29 * k)) : z; },
+  debR(k, sub) { return A.zn ? Math.max(0.7, 1.3 * C2.debK(k, sub)) : C2.debK(k, sub); },
   _debO: {},
-  // 描边：剪影往八个方向各挪一点叠起来，染成浅黄（只做一次，缓存成 @2x 画布，四周多留 PAD）
-  debrisEdge(id) {
+  // 描边：剪影往四周各挪一点叠起来（缩得越小的图挪得越多，画出来边一样粗），染成浅黄（只做一次，缓存成 @2x 画布，四周多留 PAD）
+  debrisEdge(id, sub) {
     let c = C2._debO[id];
     if (c) return c;
-    const f = A.fr[id], PAD = 6, w = f[3] + PAD * 2, h = f[4] + PAD * 2;
+    const f = A.fr[id], PAD = 6, r = A.zn ? 1.6 / C2.debBase(sub) : 1.6, w = f[3] + PAD * 2, h = f[4] + PAD * 2;
     // 图里自带一圈半透明的浪花，不能跟着描：透明度自乘十次，半透明的就没了，只剩物体本身（不读像素，双击打开 file:// 时也能用）
     const m = document.createElement('canvas'); m.width = f[3]; m.height = f[4];
     const mx = m.getContext('2d'), put = () => mx.drawImage(A.pages[f[0]], f[1], f[2], f[3], f[4], 0, 0, f[3], f[4]);
     put(); mx.globalCompositeOperation = 'destination-in'; for (let i = 0; i < 9; i++) put();
     c = C2._debO[id] = document.createElement('canvas'); c.width = w; c.height = h; c.pad = PAD;
     const x = c.getContext('2d');
-    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.drawImage(m, PAD + Math.cos(a) * 1.6, PAD + Math.sin(a) * 1.6); }
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.drawImage(m, PAD + Math.cos(a) * r, PAD + Math.sin(a) * r); }
     x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff1bf'; x.fillRect(0, 0, w, h);
     return c;
   },
@@ -326,14 +329,14 @@ Object.assign(C2, {
     const v = `ent_debris_${e.sub}_0${1 + ((e.id || 0) % 2)}`, f = A.fr[v + '_base'];
     if (!f) return false;
     const ctx = C2.ctx;
-    if (!C2.baking) { const w = 44 * C2.debR(k) * k; ctx.drawImage(C2.debrisShade(), p.x - w / 2, p.y - w / 4, w, w / 2); }
-    k *= C2.baking ? C2.DEB : C2.debK(k);
+    if (!C2.baking) { const w = 44 * C2.debR(k, e.sub) * k; ctx.drawImage(C2.debrisShade(), p.x - w / 2, p.y - w / 4, w, w / 2); }
+    k *= C2.baking ? C2.debBase(e.sub) : C2.debK(k, e.sub);
     if (A.zn) {   // 新图没有自带水纹：底下画一圈浪花
       ctx.strokeStyle = 'rgba(226,246,250,0.5)'; ctx.lineWidth = 1.2 * k; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.ellipse(p.x, p.y + 1.5 * k, 14.5 * k, 5.6 * k, 0, 0.15, Math.PI - 0.1); ctx.stroke();
       ctx.strokeStyle = 'rgba(226,246,250,0.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1.5 * k, 14.5 * k, 5.6 * k, 0, Math.PI + 0.3, Math.PI * 1.8); ctx.stroke();
     }
-    const o = C2.debrisEdge(v + '_base'), q = k / A.S;
+    const o = C2.debrisEdge(v + '_base', e.sub), q = k / A.S;
     ctx.globalAlpha = 0.85; ctx.drawImage(o, p.x + (f[5] - f[7] - o.pad) * q, p.y + (f[6] - f[8] - o.pad) * q, o.width * q, o.height * q); ctx.globalAlpha = 1;
     A.draw(ctx, v + '_base', p.x, p.y, k);
     if (e.sub === 'capsule') {
@@ -345,13 +348,11 @@ Object.assign(C2, {
 
   // ------------------------------------------------------------ 海岛：岛体 + 随机摆放的装饰件
   artIsland(e, T, k, bodyOnly) {
-    let size = e.r < 3.9 ? 'm' : 'l', name = `isl_base_${size}_0${1 + (e.id % 3)}`, body = name + '_base';
+    const size = e.r < 3.9 ? 'm' : 'l';
+    let name = `isl_base_${size}_0${1 + (e.id % 3)}`, body = name + '_base';
     if (A.zi) {
-      // 新图：大中小三档各有自己的轮廓；地貌跟着岛的种类走（森林采尽了变半枯）；带沙滩 / 不带沙滩两款按编号轮换
-      size = e.r < 3.5 ? 's' : e.r < 4.4 ? 'm' : 'l';
-      const land = e.sub === 'forest' && e.data.depleted ? [2] : ISLAND_LAND[e.sub] || [1];
-      name = `isl_base_${size}_0${land[(e.id >> 1) % land.length]}`;
-      body = name + (e.id % 2 ? '_grass' : '_base');
+      const b = A.islBody(e);
+      name = b.name; body = name + '_' + b.v;
     }
     const m = A.d.isl[name];
     if (!m || !A.fr[body]) return false;

@@ -682,6 +682,8 @@ window.PX = {
     }
 
     // ---- 建筑
+    C2.updateWalkers();
+    const hero = C2.heroPos(), DK = Depth.frame(hero);   // 先后顺序见 depth.js
     PX.aoP.begin(); C2._aoBudget = 2;
     const hov = (G.mode === 'demolish' || G.mode === 'movepick') && G.hover ? G.hover.b : 0;
     const hovTint = G.mode === 'movepick' ? 0x80f4ff : 0xff6680;
@@ -693,7 +695,7 @@ window.PX = {
       const ao = k > 0.45 ? C2.contactRec(b) : null;   // 墙根的接触暗影
       if (ao) { const sp = PX.aoP.get(); sp.texture = ao.tex || (ao.tex = PX.tex(ao.cv)); sp.position.set(p.x + ao.x0, p.y + ao.y0); sp.scale.set(1); sp.alpha = b.build > 0 ? 0.4 : 1; sp.tint = 0xffffff; }
       if (b.build > 0) { // 施工中：成品自下而上显形（做法和说明见 render.js 的 drawConstruct）
-        const prog = clamp(1 - b.build / (b.bt || 1), 0, 1), dk = bx + b.x + d.w + by + b.y + d.h - 0.5;
+        const prog = clamp(1 - b.build / (b.bt || 1), 0, 1), dk = DK(b);
         const rough = d.cat === 'survive', live = !!dt && !b.nopath;
         const cvd = r.day.source && r.day.source.resource;
         const info = r.ci || (r.ci = cvd instanceof HTMLCanvasElement ? C2.spanInfo(cvd, 1 / r.s) : { top: 0, bot: Math.floor(r.h), L: [0], R: [r.w], h: r.h });
@@ -745,7 +747,7 @@ window.PX = {
         if (b.nopath && k > 0.5) { const c = ISO(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht * 0.6 + 40); const sp = PX.badges.get(); sp.texture = PX.tBadge.nopath; sp.position.set(c.x, c.y); sp.scale.set(0.5 / k); sp.alpha = 1; sp.tint = 0xffffff; }
         continue;
       }
-      const it = PX.putRec(r, p.x, p.y, bx + b.x + d.w + by + b.y + d.h - 0.5, 1);
+      const it = PX.putRec(r, p.x, p.y, DK(b), 1);
       if (FX.live) { const inf = FX.info(r, d); if (inf) it.nrm = inf.nrm; }   // 朝向图：按朝向受光用
       if (hov === b.id) { it.tint = hovTint; if (it.pair) it.pair.tint = hovTint; }
       const active = (b.eff || 0) > 0.01 || (!d.workers && !d.in && !d.idle);
@@ -754,7 +756,7 @@ window.PX = {
         if (Math.random() < 0.08 * m.scale) PX.parts.push({ x: p.x + m.x, y: p.y + m.y, vx: s.world.wind * 5, vy: -(18 + Math.random() * 10), life: 4, max: 4, size: 4 * m.scale + 2, c: 0xf5f5fa, type: 0 });
       }
       if (FX.live && dt) FX.buildingFx(d, r, p, active);
-      if (A.z && !d.sp) { const m = C2.bldMeta(b, d); if (m && m.z) PX.bfx(b, d, m, p, T, dt, active, bx + b.x + d.w + by + b.y + d.h - 0.5, k); }   // 新图：运行动画
+      if (A.z && !d.sp) { const m = C2.bldMeta(b, d); if (m && m.z) PX.bfx(b, d, m, p, T, dt, active, DK(b), k); }   // 新图：运行动画
       if (dt && d.thrust && G.moving && G.heading && b.on && Math.random() < 0.3) {
         const q = ISO(bx + b.x + 0.5 - G.heading.x * 0.8, by + b.y + 0.5 - G.heading.y * 0.8);
         PX.parts.push({ x: q.x, y: q.y, vx: rand(-6, 6), vy: rand(-3, 3), life: 1.4, max: 1.4, size: 3, c: 0xffffff, type: 2 });
@@ -773,14 +775,13 @@ window.PX = {
       const r = PX.propRec(q.prop, Math.floor(q.h2 * 4));
       const p = ISO(bx + q.x + (q.ex ? 0.72 : 0.3), by + q.y + (q.ey ? 0.72 : 0.3), bz);
       if (!seen(p.x + r.x0, p.y + r.y0, r.w, r.h)) continue;
-      PX.putRec(r, p.x, p.y, bx + q.x + by + q.y + 1.2, 1);
+      PX.putRec(r, p.x, p.y, DK(q), 1);
       PX.recLights(r, p.x, p.y, q.prop === 'neon' && !PX.isPowered() ? 0 : 1);
     }
     // ---- 居民与主角
-    C2.updateWalkers();
     if (k >= 0.5) for (const w of C2.walkers) {
       if (w.asleep) continue;
-      const dk = bx + w.x + by + w.y;
+      const dk = DK(w);
       if (A.ready && !p2) { // 素材自带四向行走帧
         const p = ISO(bx + w.x, by + w.y, bz);
         if (w.moving) w.dir = dir4(w.tx - w.x, w.ty - w.y);
@@ -799,12 +800,11 @@ window.PX = {
       const p = ISO(bx + w.x, by + w.y, bz + (w.moving ? Math.abs(Math.sin((T + w.ph) * 7)) * 1.4 : 0));
       PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, dk);
     }
-    const hero = C2.heroPos();
     {
-      const H = G.hero, r = (p2 ? SP.pxPersons() : PX.tPerson).hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy && s.hero.busy.at ? s.hero.busy : null;
+      const hk = DK('hero'), H = G.hero, r = (p2 ? SP.pxPersons() : PX.tPerson).hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy && s.hero.busy.at ? s.hero.busy : null;
       const [hf, flip] = A.ready && !p2 ? C2.figFrame('hero', H.dir, H.moving, hb ? hb.type : null, T) : p2 && A.sp ? SP.chrFrame('hero', H.dir, hb ? hb.type : null, T, 0) : [null, false];
-      if (hf) PX.putFrame(p2 ? 'sp_chr_shadow' : 'chr_shadow', p.x, p.y, hero.x + hero.y - 0.001, 0.55);
-      if (!hf || !PX.putFrame(hf, p.x, p.y - (p2 ? 2 + Math.sin(T * 3) * 1.2 : 0), hero.x + hero.y, 1, flip)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hero.x + hero.y);
+      if (hf) PX.putFrame(p2 ? 'sp_chr_shadow' : 'chr_shadow', p.x, p.y, hk - 0.001, 0.55);
+      if (!hf || !PX.putFrame(hf, p.x, p.y - (p2 ? 2 + Math.sin(T * 3) * 1.2 : 0), hk, 1, flip)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hk);
       PX.addLight(p.x, p.y - 10, 16, 16, 0xffd98a, 0.5 * nightF);
       PX.drawHeroAction(p, T);
     }
@@ -826,27 +826,27 @@ window.PX = {
       let r, it;
       if (e.kind === 'debris') {
         r = PX.debrisRec(e.sub, e.id % 2);
-        const dz = p2 || !A.ready ? 1 : C2.debK(k) / C2.DEB, big = p2 || !A.ready ? 14 : 15 * C2.debR(k);   // 拉远时放大；大小见 C2.artDebris
-        if (!p2 && A.ready) { const sh = PX.rings.get(); sh.texture = PX.tDebS || (PX.tDebS = PX.tex(C2.debrisShade())); sh.position.set(p.x, p.y); sh.scale.set(44 * C2.debR(k) / 128); sh.tint = 0xffffff; sh.alpha = eAlpha; }
-        it = PX.item(r.day, p.x, p.y - ebob, r.s * dz, eAlpha, e.x + e.y + 0.5);
+        const dz = p2 || !A.ready ? 1 : C2.debK(k, e.sub) / C2.debBase(e.sub), big = p2 || !A.ready ? 14 : 15 * C2.debR(k, e.sub);   // 拉远时放大；大小见 C2.artDebris
+        if (!p2 && A.ready) { const sh = PX.rings.get(); sh.texture = PX.tDebS || (PX.tDebS = PX.tex(C2.debrisShade())); sh.position.set(p.x, p.y); sh.scale.set(44 * C2.debR(k, e.sub) / 128); sh.tint = 0xffffff; sh.alpha = eAlpha; }
+        it = PX.item(r.day, p.x, p.y - ebob, r.s * dz, eAlpha, DK(e));
         it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T + e.seed) * 0.2;
         PX.recLights(r, p.x, p.y - ebob, eAlpha);
         if (World.inRange(e)) { if (!p2) PX.addLight(p.x, p.y, big * 1.8, big * 1.2, 0xffe9a8, 0.4 * nightF * eAlpha); const sp = PX.rings.get(); sp.texture = PX.tRingSolid; sp.position.set(p.x, p.y); sp.scale.set(big / 60); sp.tint = Ease.queued(e) ? 0x00f0ff : 0xffe9a8; sp.alpha = (0.5 + 0.3 * Math.sin(T * 5)) * eAlpha; }
       } else if (e.kind === 'survivor') {
         r = p2 ? SP.pxSat() : PX.survivorRec();
-        it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, e.x + e.y + 0.5);
+        it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, DK(e));
         it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T * 2 + e.seed) * 0.08;
         if (p2 && A.sp) PX.addLight(p.x, p.y - 6, 12, 12, 0x7dff6a, Math.sin(T * 4) > 0 ? 0.5 * eAlpha : 0);   // 卫星素材：镜头上的绿光
         else PX.addLight(p.x, p.y - 28, 18, 18, 0xff3b3b, Math.sin(T * 4) > 0 ? 0.6 * eAlpha : 0);
       } else if (e.kind === 'island' || e.kind === 'base') {
         r = PX.entityRec(e);
         const zb = e.kind === 'base' ? Math.sin(T * 1.1 + e.seed) * 1.2 : 0;
-        PX.putRec(r, p.x, p.y - zb, e.x + e.y, eAlpha);
+        PX.putRec(r, p.x, p.y - zb, DK(e), eAlpha);
         PX.recLights(r, p.x, p.y - zb, eAlpha);
       } else if (e.kind === 'ship') {
         const ang = Math.atan2(e.vy, e.vx) || e.seed;
         r = PX.npcShipRec(e.sub, PX.dirOf(ang));
-        PX.putRec(r, p.x, p.y - ebob, e.x + e.y + 0.5, eAlpha);
+        PX.putRec(r, p.x, p.y - ebob, DK(e), eAlpha);
         PX.recLights(r, p.x, p.y - ebob, eAlpha);
         if (dt && !p2 && Math.hypot(e.vx, e.vy) > 0.05 && Math.random() < 0.2) { const q = ISO(e.x - Math.cos(ang) * 1.2, e.y - Math.sin(ang) * 1.2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.5, max: 1.5, size: 3, c: 0xffffff, type: 2 }); }
       }
@@ -857,7 +857,7 @@ window.PX = {
     }
     PX.rings.end();
     // ---- 登岛的探索队
-    if (s.expeditions && eAlpha > 0.02) for (const ex of s.expeditions) PX.drawExpedition(ex, T, eAlpha);
+    if (s.expeditions && eAlpha > 0.02) for (const ex of s.expeditions) PX.drawExpedition(ex, T, eAlpha, DK);
     // ---- 我方船只
     if (eAlpha > 0.02) for (const sh of s.fleet) {
       if (sh.type === 'mine') continue;
@@ -865,7 +865,7 @@ window.PX = {
       if (!seen(p.x - 80, p.y - 60, 160, 110)) continue;
       const sb = Math.sin(T * 1.8 + sh.id) * 2;
       const r = PX.fleetRec(sh.type, PX.dirOf(sh.dir || 0), sh.type === 'fish' ? sh.lvl : 0);
-      PX.putRec(r, p.x, p.y - sb, sh.x + sh.y, eAlpha);
+      PX.putRec(r, p.x, p.y - sb, DK(sh), eAlpha);
       if (sh.type === 'fish') {
         PX.addLight(p.x - 6, p.y - 14, 12, 12, 0xffd98a, 0.7 * nightF);
         const bn = !sh.crewed ? 'staff' : sh.order ? 'order' : null;
@@ -1053,19 +1053,19 @@ window.PX = {
     for (let i = nt; i < PX.fxTexts.length; i++) PX.fxTexts[i].visible = false;
   },
   // 登岛的探索队：木筏、绕岛走一圈的人、运输车（木筏和车用矢量画在特效层）
-  drawExpedition(ex, T, al) {
+  drawExpedition(ex, T, al, DK) {
     const e = World.get(ex.eid), g = PX.fxG;
     if (!e) return;
     for (const a of World.expeditionActors(ex)) {
       const p = ISO(a.x, a.y, a.kind === 'boat' ? Math.sin(T * 2 + a.x) * 1.2 : 5);
       const dir = Path.dir(Math.cos(a.ang), Math.sin(a.ang)), sx = dir[1] === 'e' ? 1 : -1;
       if (a.kind === 'person') {
-        const dk = e.x + e.y + 0.5 + (a.x + a.y - e.x - e.y) * 0.01; // 始终画在岛的上面，彼此按远近排
+        const dk = DK(e) + 0.5 + (a.x + a.y - e.x - e.y) * 0.01; // 始终画在岛的上面，彼此按远近排
         const [id, flip] = A.ready && !P2() ? C2.figFrame('worker', dir, a.moving, null, T) : P2() && A.sp ? SP.chrFrame('worker', dir, null, T, a.x) : [null, false];
         if (id) PX.putFrame(P2() ? 'sp_chr_shadow' : 'chr_shadow', p.x, p.y, dk - 0.0005, 0.55 * al);
         if (!id || !PX.putFrame(id, p.x, p.y, dk, al, flip)) { const r = (P2() ? SP.pxPersons() : PX.tPerson).worker; PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, al, dk); }
-      } else if (a.kind === 'boat' && P2() && A.sp && PX.putFrame('sp_ent_probe_' + SP.dir8(a.ang), p.x, p.y - 4, e.x + e.y + 0.6, al)) { // 第二部：探测机体的素材，八个方向
-        PX.putFrame('sp_ent_probe_' + SP.dir8(a.ang) + '_emis_tail', p.x, p.y - 4, e.x + e.y + 0.601, al);
+      } else if (a.kind === 'boat' && P2() && A.sp && PX.putFrame('sp_ent_probe_' + SP.dir8(a.ang), p.x, p.y - 4, DK(e) + 0.8, al)) { // 第二部：探测机体的素材，八个方向
+        PX.putFrame('sp_ent_probe_' + SP.dir8(a.ang) + '_emis_tail', p.x, p.y - 4, DK(e) + 0.801, al);
         PX.addLight(p.x, p.y - 4, 9, 9, 0x7df9ff, 0.5 * al);
       } else if (a.kind === 'boat' && P2()) { // 第二部：飞过去的探测机体
         g.ellipse(p.x, p.y - 4, 6, 4).fill({ color: 0x39445c, alpha: al }).ellipse(p.x, p.y - 6, 5, 2).fill({ color: 0xf5c46b, alpha: al }).circle(p.x + 2, p.y - 4, 1.5).fill({ color: 0x7df9ff, alpha: al });
