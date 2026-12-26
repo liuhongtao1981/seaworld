@@ -217,6 +217,19 @@ window.UI = {
         sh.lvl++; log(`船只升级为 ${nx.name}。`, 'good'); UI.refreshSide(true); UI.refreshModal(true);
         break;
       }
+      case 'upgradeShield': {
+        const b = G.bmap.get(+arg), nx = b && b.type === 'armor' && !(b.build > 0) && shieldLvl(b, 1); if (!nx) return;
+        if (s.battle) { toast('战斗中不能升级防护罩'); return; }
+        if (!techOk(nx.tech)) { toast(`需要科技「${D.TECH[nx.tech].name}」`); return; }
+        if (!pay(nx.cost)) { toast('材料不足'); return; }
+        const was = maxBaseHP();
+        b.lvl = (b.lvl || 1) + 1; rebuildMaps();
+        s.base.hp += maxBaseHP() - was;   // 新加的耐久马上能用，不用慢慢回
+        G.fx.push({ type: 'shine', x: s.base.x + b.x + 0.5, y: s.base.y + b.y + 0.5, w: 1, h: 1, ht: 12, life: 0.9, max: 0.9 });
+        sfx('place', { x: s.base.x + b.x, y: s.base.y + b.y });
+        log(`防护罩升到 ${b.lvl} 级，基地耐久上限 ${maxBaseHP()}。`, 'good'); UI.refreshSide(true);
+        break;
+      }
       case 'recall': { const sh = s.fleet.find(x => x.id === +arg); if (sh) World.recall(sh); UI.refreshModal(true); break; }
       case 'recallAll': { for (const sh of s.fleet) if (sh.type === 'energy' && sh.charge > 10) World.recall(sh); UI.refreshModal(true); break; }
       case 'scrapShip': {
@@ -498,7 +511,7 @@ window.UI = {
     if (!countB('workbench')) return '💡 打捞木材和废料，在「求生」分类里建造<b>工作台</b>——它会慢慢产出科研点。';
     if (!countB('rain')) return '💡 淡水很宝贵。建造<b>集雨器</b>，下雨时就能收集淡水。';
     if (s.hero.tool === 'stick') return '💡 选中工作台，制作<b>鱼叉</b>提高捕鱼成功率。';
-    if (!countB('shelter') && !s.pop.worker) return '💡 建造<b>草棚</b>，才能收留海上的求救者。';
+    if (!countB('shelter') && !s.pop.worker) return '💡 建造<b>简易棚屋</b>，才能收留海上的求救者。';
     if (tileCount() < 8) return '💡 在工作台制作<b>简易浮力块</b>，再点「扩建」把平台变大。';
     if (!s.tech.sailing) return '💡 打开<b>科技树</b>研究「航海术」，建造风帆，主动驶向远方的岛屿。';
     if (!s.tech.coal1) return '💡 登上岛屿收集资源。研究「高压火电」，开启工业时代。';
@@ -536,6 +549,11 @@ window.UI = {
     if (d.storage) h += `<div class="kv"><span>储量</span><b>${Object.entries(d.storage).map(([c, n]) => `${D.T.capName[c] || c}+${n}`).join(' ')}</b></div>`;
     if (d.store) h += `<div class="kv"><span>储量</span><b>${Object.entries(d.store).map(([r, n]) => `${D.RES[r].icon}+${n}`).join(' ')}</b></div>`;
     if (d.housing) h += `<div class="kv"><span>住房</span><b>${d.housing} 人</b></div>`;
+    if (b.type === 'armor' && !(b.build > 0)) {
+      const lv = b.lvl || 1, nx = shieldLvl(b, 1);
+      h += `<div class="kv"><span>等级</span><b>${lv} / ${D.SHIELD_LVL.length} 级</b></div><div class="kv"><span>基地耐久</span><b>+${shieldLvl(b).armor}</b></div>`;
+      if (nx) h += `<div class="row"><span>升到 ${lv + 1} 级：耐久 +${nx.armor}${techOk(nx.tech) ? '' : `<small>🔒 ${D.TECH[nx.tech].name}</small>`}</span><button data-act="upgradeShield" data-arg="${b.id}">${costStr(nx.cost)}</button></div>`;
+    }
     // 专属功能
     if (b.type === 'workbench' || d.craft) {
       h += `<h4>🛠 制作</h4>`;

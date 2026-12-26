@@ -121,7 +121,8 @@ function demolish(b) {
   s.base.buildings.splice(i, 1);
   sfx('demolish', { x: s.base.x + b.x, y: s.base.y + b.y });
   const half = !(b.build > 0); // 还没建好就取消：材料全额退回
-  for (const r in d.cost) addR(r, half ? Math.floor(d.cost[r] * 0.5) : d.cost[r]);
+  const c = spentOn(b);
+  for (const r in c) addR(r, half ? Math.floor(c[r] * 0.5) : c[r]);
   rebuildMaps();
   if (G.selected && G.selected.id === b.id) G.selected = null;
   log(half ? `拆除了${d.name}，返还一半材料。` : `取消建造${d.name}，材料全部退回。`, 'info');
@@ -350,7 +351,7 @@ const Input = {
     const k = R.cam.zoom;
     for (const e of G.s.world.entities) {
       const p = R.P(e.x, e.y, e.kind === 'island' ? 10 : 4);
-      const rr = e.kind === 'debris' ? (P2() ? 18 : Math.max(18, 15 * C2.debR(k) * k)) : e.kind === 'school' ? e.r * TW * 0.5 * k : e.r * TW * 0.55 * k + 10;
+      const rr = e.kind === 'debris' ? (P2() ? 18 : Math.max(22, 15 * C2.debR(k, e.sub) * k)) : e.kind === 'school' ? e.r * TW * 0.5 * k : e.r * TW * 0.55 * k + 10;
       const d = Math.hypot((p.x - sx), (p.y - sy) * (e.kind === 'debris' ? 1 : 1.8));
       if (d < rr) {
         const pri = d / rr + (e.kind === 'island' || e.kind === 'base' ? 1 : e.kind === 'school' ? 1.5 : 0);

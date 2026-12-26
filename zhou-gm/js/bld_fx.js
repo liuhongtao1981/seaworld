@@ -50,12 +50,21 @@ window.BFX = {
     else if (mode === 'flicker') a *= 0.6 + 0.4 * Math.sin(T * 13 + b.id) * Math.sin(T * 7.3 + b.id * 2);
     return Math.max(0, a);
   },
+  // 防护罩的等级：几级就有几道光箍罩在上面，越往上越小，合起来像个罩子
+  shield(b, sh, io, T) {
+    for (let i = 0, n = b.lvl || 1; i < n; i++) {   // 从下往上，套在图里那个玻璃罩的外面
+      const y = [11, 0, -9][i], rx = [29, 28, 21][i], a = 0.75 + 0.2 * Math.sin(T * 2 + b.id - i);
+      io.ring(0, y, rx, a, sh.color); io.ring(0, y + 1, rx, a, sh.color);
+    }
+  },
   // 跑一帧。io = 渲染器给的画法：light(x, y, r, c, a, ry) / puff(x, y, size, rise, life) / spark(x, y, c, vx, vy, life) / ring(x, y, rx, a, c)
   // 坐标都是相对建筑原点（占地菱形北角）的逻辑像素，速度是每秒多少逻辑像素（屏幕上的方向，向下为正）
   run(b, m, st, io, T, dt) {
-    const ax = m.a[0], ay = m.a[1], fx = m.fx;
+    const ax = m.a[0], ay = m.a[1], fx = m.fx, sh = b.type === 'armor' ? shieldLvl(b) : null;
+    if (sh) BFX.shield(b, sh, io, T);
     for (let i = 0; i < fx.length; i++) {
       const f = fx[i];
+      if (sh && f.t === 'ring') continue;   // 防护罩的光环由 shield 按等级画
       if (f.t === 'glow') continue;
       const c = BFX.cond(f.when, st);
       if (c <= 0) continue;

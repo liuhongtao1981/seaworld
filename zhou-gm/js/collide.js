@@ -8,7 +8,39 @@ window.Hit = {
   // 海上实体的碰撞半径（格）。按贴图的大小定，不是按「重心」：半径太小时木筏和船的图会盖到甲板上，看着像从基地上漂过去
   R: { debris: 0.7, survivor: 1.0, ship: 1.7 },
   BOAT: 0.9,                                     // 自己的捕鱼船 / 能源船
-  ISLAND: 0.9,                                   // 海岛的碰撞半径 = e.r × 这个系数（岛的轮廓不是正圆）
+  ISLAND: 0.9,                                   // 没有轮廓数据的岛（程序化画面、旧图、第二部的小行星）：当成圆，半径 = e.r × 这个系数
+  GAP: 0.12,                                     // 有轮廓的岛再往外留这么宽（格），甲板的侧边才不会蹭到岸上
+
+  // 海岛在 ang 方向（弧度）伸出多远。轮廓是从岛图上量出来的（tools/build_assets.py 的 hulls），所以看见岸在哪，就停在哪
+  islHull(e) {
+    if (P2()) return null;
+    const b = A.islBody(e), m = b && A.d.isl[b.name];
+    return m && m.hull && m.hull[b.v] || null;
+  },
+  islR(e, ang, h) {
+    if (h === undefined) h = Hit.islHull(e);
+    if (!h) return e.r * Hit.ISLAND;
+    const n = h.length, t = ((ang / (Math.PI * 2)) % 1 + 1) % 1 * n, i = Math.floor(t) % n, f = t - Math.floor(t);
+    return e.r * (h[i] * (1 - f) + h[(i + 1) % n] * f) + Hit.GAP;
+  },
+  // 岛最远伸出多远：离得比这还远就不用细算
+  islMax(e, h) {
+    if (!h) return e.r * Hit.ISLAND;
+    return e.r * (h.max || (h.max = Math.max(...h))) + Hit.GAP;
+  },
+  // 方块 [x0, x0+1]×[y0, y0+1]（以岛心为原点）伸进岛的轮廓多深：看离岛心最近的点、四个角、四条边的中点
+  islBox(e, h, x0, y0) {
+    if (!h) return e.r * Hit.ISLAND - Math.hypot(clamp(0, x0, x0 + 1), clamp(0, y0, y0 + 1));
+    const nx = clamp(0, x0, x0 + 1), ny = clamp(0, y0, y0 + 1), nd = Math.hypot(nx, ny);
+    if (nd >= Hit.islMax(e, h)) return 0;
+    let m = Hit.islR(e, Math.atan2(ny, nx), h) - nd;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      if (i === 1 && j === 1) continue;
+      const x = x0 + i / 2, y = y0 + j / 2, d = Hit.islR(e, Math.atan2(y, x), h) - Math.hypot(x, y);
+      if (d > m) m = d;
+    }
+    return m;
+  },
 
   heavy(e) { return e.kind === 'island' || e.kind === 'base'; },
   // 基地外接矩形对角线的一半：绕着基地转圈的船用它来定半径
@@ -140,12 +172,9 @@ window.Hit = {
     for (const t of e.data.layout) m = Math.max(m, Math.hypot(t[0], t[1]));
     return m + 0.75;
   },
-  // 世界坐标里的一个方块 [x0,x1]×[y0,y1] 压进重物 e 多深；0 = 没碰到
+  // 世界坐标里的一格 [x0,x1]×[y0,y1]（边长 1）压进重物 e 多深；0 = 没碰到
   boxDepth(e, x0, y0, x1, y1) {
-    if (e.kind === 'island') {
-      const R = e.r * Hit.ISLAND;
-      return Math.max(0, R - Math.hypot(e.x - clamp(e.x, x0, x1), e.y - clamp(e.y, y0, y1)));
-    }
+    if (e.kind === 'island') return Math.max(0, Hit.islBox(e, Hit.islHull(e), x0 - e.x, y0 - e.y));
     let m = 0;
     for (const t of e.data.layout) {
       const ox = Math.min(x1, e.x + t[0] + 0.5) - Math.max(x0, e.x + t[0] - 0.5);
@@ -159,12 +188,12 @@ window.Hit = {
     const base = G.s.base, tiles = base.tiles;
     let m = 0;
     if (e.kind === 'island') {
-      const R = e.r * Hit.ISLAND;
+      const h = Hit.islHull(e), R = Hit.islMax(e, h);
       if (distToBase(e.x, e.y) >= R) return 0;
       const lx = e.x - base.x, ly = e.y - base.y;
       for (let i = Math.floor(lx - R); i <= Math.floor(lx + R); i++) for (let j = Math.floor(ly - R); j <= Math.floor(ly + R); j++) {
         if (!tiles[key(i, j)]) continue;
-        const d = R - Math.hypot(lx - clamp(lx, i, i + 1), ly - clamp(ly, j, j + 1));
+        const d = Hit.islBox(e, h, i - lx, j - ly);
         if (d > m) m = d;
       }
       return m;
@@ -186,7 +215,7 @@ window.Hit = {
     return null;
   },
   // 基地从 (x0, y0) 挪到现在的位置后，是不是更深地压进了某个重物？返回那个重物。
-  // 只看「变深」：已经重叠的旧存档不会被卡死，还能往外开。
+  // 只看「变深」：已经重叠的旧存档不会被卡死，还能往外开；岛的轮廓有凹有凸，所以只要是在远离岛心，也一律放行。
   blockedBy(x0, y0) {
     const base = G.s.base;
     for (const e of G.s.world.entities) {
@@ -197,7 +226,12 @@ window.Hit = {
       base.x = x0; base.y = y0;
       const before = Hit.depth(e);
       base.x = nx; base.y = ny;
-      if (after > before + 1e-6) return e;
+      if (after <= before + 1e-6) continue;
+      if (before > 0.02 && e.kind === 'island') {
+        const c = baseCenter(), d1 = Math.hypot(c.x - e.x, c.y - e.y), d0 = Math.hypot(c.x - nx + x0 - e.x, c.y - ny + y0 - e.y);
+        if (d1 > d0) continue;
+      }
+      return e;
     }
     return null;
   },

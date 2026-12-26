@@ -338,6 +338,14 @@ function gameDur(sec) {
   const m = Math.max(1, Math.ceil(sec));
   return m < 60 ? m + ' 分钟' : Math.floor(m / 60) + ' 小时' + (m % 60 ? ' ' + (m % 60) + ' 分' : '');
 }
+// 防护罩现在这一级、下一级的数据
+function shieldLvl(b, up) { return D.SHIELD_LVL[(b.lvl || 1) - 1 + (up || 0)]; }
+// 一座建筑一共花了多少材料（算上升级的），拆除时按它退
+function spentOn(b) {
+  const c = { ...D.BUILD[b.type].cost };
+  if (b.type === 'armor') for (let i = 1; i < (b.lvl || 1); i++) for (const r in D.SHIELD_LVL[i].cost) c[r] = (c[r] || 0) + D.SHIELD_LVL[i].cost[r];
+  return c;
+}
 // 建筑或地块变化后调用，使各类缓存失效
 function rebuildMaps() {
   G.occ.clear(); G.bmap.clear();
@@ -352,7 +360,7 @@ function rebuildMaps() {
     done[b.type] = (done[b.type] || 0) + 1;
     if (d.storage) for (const c in d.storage) caps[c] += d.storage[c];
     if (d.store) for (const r in d.store) capR[r] = (capR[r] || 0) + d.store[r];   // 专用的罐（第二部的冰罐、气罐）：只给某一种资源加容量
-    house += d.housing || 0; armor += d.armor || 0;
+    house += d.housing || 0; armor += b.type === 'armor' ? shieldLvl(b).armor : d.armor || 0;
   }
   G.counts = counts; G.done = done; G.caps = caps; G.capR = capR; G.housing = house; G.armor = armor;
   G.buildVer = (G.buildVer || 0) + 1;

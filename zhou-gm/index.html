@@ -56,7 +56,7 @@ window.Boot = {
 };
 Boot.say('正在加载程序……');
 document.addEventListener('load', e => {
-  if (Boot.on && e.target.tagName === 'SCRIPT') { Boot.n++; Boot.say('正在加载程序……', Boot.n / 34 * 0.4); }
+  if (Boot.on && e.target.tagName === 'SCRIPT') { Boot.n++; Boot.say('正在加载程序……', Boot.n / 35 * 0.4); }
 }, true);
 window.addEventListener('error', e => {
   if (!Boot.on) return;
@@ -116,6 +116,7 @@ window.addEventListener('load', () => Boot.scriptsOk());
 <script src="js/data2.js"></script>
 <script src="js/state.js"></script>
 <script src="js/collide.js"></script>
+<script src="js/depth.js"></script>
 <script src="js/path.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/world.js"></script>
