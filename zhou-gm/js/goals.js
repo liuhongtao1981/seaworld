@@ -170,7 +170,12 @@ window.Proj = {
   drift(e, dt) {
     const s = G.s, c = baseCenter(), d = distToBase(e.x, e.y) - e.r, l = Math.hypot(c.x - e.x, c.y - e.y) || 1;
     if (e.defeated || e.leaving || s.battle || d < 3.5) return;
-    e.x += (c.x - e.x) / l * 0.7 * dt; e.y += (c.y - e.y) / l * 0.7 * dt;
+    const go = { x: (c.x - e.x) / l * 0.7 * dt, y: (c.y - e.y) / l * 0.7 * dt };
+    e.x += go.x; e.y += go.y;
+    for (const q of s.world.entities) {   // 路上有岛就沿着岸绕过去
+      const p = q.kind === 'island' && Hit.pushOff(q, e.x, e.y, Hit.ext(e), go, e.id % 2 ? 1 : -1);
+      if (p) { e.x = p.x; e.y = p.y; }
+    }
   },
   fail(id, e) {
     const p = G.s.projects[id];
