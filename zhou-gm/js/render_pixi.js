@@ -409,7 +409,7 @@ window.PX = {
   survivorRec() {
     return PX.rec('survivor', () => PX.bake({ ix0: -30, ix1: 30, iy0: -36, iy1: 18 }, BAKE_Z, () => {
       const ctx = C2.ctx, k = BAKE_Z, p = C2.P(0, 0, 0);
-      if (A.ready && C2.artSurvivor({ x: 0, y: 0 }, p, 0, k)) return;
+      if (A.ready && C2.artSurvivor({ x: 0, y: 0 }, p, 0, k, true)) return;
       ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 16 * k, 7 * k, 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#8a6a4a'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 12 * k, 6 * k, 0, 0, 7); ctx.fill();
       ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x - 10 * k, p.y); ctx.lineTo(p.x + 10 * k, p.y); ctx.stroke();
@@ -836,6 +836,11 @@ window.PX = {
         r = p2 ? SP.pxSat() : PX.survivorRec();
         it = PX.item(r.day, p.x, p.y - ebob, r.s, eAlpha, DK(e));
         it.ax = -r.x0 / r.w; it.ay = -r.y0 / r.h; it.rot = Math.sin(T * 2 + e.seed) * 0.08;
+        if (!p2 && A.ready && A.fr.ship_raft_d00) {   // 木筏上的人：一帧一帧地挥手
+          const [sd, act] = C2.survivorPose(e, T), [id, flip] = C2.figFrame('refugee', sd, false, act, T);
+          PX.putFrame('chr_shadow', p.x, p.y - 3 - ebob, DK(e) + 0.0004, 0.55 * eAlpha);
+          PX.putFrame(id, p.x, p.y - 3 - ebob, DK(e) + 0.0005, eAlpha, flip);
+        }
         if (p2 && A.sp) PX.addLight(p.x, p.y - 6, 12, 12, 0x7dff6a, Math.sin(T * 4) > 0 ? 0.5 * eAlpha : 0);   // 卫星素材：镜头上的绿光
         else PX.addLight(p.x, p.y - 28, 18, 18, 0xff3b3b, Math.sin(T * 4) > 0 ? 0.6 * eAlpha : 0);
       } else if (e.kind === 'island' || e.kind === 'base') {

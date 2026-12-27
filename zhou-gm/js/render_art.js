@@ -388,7 +388,11 @@ Object.assign(C2, {
             if (hm) C2.artLights(hm.lights, q, hm.a[0], hm.a[1], dk, i);
             continue;
           }
-          if (i % 3 === 2 && e.data.people > 0) { A.draw(ctx, 'chr_shadow', q.x, q.y, k, 0.5); A.draw(ctx, 'chr_native_idle_se_' + pad2(Math.floor((C2.baking ? 0 : T) + i) % 2), q.x, q.y, k); continue; }
+          if (i % 3 === 2 && e.data.people > 0) {   // 岛民：新图四个朝向，各看各的；旧图只有朝右下
+            const nd = ['se', 'sw', 'se', 'ne', 'sw', 'nw'][(Math.floor(i / 3) + e.id) % 6], nf = pad2(Math.floor((C2.baking ? 0 : T) + i) % 2);
+            A.draw(ctx, 'chr_shadow', q.x, q.y, k, 0.5);
+            A.draw(ctx, `chr_native_idle_${A.fr['chr_native_idle_' + nd + '_' + nf] ? nd : 'se'}_${nf}`, q.x, q.y, k); continue;
+          }
           id = `isl_deco_tree_round_0${v3}`; break;
         case 'ore': id = `isl_deco_rock_0${1 + (i % 4)}`; break;
         case 'relic':
@@ -450,12 +454,21 @@ Object.assign(C2, {
   },
 
   // ------------------------------------------------------------ 求救者：木筏 + 挥手的人
-  artSurvivor(e, p, T, k) {
+  // 挥几秒手，歇一会儿，歇的时候朝基地那边望；返回 [朝向, 动作]
+  survivorPose(e, T) {
+    const b = G.s && G.s.base;
+    if (!b || (T + e.id * 1.7) % 6 < 4.2) return ['se', 'wave'];
+    return [Path.dir(b.x - e.x, b.y - e.y), null];
+  },
+  // raft：只画木筏（PixiJS 把木筏烘成一张图，人每帧另画才会动）
+  artSurvivor(e, p, T, k, raft) {
     if (!A.fr.ship_raft_d00) return false;
     const ctx = C2.ctx;
     ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 18 * k, 8 * k, 0, 0, 7); ctx.fill();
     A.draw(ctx, 'ship_raft_d00', p.x, p.y, k);
-    C2.artFigure({ x: p.x, y: p.y - 3 * k }, 'refugee', k, 'se', false, 'wave');
+    if (raft) return true;
+    const [dir, act] = C2.survivorPose(e, T);
+    C2.artFigure({ x: p.x, y: p.y - 3 * k }, 'refugee', k, dir, false, act);
     return true;
   },
 });
