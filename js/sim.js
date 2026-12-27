@@ -258,8 +258,8 @@ window.Sim = {
         const step = Math.min(d, spd * dt);
         sh.x += dx / d * step; sh.y += dy / d * step;
         sh.dir = Math.atan2(dy, dx);
-      }
-      if (sh.type !== 'mine') { const p = Hit.push(sh.x, sh.y, Hit.BOAT); if (p) { sh.x = p.x; sh.y = p.y; } }
+        if (sh.type !== 'mine') Hit.settle(sh, Hit.BOAT, { x: dx / d * step, y: dy / d * step }, Hit.BOAT_SHORE);
+      } else if (sh.type !== 'mine') Hit.settle(sh, Hit.BOAT, null, Hit.BOAT_SHORE);
     }
   },
 

@@ -1,13 +1,14 @@
 // 海洋崛起 —— 碰撞：任何物体都不能和主基地重叠（按实际的浮力块计算，不用外接矩形）
-//   轻的（漂浮物、求救者、各种船、自己的捕鱼船和能源船）：被基地挡在外面，压到了就推出去。
-//   重的（海岛、其他浮台）：主基地被它们挡住，开不过去、转不过去、也不能朝它们扩建。
-//   不参与：鱼群（在水下）、采矿潜艇（在水下）。
+//   轻的（漂浮物、求救者、各种船、自己的捕鱼船和能源船）：被基地、海岛、其他浮台挡在外面，压到了就推出去，再沿着岸滑过去。
+//   重的（海岛、其他浮台）：主基地被它们挡住，开不过去、转不过去、也不能朝它们扩建。来袭的浮台自己也绕着海岛走。
+//   不参与：鱼群、采矿船（画在海岛和甲板下面）。
 'use strict';
 
 window.Hit = {
   // 海上实体的碰撞半径（格）。按贴图的大小定，不是按「重心」：半径太小时木筏和船的图会盖到甲板上，看着像从基地上漂过去
   R: { debris: 0.7, survivor: 1.0, ship: 1.7 },
   BOAT: 0.9,                                     // 自己的捕鱼船 / 能源船
+  SHORE: { ship: 2.5 }, BOAT_SHORE: 1.3,         // 离海岛、其他浮台要再远一点：船身长，按上面的半径船尾会搭到岸上
   ISLAND: 0.9,                                   // 没有轮廓数据的岛（程序化画面、旧图、第二部的小行星）：当成圆，半径 = e.r × 这个系数
   GAP: 0.12,                                     // 有轮廓的岛再往外留这么宽（格），甲板的侧边才不会蹭到岸上
 
@@ -150,19 +151,103 @@ window.Hit = {
     return best;
   },
 
+  // ---- 轻物体（圆 x, y, r）和重物
+  // 圆心在岛的 ang 方向上时，离岛心至少要多远才不碰岸：轮廓上每个点都不能落进圆里
+  shoreD(e, ang, r) {
+    const h = Hit.islHull(e);
+    let D = Hit.islR(e, ang, h) + r;
+    if (!h) return D;
+    for (let i = 0, n = h.length; i < n; i++) {
+      const a = i / n * Math.PI * 2 - ang, c = Math.cos(a);
+      if (c <= 0) continue;
+      const R = e.r * h[i] + Hit.GAP, s = R * Math.sin(a);
+      if (s > -r && s < r) D = Math.max(D, R * c + Math.sqrt(r * r - s * s));
+    }
+    return D;
+  },
+  // 圆压到重物 e 时返回推出去之后的位置，没碰到返回 null。
+  // go = { x, y }：这一步想走的位移。正对着岸时顺着岸挪一点，才不会一直顶在那里；side：正中间时往哪边让
+  pushOff(e, x, y, r, go, side) {
+    let dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy);
+    if (e.kind === 'island') {
+      if (d >= Hit.islMax(e, Hit.islHull(e)) + r) return null;
+      let a = d > 0.01 ? Math.atan2(dy, dx) : (side || 1);
+      let D = Hit.shoreD(e, a, r);
+      if (d >= D) return null;
+      if (go) {
+        const t = go.y * Math.cos(a) - go.x * Math.sin(a), l = Math.hypot(go.x, go.y);
+        a += (Math.abs(t) > l * 0.02 ? Math.sign(t) : side || 1) * Math.max(0, l * 0.6 - Math.abs(t)) / D;
+        D = Hit.shoreD(e, a, r);
+      }
+      return { x: e.x + Math.cos(a) * (D + 0.001), y: e.y + Math.sin(a) * (D + 0.001) };
+    }
+    if (d >= Hit.ext(e) + r) return null;
+    let hit = false;
+    const lay = e.data.layout;
+    for (let it = 0; it < 6; it++) {
+      let best = r, bx = 0, by = 0, inn = null;
+      for (const t of lay) {
+        const ox = dx - clamp(dx, t[0] - 0.5, t[0] + 0.5), oy = dy - clamp(dy, t[1] - 0.5, t[1] + 0.5), q = Math.hypot(ox, oy);
+        if (q === 0) { inn = t; break; }
+        if (q < best) { best = q; bx = ox; by = oy; }
+      }
+      if (inn) {   // 圆心压在浮台上：挪到最近的一条外露边之外
+        let bd = 1e9, nx = dx, ny = dy;
+        for (const t of lay) for (const [sx, sy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          if (lay.some(q => q[0] === t[0] + sx && q[1] === t[1] + sy)) continue;
+          const px = sx ? t[0] + sx * 0.5 : clamp(dx, t[0] - 0.5, t[0] + 0.5), py = sy ? t[1] + sy * 0.5 : clamp(dy, t[1] - 0.5, t[1] + 0.5);
+          const q = Math.hypot(px - dx, py - dy);
+          if (q < bd) { bd = q; nx = px + sx * (r + 0.01); ny = py + sy * (r + 0.01); }
+        }
+        dx = nx; dy = ny; hit = true;
+        continue;
+      }
+      if (best >= r) break;
+      const k = (r - best + 0.001) / best;
+      dx += bx * k; dy += by * k; hit = true;
+    }
+    return hit ? { x: e.x + dx, y: e.y + dy } : null;
+  },
+  // 这个位置放得下半径 r 的东西吗（r2：对海岛、浮台用的半径，不给就是 r）
+  clear(x, y, r, r2) {
+    if (distToBase(x, y) < r - 0.02) return false;
+    for (const e of G.s.world.entities) if (Hit.heavy(e) && Hit.pushOff(e, x, y, (r2 || r) - 0.02)) return false;
+    return true;
+  },
+  // 把轻物体 o（有 x、y）挪到哪也不压着的地方；go 是它这一步的位移。返回挡住它的重物、true（主基地），没碰到返回 null
+  settle(o, r, go, r2 = r) {
+    const hv = G.s.world.entities.filter(Hit.heavy), side = (o.id || 0) % 2 ? 1 : -1;
+    let hit = null, again = true;
+    for (let it = 0; it < 4 && again; it++) {
+      again = false;
+      const p = Hit.push(o.x, o.y, r);
+      if (p) { o.x = p.x; o.y = p.y; hit = hit || true; again = true; }
+      for (const e of hv) {
+        if (e === o) continue;
+        const q = Hit.pushOff(e, o.x, o.y, r2, it ? null : go, side);
+        if (q) { o.x = q.x; o.y = q.y; hit = e; again = true; }
+      }
+    }
+    if (again && !Hit.clear(o.x, o.y, r, r2)) {   // 夹在基地和岸中间，两边推来推去：挪到最近的空水面
+      for (let d = 0.2; d < 14; d += 0.2) for (let i = 0; i < 24; i++) {
+        const a = i / 24 * Math.PI * 2, x = o.x + Math.cos(a) * d, y = o.y + Math.sin(a) * d;
+        if (Hit.clear(x, y, r, r2)) { o.x = x; o.y = y; return hit; }
+      }
+    }
+    return hit;
+  },
+
   // 把压在基地下面的轻物体全部推出去（旋转、扩建、拼接之后调用）
   eject() {
     const s = G.s;
     for (const e of s.world.entities) {
       const r = Hit.R[e.kind];
       if (!r) continue;
-      const p = Hit.push(e.x, e.y, r);
-      if (p) { e.x = p.x; e.y = p.y; }
+      Hit.settle(e, r, null, Hit.SHORE[e.kind]);
     }
     for (const sh of s.fleet) {
       if (sh.type === 'mine' || sh.x === undefined) continue;
-      const p = Hit.push(sh.x, sh.y, Hit.BOAT);
-      if (p) { sh.x = p.x; sh.y = p.y; }
+      Hit.settle(sh, Hit.BOAT, null, Hit.BOAT_SHORE);
     }
   },
 

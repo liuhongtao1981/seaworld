@@ -105,8 +105,12 @@ window.World = {
   },
   spawnDebris(dist) {
     const c = baseCenter();
-    const a = rand(0, Math.PI * 2);
-    const x = c.x + Math.cos(a) * dist, y = c.y + Math.sin(a) * dist;
+    let x, y;
+    for (let i = 0; i < 8; i++) {   // 别落在岛上
+      const a = rand(0, Math.PI * 2);
+      x = c.x + Math.cos(a) * dist; y = c.y + Math.sin(a) * dist;
+      if (Hit.clear(x, y, Hit.R.debris)) break;
+    }
     // 朝基地附近漂去
     const tx = c.x + rand(-6, 6), ty = c.y + rand(-6, 6);
     const l = Math.hypot(tx - x, ty - y) || 1, sp = rand(0.12, 0.3);
@@ -148,17 +152,15 @@ window.World = {
       }
       if (e.kind === 'ship') World.shipAI(e, dt, d);
       if (e.kind === 'base' && e.raid) Proj.drift(e, dt);
-      // 不能和主基地重叠：压到了就推出去。只改位置不改速度，漂浮物会贴着基地边缘滑过去
+      // 不能和主基地、海岛、其他浮台重叠：压到了就推出去。只改位置不改速度，漂浮物会贴着边缘滑过去
       const hr = Hit.R[e.kind];
       if (hr) {
-        const p = Hit.push(e.x, e.y, hr);
-        if (p) {
-          e.x = p.x; e.y = p.y;
-          // 闲逛的船撞上基地：掉头离开，免得一直顶着
-          if (e.kind === 'ship' && !isTarget && !e.leaving && !(e.sub === 'pirate' && e.hostile)) {
-            const dx = e.x - c.x, dy = e.y - c.y, l = Math.hypot(dx, dy) || 1, sp = Math.max(0.15, Math.hypot(e.vx, e.vy));
-            e.vx = dx / l * sp; e.vy = dy / l * sp;
-          }
+        const hit = Hit.settle(e, hr, { x: e.vx * dt, y: e.vy * dt }, Hit.SHORE[e.kind]);
+        // 闲逛的船撞上了：掉头离开，免得一直顶着；漂浮物顶在浮台上（凹角里滑不出去）也往回漂
+        const roam = e.kind === 'ship' && !isTarget && !e.leaving && !(e.sub === 'pirate' && e.hostile);
+        if (hit && (roam || (hit.kind === 'base' && e.kind !== 'ship'))) {
+          const o = hit === true ? c : hit, dx = e.x - o.x, dy = e.y - o.y, l = Math.hypot(dx, dy) || 1, sp = Math.max(0.15, Math.hypot(e.vx, e.vy));
+          e.vx = dx / l * sp; e.vy = dy / l * sp;
         }
       }
       if (e.kind === 'base' && e.hostile && !e.defeated && !s.battle && !(e.calm > s.t)) {
