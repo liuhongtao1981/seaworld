@@ -125,6 +125,7 @@ window.UI = {
         if (!techOk(c.tech)) return;
         if (!pay(c.cost)) { toast('材料不足'); return; }
         sfx('craft');
+        if (!P2() && !s.hero.busy) World.hero().craft = 1.3;   // 主角敲几下锤子
         if (c.give) for (const r in c.give) addR(r, c.give[r]);
         if (c.tool) { s.hero.tool = c.tool; log(`你做出了${c.name}。`, 'good'); }
         if (c.hook) { if (!s.hero.hook) { s.hero.auto = true; log('自动打捞已打开：手空着就会去捞够得着的漂浮物，底栏可以关。', 'tip'); } s.hero.hook = Math.max(s.hero.hook, c.hook); log(`你做出了${c.name}，打捞距离提升到 ${D.HOOK_RANGE[s.hero.hook]} 格。`, 'good'); }

@@ -1017,30 +1017,31 @@ window.C2 = {
     C2._heroSpot = key(Math.floor(H.x), Math.floor(H.y));
     return { x: s.base.x + H.x, y: s.base.y + H.y };
   },
-  // 钓鱼线的三个点（相对脚下，逻辑像素）：竿梢、落水点。朝上两个方向没有钓鱼帧，竿子也要自己画
-  fishLine(dir) {
+  // 钓鱼线的三个点（相对脚下，逻辑像素）：竿梢、落水点。新图每一帧的竿梢在哪由打包脚本量好；旧图朝上两个方向没有钓鱼帧，竿子也要自己画
+  fishLine(dir, T) {
     const sx = dir[1] === 'e' ? 1 : -1, sy = dir[0] === 's' ? 1 : -1;
-    if (A.zn && sy > 0) return { hand: [sx * 5, -14], tip: [sx * 11.2, -23.9], water: [sx * 27, 16.5], rod: true };   // 新图上的竿子太细，缩小后看不见，照着它的位置再画一根
+    if (A.zn) return { tip: A.d.npcZ.tips[C2.heroAct('fish', dir, T)], water: [sx * 27, sy * 13.5 + 3], rod: false };
     return { hand: [sx * 3, -11], tip: [sx * (sy > 0 ? 9 : 12), sy > 0 ? -21 : -24], water: [sx * 27, sy * 13.5 + 3], rod: sy < 0 || !A.ready };
   },
-  // 打捞的绳子：从哪里出手（相对脚下，逻辑像素）、飞到了几成（0–1）。新图跟着抛钩的动作走：前两步还在蓄力，没有绳子
-  hookLine(h) {
+  // 打捞的绳子：从哪里出手（相对脚下，逻辑像素）、飞到了几成（0–1）。新图从竿梢放出去，蓄力的时候没有绳子
+  hookLine(h, T) {
     const t = 1 - h.t / h.max;
     if (!A.zn || P2()) return { x: 3, y: -14, f: Math.min(1, t * 2) };
-    const sx = G.hero.dir[1] === 'e' ? 1 : -1;
-    return t < 0.25 ? { f: 0 } : t < 0.55 ? { x: sx * 15.8, y: -20.1, f: (t - 0.25) / 0.3 } : { x: sx * 14.7, y: -7.5, f: 1 };
+    if (t < 0.24) return { f: 0 };
+    const p = A.d.npcZ.tips[C2.heroAct('salvage', G.hero.dir, T)];
+    return { x: p[0], y: p[1], f: Math.min(1, (t - 0.24) / 0.31) };
   },
   drawHero(p, T, lift) {
     const ctx = C2.ctx, k = C2.cam.zoom, s = G.s, H = G.hero;
     const bob = C2.bob(T) + lift;
     const q = C2.P(p.x, p.y, bob);
     const h = s.hero.busy && s.hero.busy.at ? s.hero.busy : null; // 走到位了才算开始干活
-    C2.figure(q, 'hero', k, H.dir, H.moving, h ? h.type : null);
+    C2.figure(q, 'hero', k, H.dir, H.moving, h ? h.type : H.craft > 0 && !H.moving ? 'craft' : null);
     C2.light(q.x, q.y - 10 * k, 16 * k, '#ffd98a', 0.5 * C2.nightF);
     if (h && h.type === 'salvage') {
       const e = World.get(h.eid);
       if (e) {
-        const L = C2.hookLine(h), ep = C2.P(e.x, e.y, 2);
+        const L = C2.hookLine(h, T), ep = C2.P(e.x, e.y, 2);
         if (L.f > 0) {
           const ax = q.x + L.x * k, ay = q.y + L.y * k, hx = ax + (ep.x - ax) * L.f, hy = ay + (ep.y - ay) * L.f;
           ctx.strokeStyle = '#e8d9a0'; ctx.lineWidth = 1.2;
@@ -1054,7 +1055,7 @@ window.C2 = {
       ctx.fillStyle = '#bfefff'; ctx.beginPath(); ctx.arc(cx, cy, 2.2 * k, 0, 7); ctx.fill();
       C2.light(cx, cy, 10 * k, '#7df9ff', 0.6);
     } else if (h && h.type === 'fish') {
-      const L = C2.fishLine(H.dir), wy = q.y + L.water[1] * k + Math.sin(T * 5) * 1.5 * k, wx = q.x + L.water[0] * k;
+      const L = C2.fishLine(H.dir, T), wy = q.y + L.water[1] * k + Math.sin(T * 5) * 1.5 * k, wx = q.x + L.water[0] * k;
       if (L.rod) { ctx.strokeStyle = '#8a6a40'; ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(q.x + L.hand[0] * k, q.y + L.hand[1] * k); ctx.lineTo(q.x + L.tip[0] * k, q.y + L.tip[1] * k); ctx.stroke(); }
       ctx.strokeStyle = 'rgba(236,228,200,0.9)'; ctx.lineWidth = Math.max(1, 0.7 * k);
       ctx.beginPath(); ctx.moveTo(q.x + L.tip[0] * k, q.y + L.tip[1] * k); ctx.quadraticCurveTo(wx, q.y + L.tip[1] * k, wx, wy); ctx.stroke();

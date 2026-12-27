@@ -309,7 +309,13 @@ window.World = {
   heroTick(dt) {
     const s = G.s, h = s.hero.busy, H = World.hero();
     if (H.ver !== Path._ver) { H.ver = Path._ver; H.goal = null; if (h && !h.at) delete h.spot; } // 基地变了：重新找路
-    if (!h) { World.heroStep(H, dt); if (window.Ease) Ease.next(dt); return; }
+    if (h) H.craft = 0;
+    if (!h) {
+      const there = World.heroStep(H, dt);
+      if (H.craft > 0 && there) { H.craft -= dt; return; }   // 刚在工作台做了东西：站定敲几下锤子（只是画面），敲完再去自动打捞
+      if (window.Ease) Ease.next(dt);
+      return;
+    }
     let e = null;
     if (h.type === 'salvage') {
       e = World.get(h.eid);
