@@ -235,14 +235,20 @@ Object.assign(C2, {
   },
 
   // ------------------------------------------------------------ 人物
-  // 选一帧：返回 [帧 id, 要不要左右镜像]。打捞、钓鱼只有朝右下的帧：朝左用镜像，钓鱼朝上两个方向用站立帧（鱼线另画）
+  // 主角干活时用哪一帧（新图，四个朝向都有）：跟着进度走。打捞：蓄力四帧、甩出去、往回拉；钓鱼：竖着竿子甩下去、等着、提起来
+  heroAct(act, d, T) {
+    const h = G.s.hero.busy, t = h ? 1 - h.t / h.max : 0, two = (a, b, sp) => Math.floor(T * sp) % 2 ? b : a;
+    const i = act === 'salvage' ? (t < 0.24 ? Math.floor(t / 0.06) : t < 0.32 ? 4 : t < 0.55 ? 5 : two(4, 5, 7))
+      : t < 0.05 || t > 0.94 ? 3 : t < 0.1 || t > 0.87 ? 2 : two(0, 1, 2);
+    return `chr_hero_${act}_${d}_0${i}`;
+  },
+  // 选一帧：返回 [帧 id, 要不要左右镜像]。旧图的打捞、钓鱼只有朝右下的帧：朝左用镜像，钓鱼朝上两个方向用站立帧（鱼线另画）
   figFrame(type, dir, moving, act, T) {
     const d = dir || 'se';
     let id, flip = false;
-    if (act === 'salvage') {   // 新图四个动作跟着打捞进度走：举钩、后甩、抛出、往回拉；旧图是循环播
-      const h = A.zn && G.s.hero.busy, t = h ? 1 - h.t / h.max : 0;
-      id = h ? `chr_hero_salvage_se_0${t < 0.12 ? 0 : t < 0.25 ? 1 : t < 0.55 ? 2 : 3}` : A.anim('chr_hero_salvage_se', T); flip = d[1] === 'w';
-    }
+    if (act === 'craft') { id = `chr_hero_craft_${A.zn ? 'ne' : 'se'}_0${Math.floor(T * 9) % 4}`; flip = d[1] === 'w'; }   // 只画了一个朝向：新图背对着，旧图朝右下
+    else if (A.zn && type === 'hero' && (act === 'salvage' || act === 'fish')) id = C2.heroAct(act, d, T);
+    else if (act === 'salvage') { id = A.anim('chr_hero_salvage_se', T); flip = d[1] === 'w'; }
     else if (act === 'fish' && d[0] === 's') { id = A.anim('chr_hero_fish_se', T); flip = d === 'sw'; }
     else if (act === 'wave') id = A.anim('chr_refugee_wave_se', T);
     else if (moving && !act) id = `chr_${type}_walk_${d}_${pad2(Math.floor(T * 8) % 4)}`;

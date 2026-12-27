@@ -154,7 +154,7 @@ def main():
         pages += z['pages']
         for fid, f in z['frames'].items():
             frames[fid] = [f[0] + off] + f[1:]
-        npc_z = {'anims': z['anims']}
+        npc_z = {'anims': z['anims'], 'tips': z['tips']}
 
     old = slim(frames, pages) if bld_z else []
 

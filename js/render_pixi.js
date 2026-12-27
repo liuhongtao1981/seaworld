@@ -802,7 +802,7 @@ window.PX = {
     }
     {
       const hk = DK('hero'), H = G.hero, r = (p2 ? SP.pxPersons() : PX.tPerson).hero, p = ISO(hero.x, hero.y, bz), hb = s.hero.busy && s.hero.busy.at ? s.hero.busy : null;
-      const [hf, flip] = A.ready && !p2 ? C2.figFrame('hero', H.dir, H.moving, hb ? hb.type : null, T) : p2 && A.sp ? SP.chrFrame('hero', H.dir, hb ? hb.type : null, T, 0) : [null, false];
+      const [hf, flip] = A.ready && !p2 ? C2.figFrame('hero', H.dir, H.moving, hb ? hb.type : H.craft > 0 && !H.moving ? 'craft' : null, T) : p2 && A.sp ? SP.chrFrame('hero', H.dir, hb ? hb.type : null, T, 0) : [null, false];
       if (hf) PX.putFrame(p2 ? 'sp_chr_shadow' : 'chr_shadow', p.x, p.y, hk - 0.001, 0.55);
       if (!hf || !PX.putFrame(hf, p.x, p.y - (p2 ? 2 + Math.sin(T * 3) * 1.2 : 0), hk, 1, flip)) PX.item(r.day, p.x + r.x0, p.y + r.y0, r.s, 1, hk);
       PX.addLight(p.x, p.y - 10, 16, 16, 0xffd98a, 0.5 * nightF);
@@ -1095,7 +1095,7 @@ window.PX = {
     if (h.type === 'salvage') {
       const e = World.get(h.eid);
       if (e) {
-        const L = C2.hookLine(h), ep = ISO(e.x, e.y, 2);
+        const L = C2.hookLine(h, T), ep = ISO(e.x, e.y, 2);
         if (L.f > 0) {
           const ax = p.x + L.x, ay = p.y + L.y, hx = ax + (ep.x - ax) * L.f, hy = ay + (ep.y - ay) * L.f;
           g.moveTo(ax, ay).quadraticCurveTo((ax + hx) / 2, Math.min(ay, hy) - 6 * L.f, hx, hy).stroke({ color: 0xe8d9a0, width: 1.2 / k });
@@ -1107,7 +1107,7 @@ window.PX = {
       g.circle(cx, cy, 2.2).fill({ color: 0xbfefff });
       PX.addLight(cx, cy, 10, 10, 0x7df9ff, 0.6);
     } else if (h.type === 'fish') {
-      const L = C2.fishLine(G.hero.dir), wx = p.x + L.water[0], wy = p.y + L.water[1] + Math.sin(T * 5) * 1.5, ph = T * 2 % 1;
+      const L = C2.fishLine(G.hero.dir, T), wx = p.x + L.water[0], wy = p.y + L.water[1] + Math.sin(T * 5) * 1.5, ph = T * 2 % 1;
       if (L.rod) g.moveTo(p.x + L.hand[0], p.y + L.hand[1]).lineTo(p.x + L.tip[0], p.y + L.tip[1]).stroke({ color: 0x8a6a40, width: 1.6 });
       g.moveTo(p.x + L.tip[0], p.y + L.tip[1]).quadraticCurveTo(wx, p.y + L.tip[1], wx, wy).stroke({ color: 0xece4c8, width: Math.max(1 / k, 0.7), alpha: 0.9 });
       g.circle(wx, wy, 1.6).fill({ color: 0xff5470 });

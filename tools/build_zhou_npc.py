@@ -8,10 +8,12 @@
   debris/ent_debris_<种类>.png      tree/isl_deco_tree_{round,fir,palm}_01..03.png
 
 另有三维模型渲染的整套人物，四个朝向各自一套、走路 4 帧，文件名就是游戏里的帧名：
-  forks/zhou/chr/（工人、战士）、forks/zhou/sc20261227/chr/（学者、科学家、求救者、岛民）
+  forks/zhou/chr/（工人、战士）、forks/zhou/sc20261227/chr/（学者、科学家、求救者、岛民）、forks/zhou/sc20261228/chr/（主角）
   chr_<职业>_idle_{se,sw,ne,nw}_00.png、chr_<职业>_walk_{se,sw,ne,nw}_00..03.png（00、02 迈步，01、03 并脚）
   求救者没有走路，多一组 chr_refugee_wave_se_00..03.png；岛民是站立两帧 chr_native_idle_<朝向>_00/01.png
-  哪种人有整套图就用这里的，没有才用 sc/chr 里的（目前只剩主角和羊）。两个文件夹里都有时，用日期新的。
+  主角站立两帧，另有打捞 chr_hero_salvage_<朝向>_00..05、钓鱼 chr_hero_fish_<朝向>_00..03、制作 chr_hero_craft_se_00..03
+  （制作这组文件名写的是 se，画的是朝右上的背面，按 ne 用）。
+  哪种人有整套图就用这里的，没有才用 sc/chr 里的（目前只剩羊）。两个文件夹里都有时，用日期新的。
 
 输出：
   sc/zhou/atlas/npc@2x.webp   图集
@@ -43,10 +45,23 @@ S = Z.SCALE
 CELL = 128 / 896          # 浮台：原图里一格宽 896 像素，图集里（@2x）是 128
 SEAM = 1.02               # 地块放大一点点，拼起来不露缝
 PERSON = 46 / 360         # 居民原图高 360，图集里高 46（游戏里 23 逻辑像素）；主角、羊同一个比例
-SRC3 = [os.path.join(ROOT, 'forks', 'zhou', *d) for d in (('sc20261227', 'chr'), ('chr',))]     # 三维渲染的整套人物，新的排前面
+SRC3 = [os.path.join(ROOT, 'forks', 'zhou', *d) for d in (('sc20261228', 'chr'), ('sc20261227', 'chr'), ('chr',))]     # 三维渲染的整套人物，新的排前面
 PERSON3 = 47 / 420        # 这批图里人站直高 420；缩到和其他居民差不多高
 FOOT3 = (259, 431)        # 落脚点 = 模型原点：各朝向迈步时两脚的中点
 FOOT_WAVE = (260, 455)    # 求救者挥手那组画得低一点，两脚中点在这里
+FOOT_HERO = (260, 436)    # 主角的靴子大，两脚中点再低一点；打捞的弓步也绕着同一个原点
+ROD_W = (17, 11)          # 主角手里的竿子加粗到多少（原图像素，手这头、竿梢），不加粗缩小后还不到一个像素
+# 主角每一帧里竿子露出来的那一段（原图像素）：手这头 x, y, 竿梢 x, y。绳子和鱼线从竿梢接出去
+ROD = {
+    'fish_ne': [(318, 294, 403, 126), (319, 294, 401, 125), (338, 253, 379, 11), (345, 217, 358, 3)],
+    'fish_nw': [(207, 188, 107, 130), (208, 187, 108, 128), (209, 154, 110, 20), (209, 150, 126, 3)],
+    'fish_se': [(212, 294, 471, 277), (212, 297, 471, 280), (263, 292, 459, 110), (283, 284, 440, 54)],
+    'fish_sw': [(213, 241, 64, 286), (213, 243, 64, 288), (192, 255, 102, 118), (183, 255, 126, 65)],
+    'salvage_ne': [(362, 345, 434, 174), (376, 337, 465, 147), (402, 307, 497, 84), (417, 264, 503, 34), (386, 231, 488, 38), (356, 222, 439, 60)],
+    'salvage_nw': [(371, 225, 458, 35), (360, 221, 438, 29), (333, 208, 383, 16), (283, 161, 295, 3), (228, 195, 146, 23), (204, 201, 61, 65)],
+    'salvage_se': [(138, 335, 11, 147), (154, 338, 9, 141), (203, 337, 31, 140), (285, 321, 136, 138), (350, 310, 420, 102), (365, 303, 510, 96)],
+    'salvage_sw': [(163, 216, 125, 17), (146, 214, 125, 12), (113, 216, 103, 11), (98, 237, 43, 19), (128, 282, 17, 80), (155, 297, 131, 173)],
+}
 DEBRIS = 58 / 400         # 漂浮物原图宽 400，图集里宽 58
 TREE = 0.165              # 树：杉树高 640 → 106，比旁边的果树（100）略高
 FOES = ('pirate', 'trader', 'ruin')
@@ -70,11 +85,13 @@ def load(d, name):
 def full_set(t):
     """这种人有没有三维渲染的整套图：{帧名: 路径}；一张都没有返回 None，缺几张就报错"""
     dirs = ('se', 'sw', 'ne', 'nw')
-    want = ['chr_%s_idle_%s_0%d' % (t, d, i) for d in dirs for i in range(2 if t == 'native' else 1)]
+    want = ['chr_%s_idle_%s_0%d' % (t, d, i) for d in dirs for i in range(2 if t in ('native', 'hero') else 1)]
     if t in FOLK:
         want += ['chr_%s_walk_%s_0%d' % (t, d, i) for d in dirs for i in range(4)]
     if t == 'refugee':
         want += ['chr_refugee_wave_se_0%d' % i for i in range(4)]
+    if t == 'hero':
+        want += ['chr_hero_%s_0%d' % (a, i) for a in sorted(ROD) for i in range(len(ROD[a]))] + ['chr_hero_craft_se_0%d' % i for i in range(4)]
     for src in SRC3:
         paths = {n: os.path.join(src, n + '.png') for n in want}
         lack = [n for n, q in paths.items() if not os.path.isfile(q)]
@@ -129,6 +146,18 @@ def glow(im, kind, areas=None):
     return Image.fromarray(o.clip(0, 255).astype(np.uint8), 'RGBA')
 
 
+def thick_rod(im, rod):
+    """把竿子加粗：浅竹色、深色边，在木甲板和海面上都看得清；手这头粗、竿梢细"""
+    x0, y0, x1, y1 = rod
+    o = im.copy(); dr = ImageDraw.Draw(o)
+    for grow, c in ((10, (62, 38, 22, 255)), (0, (238, 196, 122, 255))):
+        for t in np.linspace(0, 1, 160):
+            r = (ROD_W[0] + (ROD_W[1] - ROD_W[0]) * t + grow) / 2
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            dr.ellipse([x - r, y - r, x + r, y + r], fill=c)
+    return o
+
+
 def main():
     ap = argparse.ArgumentParser(description='把 forks/zhou/sc 的第三批新图接进游戏')
     ap.add_argument('--preview', help='只出检查用的总览图，不改游戏文件')
@@ -152,12 +181,22 @@ def main():
 
     # ---- 人物。落脚点 = 脚底中心 (256, 460)
     foot = (256, 458)
+    tips = {}                                                           # 主角每一帧的竿梢离脚下多远（逻辑像素）
     whole = {t: full_set(t) for t in FOLK + ('refugee', 'native')}
     for t, full in whole.items():
         if full:
             for fid, q in full.items():
-                P.put(fid, Image.open(q).convert('RGBA'), PERSON3, *(FOOT_WAVE if '_wave_' in fid else FOOT3))
+                im = Image.open(q).convert('RGBA')
+                foot3 = FOOT_WAVE if '_wave_' in fid else FOOT_HERO if t == 'hero' else FOOT3
+                act = fid[9:-3]
+                if t == 'hero' and act in ROD:
+                    rod = ROD[act][int(fid[-2:])]
+                    im = thick_rod(im, rod)
+                    tips[fid] = [round((rod[2 + j] - foot3[j]) * PERSON3 / S, 1) for j in (0, 1)]
+                P.put(fid.replace('_craft_se_', '_craft_ne_'), im, PERSON3, *foot3)
             print('%s：用 %s 的整套图' % (t, os.path.relpath(os.path.dirname(q), ROOT)))
+    if not whole['hero']:
+        sys.exit('缺主角的整套图')
     for t in FOLK:
         if whole[t]:
             continue
@@ -170,11 +209,6 @@ def main():
             for dd in (d, m):
                 idle = 'chr_%s_idle_%s_00' % (t, dd)
                 P.same('chr_%s_walk_%s_00' % (t, dd), idle); P.same('chr_%s_walk_%s_02' % (t, dd), idle)
-                if t == 'hero':
-                    P.same('chr_hero_idle_%s_01' % dd, idle)
-    for i in range(4):
-        P.put('chr_hero_salvage_se_0%d' % i, load('chr', 'chr_hero_salvage_%d' % (i + 1)), PERSON, *foot)
-    P.put('chr_hero_fish_se_00', load('chr', 'chr_hero_fish'), PERSON, *foot)
     waves = 4 if whole['refugee'] else 2
     if not whole['refugee']:
         for i in range(2):
@@ -225,9 +259,7 @@ def main():
     for fid, (src, an) in P.frames.items():
         pi, x, y = pos['zn_' + src]; w, h = size['zn_' + src]
         frames['zn_' + fid] = [pi, x, y, w, h, 0, 0, round(an[0], 1), round(an[1], 1)]
-    anims = {'chr_hero_salvage_se': {'f': ['chr_hero_salvage_se_0%d' % i for i in range(4)], 'fps': 4, 'loop': 1},
-             'chr_hero_fish_se': {'f': ['chr_hero_fish_se_00'], 'fps': 1, 'loop': 1},
-             'chr_refugee_wave_se': {'f': ['chr_refugee_wave_se_0%d' % i for i in range(waves)], 'fps': 6 if waves == 4 else 3, 'loop': 1}}
+    anims = {'chr_refugee_wave_se': {'f': ['chr_refugee_wave_se_0%d' % i for i in range(waves)], 'fps': 6 if waves == 4 else 3, 'loop': 1}}
 
     # ---- 头像：站立图的头肩，垫一块深青底
     os.makedirs(os.path.join(OUT, 'avatar'), exist_ok=True)
@@ -239,13 +271,13 @@ def main():
         im = Image.open(full['chr_%s_idle_se_00' % t]).convert('RGBA') if full else load('chr', 'chr_%s_se_idle' % t)
         al = np.asarray(im)[..., 3] > 60
         top = int(np.argmax(al.any(1)))
-        xs = np.where(al[top:top + 45].any(0))[0]                       # 头那一段的左右边界（主角的围巾在更下面）
+        xs = np.where(al[top:top + 45].any(0))[0]                       # 头那一段的左右边界
         cx = (xs.min() + xs.max()) / 2
-        n = 108 if t != 'hero' else 124
+        n = 108 if t != 'hero' else 122                                  # 主角的帽子大，框也大一点
         c = im.crop((round(cx - n / 2), top - 8, round(cx + n / 2), top - 8 + n)).resize((128, 128), Image.LANCZOS)
         o = bg.copy(); o.alpha_composite(c); o.convert('RGB').save(os.path.join(OUT, 'avatar', 'avatar_%s.png' % t))
 
-    Z.dump(os.path.join(OUT, 'npc.json'), {'scale': S, 'pages': names, 'frames': frames, 'anims': anims}, separators=(',', ':'))
+    Z.dump(os.path.join(OUT, 'npc.json'), {'scale': S, 'pages': names, 'frames': frames, 'anims': anims, 'tips': tips}, separators=(',', ':'))
     print('第三批素材 %d 帧（%d 张图）→ sc/zhou/npc.json' % (len(frames), len(P.items)))
     subprocess.check_call([sys.executable, os.path.join(ROOT, 'tools', 'build_assets.py')])
 
