@@ -7,9 +7,11 @@
       chr_refugee_wave_1/2，chr_native_idle，chr_sheep_{se,ne}
   debris/ent_debris_<种类>.png      tree/isl_deco_tree_{round,fir,palm}_01..03.png
 
-另有 forks/zhou/chr/：三维模型渲染的整套人物，四个朝向各自一套、走路 4 帧，文件名就是游戏里的帧名
+另有三维模型渲染的整套人物，四个朝向各自一套、走路 4 帧，文件名就是游戏里的帧名：
+  forks/zhou/chr/（工人、战士）、forks/zhou/sc20261227/chr/（学者、科学家、求救者、岛民）
   chr_<职业>_idle_{se,sw,ne,nw}_00.png、chr_<职业>_walk_{se,sw,ne,nw}_00..03.png（00、02 迈步，01、03 并脚）
-  某个职业这里有整套图就用这里的，没有才用 sc/chr 里的（目前有：工人、战士）。
+  求救者没有走路，多一组 chr_refugee_wave_se_00..03.png；岛民是站立两帧 chr_native_idle_<朝向>_00/01.png
+  哪种人有整套图就用这里的，没有才用 sc/chr 里的（目前只剩主角和羊）。两个文件夹里都有时，用日期新的。
 
 输出：
   sc/zhou/atlas/npc@2x.webp   图集
@@ -41,9 +43,10 @@ S = Z.SCALE
 CELL = 128 / 896          # 浮台：原图里一格宽 896 像素，图集里（@2x）是 128
 SEAM = 1.02               # 地块放大一点点，拼起来不露缝
 PERSON = 46 / 360         # 居民原图高 360，图集里高 46（游戏里 23 逻辑像素）；主角、羊同一个比例
-SRC3 = os.path.join(ROOT, 'forks', 'zhou', 'chr')     # 三维渲染的整套人物
+SRC3 = [os.path.join(ROOT, 'forks', 'zhou', *d) for d in (('sc20261227', 'chr'), ('chr',))]     # 三维渲染的整套人物，新的排前面
 PERSON3 = 47 / 420        # 这批图里人站直高 420；缩到和其他居民差不多高
 FOOT3 = (259, 431)        # 落脚点 = 模型原点：各朝向迈步时两脚的中点
+FOOT_WAVE = (260, 455)    # 求救者挥手那组画得低一点，两脚中点在这里
 DEBRIS = 58 / 400         # 漂浮物原图宽 400，图集里宽 58
 TREE = 0.165              # 树：杉树高 640 → 106，比旁边的果树（100）略高
 FOES = ('pirate', 'trader', 'ruin')
@@ -65,15 +68,21 @@ def load(d, name):
 
 
 def full_set(t):
-    """这个职业有没有三维渲染的整套图：{帧名: 路径}；一张都没有返回 None，缺几张就报错"""
-    want = ['chr_%s_idle_%s_00' % (t, d) for d in ('se', 'sw', 'ne', 'nw')] + ['chr_%s_walk_%s_0%d' % (t, d, i) for d in ('se', 'sw', 'ne', 'nw') for i in range(4)]
-    paths = {n: os.path.join(SRC3, n + '.png') for n in want}
-    lack = [n for n, q in paths.items() if not os.path.isfile(q)]
-    if len(lack) == len(want):
-        return None
-    if lack:
-        sys.exit('forks/zhou/chr 里的图不全，缺：' + '、'.join(lack))
-    return paths
+    """这种人有没有三维渲染的整套图：{帧名: 路径}；一张都没有返回 None，缺几张就报错"""
+    dirs = ('se', 'sw', 'ne', 'nw')
+    want = ['chr_%s_idle_%s_0%d' % (t, d, i) for d in dirs for i in range(2 if t == 'native' else 1)]
+    if t in FOLK:
+        want += ['chr_%s_walk_%s_0%d' % (t, d, i) for d in dirs for i in range(4)]
+    if t == 'refugee':
+        want += ['chr_refugee_wave_se_0%d' % i for i in range(4)]
+    for src in SRC3:
+        paths = {n: os.path.join(src, n + '.png') for n in want}
+        lack = [n for n, q in paths.items() if not os.path.isfile(q)]
+        if not lack:
+            return paths
+        if len(lack) < len(want):
+            sys.exit('%s 里的图不全，缺：%s' % (os.path.relpath(src, ROOT), '、'.join(lack)))
+    return None
 
 
 class Pack:
@@ -143,12 +152,14 @@ def main():
 
     # ---- 人物。落脚点 = 脚底中心 (256, 460)
     foot = (256, 458)
-    for t in FOLK:
-        full = full_set(t)
+    whole = {t: full_set(t) for t in FOLK + ('refugee', 'native')}
+    for t, full in whole.items():
         if full:
             for fid, q in full.items():
-                P.put(fid, Image.open(q).convert('RGBA'), PERSON3, *FOOT3)
-            print('%s：用 forks/zhou/chr 的整套图' % t)
+                P.put(fid, Image.open(q).convert('RGBA'), PERSON3, *(FOOT_WAVE if '_wave_' in fid else FOOT3))
+            print('%s：用 %s 的整套图' % (t, os.path.relpath(os.path.dirname(q), ROOT)))
+    for t in FOLK:
+        if whole[t]:
             continue
         for d, m in (('se', 'sw'), ('ne', 'nw')):
             for pose, n in (('idle', None), ('walk_a', 1), ('walk_b', 3)):
@@ -164,10 +175,13 @@ def main():
     for i in range(4):
         P.put('chr_hero_salvage_se_0%d' % i, load('chr', 'chr_hero_salvage_%d' % (i + 1)), PERSON, *foot)
     P.put('chr_hero_fish_se_00', load('chr', 'chr_hero_fish'), PERSON, *foot)
-    for i in range(2):
-        P.put('chr_refugee_wave_se_0%d' % i, load('chr', 'chr_refugee_wave_%d' % (i + 1)), PERSON, *foot)
-    P.same('chr_refugee_idle_se_00', 'chr_refugee_wave_se_00')
-    P.put('chr_native_idle_se_00', load('chr', 'chr_native_idle'), PERSON, *foot); P.same('chr_native_idle_se_01', 'chr_native_idle_se_00')
+    waves = 4 if whole['refugee'] else 2
+    if not whole['refugee']:
+        for i in range(2):
+            P.put('chr_refugee_wave_se_0%d' % i, load('chr', 'chr_refugee_wave_%d' % (i + 1)), PERSON, *foot)
+        P.same('chr_refugee_idle_se_00', 'chr_refugee_wave_se_00')
+    if not whole['native']:
+        P.put('chr_native_idle_se_00', load('chr', 'chr_native_idle'), PERSON, *foot); P.same('chr_native_idle_se_01', 'chr_native_idle_se_00')
     for d in ('se', 'ne'):
         P.put('chr_sheep_walk_%s_00' % d, load('chr', 'chr_sheep_' + d), PERSON, *foot); P.same('chr_sheep_walk_%s_01' % d, 'chr_sheep_walk_%s_00' % d)
 
@@ -213,7 +227,7 @@ def main():
         frames['zn_' + fid] = [pi, x, y, w, h, 0, 0, round(an[0], 1), round(an[1], 1)]
     anims = {'chr_hero_salvage_se': {'f': ['chr_hero_salvage_se_0%d' % i for i in range(4)], 'fps': 4, 'loop': 1},
              'chr_hero_fish_se': {'f': ['chr_hero_fish_se_00'], 'fps': 1, 'loop': 1},
-             'chr_refugee_wave_se': {'f': ['chr_refugee_wave_se_00', 'chr_refugee_wave_se_01'], 'fps': 3, 'loop': 1}}
+             'chr_refugee_wave_se': {'f': ['chr_refugee_wave_se_0%d' % i for i in range(waves)], 'fps': 6 if waves == 4 else 3, 'loop': 1}}
 
     # ---- 头像：站立图的头肩，垫一块深青底
     os.makedirs(os.path.join(OUT, 'avatar'), exist_ok=True)
@@ -221,7 +235,7 @@ def main():
     d = np.clip(np.hypot(xx - 50, yy - 40) / 110, 0, 1)[..., None]
     bg = Image.fromarray((np.array([46, 128, 134]) * (1 - d) + np.array([14, 52, 66]) * d).astype(np.uint8)).convert('RGBA')
     for t in FOLK:
-        full = full_set(t)
+        full = whole[t]
         im = Image.open(full['chr_%s_idle_se_00' % t]).convert('RGBA') if full else load('chr', 'chr_%s_se_idle' % t)
         al = np.asarray(im)[..., 3] > 60
         top = int(np.argmax(al.any(1)))
