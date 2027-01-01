@@ -180,18 +180,21 @@ window.World = {
     for (const d of D.DEBRIS) { r -= d.w; if (r <= 0) { sub = d.id; break; } }
     return World.make('debris', sub, x, y, { vx: (tx - x) / l * sp + cur.x, vy: (ty - y) / l * sp + cur.y, lvl: 1 });
   },
+  // 岛心之间至少隔多远：基地越大隔得越开，留出过得去的水路（只管新刷出来的岛）
+  isleGap() { return clamp(D.ISLE.gap + (Hit.radius() - 8) * 1.5, D.ISLE.gap, D.ISLE.gapMax); },
   // 第一部的海岛：四面八方都试几个点，挑离别的岛、浮台最远的，不让它们聚堆。离得都不够远就先不刷
   spawnIsland(sub) {
     const c = baseCenter(), I = D.ISLE, solid = World.ents().filter(e => e.kind === 'island' || e.kind === 'base').concat((G.s.world.sites || []).filter(q => Math.hypot(q.x - c.x, q.y - c.y) < 130).map(q => ({ x: q.x, y: q.y, kind: 'island' })));
+    const gap = World.isleGap(), far = Math.min(92, I.far + (gap - I.gap) * 0.5);   // 92：再远一出来就超出范围收走了
     let best = null, bd = 0;
     for (let i = 0; i < 14; i++) {
       // 在航行的话多往前方刷，免得开过去是一片空海
       const a = G.moving && G.heading && Math.random() < 0.6 ? Math.atan2(G.heading.y, G.heading.x) + rand(-1.2, 1.2) : rand(0, Math.PI * 2);
-      const d = Math.sqrt(rand(I.near * I.near, I.far * I.far)), x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d;
+      const d = Math.sqrt(rand(I.near * I.near, far * far)), x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d;
       if (distToBase(x, y) < 20) continue;
       let m = 60;
       for (const e of solid) m = Math.min(m, Math.hypot(e.x - x, e.y - y) + (e.kind === 'base' ? 10 : 0));
-      if (m >= I.gap && m > bd) { bd = m; best = { x, y }; }
+      if (m >= gap && m > bd) { bd = m; best = { x, y }; }
     }
     return best && World.make('island', sub, best.x, best.y);
   },
