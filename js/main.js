@@ -488,6 +488,7 @@ function frame(now) {
       let t = rdt * sp;
       while (t > 0) { const st = Math.min(t, 0.1); Sim.tick(st); t -= st; }
       Ev.frame(rdt);
+      War.wrecks(rdt);
     }
     if (G.s.over && UI.modalKey !== 'over') UI.showGameOver();
     if (G.launchT) {
