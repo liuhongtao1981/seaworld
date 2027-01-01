@@ -137,13 +137,10 @@ window.Proj = {
     const d = Proj.def(id);
     return Proj.odds(d.raid.map(k => { const e = { kind: k, sub: 'pirate', lvl: Proj.level(id) }; Combat.arm(e); return { hp: e.hp, atk: e.atk, n: k === 'base' ? '浮城' : '海盗船' }; }));
   },
-  // 打一个（或者依次打几个，按最难的算）敌人有没有把握：[{ hp, atk, n: 名字 }]
+  // 依次来的几波（或者一个敌人）有没有把握，按最难的一波说：[{ hp, atk, n: 名字 }]
   odds(l) {
-    const dps = Combat.dps(), hp = G.s.base.hp;
-    if (!dps) return '<p class="no">现在没有能开火的武器，打不赢。</p>';
-    const q = l.map(e => ({ n: e.n, win: e.hp / dps, lose: hp / Math.max(0.01, e.atk) }));
-    const w = q.reduce((a, b) => (b.win / b.lose > a.win / a.lose ? b : a)), f = w.win / w.lose;
-    return `<p class="${f > 0.95 ? 'no' : f > 0.6 ? 'warn' : 'ok'}">估计：打掉${l.length > 1 ? `最难的一波（${w.n}）` : '它'}要 ${Math.ceil(w.win)} 秒，基地撑得住 ${Math.floor(w.lose)} 秒。${f > 0.95 ? '打不过，先加武器、战士和防护罩。' : f > 0.6 ? '很悬，最好再加几座防护罩。' : '有把握。'}</p>`;
+    const w = l.map(e => ({ e, f: War.est([e]).f })).reduce((a, b) => (b.f > a.f ? b : a));
+    return War.odds([w.e], l.length > 1 ? `最难的一波（${w.e.n}）` : '');
   },
   active() { const q = G.s.projects; for (const id in q || {}) if (q[id].wave >= 0) return true; return false; },
   tick(dt) {

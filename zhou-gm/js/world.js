@@ -61,7 +61,7 @@ window.World = {
     const s = G.s;
     for (const q of s.world.sites || []) {
       if (Math.hypot(q.x - c.x, q.y - c.y) > 90 || s.world.entities.some(e => e.data.site === q.id)) continue;
-      for (const o of s.world.entities.slice()) if ((o.kind === 'island' || o.kind === 'base') && Math.hypot(o.x - q.x, o.y - q.y) < 18 && !(s.battle && s.battle.eid === o.id)) World.remove(o);   // 占了它的位置的岛让开
+      for (const o of s.world.entities.slice()) if ((o.kind === 'island' || o.kind === 'base') && Math.hypot(o.x - q.x, o.y - q.y) < 18 && !War.has(o)) World.remove(o);   // 占了它的位置的岛让开
       const S = D.RELICS[q.id].site, e = World.make('island', 'relic', q.x, q.y, { lvl: S.lvl, r: 5.4 });
       e.data.site = q.id; e.name = '遗迹岛·' + S.at;
       if (q.clr) { e.data.clr = 1; } else World.garrison(e, S.hp, S.atk, q.hp);
@@ -99,7 +99,7 @@ window.World = {
       }
     } else if (kind === 'ship') {
       e.r = 1.2;
-      if (sub === 'pirate') { e.name = pick(D.NAMES.pirate); e.hostile = true; }
+      if (sub === 'pirate') { const used = w.entities.map(o => o.name), l = D.NAMES.pirate.filter(n => !used.includes(n)); e.name = pick(l.length ? l : D.NAMES.pirate); e.hostile = true; }
       else if (sub === 'trader') { e.name = pick(D.NAMES.trader); e.data.offers = World.makeOffers(e.lvl, 3); }
       else if (sub === 'refugee') { e.name = '难民船'; e.data.people = randi(2, 6); }
       const a = rand(0, 6.28), sp = rand(0.15, 0.3); e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp;
@@ -218,7 +218,7 @@ window.World = {
     for (const e of w.entities.slice()) {
       e.x += e.vx * dt; e.y += e.vy * dt;
       const d = Math.hypot(e.x - c.x, e.y - c.y);
-      const isTarget = s.battle && s.battle.eid === e.id;
+      const isTarget = P2() ? s.battle && s.battle.eid === e.id : War.has(e);
       if (d > 95 && !isTarget && !e.data.busy) {
         const q = e.data.site && World.site(e.data.site);   // 遗迹岛：守军还剩多少记下来
         if (q) q.hp = e.guard ? e.hp : 0;
@@ -257,20 +257,27 @@ window.World = {
       World.syncSites(c);
       if (counts.island < D.ISLE.max) World.spawnIsland(World.pickIsland());
       if (counts.school < 3) World.spawnFar('school', null, 10, 35);
-      if (counts.survivor < 1 && Math.random() < 0.02) World.spawnFar('survivor', null, 12, 25);
+      if (counts.survivor < 1 && Math.random() < (popTotal() > 20 ? 0.005 : 0.02)) World.spawnFar('survivor', null, 12, 25);
       const day = dayOf(s.t);
-      if (counts.ship < 3 && Math.random() < 0.08) {
-        const early = s.t < 900 || tileCount() < 8;
-        const r = Math.random();
-        const sub = (!early && r < 0.4) ? 'pirate' : r < 0.75 ? 'trader' : 'refugee';
-        World.spawnFar('ship', sub, 28, 50);
+      const early = s.t < 900 || tileCount() < 8, F = D.FOE;
+      if (counts.ship < (early ? 3 : F.ships) && Math.random() < F.spawn) {
+        const r = Math.random(), pr = w.entities.filter(e => e.kind === 'ship' && e.sub === 'pirate').length >= (day >= F.squadDay ? F.ships - 2 : 2) ? 0 : F.pirate[day >= F.squadDay ? 1 : 0];   // 至少留两个位置给商船和难民船
+        const sub = (!early && r < pr) ? 'pirate' : (early ? r < 0.75 : r < pr + (1 - pr) * 0.6) ? 'trader' : 'refugee';
+        const e = World.spawnFar('ship', sub, 30, 62);
+        // 成队的海盗：一两条等级低一点的僚船跟着领头的
+        if (e && sub === 'pirate' && day >= F.squadDay && Math.random() < F.squad) {
+          e.data.squad = e.id;
+          for (let i = randi(1, 2); i > 0 && counts.ship < F.ships; i--, counts.ship++) {
+            const a = rand(0, 6.28), o = World.make('ship', 'pirate', e.x + Math.cos(a) * rand(4, 6), e.y + Math.sin(a) * rand(4, 6), { lvl: Math.max(1, e.lvl - randi(1, 3)) });
+            o.data.squad = e.id; o.vx = e.vx; o.vy = e.vy;
+          }
+        }
       }
-      if (counts.base < 2 && Math.random() < 0.04) {
+      if (counts.base < (early ? 2 : F.bases) && Math.random() < 0.04) {
         const r = Math.random();
-        const sub = (s.t > 1200 && r < 0.4) ? 'pirate' : r < 0.7 ? 'ruin' : 'trader';
+        const sub = (s.t > 1200 && r < 0.5) ? 'pirate' : r < 0.7 ? 'ruin' : 'trader';
         World.spawnFar('base', sub, 35, 60);
       }
-      void day;
       }
     }
     // 打捞网自动打捞
@@ -313,7 +320,7 @@ window.World = {
     if (P2()) return S2.shipAI(e, dt, d);
     const s = G.s, c = baseCenter();
     if (e.sub === 'pirate' && e.hostile && !e.leaving && !(e.calm > s.t) && s.t > 600) {
-      if (d < 22 || e.raid) {
+      if (d < 22 || e.raid || (e.data.squad && World.ents().some(o => o !== e && o.data.squad === e.data.squad && o.warned))) {   // 成队的一起上
         const sp = 0.5 + e.lvl * 0.03;
         const dx = c.x - e.x, dy = c.y - e.y, l = Math.hypot(dx, dy) || 1;
         e.vx = dx / l * sp; e.vy = dy / l * sp;
@@ -323,10 +330,10 @@ window.World = {
     } else if (e.leaving) {
       const dx = e.x - c.x, dy = e.y - c.y, l = Math.hypot(dx, dy) || 1;
       e.vx = dx / l * 0.7; e.vy = dy / l * 0.7;
-    } else if (!s.battle || s.battle.eid !== e.id) {
+    } else if (!War.has(e)) {
       if (Math.random() < dt * 0.05) { const a = rand(0, 6.28), sp = rand(0.12, 0.3); e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp; }
     }
-    if (s.battle && s.battle.eid === e.id) { e.vx *= 0.9; e.vy *= 0.9; }
+    if (War.has(e)) { e.vx *= 0.9; e.vy *= 0.9; }
   },
 
   inRange(e) {
@@ -656,7 +663,7 @@ window.World = {
     if (!canPay(cost)) { toast('物资不足'); return; }
     pay(cost);
     e.calm = G.s.t + 300; e.leaving = true;
-    if (G.s.battle && G.s.battle.eid === e.id) { G.s.battle = null; UI.onBattle(); }
+    if (War.has(e) && War.drop(e)) War.finish('');
     log(`你向 ${e.name} 缴纳了保护费，他们暂时离开了。`, 'warn');
     UI.refreshSide();
   },

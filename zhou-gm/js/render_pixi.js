@@ -304,7 +304,7 @@ window.PX = {
   putFrame(id, ix, iy, k, a, flip) {
     const t = PX.frameTex(id);
     if (!t) return null;
-    const f = t._f, q = 1 / A.S;
+    const f = t._f, q = (f[9] || 1) / A.S;
     const it = PX.item(t, ix + (flip ? f[7] - f[5] : f[5] - f[7]) * q, iy + (f[6] - f[8]) * q, q, a, k);
     it.flip = !!flip; // 左右镜像：从锚点往左画
     return it;
@@ -566,7 +566,7 @@ window.PX = {
       if (g < 0) PX.putFrame(m.dim, p.x, p.y, dk + 0.0003, 0.9);
       else if (g > 0.02) {
         const t = PX.frameTex(m.glow);
-        if (t) { const f = t._f, q = 1 / A.S, sp = PX.lights.get(); sp.texture = t; sp.position.set(p.x + (f[5] - f[7] + f[3] / 2) * q, p.y + (f[6] - f[8] + f[4] / 2) * q); sp.scale.set(q); sp.tint = 0xffffff; sp.alpha = Math.min(1, g); }
+        if (t) { const f = t._f, q = (f[9] || 1) / A.S, sp = PX.lights.get(); sp.texture = t; sp.position.set(p.x + (f[5] - f[7] + f[3] / 2) * q, p.y + (f[6] - f[8] + f[4] / 2) * q); sp.scale.set(q); sp.tint = 0xffffff; sp.alpha = Math.min(1, g); }
       }
     }
     if (k < 0.45 || !m.fx.length) return;
@@ -859,7 +859,7 @@ window.PX = {
         PX.recLights(r, p.x, p.y - ebob, eAlpha);
         if (dt && !p2 && Math.hypot(e.vx, e.vy) > 0.05 && Math.random() < 0.2) { const q = ISO(e.x - Math.cos(ang) * 1.2, e.y - Math.sin(ang) * 1.2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.5, max: 1.5, size: 3, c: 0xffffff, type: 2 }); }
       }
-      if (e.maxhp && s.battle && s.battle.eid === e.id) {
+      if (e.maxhp && War.has(e)) {
         const q = PX.P(e.x, e.y, e.data.site ? 128 : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
         PX.uiG.rect(q.x - 31, q.y - 1, 62, 7).fill({ color: 0x000000, alpha: 0.6 }).rect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 5).fill({ color: 0xff3b6b });
       }
@@ -1004,16 +1004,26 @@ window.PX = {
         const t = 1 - f.life / f.max;
         const a = ISO(f.from.x, f.from.y, (f.from.z || 0) + PX.lift), b = ISO(f.to.x, f.to.y, 4);
         if (f.from.ox !== undefined) { a.x += f.from.ox; a.y += f.from.oy; }
-        const arc = f.kind === 'missile' || f.kind === 'cannon' ? 40 : 10;
-        const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * arc;
-        const t0 = Math.max(0, t - 0.12), x0 = a.x + (b.x - a.x) * t0, y0 = a.y + (b.y - a.y) * t0 - Math.sin(t0 * Math.PI) * arc;
+        const q1 = BX.path(f, t, a, b, 1), x = q1.x, y = q1.y;
+        const t0 = Math.max(0, t - (f.kind === 'missile' ? 0.05 : 0.12)), q0 = BX.path(f, t0, a, b, 1), x0 = q0.x, y0 = q0.y;
         const col = hexInt(f.color);
-        PX.fxG.moveTo(x0, y0).lineTo(x, y).stroke({ color: col, width: f.kind === 'plasma' ? 4 : 1.8, alpha: 0.6 });
+        PX.fxG.moveTo(x0, y0).lineTo(x, y).stroke({ color: col, width: f.kind === 'plasma' ? 4 : f.kind === 'rifle' ? 1.1 : 1.8, alpha: 0.6 });
         const pj = A.ready && !p2 && { bow: 'fx_proj_arrow', cannon: 'fx_proj_shell', missile: 'fx_proj_missile', enemy: 'fx_proj_enemy' }[f.kind] || (f.kind === 'plasma' && A.ready && A.anim('fx_proj_plasma', T));
         const pa = Math.atan2(y - y0, x - x0);
         if (f.kind === 'missile' && A.ready) PX.bxFrame(A.anim('fx_proj_missile_flame', T), x, y, 1, pa);
-        if (!pj || !PX.bxFrame(pj, x, y, 1.15, f.kind === 'plasma' ? 0 : pa, 1, f.kind === 'plasma')) { const sp = PX.fxP.get(); sp.texture = PX.tDot; sp.position.set(x, y); sp.scale.set((f.kind === 'plasma' ? 5 : 2.5) / 15); sp.tint = col; sp.alpha = 1; }
-        PX.addLight(x, y, 18, 18, col, 0.8);
+        if (!pj || !PX.bxFrame(pj, x, y, 1.15, f.kind === 'plasma' ? 0 : pa, 1, f.kind === 'plasma')) { const sp = PX.fxP.get(); sp.texture = PX.tDot; sp.position.set(x, y); sp.scale.set((f.kind === 'plasma' ? 5 : f.kind === 'rifle' ? 1 : 2.5) / 15); sp.tint = col; sp.alpha = 1; }
+        PX.addLight(x, y, f.kind === 'rifle' ? 6 : 18, f.kind === 'rifle' ? 6 : 18, col, 0.8);
+        if (f.kind === 'missile' && dt && !p2 && Math.random() < 40 * dt) { PX._bio.p = { x: x0, y: y0 }; PX._bio.puff(rand(-1.5, 1.5), 3, 3.5, 6, 1.1); }   // 尾烟
+      } else if (f.type === 'drones') {
+        const t = 1 - f.life / f.max;
+        if (!PX.tDrone) { const c = document.createElement('canvas'); c.width = 72; c.height = 44; C2.droneShape(c.getContext('2d'), 36, 22, 3, 0); PX.tDrone = PX.tex(c); }
+        for (let i = 0; i < f.n; i++) {
+          const d = BX.drone(f, i, t), q = ISO(d.x, d.y, d.z), g = ISO(d.x, d.y, 0);
+          PX.fxG.ellipse(g.x, g.y, 5, 2.4).fill({ color: 0x000000, alpha: 0.18 });
+          if (A.ready && PX.bxFrame('ent_drone_d0' + ((Math.round((d.ang + Math.PI / 4) / (Math.PI / 4)) % 8) + 8) % 8, q.x, q.y, 1, 0)) continue;
+          const sp = PX.bxP.get(); sp.texture = PX.tDrone; sp.anchor.set(0.5); sp.position.set(q.x, q.y); sp.rotation = 0; sp.scale.set(1.6 / 3); sp.alpha = 1; sp.tint = 0xffffff; sp.blendMode = 'normal';
+          PX.addLight(q.x, q.y, 7, 7, 0x7df9ff, 0.7);
+        }
       } else if (f.type === 'flash') {
         const a = ISO(f.from.x, f.from.y, f.from.z || 0), t = f.life / f.max;
         if (f.from.ox !== undefined) { a.x += f.from.ox; a.y += f.from.oy; }

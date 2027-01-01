@@ -1,9 +1,10 @@
 // 海洋崛起 —— 战斗的画面和镜头（两种渲染器共用的部分；真正画在 render.js / render_pixi.js 的 drawFx 里）
-//   伤害照旧按每秒火力算（sim.js 的 Combat），这里只管看得见、听得见的：
+//   伤害在别处算（第一部 js/war.js，第二部 sim.js 的 Combat），这里只管看得见、听得见的：
 //   炮口火光、炮弹、命中或者打进水里的水柱、受损后的烟火、击沉、开战时的镜头、屏幕外敌人的方向箭头、挨打时的震动。
 //
 // G.fx 里新增的几种：
 //   shot   一发炮弹：from / to 世界坐标；from.ox、oy 是相对它的屏幕偏移（炮口在贴图上的位置）；miss = 打进水里
+//   drones 一批无人机：飞过去、绕着敌人打、返航
 //   flash  炮口火光   column 水柱   spark 命中的火星   wreck 沉没中的船
 'use strict';
 
@@ -21,7 +22,7 @@ window.BX = {
   // ------------------------------------------------------------ 开火
   // o: { e: 敌人, b: 开火的炮塔 } 或 { e, foe: true } 敌人开火
   fire(o) {
-    const s = G.s, e = o.e, miss = !P2() && Math.random() < 0.32;
+    const s = G.s, e = o.e, miss = !P2() && !!o.foe && Math.random() < 0.32;   // 第一部我方一发一发地算伤害，打出去的都算命中
     let from, to, kind, color;
     if (o.foe) {
       kind = 'enemy'; color = '#ff5a4a';
@@ -40,21 +41,62 @@ window.BX = {
       const a = Math.random() * 6.28, r = miss ? e.r + 0.5 + Math.random() * 1.2 : Math.random() * e.r * 0.5;
       to = { x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r };
     }
-    const life = clamp(Math.hypot(to.x - from.x, to.y - from.y) * 0.05, 0.28, 0.85) * (kind === 'drone' || kind === 'plasma' ? 0.7 : 1);
+    if (kind === 'drone' && !P2()) {   // 无人机平台：起飞一批
+      G.fx.push({ type: 'drones', from, eid: e.id, at: { x: e.x, y: e.y }, r: e.r, life: 5.2, max: 5.2, n: 3, seed: Math.random() * 6.28 });
+      sfx('drone', { x: from.x, y: from.y, vol: 0.7 });
+      return;
+    }
+    const life = o.life || clamp(Math.hypot(to.x - from.x, to.y - from.y) * 0.05, 0.28, 0.85) * (kind === 'drone' || kind === 'plasma' ? 0.7 : 1);
     G.fx.push({ type: 'shot', from, to, life, max: life, color, kind, miss, foe: !!o.foe, pow: o.foe ? clamp(e.atk / maxBaseHP() * 50, 0.2, 1) : 0 });
     if (kind !== 'bow') G.fx.push({ type: 'flash', from, life: 0.13, max: 0.13, color: kind === 'plasma' ? '#d9a0ff' : kind === 'drone' ? '#9fe8ff' : '#ffd28a', s: kind === 'cannon' || kind === 'enemy' ? 1.2 : 1 });
     sfx(kind, { x: from.x, y: from.y });
     sfx(miss ? 'column' : o.foe ? 'hurt' : 'hit', { x: to.x, y: to.y, delay: life });
   },
+  // 战士开枪：从甲板上的战士那儿打出去，最多画 5 道
+  volley(e, n) {
+    const s = G.s, l = C2.walkers.filter(w => w.type === 'soldier' && !w.asleep).sort((a, b) => Math.hypot(a.x + s.base.x - e.x, a.y + s.base.y - e.y) - Math.hypot(b.x + s.base.x - e.x, b.y + s.base.y - e.y)).slice(0, Math.min(5, n));
+    const t = nearestTileWorld(e.x, e.y), from = l.length ? l.map(w => ({ x: s.base.x + w.x, y: s.base.y + w.y, z: 12 })) : [{ x: t.x, y: t.y, z: 12 }];
+    from.forEach((f, i) => {
+      const life = 0.22 + i * 0.05, a = Math.random() * 6.28, r = Math.random() * e.r * 0.5;
+      G.fx.push({ type: 'shot', from: f, to: { x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r }, life, max: life, color: '#ffe9a8', kind: 'rifle' });
+      G.fx.push({ type: 'flash', from: f, life: 0.1, max: 0.1, color: '#ffd28a', s: 0.45 });
+    });
+    sfx('drone', { x: from[0].x, y: from[0].y, vol: 0.28 });
+  },
+  // 一发炮弹在第 t（0–1）刻的屏幕位置。a、b 是起点终点；导弹先笔直升空，再翻过去扎下来
+  path(f, t, a, b, k) {
+    if (f.kind === 'missile' && !P2()) {
+      const u = 1 - t, H = 150 * k, y1 = a.y - H, y2 = Math.min(a.y, b.y) - H * 0.9;
+      return { x: u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * b.y };
+    }
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * (f.kind === 'missile' || f.kind === 'cannon' ? 40 : f.kind === 'rifle' ? 2 : 10) * k };
+  },
+  // 第 i 架无人机在第 t 刻的位置：{ x, y, z, ang }（世界坐标）
+  drone(f, i, t) {
+    const e = World.get(f.eid), c = e ? { x: e.x, y: e.y } : f.at, a0 = f.seed + i * 2.1, R = f.r * 0.6 + 1.1, D = i * 0.035;
+    t = clamp(t - D, 0, 1);
+    const orb = q => ({ x: c.x + Math.cos(a0 + q * 5) * R, y: c.y + Math.sin(a0 + q * 5) * R }), mix2 = (p, q, v) => ({ x: p.x + (q.x - p.x) * v, y: p.y + (q.y - p.y) * v });
+    const at = v => { if (v < 0.36) { const q = v / 0.36; return { ...mix2(f.from, orb(0), q * q * (3 - 2 * q)), z: (f.from.z || 0) * (1 - q) + 46 * Math.min(1, q * 2.5) }; }
+      if (v < 0.7) return { ...orb((v - 0.36) / 0.34), z: 46 };
+      const q = (v - 0.7) / 0.3; return { ...mix2(orb(1), f.from, q * q * (3 - 2 * q)), z: 46 * Math.min(1, (1 - q) * 2.5) + (f.from.z || 0) * q }; };
+    const p = at(t), n = at(Math.min(1, t + 0.01));
+    p.ang = Math.atan2(n.y - p.y, n.x - p.x);
+    return p;
+  },
   // 每帧走一步：到点的去掉；炮弹飞到了，就在落点换成命中或水柱（两种渲染器的 drawFx 开头调用）
   step(dt) {
     const out = [];
     for (const f of G.fx) {
+      if (f.type === 'drones') {   // 绕着敌人的那一段，轮流开火
+        const e = World.get(f.eid), t = 1 - f.life / f.max;
+        if (e) f.at = { x: e.x, y: e.y };
+        if (dt && t > 0.36 && t < 0.72 && Math.random() < dt * 9) { const p = BX.drone(f, Math.floor(Math.random() * f.n), t); out.push({ type: 'shot', from: { x: p.x, y: p.y, z: p.z }, to: { x: f.at.x + rand(-0.5, 0.5), y: f.at.y + rand(-0.5, 0.5) }, life: 0.16, max: 0.16, color: '#9fe8ff', kind: 'rifle' }); }
+      }
       if ((f.life -= dt) > 0) { out.push(f); continue; }
       if (f.type !== 'shot') continue;
       const x = f.to.x, y = f.to.y;
       if (f.miss) { out.push({ type: 'column', x, y, life: 0.75, max: 0.75, s: f.kind === 'bow' ? 0.45 : 0.85 + Math.random() * 0.4 }); continue; }
-      if (f.kind !== 'bow') out.push({ type: 'boom', x, y, life: 0.42, max: 0.42, small: true });
+      if (f.kind !== 'bow' && f.kind !== 'rifle') out.push({ type: 'boom', x, y, life: 0.42, max: 0.42, small: true });
       out.push({ type: 'spark', x, y, life: 0.4, max: 0.4 });
       if (f.foe) BX.shake(f.pow);
     }
@@ -76,6 +118,7 @@ window.BX = {
       if (!P2()) G.fx.push({ type: 'wreck', sub: e.sub, ang, x: e.x, y: e.y, life: 3.4, max: 3.4, side: Math.random() < 0.5 ? 1 : -1 });
       return;
     }
+    if (e.kind === 'island') { for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, d = e.r * 0.5, life = 0.5 + i * 0.2; G.fx.push({ type: 'boom', x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, life, max: 0.5, small: true }); } return; }
     const lay = (e.data.layout || []).slice().sort(() => Math.random() - 0.5).slice(0, 7);
     lay.forEach(([x, y], i) => { const life = 0.5 + i * 0.22; G.fx.push({ type: 'boom', x: e.x + x, y: e.y + y, life, max: 0.5, small: i % 3 !== 0 }); if (i % 2) sfx('hurt', { x: e.x + x, y: e.y + y, delay: i * 0.22, vol: 0.7 }); });
   },
@@ -116,7 +159,7 @@ window.BX = {
     if (!box) return;
     const list = [];
     if (!UI.inTitle && !G.launchT && !s.over) for (const e of s.world.entities) {
-      const inBattle = s.battle && s.battle.eid === e.id;
+      const inBattle = War.has(e);
       if (!inBattle && !(e.hostile && e.warned && !e.leaving && !(e.calm > s.t))) continue;
       const p = R.P(e.x, e.y, 10), L = 74, R_ = R.W - 74, T = 104, B = R.H - 118;
       if (p.x > 20 && p.x < R.W - 20 && p.y > 60 && p.y < R.H - 90) continue;

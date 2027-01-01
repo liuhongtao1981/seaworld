@@ -96,15 +96,23 @@ window.Ease = {
       const d = D.BUILD[b.type];
       if (b.nopath) { put('path', b); continue; }
       if (b.build > 0 || !b.on) continue;
+      if (b.type === 'armor' && !P2()) { if (b.unpowered) put('shield', b); continue; }
       if (b.unpowered) put('lack:power', b);
       else if (b.jamT > 5 && b.lack) put(b.lack, b);
-      if (b.staffed && b.crew && b.crew[0] < d.workers) put('crew', b);
+      if (b.staffed && b.crew && b.crew[0] < d.workers && !s.base.fix) put('crew', b);
       if (b.staffed && (b.shifts || 1) < 3 && d.workers <= (G.idleWorkers || 0) && Ease.useful(b)) more = true;
     }
     const nm = l => l.every(b => b.type === l[0].type) ? `座${D.BUILD[l[0].type].name}` : '座建筑';
     if (G.thirst) out.push({ key: 'thirst', icon: '💧', txt: `${D.RES.water.name}用光了`, fix: P2() ? '多采冰、多建冷却液来源' : '下雨时用集雨器接水，或者跟商船换', bad: 1 });
     if (G.hunger && !P2()) out.push({ key: 'hunger', icon: '🍽️', txt: '没有吃的了', fix: '按 F 捕鱼，钓上来就能吃', bad: 1 });
     const add = (key, icon, txt, fix, bad) => { const l = g.get(key); if (l) out.push({ key, icon, txt: txt(l), fix, ids: l.map(b => b.id), bad }); };
+    if (!P2()) {
+      if (s.base.fix) out.push({ key: 'fix', icon: '🔧', txt: `全员修船中，还要 ${gameDur(s.base.fix.t)}`, fix: '要工人的设施都停着，修好自动恢复' });
+      else if (!s.battle && s.base.dmg > maxBaseHP() * 0.05) out.push({ key: 'hurt', icon: '🔧', txt: `基地受损，耐久 ${Math.round(s.base.hp)} / ${maxBaseHP()}`, fix: `点这里全员修船，约 ${gameDur(War.fixTime())}，期间设施停工`, act: 'fix', bad: s.base.hp < maxBaseHP() * 0.5 });
+      const dry = War.ammo().filter(q => q.n < 1);
+      if (dry.length) out.push({ key: 'ammo', icon: D.RES[dry[0].r].icon, txt: `${dry.map(q => D.RES[q.r].name).join('、')}打光了`, fix: '到兵工厂排产；要先有军火库才放得下', bad: 1 });
+    }
+    add('shield', '🛡️', l => `${l.length} 座防护罩断电失效`, '一级每分钟要 10 度电，二级 30，三级 100', 1);
     add('path', '🚧', l => `${l.length} ${nm(l)}没有通路，停工了`, '搬到空地旁边，或者扩建出新的空地', 1);
     add('lack:power', '⚡', l => `${l.length} ${nm(l)}缺电`, '多建电源，或先停掉不急用的建筑', 1);
     add('crew', '👷', l => `${l.length} ${nm(l)}早班缺人`, `多收${D.T.worker}，或先停掉次要的建筑`);
@@ -117,7 +125,7 @@ window.Ease = {
       const r = key.slice(5);
       if (key.startsWith('full:') && D.RES[r]) add(key, D.RES[r].icon, () => `${D.RES[r].name}存满了，${l.length} ${nm(l)}停产`, '加建仓库，或者把它用掉');
     }
-    if (more && !s.autoShift) out.push({ key: 'idle', icon: '💤', txt: `${G.idleWorkers} 名${D.T.worker}闲着，可以加开班次`, fix: '点这里打开自动排班', act: 'autoShift' });
+    if (more && !s.autoShift && !s.base.fix) out.push({ key: 'idle', icon: '💤', txt: `${G.idleWorkers} 名${D.T.worker}闲着，可以加开班次`, fix: '点这里打开自动排班', act: 'autoShift' });
     return out;
   },
   jamHTML(max) {
