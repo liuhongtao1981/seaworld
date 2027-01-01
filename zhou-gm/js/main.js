@@ -326,6 +326,7 @@ const Input = {
       if (UI.modalKey === 'title' || UI.modalKey === 'over' || UI.modalKey === 'intro') return;
       if (k === ' ') { R.cam.offX = R.cam.offY = 0; e.preventDefault(); }
       if (k === 'f') World.fish();
+      if (k === 'c' && !P2() && !e.ctrlKey && !e.metaKey) UI.act('autoHaul');
       if (k === 'b') UI.act('toggleLeft');
       if (k === 'm') UI.act('mute');
       if (k === 'g') UI.act('movepick');

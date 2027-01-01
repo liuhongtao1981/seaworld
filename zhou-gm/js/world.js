@@ -363,10 +363,12 @@ window.World = {
     s.hero.busy = { type: 'salvage', eid: e.id, t: dur, max: dur };
     if (auto) s.hero.busy.auto = 1;
   },
-  fish() {
-    const s = G.s;
-    if (s.hero.busy && !s.hero.busy.auto) { toast('你正忙着……'); return; }
+  fish(auto) {
+    const s = G.s, h = s.hero.busy;
+    if (h && !h.auto) { toast('你正忙着……'); return; }
+    if (h && h.type === 'fish') { delete h.auto; return; }   // 正在自动钓：这一竿算玩家自己的，不用重新甩竿
     s.hero.busy = { type: 'fish', t: 3, max: 3 };
+    if (auto) s.hero.busy.auto = 1;
   },
   // 主角在基地上的位置（本地坐标，不存档）。只站在通路上；脚下没地方站了就挪到最近的空地
   hero() {
@@ -426,7 +428,8 @@ window.World = {
     World.heroGo(H, h.spot);
     if (!World.heroStep(H, dt)) return;
     H.dir = h.type === 'salvage' ? Path.dir(e.x - s.base.x - H.x, e.y - s.base.y - H.y) : h.spot.dir;
-    if (!h.at) { h.at = true; sfx('cast', { x: s.base.x + H.x, y: s.base.y + H.y }); if (h.type === 'fish' && !P2()) sfx('splash', { x: s.base.x + H.x, y: s.base.y + H.y, delay: 0.3, vol: 0.5 }); return; }
+    const vol = h.auto && h.type === 'fish' ? 0.35 : 1;   // 自动钓鱼一直在响，放轻一点
+    if (!h.at) { h.at = true; sfx('cast', { x: s.base.x + H.x, y: s.base.y + H.y, vol }); if (h.type === 'fish' && !P2()) sfx('splash', { x: s.base.x + H.x, y: s.base.y + H.y, delay: 0.3, vol: 0.5 * vol }); return; }
     h.t -= dt;
     if (h.t > 0) return;
     s.hero.busy = null;
@@ -441,10 +444,10 @@ window.World = {
       const n = randi(...tool.catch) + (near ? 1 : 0);
       const got = addR('fish', n);
       G.fx.push({ type: 'text', x: fx, y: fy, text: '🐟+' + got, life: 1.6, color: '#9ff' });
-      sfx('catch', { x: fx, y: fy });
-      if (got < n) toast('食物仓库满了');
+      sfx('catch', { x: fx, y: fy, vol });
+      if (got < n && !h.auto) toast('食物仓库满了');
     } else {
-      sfx('miss', { x: fx, y: fy });
+      sfx('miss', { x: fx, y: fy, vol });
       G.fx.push({ type: 'text', x: fx, y: fy, text: '鱼跑了…', life: 1.4, color: '#ccc' });
     }
   },
