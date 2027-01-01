@@ -38,6 +38,7 @@ window.A = {
         A.zn = true;
       }
     }
+    A.alias();
     let got = 0, sum = 0;
     // 一张图没下成就再试两次（双击打开时是本地文件，重试没用）；每下完一张，加载画面走一格
     const img = src => new Promise(res => {
@@ -110,11 +111,27 @@ window.A = {
     return once !== undefined ? f[Math.min(f.length - 1, Math.floor(once * f.length))] : f[Math.floor((T || 0) * (fps || 12)) % f.length];
   },
 
+  // 还没有图的新建筑（D.BUILD[*].like = [像谁, 缩放]）：先借别的建筑的图，缩放到自己的占地。有了自己的图就不借
+  alias() {
+    for (const id in D.PARTS[1].BUILD) {
+      const L = D.PARTS[1].BUILD[id].like, m = L && A.d.bld[L[0]];
+      if (!m || A.d.bld[id]) continue;
+      const k = L[1], q = JSON.parse(JSON.stringify(m)), pt = o => { for (const c of ['x', 'y', 'x2', 'y2', 'r', 'rx']) if (typeof o[c] === 'number') o[c] *= k; };
+      const own = f => { const n = f.replace(L[0], id), s = A.fr[f]; if (s) { A.fr[n] = s.slice(); A.fr[n][9] = (s[9] || 1) * k; } return n; };
+      q.fp = [D.PARTS[1].BUILD[id].w, D.PARTS[1].BUILD[id].h]; q.a = q.a.map(v => v * k); q.cv = q.cv.map(v => v * k); q.h *= k;
+      (q.fx || []).forEach(pt); q.lights.forEach(pt); q.smoke.forEach(pt);
+      for (const c of ['base', 'glow', 'dim']) if (q[c]) q[c] = own(q[c]);
+      for (const e of q.emis || []) own(m.base.slice(0, -5) + '_' + e);
+      q.parts = []; q.anims = {};
+      A.d.bld[id] = q;
+    }
+  },
+
   // 以帧的锚点对齐到屏幕点 (sx, sy)；k = 每逻辑像素对应的屏幕像素
   draw(ctx, id, sx, sy, k, alpha) {
     const f = A.fr[id];
     if (!f) return false;
-    const q = k / A.S;
+    const q = k / A.S * (f[9] || 1);
     if (alpha !== undefined && alpha < 1) {
       if (alpha <= 0.01) return true;
       const ga = ctx.globalAlpha; ctx.globalAlpha = ga * alpha;

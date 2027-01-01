@@ -9,7 +9,7 @@ window.Reveal = {
 
   el() { return document.getElementById('reveal'); },
   // 高清全景图的地址；没有返回 null
-  src(type) { return window.A && A.z && !P2() && (A.d.artZ || []).indexOf(type) >= 0 ? `sc/zhou/art/bld_${type}.webp` : null; },
+  src(type) { const L = !P2() && D.BUILD[type] && D.BUILD[type].like; if (L && (window.A && A.d && A.d.artZ || []).indexOf(type) < 0) type = L[0]; return window.A && A.z && !P2() && (A.d.artZ || []).indexOf(type) >= 0 ? `sc/zhou/art/bld_${type}.webp` : null; },
   // 放下建筑时就先把图读进来，建成时才不用等
   preload(type) {
     const u = Reveal.src(type);

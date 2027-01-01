@@ -52,6 +52,7 @@ window.BFX = {
   },
   // 防护罩的等级：几级就有几道光箍罩在上面，越往上越小，合起来像个罩子
   shield(b, sh, io, T) {
+    if (b.dead) return;   // 断电：光箍灭掉
     for (let i = 0, n = b.lvl || 1; i < n; i++) {   // 从下往上，套在图里那个玻璃罩的外面
       const y = [11, 0, -9][i], rx = [29, 28, 21][i], a = 0.75 + 0.2 * Math.sin(T * 2 + b.id - i);
       io.ring(0, y, rx, a, sh.color); io.ring(0, y + 1, rx, a, sh.color);

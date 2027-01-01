@@ -284,6 +284,8 @@ const Input = {
       const r = e.target.getBoundingClientRect();
       if (!G.minimapToWorld) return;
       const sx = (e.clientX - r.left) * e.target.width / r.width, sy = (e.clientY - r.top) * e.target.height / r.height;
+      const foe = !P2() && G.minimapPick(sx, sy);
+      if (foe) { G.selected = { kind: 'entity', id: foe.id }; UI.refreshSide(true); return; }   // 点敌人的光点：看战力；面板里有「驶向这里」
       G.s.base.nav = G.minimapToWorld(sx, sy); G.s.base.steer = null;
       toast('航向已设定');
     });

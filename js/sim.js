@@ -67,8 +67,8 @@ window.Sim = {
   // 每名工人每天只上一班。先按优先级排满所有建筑的早班，再排中班，最后排夜班；
   // b.crew[班次] = 这一班排了几个人，b.staff = 现在这一班到岗的人数，b.resting = 现在这一班没开
   staff() {
-    const s = G.s, now = Sim.shiftNow();
-    let avail = s.pop.worker;
+    const s = G.s, now = Sim.shiftNow(), fixing = !!s.base.fix;
+    let avail = fixing ? 0 : s.pop.worker;   // 全员修船时，哪儿都没人
     // 捕鱼船优先占用 2 名船员
     for (const sh of s.fleet) {
       if (sh.type !== 'fish') continue;
@@ -84,7 +84,7 @@ window.Sim = {
       b.staffed = !!d.workers && !b.down;
       if (!b.staffed) { b.staff = 0; b.resting = false; }
     }
-    if (s.autoShift && window.Ease) Ease.shifts(list, avail);
+    if (s.autoShift && window.Ease && !fixing) Ease.shifts(list, avail);
     for (let sh = 0; sh < 3; sh++) for (const b of list) {
       if (!b.staffed || sh >= (b.shifts || 1)) continue;
       const k = Math.min(D.BUILD[b.type].workers, avail);
@@ -130,6 +130,7 @@ window.Sim = {
     const s = G.s;
     if (m <= 0) return;
     const blds = Sim.ordered().produce;
+    if (!P2()) War.shields(m);
     let rndEff = 0, computeEff = 0, rndBase = 0;
     for (const b of blds) {
       const d = D.BUILD[b.type];
@@ -309,7 +310,7 @@ window.Sim = {
     if (s.world.sciNext === undefined) s.world.sciNext = day + D.SCIENTIST_PERIOD_DAYS;
     if (day >= s.world.sciNext) {
       s.world.sciNext = day + D.SCIENTIST_PERIOD_DAYS;
-      const univOk = s.base.buildings.some(b => D.BUILD[b.type].seats && b.staffed && !b.unpowered && b.crew[0] + b.crew[1] + b.crew[2] > 0); // 看有没有排上班，不看结算这一刻
+      const univOk = s.base.buildings.some(b => D.BUILD[b.type].seats && b.staffed && !b.unpowered && (s.base.fix || b.crew[0] + b.crew[1] + b.crew[2] > 0)); // 看有没有排上班，不看结算这一刻
       const k = Math.floor(s.pop.scholar / D.SCHOLARS_PER_SCIENTIST);
       if (univOk && k > 0) {
         s.pop.scholar -= k; s.pop.scientist += k;
@@ -317,8 +318,8 @@ window.Sim = {
       } else if (s.pop.scholar > 0) log(univOk ? `本期学者不足 ${D.SCHOLARS_PER_SCIENTIST} 人，未能产生科学家。` : '大学没有开课（缺人或缺电），本期没有产生科学家。', 'warn');
     }
 
-    // 基地耐久恢复
-    if (!s.battle) s.base.hp = Math.min(maxBaseHP(), s.base.hp + maxBaseHP() * 0.01 * dt);
+    // 基地耐久：不会自己恢复，要下令修船
+    War.fixTick(dt); War.hull();
   },
   universitySeats() {
     let n = 0;
@@ -335,9 +336,12 @@ window.Sim = {
       let eff = 0;
       for (const b of s.base.buildings) if (D.BUILD[b.type].queue === q) eff += (b.eff || 0) * (D.BUILD[b.type].qrate || 1);   // qrate：舱段船坞一座顶两座
       if (eff <= 0) continue;
-      const it = list[0];
-      it.prog += dt * eff;
+      const it = list[0], sr = (q === 'shipyard' ? D.SHIPYARD : D.MILITARY).find(x => x.id === it.id);
+      it.full = sr.ammo && it.prog >= it.time && Object.keys(sr.give).some(r => getR(r) + sr.give[r] > capC(r)) ? 1 : 0;   // 军火库满了：做好的弹药等有空位再入库
+      if (it.full) continue;
+      it.prog = Math.min(it.prog + dt * eff, sr.ammo ? it.time : Infinity);
       if (it.prog >= it.time) {
+        if (sr.ammo && Object.keys(sr.give).some(r => getR(r) + sr.give[r] > capC(r))) continue;
         list.shift();
         const src = (q === 'shipyard' ? D.SHIPYARD : D.MILITARY).find(x => x.id === it.id);
         if (src.give) for (const r in src.give) { const got = addR(r, src.give[r]); if (got < src.give[r]) log(`仓库已满，${D.RES[r].name}溢出损失。`, 'warn'); }
@@ -485,6 +489,7 @@ function eatFood(amount) {
 // ============================================================== 战斗
 window.Combat = {
   turrets() {
+    if (!P2()) return War.turrets();
     // 分配战士给炮塔（主角可以操纵一座）
     const s = G.s;
     let crew = s.pop.soldier + 1;
@@ -500,13 +505,14 @@ window.Combat = {
     return res;
   },
   dps() {
+    if (!P2()) return War.dps();
     return Combat.turrets().reduce((a, t) => a + (t.manned ? t.w.dmg : 0), 0);
   },
   start(e, byEnemy) {
     const s = G.s;
     if (s.battle) return;
     if (!e.maxhp) Combat.arm(e);
-    s.battle = { eid: e.id, t: 0, byEnemy: !!byEnemy };
+    if (P2()) s.battle = { eid: e.id, t: 0, byEnemy: !!byEnemy }; else War.begin(e, byEnemy);
     log(byEnemy ? `⚠ ${e.name} 向你发起了攻击！` : `向 ${e.name} 发起进攻！`, 'warn');
     if (window.BX) BX.start(e, byEnemy);   // 警报、镜头
     UI.onBattle();
@@ -515,10 +521,12 @@ window.Combat = {
     const L = e.lvl || 1;
     if (e.kind === 'base') { e.maxhp = Math.round(120 * Math.pow(L, 1.7)); e.atk = 3 * Math.pow(L, 1.45); }
     else { e.maxhp = Math.round(30 * Math.pow(L, 1.7)); e.atk = 1.5 * Math.pow(L, 1.45); }
+    if (!P2() && e.sub === 'pirate') { e.maxhp = Math.round(e.maxhp * D.FOE.hp); e.atk *= D.FOE.atk; }
     if (e.sub === 'trader' || e.sub === 'ruin' || e.sub === 'refugee') e.atk *= 0.5;
     e.hp = e.maxhp;
   },
   tick(dt) {
+    if (!P2()) return War.tick(dt);
     const s = G.s, b = s.battle;
     if (!b) return;
     const e = s.world.entities.find(x => x.id === b.eid);
@@ -553,10 +561,10 @@ window.Combat = {
     if (e.hp <= 0) { if (window.BX) BX.sink(e); Combat.win(e); }
     else if (s.base.hp <= 0) { if (window.BX) BX.lost(); Combat.lose(e); }
   },
-  win(e) {
+  // 打掉了一个敌人：缴获、俘虏。last：这是最后一个（收场在 War.finish）
+  win(e, last) {
     if (P2()) return S2.win(e);
     const s = G.s;
-    s.battle = null;
     s.stats.kills++;
     const L = e.lvl;
     const loot = {};
@@ -572,44 +580,41 @@ window.Combat = {
       log(`打赢了！从阵地上缴获 ${g}。`, 'good');
       G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1.2, max: 1.2 });
       World.guardDown(e);
-      UI.onBattle(); UI.refreshSide(true);
       return;
     }
     for (const r in loot) { const g = addR(r, loot[r]); if (g >= 1) got.push(D.RES[r].icon + Math.floor(g)); }
-    const pris = e.kind === 'base' ? randi(3, 5 + L) : randi(1, 2 + Math.floor(L / 2));
+    const pris = e.kind === 'base' ? randi(4, 6 + Math.round(L * 1.2)) : randi(2, 3 + Math.floor(L * 0.6));
     const kept = addPeople('worker', pris);
     log(`击败 ${e.name}！缴获 ${got.join(' ') || '的物资仓库放不下了'}，俘虏 ${pris} 人${kept < pris ? `（住房不足，只收编 ${kept} 人）` : '，编入工人'}。`, 'good');
     G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1.2, max: 1.2 });
     if (e.kind === 'base') {
       e.defeated = true; e.hostile = false; e.sub = 'ruin'; e.name = e.name + '（残骸）';
-      UI.showAnnex(e);
+      if (last) UI.showAnnex(e);
     } else World.remove(e);
     if (e.raid && window.Proj) Proj.won(e);   // 顶住了试车引来的一波
-    UI.onBattle();
   },
   lose(e) {
     if (P2()) return S2.lose(e);
-    const s = G.s;
-    s.battle = null;
+    const s = G.s, all = War.foes();
     const lost = [];
     for (const r of ['fish', 'meat', 'veg', 'grain', 'fruit', 'meal', 'wood', 'scrap', 'steel', 'gas', 'coal', 'iron']) {
       const n = Math.floor(s.res[r] * 0.3);
       if (n > 0) { s.res[r] -= n; lost.push(D.RES[r].icon + fmt(n)); }
     }
-    s.base.hp = maxBaseHP() * 0.2;
-    e.calm = s.t + 180;
-    if (e.kind === 'ship') { e.leaving = true; }
-    log(`基地被 ${e.name} 击破，被劫走 ${lost.join(' ') || '少量物资'}。他们扬长而去……`, 'bad');
-    UI.onBattle();
+    s.base.dmg = hullFull() - maxBaseHP() * 0.2; War.hull();
+    for (const o of all) { o.calm = s.t + 180; if (o.kind === 'ship') o.leaving = true; }
+    log(`基地被 ${e.name}${all.length > 1 ? ` 等 ${all.length} 个敌人` : ''} 击破，被劫走 ${lost.join(' ') || '少量物资'}。他们扬长而去……`, 'bad');
+    War.finish('lose');
   },
   retreat() {
     const s = G.s, b = s.battle;
     if (!b) return;
-    const e = s.world.entities.find(x => x.id === b.eid);
-    s.battle = null;
+    const e = s.world.entities.find(x => x.id === b.eid), all = P2() ? [] : War.foes();
+    if (P2()) s.battle = null;
     sfx('horn');
     if (e) {
       e.calm = s.t + 120;
+      for (const o of all) { o.calm = s.t + 120; if (o.kind === 'ship' && o.hostile) o.leaving = true; }
       if (b.byEnemy) {
         const lost = [];
         for (const r of ['fish', 'wood', 'scrap', 'gas', 'steel']) {
@@ -619,6 +624,7 @@ window.Combat = {
       } else log('你下令停火撤退。', 'info');
       if (e.kind === 'ship' && e.hostile) e.leaving = true;
     }
+    if (!P2()) { War.finish('back'); return; }
     UI.onBattle();
   },
 };

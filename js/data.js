@@ -34,13 +34,16 @@ D.RES = {
   seeds:   { name: '植物种子', icon: '🌱', cat: 'general' },
   animals: { name: '驯化动物', icon: '🐐', cat: 'general' },
   floats:  { name: '浮力块', icon: '🧱', cat: 'general' },
-  w_cannon:  { name: '火炮组件', icon: '💣', cat: 'general' },
-  w_missile: { name: '导弹组件', icon: '🚀', cat: 'general' },
+  w_cannon:  { name: '炮塔组件', icon: '💣', cat: 'general' },
+  w_missile: { name: '垂发组件', icon: '🚀', cat: 'general' },
   w_drone:   { name: '无人机组件', icon: '🛸', cat: 'general' },
   w_plasma:  { name: '等离子组件', icon: '🔮', cat: 'general' },
+  rifle:     { name: '步枪', icon: '🔫', cat: 'general' },
+  shell:     { name: '炮弹', icon: '🧨', cat: 'ammo' },     // 弹药只能存在军火库里；没有军火库，每种只放得下 BASE_CAP.ammo 发
+  rocket:    { name: '导弹', icon: '🎇', cat: 'ammo' },
 };
 D.FOODS = ['meal', 'meat', 'fish', 'veg', 'grain', 'fruit'];
-D.BASE_CAP = { general: 40, food: 40, water: 20, coal: 60, iron: 60, power: 60 };
+D.BASE_CAP = { general: 40, food: 40, water: 20, coal: 60, iron: 60, power: 60, ammo: 10 };
 
 // ---------------------------------------------------------------- 人员
 D.PEOPLE = {
@@ -126,8 +129,8 @@ D.BUILD = {
   shipyard: { name: '造船厂', icon: '⚓', cat: 'industry', w: 3, h: 3, ht: 26, color: '#4c8a8f', style: 'crane', tech: 'shipyard',
     cost: { steel: 15, wood: 30, scrap: 20 }, workers: 4, idle: { power: 2 }, queue: 'shipyard',
     desc: '生产浮力块、捕鱼船、采矿船、新能源收集发电船。' },
-  military: { name: '军用工业中心', icon: '🎖️', cat: 'industry', w: 3, h: 2, ht: 30, color: '#6b6f45', style: 'factory', tech: 'cannon',
-    cost: { steel: 80, scrap: 40 }, workers: 4, idle: { power: 4 }, queue: 'military', desc: '生产火炮、导弹、无人机、等离子炮组件。' },
+  military: { name: '兵工厂', icon: '🎖️', cat: 'industry', w: 3, h: 2, ht: 30, color: '#6b6f45', style: 'factory', tech: 'cannon',
+    cost: { steel: 80, scrap: 40 }, workers: 4, idle: { power: 4 }, queue: 'military', desc: '生产炮弹、导弹、步枪，和炮塔、导弹、无人机、等离子炮塔的组件。' },
   refinery: { name: '稀土提炼中心', icon: '💠', cat: 'industry', w: 2, h: 2, ht: 30, color: '#7a5fa6', style: 'tank', tech: 'deepmine',
     cost: { steel: 80 }, workers: 2, in: { power: 20, reore: 10 }, out: { rare: 2 }, desc: '电 20 + 稀土矿 10 → 稀土 2 /分。' },
   nukefab: { name: '核燃料加工厂', icon: '☢️', cat: 'industry', w: 2, h: 2, ht: 34, color: '#5f9a6a', style: 'tank', tech: 'nuke1',
@@ -184,6 +187,9 @@ D.BUILD = {
   sbattery: { name: '超导储能阵列', icon: '🔋', cat: 'storage', w: 2, h: 2, ht: 24, color: '#00f0ff', style: 'battery', tech: 'newenergy',
     cost: { steel: 80, rare: 30 }, storage: { power: 25000 }, desc: '电力 +25000。' },
 
+  arsenal: { name: '军火库', icon: '🧨', cat: 'storage', w: 2, h: 2, ht: 20, color: '#5a6048', style: 'box', tech: 'cannon', like: ['depot', 2 / 3],
+    cost: { steel: 40, scrap: 20 }, store: { shell: 300, rocket: 60 }, desc: '存放弹药：炮弹 +300、导弹 +60。没有它，每种弹药只放得下 10 发。' },
+
   // ---- 航行
   sail: { name: '风帆', icon: '⛵', cat: 'nav', w: 1, h: 1, ht: 8, color: '#e9e2cf', style: 'sail', tech: 'sailing',
     cost: { wood: 12, scrap: 3 }, thrust: 3, wind: true, desc: '推力 3（受风力影响），无需燃料。' },
@@ -197,18 +203,19 @@ D.BUILD = {
     cost: { wood: 6, scrap: 6 }, autoSalvage: 5, desc: '自动打捞 5 格内漂过的漂浮物。' },
 
   // ---- 军事
+  // weapon：every 几秒一发、shot 每发伤害、ammo 每发用掉一枚哪种弹药、crew 要几名战士、power 战斗时每分钟耗电；dmg = shot ÷ every，只用来排先后和估算
   bow: { name: '弓箭塔', icon: '🏹', cat: 'military', w: 1, h: 1, ht: 22, color: '#a07850', style: 'turret', tech: 'drill',
-    cost: { wood: 12, scrap: 3 }, weapon: { dmg: 2, crew: 1 }, desc: '伤害 2/秒，需 1 名战士操纵。' },
-  cannon: { name: '火炮', icon: '💣', cat: 'military', w: 1, h: 1, ht: 18, color: '#707070', style: 'turret', tech: 'cannon',
-    cost: { steel: 10, w_cannon: 1 }, weapon: { dmg: 10, crew: 2 }, desc: '伤害 10/秒，需 2 名战士。需火炮组件。' },
-  missile: { name: '导弹发射架', icon: '🚀', cat: 'military', w: 2, h: 1, ht: 20, color: '#6a7a6a', style: 'turret', tech: 'missile',
-    cost: { steel: 30, w_missile: 1 }, weapon: { dmg: 45, crew: 2 }, desc: '伤害 45/秒，需 2 名战士。需导弹组件。' },
+    cost: { wood: 12, scrap: 3 }, weapon: { every: 1.5, shot: 3, dmg: 2, crew: 1 }, desc: '1.5 秒一箭，每箭伤害 3。需 1 名战士操纵，不用弹药。' },
+  cannon: { name: '炮塔', icon: '💣', cat: 'military', w: 1, h: 1, ht: 18, color: '#707070', style: 'turret', tech: 'cannon',
+    cost: { steel: 10, w_cannon: 1 }, weapon: { every: 3, shot: 30, dmg: 10, crew: 2, ammo: 'shell' }, desc: '3 秒一发，每发伤害 30，用掉炮弹 1 枚。需 2 名战士。建造要炮塔组件。' },
+  missile: { name: '导弹垂发单元', icon: '🚀', cat: 'military', w: 2, h: 1, ht: 20, color: '#6a7a6a', style: 'turret', tech: 'missile',
+    cost: { steel: 30, w_missile: 1 }, weapon: { every: 8, shot: 360, dmg: 45, crew: 2, ammo: 'rocket' }, desc: '8 秒一发，垂直升空再转向目标，每发伤害 360，用掉导弹 1 枚。需 2 名战士。建造要垂发组件。' },
   drone: { name: '无人机平台', icon: '🛸', cat: 'military', w: 2, h: 2, ht: 16, color: '#4a5a7a', style: 'pad', tech: 'ai',
-    cost: { steel: 60, w_drone: 1 }, weapon: { dmg: 140, crew: 2, power: 10 }, desc: '伤害 140/秒，需 2 名战士，战斗时耗电 10/分。' },
-  plasma: { name: '等离子炮', icon: '🔮', cat: 'military', w: 2, h: 2, ht: 30, color: '#5a3a8a', style: 'turret', tech: 'plasma',
-    cost: { steel: 200, w_plasma: 1 }, weapon: { dmg: 600, crew: 3, power: 200 }, desc: '伤害 600/秒，需 3 名战士，战斗时耗电 200/分。' },
+    cost: { steel: 60, w_drone: 1 }, weapon: { every: 6, shot: 840, dmg: 140, crew: 2, power: 10 }, desc: '6 秒起飞一批无人机，飞过去攻击再返航，每批伤害 840。需 2 名战士，战斗时耗电 10/分，不用弹药。' },
+  plasma: { name: '等离子炮塔', icon: '🔮', cat: 'military', w: 2, h: 2, ht: 30, color: '#5a3a8a', style: 'turret', tech: 'plasma',
+    cost: { steel: 200, w_plasma: 1 }, weapon: { every: 3, shot: 1800, dmg: 600, crew: 3, power: 200 }, desc: '3 秒一发，每发伤害 1800。需 3 名战士，战斗时耗电 200/分，有电就有火力。' },
   armor: { name: '防护罩', icon: '🛡️', cat: 'military', w: 1, h: 1, ht: 6, color: '#7a8a9a', style: 'plate', tech: 'steel1',
-    cost: { steel: 15 }, armor: 100, desc: '基地耐久 +100。能升到三级，每升一级防护力变成 4 倍：一座三级抵 16 座一级。不需要通路。' },
+    cost: { steel: 15 }, armor: 100, desc: '基地耐久 +100，一直要用电（10/分），断电就失效。能升到三级，每升一级防护力变成 4 倍：一座三级抵 16 座一级。不需要通路。' },
 
   // ---- 空天
   agrav: { name: '反重力引擎', icon: '🌌', cat: 'sky', w: 2, h: 2, ht: 34, color: '#8a5cff', style: 'agrav', tech: 'antigrav',
@@ -255,13 +262,13 @@ D.GOALS = {
   ],
   ai: [
     { id: 'compute', name: '建成算力中心', tip: '研发速度 +50%，可以叠加', give: { rare: 80, rp: 800 } },
-    { id: 'drone', name: '建成无人机平台', tip: '军用工业中心先造无人机组件', give: { rare: 80, rp: 800 } },
+    { id: 'drone', name: '建成无人机平台', tip: '兵工厂先造无人机组件', give: { rare: 80, rp: 800 } },
     { id: 'pop40', name: '人口到 40', tip: '生态塔能住很多人', give: { rare: 80, rp: 800 } },
   ],
   fusion: [
     { id: 'fusion', name: '聚变电厂开工', tip: '不用燃料，每分钟 50000 度电', give: { rare: 150, rp: 1000 } },
     { id: 'tiles100', name: '地块到 100', tip: '造船厂可以批量生产浮力块', give: { rare: 150, rp: 1000 } },
-    { id: 'plasma', name: '建成等离子炮', tip: '军用工业中心先造等离子组件', give: { rare: 150, rp: 1000 } },
+    { id: 'plasma', name: '建成等离子炮塔', tip: '兵工厂先造等离子组件', give: { rare: 150, rp: 1000 } },
   ],
   antigrav: [
     { id: 'agrav2', name: '反重力引擎 2 台', tip: '升空一共要 4 台', give: { steel: 1000, rare: 200 } },
@@ -277,11 +284,11 @@ D.GOALS = {
 
 // 后期三项科技是分段工程：付完科研点开工，再 ① 交材料 ② 稳定供电 secs 秒（每分钟 power 度）③ 顶住 raid 里的袭击
 // 防护罩的三级（b.lvl = 1–3，没写就是一级）：armor 是这一级总共加多少耐久，cost 是从上一级升上来的花费。
-// 每点耐久花的钢材和一级一样，多花一点稀土，省下的是地方
+// power 是这一级每分钟耗的电，一直要给，断电 5 秒就失效（js/war.js）
 D.SHIELD_LVL = [
-  { armor: 100, color: '#5fe8ff' },
-  { armor: 400, cost: { steel: 45 }, tech: 'steel2', color: '#8f9bff' },
-  { armor: 1600, cost: { steel: 180, rare: 10 }, tech: 'steel3', color: '#ffd23f' },
+  { armor: 100, power: 10, color: '#5fe8ff' },
+  { armor: 400, power: 30, cost: { steel: 45 }, tech: 'steel2', color: '#8f9bff' },
+  { armor: 1600, power: 100, cost: { steel: 180 }, tech: 'steel3', color: '#ffd23f' },
 ];
 // lvl：来袭海盗的等级上限。海域危险度随天数一直涨，不封顶的话玩得慢的人会被堵死在这里
 D.PROJECTS = {
@@ -297,6 +304,7 @@ D.LAUNCH = { agrav: 4, bridge: 1, power: 50000, tiles: 120, pop: 60 };
 D.CRAFT = [
   { id: 'float', name: '简易浮力块', icon: '🧱', cost: { wood: 6, scrap: 3 }, give: { floats: 1 }, desc: '木板与旧油桶捆成的浮块，用于扩建平台。' },
   { id: 'spear', name: '鱼叉', icon: '🔱', cost: { wood: 3, scrap: 2 }, tool: 'spear', desc: '捕鱼成功率与收获提升。' },
+  { id: 'rifle', name: '步枪', icon: '🔫', cost: { wood: 4, scrap: 6 }, give: { rifle: 1 }, tech: 'drill', desc: '没在操炮的战士每人一支，1.5 秒一枪，每枪伤害 1.5。不用弹药。' },
   { id: 'rod',   name: '钓竿', icon: '🎣', cost: { wood: 4, scrap: 4 }, tool: 'rod', tech: 'sailing', desc: '更稳定的捕鱼工具。' },
   { id: 'hook',  name: '打捞钩', icon: '⛓️', cost: { wood: 3, scrap: 6 }, hook: 1, desc: '打捞距离 4 → 7 格。' },
   { id: 'arm',   name: '机械打捞臂', icon: '🤖', cost: { steel: 10, scrap: 10 }, hook: 2, tech: 'steel1', desc: '打捞距离 → 11 格，打捞更快。' },
@@ -317,8 +325,11 @@ D.SHIPYARD = [
   { id: 'energyship', name: '新能源收集发电船', icon: '🔆', cost: { steel: 30, rare: 5 }, time: 60, ship: 'energy', tech: 'newenergy', desc: '收集风能和太阳能存入电池，需要召回基地卸载。' },
 ];
 D.MILITARY = [
-  { id: 'w_cannon', name: '火炮组件', icon: '💣', cost: { steel: 20, power: 10 }, time: 30, give: { w_cannon: 1 } },
-  { id: 'w_missile', name: '导弹组件', icon: '🚀', cost: { steel: 50, rare: 10, gas: 10 }, time: 60, give: { w_missile: 1 }, tech: 'missile' },
+  { id: 'shell', name: '炮弹 ×10', icon: '🧨', cost: { wood: 5, steel: 15 }, time: 20, give: { shell: 10 }, ammo: 1, desc: '炮塔一发用一枚。' },
+  { id: 'rocket', name: '导弹 ×4', icon: '🎇', cost: { wood: 5, steel: 40, rare: 8 }, time: 40, give: { rocket: 4 }, ammo: 1, tech: 'missile', desc: '垂发单元一发用一枚。' },
+  { id: 'rifle5', name: '步枪 ×5', icon: '🔫', cost: { wood: 8, steel: 10 }, time: 15, give: { rifle: 5 }, desc: '没在操炮的战士每人一支。' },
+  { id: 'w_cannon', name: '炮塔组件', icon: '💣', cost: { steel: 20, power: 10 }, time: 30, give: { w_cannon: 1 } },
+  { id: 'w_missile', name: '垂发组件', icon: '🚀', cost: { steel: 50, rare: 10, gas: 10 }, time: 60, give: { w_missile: 1 }, tech: 'missile' },
   { id: 'w_drone', name: '无人机组件', icon: '🛸', cost: { steel: 80, rare: 30, power: 100 }, time: 90, give: { w_drone: 1 }, tech: 'ai' },
   { id: 'w_plasma', name: '等离子组件', icon: '🔮', cost: { steel: 300, rare: 120, nuke: 2 }, time: 150, give: { w_plasma: 1 }, tech: 'plasma' },
 ];
@@ -346,7 +357,7 @@ D.TECH = {
   survival:  { name: '求生本能', cost: 0, col: 0, pre: [], desc: '工作台、集雨器、简易棚屋、储物箱、晒鱼架。' },
   sailing:   { name: '航海术', cost: 15, col: 1, pre: ['survival'], desc: '风帆、打捞网、钓竿。' },
   woodwork:  { name: '木工建筑', cost: 20, col: 1, pre: ['survival'], desc: '小型公寓、通用仓库。' },
-  drill:     { name: '军事训练', cost: 35, col: 1, pre: ['survival'], desc: '兵营、弓箭塔。' },
+  drill:     { name: '军事训练', cost: 35, col: 1, pre: ['survival'], desc: '兵营、弓箭塔、步枪。' },
   husbandry: { name: '畜牧', cost: 40, col: 2, pre: ['woodwork'], desc: '生态牧场。' },
   fishgear:  { name: '渔具改良', cost: 60, col: 2, pre: ['sailing'], desc: '捕鱼船小型/大型渔网。' },
   coal1:     { name: '高压火电', cost: 50, col: 2, pre: ['woodwork'], desc: '高压火电厂、燃煤仓库、电池组。' },
@@ -358,14 +369,14 @@ D.TECH = {
   research:  { name: '科学方法', cost: 100, col: 4, pre: ['steel1'], desc: '研发中心。' },
   education: { name: '现代教育', cost: 150, col: 5, pre: ['research'], desc: '大学。' },
   city:      { name: '城市规划', cost: 250, col: 5, pre: ['shipyard'], desc: '浮城公寓。' },
-  cannon:    { name: '火炮', cost: 250, col: 5, pre: ['shipyard', 'drill'], desc: '军用工业中心、火炮、鱼炮。' },
+  cannon:    { name: '火炮', cost: 250, col: 5, pre: ['shipyard', 'drill'], desc: '兵工厂、军火库、炮塔、鱼炮。' },
   coal2:     { name: '亚临界火电', cost: 300, col: 5, pre: ['steel1'], desc: '亚临界火电厂。' },
   steel2:    { name: '平炉炼钢', cost: 300, col: 5, pre: ['steel1'], desc: '平炉钢厂、二级防护罩。' },
   deepmine:  { name: '深海采矿', cost: 400, col: 6, pre: ['shipyard'], desc: '采矿船 Mk2（稀土矿）、稀土提炼中心。' },
   newenergy: { name: '新能源', cost: 450, col: 6, pre: ['coal2', 'deepmine'], desc: '新能源收集发电船、电力推进器、超导储能。' },
   coal3:     { name: '超临界火电', cost: 700, col: 6, pre: ['coal2'], desc: '超临界火电厂。' },
   steel3:    { name: '碱性转炉', cost: 700, col: 6, pre: ['steel2'], desc: '碱性转炉钢厂、三级防护罩。' },
-  missile:   { name: '导弹技术', cost: 1000, col: 7, pre: ['cannon', 'deepmine'], desc: '导弹组件、导弹发射架。' },
+  missile:   { name: '导弹技术', cost: 1000, col: 7, pre: ['cannon', 'deepmine'], desc: '导弹、导弹垂发单元。' },
   coal4:     { name: '超超临界火电', cost: 1200, col: 7, pre: ['coal3'], desc: '超超临界火电厂。' },
   steel4:    { name: '氧气转炉', cost: 1200, col: 7, pre: ['steel3'], desc: '氧气转炉钢厂。' },
   nuke1:     { name: '核物理', cost: 2000, col: 8, pre: ['coal4', 'deepmine'], desc: '原型核发电厂、核燃料加工厂、采矿船 Mk3（铀矿）。' },
@@ -375,7 +386,7 @@ D.TECH = {
   steel6:    { name: '一体化钢厂', cost: 4500, col: 10, pre: ['steel5', 'ai'], desc: '一体化钢厂。' },
   nuke3:     { name: '三代核电', cost: 5000, col: 10, pre: ['nuke2'], desc: '三代核发电厂、核动力推进器。' },
   nuke4:     { name: '四代核电', cost: 7000, col: 11, pre: ['nuke3', 'ai'], desc: '四代核发电厂（占地仅 4）。' },
-  plasma:    { name: '等离子物理', cost: 8000, col: 11, pre: ['nuke3', 'missile'], desc: '等离子组件、等离子炮。' },
+  plasma:    { name: '等离子物理', cost: 8000, col: 11, pre: ['nuke3', 'missile'], desc: '等离子组件、等离子炮塔。' },
   fusion:    { name: '可控核聚变', cost: 5000, col: 12, pre: ['nuke4', 'plasma'], desc: '核聚变发电厂。' },
   antigrav:  { name: '反重力', cost: 6500, col: 13, pre: ['fusion'], desc: '反重力引擎。' },
   skycarrier:{ name: '空天母舰', cost: 9000, col: 14, pre: ['antigrav', 'steel6'], desc: '空天母舰舰桥。升空，飞向群星！' },
@@ -431,6 +442,9 @@ D.ISLE = { max: 8, near: 30, far: 85, gap: 24,
 // 土著：送礼的成功率、每被拒一次加多少、礼物贵多少；武力征召时动手的机会、每人的耐久和伤害、打赢后肯跟你走的比例
 D.NATIVES = { gift: 0.6, more: 0.15, dearer: 0.5, fight: 0.5, hp: 14, atk: 0.4, join: 0.6 };
 
+// 海上的敌人（第一部）：同时最多几条船、几座浮台；海盗占多少（第 5 天前 / 后）；从第几天起成队出现、多大机会；耐久和伤害在公式上再乘多少
+D.FOE = { ships: 6, bases: 3, spawn: 0.1, pirate: [0.5, 0.62], squadDay: 5, squad: 0.4, hp: 1.25, atk: 1.15 };
+
 D.FACTIONS = {
   pirate:  { name: '海盗浮城', color: '#ff3b6b', hostile: true },
   trader:  { name: '商队浮台', color: '#ffd166' },
@@ -438,7 +452,7 @@ D.FACTIONS = {
 };
 
 D.NAMES = {
-  pirate: ['血鲨号', '黑潮号', '锈牙号', '裂浪号', '夜枭号', '毒鳐号'],
+  pirate: ['血鲨号', '黑潮号', '锈牙号', '裂浪号', '夜枭号', '毒鳐号', '断锚号', '铁颚号', '鬼礁号', '灰鲭号', '渡鸦号', '沉钟号'],
   pirateBase: ['锈港', '赤礁堡', '霓虹鬼城', '断桅寨', '深渊集市'],
   trader: ['信天翁商会', '蓝鲸货栈', '流萤商船', '海猫小铺', '风铃商队'],
   island: ['无名礁', '雾屿', '萤火岛', '风之谷', '月眠岛', '琥珀屿', '青苔岛', '星砂岛'],

@@ -72,7 +72,7 @@ const Saves = {
       let dirty = false;
       for (const n in Saves.idx) {
         if (Saves.idx[n].score !== undefined) continue;
-        try { const o = JSON.parse(localStorage.getItem(Saves.PREFIX + n)); if (o && o.ver === 1) { Saves.record(n, o); dirty = true; } } catch (e) { /* 存档读不了就先不计分 */ }
+        try { const o = JSON.parse(localStorage.getItem(Saves.PREFIX + n)); if (o && (o.ver === 1 || o.ver === 2)) { Saves.record(n, o); dirty = true; } } catch (e) { /* 存档读不了就先不计分 */ }
       }
       if (dirty) Saves.write();
     } catch (e) { console.error(e); }
@@ -144,7 +144,7 @@ const Saves = {
     let s;
     try { s = JSON.parse(raw); } catch (e) { return { err: '内容已经损坏' }; }
     if (!s || typeof s !== 'object') return { err: '内容已经损坏' };
-    if (s.ver !== 1) return { err: '来自不兼容的版本' };
+  if (s.ver !== 1 && s.ver !== 2) return { err: '来自不兼容的版本' };
     if (!(s.base && s.base.tiles && Array.isArray(s.base.buildings) && s.res && s.pop && s.tech && s.queues && s.world && Array.isArray(s.world.entities))) return { err: '缺少必要的内容' };
     if (!Object.keys(s.base.tiles).length) return { err: '里面没有基地' };
     const P = D.PARTS[s.part === 2 ? 2 : 1];
@@ -234,7 +234,7 @@ function newGame() {
     hero: { tool: 'rod', hook: 0, busy: null },
     pop: { worker: 0, soldier: 0, scholar: 0, scientist: 0 },
     health: 100,
-    base: { x: 0, y: 0, tiles: {}, buildings: [], nextId: 1, hp: 60, nav: null, steer: null },
+    base: { x: 0, y: 0, tiles: {}, buildings: [], nextId: 1, hp: 60, dmg: 0, nav: null, steer: null },
     tech: { survival: true },
     fleet: [],
     queues: { shipyard: [], military: [] },
@@ -268,6 +268,7 @@ function save(silent) {
   if (!n || !G.s || !Saves.idx[n]) return false;
   try {
     G.s.island = n;
+    G.s.ver = P2() ? 1 : 2;   // 第一部的规则大改（2026-12-31）以后写 2：主线版认不得新的岛和弹药，会说明读不了、不动它；第二部的存档两边通用
     localStorage.setItem(Saves.PREFIX + n, JSON.stringify(G.s));
     Saves.idx[n].saved = Date.now();
     Saves.record(n, G.s);
@@ -304,6 +305,11 @@ function load() {
     G.s = s;
     rebuildMaps();
     if (noSites) World.oldIslands(s);
+    if (s.part !== 2 && s.base.dmg === undefined) {   // 旧存档：耐久改成记伤，弹药先给够一次的量
+      s.base.dmg = Math.max(0, hullFull() - s.base.hp);
+      for (const r of War.AMMO) if (s.base.buildings.some(b => (D.BUILD[b.type].weapon || {}).ammo === r)) { s.res[r] = Math.max(s.res[r], 10); s.seen[r] = true; }
+      log('规则更新：炮塔和导弹要用弹药，由兵工厂生产，存在军火库；防护罩一直要用电；战后耐久不会自己恢复，要下令修船；每一仗都有伤亡。', 'tip');
+    }
     if (!s.rules) {
       s.rules = 2;
       log('规则更新：① 建筑要挨着空的浮力块（通路）才能工作；② 工人每天只上一班 8 小时，建筑默认只开早班，在建筑面板里可以加开中班、夜班。', 'tip');
@@ -353,6 +359,7 @@ function rebuildMaps() {
   G.occ.clear(); G.bmap.clear();
   const counts = {}, done = {}, caps = { ...D.BASE_CAP }, capR = {};
   let house = 1, armor = 0;
+  const shields = [];   // 第一部的防护罩：通着电才算数，见 War.shields
   for (const b of G.s.base.buildings) {
     G.bmap.set(b.id, b);
     const d = bdef(b);
@@ -362,9 +369,10 @@ function rebuildMaps() {
     done[b.type] = (done[b.type] || 0) + 1;
     if (d.storage) for (const c in d.storage) caps[c] += d.storage[c];
     if (d.store) for (const r in d.store) capR[r] = (capR[r] || 0) + d.store[r];   // 专用的罐（第二部的冰罐、气罐）：只给某一种资源加容量
+    if (b.type === 'armor' && !P2()) shields.push(b);
     house += d.housing || 0; armor += b.type === 'armor' ? shieldLvl(b).armor : d.armor || 0;
   }
-  G.counts = counts; G.done = done; G.caps = caps; G.capR = capR; G.housing = house; G.armor = armor;
+  G.counts = counts; G.done = done; G.caps = caps; G.capR = capR; G.housing = house; G.armor = armor; G.shields = shields;
   G.buildVer = (G.buildVer || 0) + 1;
   tilesChanged();
 }
@@ -501,8 +509,13 @@ function nearestTileWorld(wx, wy) {
   return best;
 }
 function maxBaseHP() {
-  return 40 + tileCount() * 5 + G.armor;
+  if (P2()) return 40 + tileCount() * 5 + G.armor;
+  let a = 0;
+  for (const b of G.shields || []) if (b.on && !b.dead) a += shieldLvl(b).armor;
+  return 40 + tileCount() * 5 + a;
 }
+// 第一部：所有防护罩都通着电时的上限
+function hullFull() { return 40 + tileCount() * 5 + G.armor; }
 
 // ---------------------------------------------------------------- 日志 / 时间
 function log(msg, type) {

@@ -195,6 +195,8 @@ window.UI = {
       case 'dismantle': { const e = World.get(+arg); if (e) { if (!World.inRange(e)) { toast('太远了'); return; } World.dismantle(e); UI.closeModal(); } break; }
       case 'goto': { const e = World.get(+arg); if (e) { s.base.nav = { x: e.x, y: e.y }; s.base.steer = null; toast('航向已设定：' + e.name); } break; }
       case 'retreat': Combat.retreat(); break;
+      case 'aim': War.aim(+arg); break;
+      case 'fix': War.fix(); break;
       case 'goal': Goals.claim(arg); UI.refreshSide(true); break;
       case 'ev': Ev.choose(+arg); break;
       case 'proj': UI.showProj(arg); break;
@@ -224,9 +226,7 @@ window.UI = {
         if (s.battle) { toast('战斗中不能升级防护罩'); return; }
         if (!techOk(nx.tech)) { toast(`需要科技「${D.TECH[nx.tech].name}」`); return; }
         if (!pay(nx.cost)) { toast('材料不足'); return; }
-        const was = maxBaseHP();
-        b.lvl = (b.lvl || 1) + 1; rebuildMaps();
-        s.base.hp += maxBaseHP() - was;   // 新加的耐久马上能用，不用慢慢回
+        b.lvl = (b.lvl || 1) + 1; rebuildMaps(); War.hull();
         G.fx.push({ type: 'shine', x: s.base.x + b.x + 0.5, y: s.base.y + b.y + 0.5, w: 1, h: 1, ht: 12, life: 0.9, max: 0.9 });
         sfx('place', { x: s.base.x + b.x, y: s.base.y + b.y });
         log(`防护罩升到 ${b.lvl} 级，基地耐久上限 ${maxBaseHP()}。`, 'good'); UI.refreshSide(true);
@@ -497,11 +497,11 @@ window.UI = {
     return `<h3>${D.T.baseTitle}<button class="x" data-act="sideOpen" data-tip="收起">▴</button></h3>
       <div class="kv"><span>${D.T.tile}</span><b>${tileCount()} 块（库存 ${Math.floor(s.res.floats)}）</b></div>
       <div class="kv"><span>耐久</span><b>${Math.round(hp)} / ${mhp}</b></div>
-      ${bar(hp / mhp, '#7dff6a')}
+      ${bar(hp / mhp, '#7dff6a')}${P2() ? '' : UI.fixHTML()}
       <div class="kv"><span>推力 / 航速</span><b>${thr.toFixed(1)} / ${sp.toFixed(2)} 格/秒${thr > 0 && Sim.stall() ? ` <span class="no">缺${Sim.stall()}</span>` : ''}</b></div>
       <div class="kv"><span>航行距离</span><b>${Math.round(s.world.dist)} 格</b></div>
       <div class="kv"><span>${D.T.danger}</span><b>Lv ${World.levelAt(baseCenter().x, baseCenter().y)}</b></div>
-      <div class="kv"><span>火力</span><b>${Combat.dps()} /秒</b></div>
+      <div class="kv"><span>火力</span><b>约 ${fmt(Combat.dps())} /秒</b></div>${!P2() && War.ammo().length ? `<div class="kv"><span>弹药</span><b>${War.ammoStr()}</b></div>` : ''}
       <div class="kv"><span>${D.T.idle}</span><b>${G.idleWorkers || 0}</b></div>
       <hr>
       ${jam}${UI.siteHTML()}${goals}${hint}`;
@@ -540,21 +540,26 @@ window.UI = {
     if (b.nopath) h += `<p class="no">🚧 没有通路，已停工：四周要留一块空的${D.T.tile}，并且能从那里走到别的空地。把它搬到路边，或者挪开挡路的建筑。</p>`;
     if (b.unpowered) h += `<p class="no">⚡ 电力不足，停止运转！</p>`;
     else if (b.starved && d.in) h += `<p class="warn">⚠ 原料不足或仓库已满。</p>`;
-    if (b.resting) h += `<p class="dim">💤 现在是${D.SHIFTS[Sim.shiftNow()].name}，这座建筑没开这一班，${D.T.worker}回去休息了。想多干几个小时就加开班次（每多一班要多配 ${d.workers} 名${D.T.worker}）。</p>`;
+    if (s.base.fix && d.workers) h += `<p class="warn">🔧 全员修船中，还要 ${gameDur(s.base.fix.t)}。修好自动开工。</p>`;
+    else if (b.resting) h += `<p class="dim">💤 现在是${D.SHIFTS[Sim.shiftNow()].name}，这座建筑没开这一班，${D.T.worker}回去休息了。想多干几个小时就加开班次（每多一班要多配 ${d.workers} 名${D.T.worker}）。</p>`;
     else if (d.workers && !b.nopath && b.on && b.staff < d.workers) h += `<p class="warn">${D.T.shortStaff}</p>`;
     if (d.thrust) h += `<div class="kv"><span>推力</span><b>${d.thrust}${d.wind ? ' × 风力' : ''}</b></div>`;
     if (d.fuel) h += `<div class="kv"><span>航行燃料/分</span><b>${Object.entries(d.fuel).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ')}</b></div>`;
     if (d.weapon) {
       const t = Combat.turrets().find(t => t.b === b);
-      h += `<div class="kv"><span>伤害</span><b>${d.weapon.dmg}/秒</b></div><div class="kv"><span>操纵</span><b class="${t && t.manned ? '' : 'no'}">${t && t.manned ? '已配备战士' : `需 ${d.weapon.crew} 名战士`}</b></div>`;
+      const w = d.weapon;
+      h += w.every ? `<div class="kv"><span>射击</span><b>${w.every} 秒一${b.type === 'drone' ? '批' : '发'}，每${b.type === 'drone' ? '批' : '发'}伤害 ${w.shot}</b></div>` : `<div class="kv"><span>伤害</span><b>${w.dmg}/秒</b></div>`;
+      if (w.ammo) { const a = War.ammo().find(q => q.r === w.ammo); h += `<div class="kv"><span>${D.RES[w.ammo].name}库存</span><b class="${a.n < 1 ? 'no' : ''}">${D.RES[w.ammo].icon}${a.n} / ${cap(w.ammo)}${a.guns && a.n ? `，${a.guns} 座一起打能打 ${Math.round(a.sec)} 秒` : ''}</b></div>`; }
+      if (w.power) h += `<div class="kv"><span>战斗耗电/分</span><b>⚡${w.power}</b></div>`;
+      h += t && t.dry ? `<p class="no">${t.dry === 'power' ? '⚡ 没电，开不了火。' : `${D.RES[t.dry].icon} 没有${D.RES[t.dry].name}，开不了火。到兵工厂生产。`}</p>` : `<div class="kv"><span>操纵</span><b class="${t && t.manned ? '' : 'no'}">${t && t.manned ? '已配备战士' : `需 ${w.crew} 名战士`}</b></div>`;
     }
     if (d.storage) h += `<div class="kv"><span>储量</span><b>${Object.entries(d.storage).map(([c, n]) => `${D.T.capName[c] || c}+${n}`).join(' ')}</b></div>`;
     if (d.store) h += `<div class="kv"><span>储量</span><b>${Object.entries(d.store).map(([r, n]) => `${D.RES[r].icon}+${n}`).join(' ')}</b></div>`;
     if (d.housing) h += `<div class="kv"><span>住房</span><b>${d.housing} 人</b></div>`;
     if (b.type === 'armor' && !(b.build > 0)) {
       const lv = b.lvl || 1, nx = shieldLvl(b, 1);
-      h += `<div class="kv"><span>等级</span><b>${lv} / ${D.SHIELD_LVL.length} 级</b></div><div class="kv"><span>基地耐久</span><b>+${shieldLvl(b).armor}</b></div>`;
-      if (nx) h += `<div class="row"><span>升到 ${lv + 1} 级：耐久 +${nx.armor}${techOk(nx.tech) ? '' : `<small>🔒 ${D.TECH[nx.tech].name}</small>`}</span><button data-act="upgradeShield" data-arg="${b.id}">${costStr(nx.cost)}</button></div>`;
+      h += `<div class="kv"><span>等级</span><b>${lv} / ${D.SHIELD_LVL.length} 级</b></div><div class="kv"><span>基地耐久</span><b class="${b.dead ? 'no' : ''}">+${shieldLvl(b).armor}${b.dead ? '（没生效）' : ''}</b></div>${P2() ? '' : `<div class="kv"><span>一直耗电/分</span><b>⚡${shieldLvl(b).power}</b></div>`}`;
+      if (nx) h += `<div class="row"><span>升到 ${lv + 1} 级：耐久 +${nx.armor}${P2() ? '' : `，耗电 ${nx.power}/分`}${techOk(nx.tech) ? '' : `<small>🔒 ${D.TECH[nx.tech].name}</small>`}</span><button data-act="upgradeShield" data-arg="${b.id}">${costStr(nx.cost)}</button></div>`;
     }
     // 专属功能
     if (b.type === 'workbench' || d.craft) {
@@ -572,7 +577,7 @@ window.UI = {
       <div class="btns"><button data-act="enroll" data-arg="1">入学 +1</button><button data-act="enroll" data-arg="10">+10</button><button data-act="enroll" data-arg="-1">退学 -1</button></div>
       <p class="dim">下次产生科学家：第 ${(Math.floor((dayOf(s.t) - 1) / 10) + 1) * 10 + 1} 天（需 ≥100 学者）</p>`;
     if (d.research) h += `<div class="kv"><span>当前科研速度</span><b>🔬 ${fmt(Sim.researchRate())}/分</b></div>`;
-    h += `<hr><div class="btns">${d.workers || d.in || d.idle || d.thrust || d.weapon || d.autoSalvage ? `<button data-act="toggle" data-arg="${b.id}">${b.on ? '⏸ 停工' : '▶ 开工'}</button>` : ''}<button data-act="move" data-arg="${b.id}" title="也可以直接双击建筑">✥ 搬迁</button>${d.keep ? '' : `<button class="danger" data-act="raze" data-arg="${b.id}" title="快捷键 Del">🔨 拆除</button>`}</div>`;
+    h += `<hr><div class="btns">${d.workers || d.in || d.idle || d.thrust || d.weapon || d.autoSalvage || (b.type === 'armor' && !P2()) ? `<button data-act="toggle" data-arg="${b.id}">${b.on ? '⏸ 停工' : '▶ 开工'}</button>` : ''}<button data-act="move" data-arg="${b.id}" title="也可以直接双击建筑">✥ 搬迁</button>${d.keep ? '' : `<button class="danger" data-act="raze" data-arg="${b.id}" title="快捷键 Del">🔨 拆除</button>`}</div>`;
     return h;
   },
   queueHTML(q) {
@@ -588,7 +593,7 @@ window.UI = {
       h += `<h4>队列</h4>`;
       list.forEach((it, i) => {
         const sr = src.find(x => x.id === it.id);
-        h += `<div class="row"><span>${sr.icon} ${sr.name}</span><button class="mini" data-act="unqueue" data-arg="${q}:${i}">✕</button></div>${i === 0 ? bar(it.prog / it.time, '#ffd23f') : ''}`;
+        h += `<div class="row"><span>${sr.icon} ${sr.name}</span><button class="mini" data-act="unqueue" data-arg="${q}:${i}">✕</button></div>${i === 0 ? bar(it.prog / it.time, '#ffd23f') + (it.full ? '<p class="no">做好了，弹药放不下。打掉一些，或者加建军火库。</p>' : '') : ''}`;
       });
     }
     return h;
@@ -628,7 +633,7 @@ window.UI = {
       }
     } else if (e.kind === 'ship' || e.kind === 'base') {
       if (!e.maxhp) Combat.arm(e);
-      if (e.sub !== 'ruin') h += `<div class="kv"><span>战力</span><b>耐久 ${Math.round(e.hp)} · 伤害 ${e.atk.toFixed(1)}/秒</b></div><div class="kv"><span>我方火力</span><b>${Combat.dps()}/秒 · 耐久 ${Math.round(s.base.hp)}</b></div>`;
+      if (e.sub !== 'ruin') h += `<div class="kv"><span>战力</span><b>耐久 ${Math.round(e.hp)} · 伤害 ${e.atk.toFixed(1)}/秒</b></div><div class="kv"><span>我方</span><b>约 ${fmt(Combat.dps())}/秒 · 耐久 ${Math.round(s.base.hp)}</b></div>${War.ammo().length ? `<div class="kv"><span>弹药</span><b>${War.ammoStr()}</b></div>` : ''}${e.defeated ? '' : War.odds(War.band(e))}`;
       if (e.kind === 'base') h += `<div class="kv"><span>浮力块</span><b>${e.data.tiles} 块</b></div>`;
       if (e.data.offers) {
         h += `<h4>🤝 交易</h4>`;
@@ -653,9 +658,16 @@ window.UI = {
     const s = G.s, R = e.data.site && D.RELICS[e.data.site];
     return `<p class="desc">${R ? `${R.site.at}的残骸立在岛中间，「${R.name}」就藏在里面。一伙武装占着这座岛，不会追出来，不打掉他们就上不去。` : '他们拿起了武器，不会再和你谈了。打赢了，大半人会跟你走。'}</p>
       <div class="kv"><span>守军</span><b>耐久 ${Math.round(e.hp)} / ${e.maxhp} · 伤害 ${e.atk.toFixed(1)}/秒</b></div>
-      <div class="kv"><span>我方</span><b>${Combat.dps()}/秒 · 耐久 ${Math.round(s.base.hp)}</b></div>
-      ${Proj.odds([{ hp: e.hp, atk: e.atk }])}
+      <div class="kv"><span>我方</span><b>约 ${fmt(Combat.dps())}/秒 · 耐久 ${Math.round(s.base.hp)}</b></div>${War.ammo().length ? `<div class="kv"><span>弹药</span><b>${War.ammoStr()}</b></div>` : ''}
+      ${War.odds([e])}
       <div class="btns"><button class="danger" data-act="attack" data-arg="${e.id}">⚔ 进攻</button>${go}</div><p class="dim">撤下来以后守军会慢慢补员。</p>`;
+  },
+  // 修船：按钮，或者修到哪了
+  fixHTML() {
+    const B = G.s.base;
+    if (B.fix) return `<div class="kv"><span>🔧 全员修船中</span><b>还要 ${gameDur(B.fix.t)}</b></div>${bar(1 - B.fix.t / B.fix.max, '#ffd23f')}`;
+    if (!War.canFix()) return '';
+    return `<div class="btns"><button data-act="fix" data-tip="所有工人都去修船，要用工人的设施全部停工，修好之前停不下来。帆和发动机照常，可以边走边修">🔧 修船（约 ${gameDur(War.fixTime())}，全员投入）</button></div>`;
   },
   // 下一件科技文献在哪：前置科技齐了就一直挂着；展开侧栏时总能看到
   siteHTML() {
@@ -751,7 +763,7 @@ window.UI = {
     const tag = (name, tip) => out.push({ html: `<span class="tu">${name}</span>`, tip });
     for (const c of D.CRAFT) if (c.tech === id) tag(c.name, `${D.T.craftAt} · ${c.name}：${c.desc}`);
     for (const c of D.SHIPYARD) if (c.tech === id) tag(c.name, `${D.T.yard} · ${c.name}：${c.desc || ''}`);
-    for (const c of D.MILITARY) if (c.tech === id) tag(c.name, `${D.T.arms || '军用工业中心'} · ${c.name}`);
+    for (const c of D.MILITARY) if (c.tech === id) tag(c.name, `${D.T.arms || '兵工厂'} · ${c.name}`);
     for (const c of D.FISH_GEAR) if (c.tech === id) tag(c.name, `捕鱼船升级 · ${c.name}（${c.rate}/分）`);
     for (const c of D.MINE_LVL) if (c.tech === id) tag(c.name.split(' ')[0], `采矿船升级 · ${c.name}`);
     return out;
@@ -946,13 +958,20 @@ window.UI = {
       <ul><li>每人每分钟消耗 💧0.3 淡水和 🍽️0.3 食物。缺水缺粮会降低健康度，健康归零时有人死去。</li>
       <li>下雨时集雨器收集淡水；有电后可建海水淡化中心。</li></ul>
       <h4>人员</h4>
-      <ul><li>人员来自救援求救者、击败敌人俘虏、登岛征召土著，最初都是工人。</li>
+      <ul><li>人员来自救援求救者、击败敌人俘虏、登岛征召土著，最初都是工人。人多了以后求救者会少很多。</li>
       <li>兵营：工人 → 战士（操纵武器）。大学：工人 → 学者；每 3 游戏天，每 25 名学者产生 1 名科学家。</li>
       <li><b>阶段目标</b>：每个时代三个，做到了在右侧小条点一下领奖；仓库放不下时先留着。</li>
       <li><b>随机事件</b>：每隔几分钟一张二选一的卡片，不暂停游戏，60 秒不选就按不花钱的处理。</li>
       <li>最后三项科技是<b>分段工程</b>：付完科研点还要交材料、稳定供电，再顶住试车引来的海盗。</li>
       <li><b>三班制</b>：一天分早班（8–16 点）、中班（16–24 点）、夜班（0–8 点）。每名工人每天只上一班，下班走回住处休息。建筑默认只开早班；选中建筑可以加开中班、夜班，每多一班要多配一批工人。捕鱼船船员、战士、学者、科学家不轮班。</li>
       <li>研发中心的科研速度、遗迹岛获得的文明知识，都与科学家数量正相关。</li></ul>
+      <h4>作战</h4>
+      <ul><li>武器<b>一发一发地打</b>：炮塔用炮弹，导弹垂发单元用导弹，打光了就没有火力。弹药在<b>兵工厂</b>生产，存在<b>军火库</b>里。弓箭塔、步枪不用弹药；无人机平台、等离子炮塔有电就行。</li>
+      <li>没在操炮的战士每人拿一支<b>步枪</b>就能一起打，工作台和兵工厂都能做。</li>
+      <li>雷达上的三角是敌人：绿色有把握，黄色很悬，红色打不过；<b>点一下看战力</b>。离得近的敌人会一起上来，开打之前先看好周围、想好往哪边撤。</li>
+      <li>每一仗不论输赢都有<b>伤亡</b>，敌人越强伤亡越大；打赢了能俘虏更多人。后期人口主要靠作战和土著岛。</li>
+      <li>耐久<b>不会自己恢复</b>：打完要下令<b>修船</b>，所有工人都去修，要工人的设施全部停工，修好才恢复。</li>
+      <li><b>防护罩</b>一直要用电（一级 10、二级 30、三级 100 /分），断电 5 秒就失效。</li></ul>
       <h4>建造与通路</h4>
       <ul><li>建筑放下后要<b>施工一段时间</b>才建好（越大越久，最长一个游戏日），期间不提供产出、容量和住房；这时拆除会全额退回材料。</li>
       <li>人只能走<b>没有建筑的浮力块</b>。每座建筑至少要有一边挨着连成片的空地（通路），否则头顶出现 🚧 并停工——搬迁它，或者挪开挡路的建筑。仓库和住房的容量不受影响，防护罩不需要通路。</li>
@@ -1179,7 +1198,7 @@ window.UI = {
       <h4>② 稳定供电</h4><div class="kv"><span>每分钟 ⚡${fmt(d.power)}，合计 ${d.secs} 秒</span>${st(1)}</div>${bar(p.step > 1 ? 1 : p.prog / d.secs, '#7df9ff')}
       ${p.step === 1 ? `<p class="${p.hold || p.on ? 'dim' : 'warn'}">${p.hold ? '已暂停，不用电。' : p.on ? '正在供电。' : '电不够，先停着，进度不会丢。'} 存电 ${fmt(s.res.power)} / ${fmt(cap('power'))}，净 ${net >= 0 ? '+' : ''}${fmt(net)}/分。</p><div class="btns"><button data-act="projHold" data-arg="${id}">${p.hold ? '▶ 继续供电' : '⏸ 暂停供电'}</button></div>` : ''}
       <h4>③ 顶住袭击</h4><div class="kv"><span>${d.raid.map(k => foe[k]).join(' → ')}${d.raid.length > 1 ? '，依次来' : ''}</span>${st(2)}</div>
-      ${p.step === 2 ? (p.wave < 0 ? `<p class="desc">试车的动静会把海盗引来，等级 Lv${L}。现在的火力 ${Combat.dps()}/秒，耐久 ${Math.round(s.base.hp)} / ${maxBaseHP()}。打输或撤退可以重来，前两步不用重做。</p>${Proj.guess(id)}<div class="btns"><button class="danger" data-act="projRaid" data-arg="${id}">⚠ 下令试车</button></div>` : `<p class="warn">第 ${p.wave + 1} / ${d.raid.length} 波正在过来。</p>`) : ''}`;
+      ${p.step === 2 ? (p.wave < 0 ? `<p class="desc">试车的动静会把海盗引来，等级 Lv${L}。现在的火力约 ${fmt(Combat.dps())}/秒，耐久 ${Math.round(s.base.hp)} / ${maxBaseHP()}。打输或撤退可以重来，前两步不用重做。</p>${Proj.guess(id)}<div class="btns"><button class="danger" data-act="projRaid" data-arg="${id}">⚠ 下令试车</button></div>` : `<p class="warn">第 ${p.wave + 1} / ${d.raid.length} 波正在过来。</p>`) : ''}`;
     if (refresh && UI.modalKey !== 'proj') return;
     UI.modal(h, '', 'proj');
   },
@@ -1189,10 +1208,12 @@ window.UI = {
     const e = World.get(s.battle.eid);
     if (!e) { el.classList.add('hidden'); return; }
     el.classList.remove('hidden');
-    el.innerHTML = `<div class="bt">⚔ 战斗：${e.name} Lv${e.lvl}</div>
-      <div class="bside"><span>敌方</span>${bar(e.hp / e.maxhp, '#ff3b6b')}<small>${Math.max(0, Math.round(e.hp))}/${e.maxhp} · ${e.atk.toFixed(1)}/秒</small></div>
-      <div class="bside"><span>我方</span>${bar(s.base.hp / maxBaseHP(), '#7dff6a')}<small>${Math.max(0, Math.round(s.base.hp))}/${maxBaseHP()} · ${Combat.dps()}/秒</small></div>
-      <div class="btns">${e.hostile && !P2() ? `<button data-act="tribute" data-arg="${e.id}">💰 保护费</button>` : ''}<button data-act="retreat">🏳 撤退</button></div>`;
+    const more = (s.battle.more || []).map(id => World.get(id)).filter(Boolean);
+    el.innerHTML = UA.html(`<div class="bt">⚔ 战斗：${e.name} Lv${e.lvl}</div>
+      <div class="bside"><span>敌方</span>${bar(e.hp / e.maxhp, '#ff3b6b')}<small>${Math.max(0, Math.round(e.hp))}/${e.maxhp} · ${(more.reduce((a, o) => a + o.atk, e.atk)).toFixed(1)}/秒${more.length ? `（${more.length + 1} 个敌人合计）` : ''}</small></div>
+      ${more.length ? `<div class="btns foes">${more.map(o => `<button class="mini" data-act="aim" data-arg="${o.id}" data-tip="先打它">🎯 ${o.name} Lv${o.lvl} · ${Math.round(Math.max(0, o.hp) / o.maxhp * 100)}%</button>`).join('')}</div>` : ''}
+      <div class="bside"><span>我方</span>${bar(s.base.hp / maxBaseHP(), '#7dff6a')}<small>${Math.max(0, Math.round(s.base.hp))}/${maxBaseHP()} · 约 ${fmt(Combat.dps())}/秒 ${P2() ? '' : War.ammoStr()}</small></div>
+      <div class="btns">${e.hostile && !P2() ? `<button data-act="tribute" data-arg="${e.id}">💰 保护费</button>` : ''}<button data-act="retreat">🏳 撤退</button></div>`);
   },
 
   // ------------------------------------------------------------ 日志 / 提示

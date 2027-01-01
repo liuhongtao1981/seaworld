@@ -1143,6 +1143,10 @@ window.C2 = {
     const p = s.pop, cuts = [p.worker, p.worker + p.soldier, p.worker + p.soldier + p.scholar];
     const dt = (G.frameDt || 0.016) * (G.paused ? 0 : Math.min(4, s.speed || 1));
     const night = C2.nightF > 0.75, now = Sim.shiftNow();
+    // 打仗：战士站到离敌人最近的空地；修船：工人沿着船边干活
+    const foe = !P2() && s.battle ? World.get(s.battle.eid) : null, rim = !P2() && (foe || s.base.fix) ? net.list.filter(q => q.c === net.main && (!s.base.tiles[key(q.x + 1, q.y)] || !s.base.tiles[key(q.x - 1, q.y)] || !s.base.tiles[key(q.x, q.y + 1)] || !s.base.tiles[key(q.x, q.y - 1)])) : [];
+    if (!rim.length && (foe || s.base.fix)) rim.push(...net.list.filter(q => q.c === net.main));
+    const near = foe ? rim.slice().sort((a, b) => Math.hypot(a.x + s.base.x - foe.x, a.y + s.base.y - foe.y) - Math.hypot(b.x + s.base.x - foe.x, b.y + s.base.y - foe.y)).slice(0, 6) : [];
     C2.walkers.forEach((w, i) => {
       const idx = Math.floor(i * tot / want);
       w.type = idx < cuts[0] ? 'worker' : idx < cuts[1] ? 'soldier' : idx < cuts[2] ? 'scholar' : 'scientist';
@@ -1154,7 +1158,9 @@ window.C2 = {
       w.moving = false;
       // 现在该干什么
       let plan = 'roam', tgt = null;
-      if (w.type === 'worker') {
+      if (!P2() && w.type === 'soldier' && foe) { tgt = near[i % near.length]; if (tgt) plan = 'fight' + foe.id; }
+      else if (!P2() && w.type === 'worker' && s.base.fix) { tgt = rim[(i * 5 + Math.floor(s.base.fix.t / 20)) % rim.length]; if (tgt) plan = 'fix' + Math.floor(s.base.fix.t / 20); }
+      else if (w.type === 'worker') {
         const job = C2.jobOf(idx);
         if (job && job.sea) plan = 'sea';
         else if (job) {
@@ -1167,7 +1173,7 @@ window.C2 = {
       if (plan === 'sea') { w.asleep = true; w.plan = plan; return; }
       if (plan !== w.plan) { w.plan = plan; w.path = null; w.asleep = false; w.wait = 0; if (tgt) C2.walkerGo(w, tgt.x, tgt.y); }
       if (w.path && w.path.length) { // 在路上
-        let left = 0.8 * dt;
+        let left = (plan.startsWith('fight') || plan.startsWith('fix') ? 1.8 : 0.8) * dt;
         w.asleep = false;
         while (w.path.length && left > 0) {
           const [tx, ty] = w.path[0], dx = tx - w.x, dy = ty - w.y, d = Math.hypot(dx, dy);
@@ -1180,6 +1186,7 @@ window.C2 = {
       if (plan === 'home') { w.asleep = true; return; } // 到家，进屋休息
       w.asleep = false;
       if ((w.wait -= dt) > 0) return;
+      if (foe && plan.startsWith('fight')) { w.dir = dir4(foe.x - s.base.x - w.x, foe.y - s.base.y - w.y); w.wait = 0.6; return; }   // 站定，面朝敌人
       if (plan !== 'roam') { // 在岗位门口：偶尔挪一挪
         if (tgt && Math.random() < 0.3) C2.walkerGo(w, tgt.x, tgt.y);
         w.wait = rand(3, 8);
@@ -1268,7 +1275,7 @@ window.C2 = {
     } else if (e.kind === 'island') C2.drawIsland(e, T, k);
     else if (e.kind === 'ship') C2.drawNpcShip(e, T, k, bob);
     else if (e.kind === 'base') C2.drawNpcBase(e, T, k);
-    if (e.maxhp && G.s.battle && G.s.battle.eid === e.id) {
+    if (e.maxhp && War.has(e)) {
       const q = C2.P(e.x, e.y, e.data.site ? 128 : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(q.x - 31, q.y - 1, 62, 7);
       ctx.fillStyle = '#ff3b6b'; ctx.fillRect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 5);
@@ -1628,6 +1635,15 @@ window.C2 = {
     }
     ps.length = Math.min(n, 500);
   },
+  // 无人机（没有图时代码画的）：十字机架、四个旋翼、机腹一点蓝光
+  droneShape(ctx, x, y, k, sp) {
+    ctx.strokeStyle = '#3c4656'; ctx.lineWidth = 1.4 * k;
+    ctx.beginPath(); ctx.moveTo(x - 6 * k, y - 3 * k); ctx.lineTo(x + 6 * k, y + 3 * k); ctx.moveTo(x + 6 * k, y - 3 * k); ctx.lineTo(x - 6 * k, y + 3 * k); ctx.stroke();
+    ctx.fillStyle = '#566276'; ctx.beginPath(); ctx.ellipse(x, y, 3.4 * k, 2.2 * k, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = `rgba(210,235,250,${0.35 + 0.15 * Math.sin(sp)})`;
+    for (const [dx, dy] of [[-6, -3], [6, -3], [-6, 3], [6, 3]]) { ctx.beginPath(); ctx.ellipse(x + dx * k, y + dy * k - 1 * k, 3.2 * k, 1.5 * k, 0, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#7df9ff'; ctx.fillRect(x - 1 * k, y - 0.6 * k, 2 * k, 1.4 * k);
+  },
   drawFx() {
     const ctx = C2.ctx, k = C2.cam.zoom;
     const dt = G.paused ? 0 : (G.frameDt || 0.016);
@@ -1645,10 +1661,9 @@ window.C2 = {
         const t = 1 - f.life / f.max;
         const a = C2.P(f.from.x, f.from.y, f.from.z || 0), b = C2.P(f.to.x, f.to.y, 4);
         if (f.from.ox !== undefined) { a.x += f.from.ox * k; a.y += f.from.oy * k; }
-        const arc = (f.kind === 'missile' || f.kind === 'cannon' ? 40 : 10) * k;
-        const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * arc;
-        const t0 = Math.max(0, t - 0.12);
-        const x0 = a.x + (b.x - a.x) * t0, y0 = a.y + (b.y - a.y) * t0 - Math.sin(t0 * Math.PI) * arc;
+        const q1 = BX.path(f, t, a, b, k), x = q1.x, y = q1.y;
+        const t0 = Math.max(0, t - (f.kind === 'missile' ? 0.05 : 0.12));
+        const q0 = BX.path(f, t0, a, b, k), x0 = q0.x, y0 = q0.y;
         const pj = A.ready && (f.kind === 'bow' ? 'fx_proj_arrow' : f.kind === 'cannon' ? 'fx_proj_shell' : f.kind === 'missile' ? 'fx_proj_missile' : f.kind === 'plasma' ? A.anim('fx_proj_plasma', C2.T) : f.kind === 'enemy' ? 'fx_proj_enemy' : f.kind === 'drone' ? 'fx_proj_shell' : null);
         if (pj && A.fr[pj]) {
           const pa = Math.atan2(y - y0, x - x0);
@@ -1656,11 +1671,21 @@ window.C2 = {
           if (f.kind === 'plasma') { const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; A.draw(ctx, pj, x, y, k); ctx.globalCompositeOperation = op; }
           else A.rot(ctx, pj, x, y, k, pa);
         } else {
-          ctx.strokeStyle = hexA(f.color, 0.6); ctx.lineWidth = (f.kind === 'plasma' ? 4 : 1.8) * k; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
+          ctx.strokeStyle = hexA(f.color, 0.6); ctx.lineWidth = (f.kind === 'plasma' ? 4 : f.kind === 'rifle' ? 1.1 : 1.8) * k; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
           ctx.fillStyle = f.color;
-          ctx.beginPath(); ctx.arc(x, y, (f.kind === 'plasma' ? 5 : 2.5) * k, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, (f.kind === 'plasma' ? 5 : f.kind === 'rifle' ? 1 : 2.5) * k, 0, 7); ctx.fill();
         }
-        C2.light(x, y, 18 * k, f.color, 0.8);
+        C2.light(x, y, (f.kind === 'rifle' ? 6 : 18) * k, f.color, 0.8);
+        if (f.kind === 'missile' && dt && !P2()) { C2._bio.p = { x: x0, y: y0 }; C2._bio.k = k; if (Math.random() < 40 * dt) C2._bio.puff(rand(-1.5, 1.5), 3, 3.5, 6, 1.1); }   // 尾烟
+      } else if (f.type === 'drones') {
+        const t = 1 - f.life / f.max;
+        for (let i = 0; i < f.n; i++) {
+          const d = BX.drone(f, i, t), q = C2.P(d.x, d.y, d.z), g = C2.P(d.x, d.y, 0);
+          ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(g.x, g.y, 5 * k, 2.4 * k, 0, 0, 7); ctx.fill();
+          if (A.ready && A.draw(ctx, 'ent_drone_d0' + ((Math.round((d.ang + Math.PI / 4) / (Math.PI / 4)) % 8) + 8) % 8, q.x, q.y, k)) continue;
+          C2.droneShape(ctx, q.x, q.y, k * 1.6, C2.T * 40 + i);
+          C2.light(q.x, q.y, 7 * k, '#7df9ff', 0.7);
+        }
       } else if (f.type === 'flash') {
         const a = C2.P(f.from.x, f.from.y, f.from.z || 0), t = f.life / f.max;
         if (f.from.ox !== undefined) { a.x += f.from.ox * k; a.y += f.from.oy * k; }
@@ -1956,7 +1981,12 @@ window.C2 = {
       ctx.fillStyle = col;
       const sz = e.kind === 'island' ? 4 : e.kind === 'base' ? 3.5 : 2;
       ctx.beginPath(); ctx.arc(p.x, p.y, sz, 0, 7); ctx.fill();
-      if (e.hostile) { ctx.strokeStyle = 'rgba(255,59,107,0.6)'; ctx.beginPath(); ctx.arc(p.x, p.y, sz + 2 + (sweep % 1) * 3, 0, 7); ctx.stroke(); }
+      if (!P2() && (e.hostile || e.guard)) {   // 敌人：三角，按胜算标色（绿 有把握、黄 很悬、红 打不过）
+        const c3 = ['#7dff6a', '#ffd23f', '#ff3b6b'][War.threat(e)];
+        ctx.save(); ctx.translate(p.x, p.y); ctx.fillStyle = 'rgba(4,14,30,0.9)'; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, 7); ctx.fill();
+        ctx.fillStyle = c3; ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(4.6, 3.6); ctx.lineTo(-4.6, 3.6); ctx.closePath(); ctx.fill(); ctx.restore();
+        if (War.has(e)) { ctx.strokeStyle = c3; ctx.beginPath(); ctx.arc(p.x, p.y, 7 + (sweep % 1) * 3, 0, 7); ctx.stroke(); }
+      } else if (e.hostile) { ctx.strokeStyle = 'rgba(255,59,107,0.6)'; ctx.beginPath(); ctx.arc(p.x, p.y, sz + 2 + (sweep % 1) * 3, 0, 7); ctx.stroke(); }
     }
     const nx = World.nextSite();   // 下一件文献所在的岛：在范围外就标在雷达边上
     if (nx) {
@@ -1969,6 +1999,11 @@ window.C2 = {
     }
     if (s.base.nav) { const p = toM(s.base.nav.x, s.base.nav.y); ctx.strokeStyle = '#00f0ff'; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.stroke(); }
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 7); ctx.fill();
+    G.minimapPick = (mx, my) => {   // 雷达上点中的敌人
+      let b = null, bd = 9;
+      for (const e of s.world.entities) if (e.hostile || e.guard) { const p = toM(e.x, e.y), d = Math.hypot(p.x - mx, p.y - my); if (p.d <= range && d < bd) { bd = d; b = e; } }
+      return b;
+    };
     G.minimapToWorld = (mx, my) => {
       const a = (mx - cx) / rad * range / 0.707, b = (my - cy) / (rad * 0.5) * range / 0.707;
       return { x: c.x + (a + b) / 2, y: c.y + (b - a) / 2 };
