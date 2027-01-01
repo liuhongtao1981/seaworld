@@ -279,6 +279,16 @@ button.big.ghost { box-shadow: none; border-color: var(--line); }
 }
 
 /* ---------------------------------------------------------------- 遗物 */
+/* 救人时的消息卡 */
+.modal.cluecard .modal-card { width: min(660px, 92vw); }
+.clue { text-align: center; }
+.clue img:not(.ico):not(.avatar) { width: 100%; max-height: 52vh; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 10px; }
+.clue .cart { display: flex; justify-content: center; align-items: flex-end; gap: 10px; padding: 26px 0 18px; margin-bottom: 10px; border-radius: 10px;
+  background: radial-gradient(120% 90% at 50% 0, rgba(255, 190, 110, .38), transparent 60%), linear-gradient(#27506e 0 52%, #0e3247 52%); }
+.clue .cart .avatar { width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255, 220, 160, .7); background: #12283a; }
+.clue small { color: var(--dim); letter-spacing: 1px; }
+.clue .say { font-size: 17px; line-height: 1.7; margin: 8px 6px 12px; text-align: left; }
+.clue .btns { justify-content: center; }
 .relic { text-align: center; max-width: 420px; }
 .relic .ri { font-size: 54px; line-height: 1.1; filter: drop-shadow(0 0 14px rgba(255, 210, 63, .55)); }
 .relic small { color: var(--dim); letter-spacing: 1px; }

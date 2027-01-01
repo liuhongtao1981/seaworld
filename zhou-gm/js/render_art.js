@@ -23,6 +23,7 @@ Object.assign(C2, {
   // 海岛名牌：有守军的写等级、标红（两种渲染器共用）
   labelOf(e) {
     if (e.kind === 'survivor') return D.T.sos + e.name;
+    if (e.kind === 'hulk') return e.name + (G.s.haul && G.s.haul.eid === e.id ? ' · 搬运中' : '');
     return `${e.name}${e.kind !== 'island' || e.sub === 'natives' || e.guard ? ' Lv' + e.lvl : ''}${e.guard ? ' · ' + (e.sub === 'natives' ? '敌对' : '有守军') : e.data.site ? (e.data.studied ? ' (已搜过)' : ' · 等你搜索') : e.data.depleted ? ' (已采尽)' : ''}`;
   },
   // 遗迹岛中间的主遗迹：单独一座，按岛心的远近排序，人绕到后面会被它挡住。
@@ -41,6 +42,28 @@ Object.assign(C2, {
         ctx.fillStyle = '#414c55'; ctx.fillRect(p.x + dx * k, p.y + (dy - H) * k, w / 2 * k, H * k);
       }
     }
+  },
+  // 大型漂浮物。zl_hulk_<种类> 是专门画的图（第四批素材）；还没有的话，用废弃平台的地块加上放大的漂浮物凑一座
+  drawHulk(e, T, k) {
+    const ctx = C2.ctx, bob = C2.baking ? 0 : Math.sin(T * 0.9 + e.seed) * 1.6, p = C2.P(e.x, e.y, bob);
+    if (A.ready && A.draw(ctx, 'zl_hulk_' + e.sub, p.x, p.y, k)) return;
+    const art = A.ready && A.fr.ent_base_ruin_tile_01 && A.fr.ent_debris_crate_01_base, lay = e.sub === 'barge' || e.sub === 'ship' ? [[-1, 0], [0, 0], [1, 0]] : [[-1, -1], [0, -1], [-1, 0], [0, 0]], o = e.sub === 'barge' || e.sub === 'ship' ? 0 : 0.5;
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    for (const t of lay) C2.diamond(e.x + t[0] + o - 0.65, e.y + t[1] + o - 0.65, 1.3, 1.3, -3, true);
+    for (const t of lay) {
+      if (art) { const q = C2.P(e.x + t[0] + o - 0.5, e.y + t[1] + o - 0.5, bob); A.draw(ctx, 'ent_base_ruin_tile_01', q.x, q.y, k); }
+      else C2.box(e.x + t[0] + o - 0.5, e.y + t[1] + o - 0.5, 1, 1, bob - 4, 8, e.sub === 'pontoon' ? '#5f6b48' : '#6d7680');
+    }
+    const G2 = { ship: [['crate', -1, -0.1, 1.7], ['crate', -0.3, 0.1, 1.9], ['crate', 0.4, -0.1, 1.7], ['junk', 1, 0.1, 1.3]], silo: [['can', -0.45, -0.45, 3.4], ['can', 0.4, -0.3, 3.2], ['can', -0.3, 0.45, 3.2], ['crate', 0.5, 0.5, 1.1]],
+      barge: [['barrel', -1, 0, 1.5], ['barrel', -0.5, 0.15, 1.5], ['barrel', 0, -0.05, 1.5], ['barrel', 0.5, 0.15, 1.5], ['barrel', 1, 0, 1.5]], pontoon: [['crate', -0.4, -0.4, 1.5], ['barrel', 0.45, -0.4, 1.3], ['junk', -0.4, 0.4, 1.4], ['crate', 0.4, 0.4, 1.6]] }[e.sub] || [];
+    for (const [n, x, y, q] of G2.sort((a, b) => a[1] + a[2] - b[1] - b[2])) {
+      const c = C2.P(e.x + x, e.y + y, bob + 4);
+      const tank = n === 'can' && art && A.fr.zb_watertank_base && A.z;   // 粮仓：借水箱的图
+      if (tank) { const q2 = C2.P(e.x + x - 0.42, e.y + y - 0.42, bob + 3); A.draw(ctx, 'zb_watertank_base', q2.x, q2.y, k * 0.84); }
+      else if (art) A.draw(ctx, `ent_debris_${n}_0${1 + (x > 0 ? 1 : 0)}_base`, c.x, c.y, k * q * (C2.DEB_SZ[n] || 0.6));
+      else C2.box(e.x + x - 0.25, e.y + y - 0.25, 0.5, 0.5, bob + 4, 14, { crate: '#b8864a', can: '#c9ced4', barrel: '#2f6fa0', junk: '#8a8f94' }[n]);
+    }
+    C2.light(p.x, p.y - 20 * k, 16 * k, '#ffb040', C2.blink(2.2, e.id || 0, 0.15, 0.8));   // 一盏还亮着的航标灯
   },
   // 驻守的人：站在主遗迹四周。守军的图（chr_guard_…）还没有就用战士的，脚下加一圈红
   drawGuards(e, T, k) {

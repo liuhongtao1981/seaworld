@@ -282,6 +282,7 @@ const Input = {
         return;
       }
       G.s.base.nav = ent ? { x: ent.x, y: ent.y } : { x: w.x, y: w.y };
+      if (ent && !P2() && (ent.kind === 'hulk' || ent.kind === 'ship')) G.s.base.nav.eid = ent.id;   // 会动的：追着它走
       G.s.base.steer = null;
       const why = Sim.stall();   // 开不动的话当场说清楚原因
       if (why === 'none') toast(P2() ? '基地没有能用的推进器——先研究「电解」，建造冷气推进器' : '基地没有推进装置——先研究「航海术」建造风帆');

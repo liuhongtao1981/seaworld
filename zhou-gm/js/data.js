@@ -451,6 +451,18 @@ D.ISLE = { max: 8, near: 30, far: 85, gap: 24,
 // 土著：送礼的成功率、每被拒一次加多少、礼物贵多少；武力征召时动手的机会、每人的耐久和伤害、打赢后肯跟你走的比例
 D.NATIVES = { gift: 0.6, more: 0.15, dearer: 0.5, fight: 0.5, hp: 14, atk: 0.4, join: 0.6 };
 
+// 被救的人带来的线索（第一部，js/clue.js）：说的是哪一样的权重、离基地多远、记号留多久（秒）；
+// art：救人场景的图，放在 sc/zhou/rescue/，one = 救落水者用，boat = 接难民用。还没有图，先空着，卡片上用头像顶着
+D.CLUE = { w: { island: 32, school: 12, pirate: 18, refugee: 12, ruin: 12, hulk: 14 }, dist: [28, 62], keep: 1440, art: { one: [], boat: [] } };
+// 大型漂浮物（第一部）：东西多，但一直往远处漂，要开得比它快才追得上。loot 按等级再乘 1 + 0.25 ×（等级 − 1）
+D.HULK = {
+  ship:    { name: '货轮残骸', icon: '🚢', desc: '断掉的前半截货轮，甲板上还堆着集装箱', loot: { steel: [30, 60], scrap: [30, 60], wood: [30, 60] } },
+  silo:    { name: '漂流粮仓', icon: '🌾', desc: '几个绑在浮箱上的粮仓，封得好好的', loot: { grain: [60, 120], meal: [10, 25], seeds: [3, 8] } },
+  barge:   { name: '油驳', icon: '🛢️', desc: '没人要的驳船，油舱是满的', loot: { gas: [30, 60], coal: [60, 120], scrap: [10, 30] } },
+  pontoon: { name: '军用浮箱', icon: '🎖️', desc: '盖着帆布的军用物资', tech: 'cannon', loot: { shell: [15, 30], rifle: [2, 5], steel: [20, 40], rare: [4, 10] } },
+};
+// reach 追到几格内能拴缆绳、time 搬几秒、slow / quick 漂多快（格/秒）、fast 是快的那种的机会、spawn 每秒出现的机会
+D.HULK_RULE = { reach: 3, time: 6, slow: [0.35, 0.65], quick: [0.8, 1.2], fast: 0.4, spawn: 0.007 };
 // 海上的敌人（第一部）：同时最多几条船、几座浮台；海盗占多少（第 5 天前 / 后）；从第几天起成队出现、多大机会；耐久和伤害在公式上再乘多少
 D.FOE = { ships: 6, bases: 3, spawn: 0.1, pirate: [0.5, 0.62], squadDay: 5, squad: 0.4, hp: 1.25, atk: 1.15 };
 

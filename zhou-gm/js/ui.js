@@ -183,6 +183,8 @@ window.UI = {
       case 'gift': { const e = World.get(+arg); if (e) World.recruitNatives(e, false); break; }
       case 'force': { const e = World.get(+arg); if (e) World.recruitNatives(e, true); break; }
       case 'relic': { const e = World.get(+arg); if (e) World.studyRelic(e); break; }
+      case 'rope': { const e = World.get(+arg); if (e) Hulk.rope(e); break; }
+      case 'goclue': { const e = World.get(+arg); if (e) { UI.closeModal(); UI.act('goto', arg); UI.renderActions(); } break; }
       case 'gosite': { const q = World.site(arg); if (q) { s.base.nav = { x: q.x, y: q.y }; s.base.steer = null; const why = Sim.stall(); toast(why === 'none' ? '基地没有推进装置——先研究「航海术」建造风帆' : why ? `推进器没有${why}，开不动` : `航向已设定：遗迹岛·${D.RELICS[arg].site.at}`); UI.renderActions(); } break; }
       case 'trade': { const [id, i] = arg.split(':'); const e = World.get(+id); if (e) World.trade(e, +i); break; }
       case 'attack': {
@@ -196,7 +198,7 @@ window.UI = {
       case 'scavenge': { const e = World.get(+arg); if (e) World.scavengeRuin(e); break; }
       case 'annex': { const e = World.get(+arg); if (e) { World.annex(e); UI.closeModal(); } break; }
       case 'dismantle': { const e = World.get(+arg); if (e) { if (!World.inRange(e)) { toast('太远了'); return; } World.dismantle(e); UI.closeModal(); } break; }
-      case 'goto': { const e = World.get(+arg); if (e) { s.base.nav = { x: e.x, y: e.y }; s.base.steer = null; toast('航向已设定：' + e.name); } break; }
+      case 'goto': { const e = World.get(+arg); if (e) { s.base.nav = { x: e.x, y: e.y }; if (!P2() && (e.kind === 'hulk' || e.kind === 'ship')) s.base.nav.eid = e.id; s.base.steer = null; toast('航向已设定：' + e.name); } break; }
       case 'retreat': Combat.retreat(); break;
       case 'aim': War.aim(+arg); break;
       case 'fix': War.fix(); break;
@@ -497,7 +499,7 @@ window.UI = {
     const hint = `<div class="hint">${P2() ? UI2.hint() : UI.hint()}</div>`;
     const jam = Ease.jamHTML(UI.pref.side ? 6 : 2), goals = P2() ? '' : Goals.html(UI.pref.side ? 9 : 3);
     if (!UI.pref.side) {   // 没选中东西时只留一小条：耐久、航速，加上最要紧的卡点（没有卡点就给提示）
-      return `<div class="mini-row" data-act="sideOpen" data-tip="展开基地概况"><b>${D.T.baseTitle}</b><span class="${hp < mhp * 0.5 ? 'no' : ''}">❤️ ${Math.round(hp)}/${mhp}</span>${sp > 0 ? `<span>${sp.toFixed(2)} 格/秒</span>` : ''}<i>▾</i></div>${jam}${UI.siteHTML()}${goals}${!jam && !goals || !countB('workbench') || tileCount() < 8 ? hint : ''}`;
+      return `<div class="mini-row" data-act="sideOpen" data-tip="展开基地概况"><b>${D.T.baseTitle}</b><span class="${hp < mhp * 0.5 ? 'no' : ''}">❤️ ${Math.round(hp)}/${mhp}</span>${sp > 0 ? `<span>${sp.toFixed(2)} 格/秒</span>` : ''}<i>▾</i></div>${jam}${UI.siteHTML()}${P2() ? '' : UI.clueHTML()}${goals}${!jam && !goals || !countB('workbench') || tileCount() < 8 ? hint : ''}`;
     }
     return `<h3>${D.T.baseTitle}<button class="x" data-act="sideOpen" data-tip="收起">▴</button></h3>
       <div class="kv"><span>${D.T.tile}</span><b>${tileCount()} 块（库存 ${P2() ? Math.floor(s.res.floats) : `钢 ${Math.floor(s.res.floats)}、木 ${Math.floor(s.res.wfloats)}`}）</b></div>
@@ -509,7 +511,7 @@ window.UI = {
       <div class="kv"><span>火力</span><b>约 ${fmt(Combat.dps())} /秒</b></div>${!P2() && War.ammo().length ? `<div class="kv"><span>弹药</span><b>${War.ammoStr()}</b></div>` : ''}
       <div class="kv"><span>${D.T.idle}</span><b>${G.idleWorkers || 0}</b></div>
       <hr>
-      ${jam}${UI.siteHTML()}${goals}${hint}`;
+      ${jam}${UI.siteHTML()}${P2() ? '' : UI.clueHTML()}${goals}${hint}`;
   },
   hint() {
     const s = G.s;
@@ -641,6 +643,12 @@ window.UI = {
         h += e.data.studied ? '<p class="dim">这里已经搜过了。</p>' : `<p class="desc">${R.site.at}的残骸立在岛中间，守军已经打掉了。派一队工人上去，绕着它搜一圈。科学家越多，破译出来的知识越多。</p>
           <div class="btns"><button data-act="land" data-arg="${e.id}" ${e.data.busy ? 'disabled' : ''}>${e.data.busy ? '⏳ 搜索中…' : `📜 上岛搜索（${R.icon} ${R.name}，约 🔬${World.studyRP(e)}）`}</button>${go}</div>`;
       }
+    } else if (e.kind === 'hulk') {
+      const H = D.HULK[e.sub], v = Math.hypot(e.vx, e.vy), my = Sim.speed(), on = s.haul && s.haul.eid === e.id, near = Hulk.near(e);
+      h += `<p class="desc">${H.desc}。它不会自己漂过来，要追上去拴缆绳。</p>
+        <div class="kv"><span>上面有</span><b>${Object.entries(e.data.loot).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ')}</b></div>
+        <div class="kv"><span>漂向</span><b>${World.bearing(e.vx, e.vy)}，${v.toFixed(2)} 格/秒</b></div><div class="kv"><span>我们最快</span><b class="${my > v * 1.15 ? 'ok' : 'no'}">${my.toFixed(2)} 格/秒${my > v * 1.15 ? '，追得上' : '，追不上，加推进器'}</b></div>
+        ${on ? `<p class="ok">正在搬东西……</p>${bar(1 - s.haul.t / s.haul.max, '#ffd23f')}` : `<div class="btns"><button data-act="rope" data-arg="${e.id}" ${near ? '' : 'disabled'}>⚓ 拴缆绳、搬东西${near ? '' : `（追到 ${D.HULK_RULE.reach} 格内）`}</button><button data-act="goto" data-arg="${e.id}">🧭 追上去</button></div>`}`;
     } else if (e.kind === 'ship' || e.kind === 'base') {
       if (!e.maxhp) Combat.arm(e);
       if (e.sub !== 'ruin') h += `<div class="kv"><span>战力</span><b>耐久 ${Math.round(e.hp)} · 伤害 ${e.atk.toFixed(1)}/秒</b></div><div class="kv"><span>我方</span><b>约 ${fmt(Combat.dps())}/秒 · 耐久 ${Math.round(s.base.hp)}</b></div>${War.ammo().length ? `<div class="kv"><span>弹药</span><b>${War.ammoStr()}</b></div>` : ''}${e.defeated ? '' : War.odds(War.band(e))}`;
@@ -679,6 +687,18 @@ window.UI = {
     if (!War.canFix()) return '';
     return `<div class="btns"><button data-act="fix" data-tip="所有工人都去修船，要用工人的设施全部停工，修好之前停不下来。帆和发动机照常，可以边走边修">🔧 修船（约 ${gameDur(War.fixTime())}，全员投入）</button></div>`;
   },
+  // 还没去看的线索
+  clueHTML() {
+    const l = Clue.active().slice(0, UI.pref.side ? 4 : 2);
+    return l.length ? `<div class="goals">${l.map(e => { const w = Clue.where(e); return `<button class="goal" data-act="goclue" data-arg="${e.id}" data-tip="有人说起过它。点一下把航向定过去"><b>${UI.entIcon(e)} ${e.kind === 'school' ? '鱼群' : e.kind === 'island' ? D.ISLANDS[e.sub].name : e.name}</b><small>${w.dir}边 ${w.d} 格</small></button>`; }).join('')}</div>` : '';
+  },
+  // 救起人的时候：场景图（sc/zhou/rescue/，名单在 D.CLUE.art）加上他带来的消息
+  showClue(e, txt, n, boat) {
+    const l = D.CLUE.art[boat ? 'boat' : 'one'], img = UA.on && l.length ? `sc/zhou/rescue/${pick(l)}` : '';
+    UI.modal(`<div class="clue">${img ? `<img src="${img}" alt="">` : `<div class="cart">${UA.on ? UA.avatar('hero') : '🧭'}${Array.from({ length: Math.min(3, n) }, () => UA.on ? UA.avatar('worker') : '👷').join('')}</div>`}
+      <small>${boat ? `${n} 名难民上了船` : n > 1 ? `救起了 ${n} 个人` : '救起了一个人'}</small><p class="say">${txt}</p>
+      <div class="btns"><button data-act="goclue" data-arg="${e.id}">🧭 驶向那里</button><button data-act="close">记下了</button></div></div>`, 'cluecard', 'clue');
+  },
   // 下一件科技文献在哪：前置科技齐了就一直挂着；展开侧栏时总能看到
   siteHTML() {
     const n = World.nextSite();
@@ -694,6 +714,7 @@ window.UI = {
       const n = { survivor: 'distress', school: 'school', island: 'island' }[e.kind] || (e.kind === 'ship' || e.kind === 'base' ? { pirate: 'pirate', trader: 'trader', refugee: 'refugee', ruin: 'ruin' }[e.sub] : null);
       if (n) return UA.ico('ico_entity_' + n);
     }
+    if (e.kind === 'hulk') return D.HULK[e.sub].icon;
     return { debris: '📦', survivor: '🆘', school: '🐟', island: '🏝️', ship: e.sub === 'pirate' ? '🏴‍☠️' : e.sub === 'trader' ? '⛵' : '🚣', base: e.sub === 'pirate' ? '🏴‍☠️' : e.sub === 'trader' ? '🏪' : '🏚️' }[e.kind];
   },
   shipHTML(sh) {
@@ -949,6 +970,7 @@ window.UI = {
       <ul>
         <li><b>左键</b>：点击漂浮物打捞 / 选择建筑、船只、海岛等</li>
         <li><b>连续打捞</b>：忙着的时候接着点会排队（青色圈，再点一下取消）；按住漂浮物<b>拖过一串</b>，一次全排上。想省手就造<b>打捞网</b>，它会自己捞</li>
+        <li><b>大型漂浮物</b>（货轮残骸、粮仓、油驳……）东西很多，但会一直往远处漂：选中它点「追上去」，开得比它快，追到 3 格内拴上缆绳</li>
         <li><b>B</b>：收起 / 展开建造栏（不用时会自己收起，点 📌 钉住）；右侧小条会告诉你<b>现在卡在哪</b>，点一下跳过去</li>
         <li><b>右键海面</b>：设定航向（需要风帆或发动机）；<b>WASD</b>：手动驾驶</li>
         <li><b>拖动</b>：平移视角；<b>滚轮</b>：缩放；<b>空格</b>：回到基地</li>
@@ -969,6 +991,7 @@ window.UI = {
       <li>下雨时集雨器收集淡水；有电后可建海水淡化厂，能升到三级。</li></ul>
       <h4>人员</h4>
       <ul><li>人员来自救援求救者、击败敌人俘虏、登岛征召土著，最初都是工人。人多了以后求救者会少很多。</li>
+      <li>救上来的人会带来一条<b>海上的消息</b>：哪个方向、大约多远有什么。雷达上用橙色的圈或箭头做记号，留一天。</li>
       <li>兵营：工人 → 战士（操纵武器）。大学：工人 → 学者；每 3 游戏天，每 25 名学者产生 1 名科学家。</li>
       <li><b>阶段目标</b>：每个时代三个，做到了在右侧小条点一下领奖；仓库放不下时先留着。</li>
       <li><b>随机事件</b>：每隔几分钟一张二选一的卡片，不暂停游戏，60 秒不选就按不花钱的处理。</li>

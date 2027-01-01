@@ -398,7 +398,12 @@ window.Sim = {
     if (base.steer && (base.steer.x || base.steer.y)) {
       const l = Math.hypot(base.steer.x, base.steer.y); dir = { x: base.steer.x / l, y: base.steer.y / l };
     } else if (base.nav) {
-      const c = baseCenter();
+      const c = baseCenter(), to = base.nav.eid && World.get(base.nav.eid);
+      if (to) {   // 会动的目标：往它前头赶；大型漂浮物追到够得着就停
+        const k = Math.min(20, Math.hypot(to.x - c.x, to.y - c.y) / Math.max(0.3, Sim.speed()));
+        base.nav.x = to.x + to.vx * k * 0.7; base.nav.y = to.y + to.vy * k * 0.7;
+        if (to.kind === 'hulk' && Hulk.near(to) && distToBase(to.x, to.y) - to.r < 1.5) { base.nav.x = c.x; base.nav.y = c.y; }
+      }
       const dx = base.nav.x - c.x, dy = base.nav.y - c.y, d = Math.hypot(dx, dy);
       if (d < 0.6) { base.nav = null; log('已抵达目的地。', 'info'); }
       else dir = { x: dx / d, y: dy / d };

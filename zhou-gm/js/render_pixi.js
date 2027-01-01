@@ -853,6 +853,11 @@ window.PX = {
           const L = PX.rec('lm:' + e.data.site, () => PX.bake({ ix0: -80, ix1: 80, iy0: -170, iy1: 44 }, 2.5, () => C2.drawLandmark({ x: 0, y: 0, data: { site: e.data.site } }, 0, 2.5), false));
           PX.putRec(L, p.x, p.y, DK(e) + 0.5, eAlpha);
         }
+      } else if (e.kind === 'hulk') {
+        r = PX.rec('hk:' + e.sub, () => PX.bake({ ix0: -110, ix1: 110, iy0: -100, iy1: 70 }, BAKE_Z, () => C2.drawHulk({ x: 0, y: 0, sub: e.sub, seed: 0, id: 0 }, 0, BAKE_Z), false));
+        PX.putRec(r, p.x, p.y - Math.sin(T * 0.9 + e.seed) * 1.6, DK(e), eAlpha);
+        PX.recLights(r, p.x, p.y, eAlpha);
+        if (dt && Math.hypot(e.vx, e.vy) > 0.2 && Math.random() < 0.15) { const q = ISO(e.x - e.vx * 2, e.y - e.vy * 2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.8, max: 1.8, size: 3.5, c: 0xffffff, type: 2 }); }
       } else if (e.kind === 'ship') {
         const ang = Math.atan2(e.vy, e.vx) || e.seed;
         r = PX.npcShipRec(e.sub, PX.dirOf(ang));
@@ -1272,7 +1277,7 @@ window.PX = {
     if (eAlpha > 0.3) for (const e of G.s.world.entities) {
       if (e.kind === 'debris' || e.kind === 'school') continue;
       const hov = G.hover && G.hover.e === e.id;
-      const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor';
+      const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor' || e.kind === 'hulk';
       if (!always && !hov && k < 0.9) continue;
       const p = PX.P(e.x, e.y, e.data.site ? 128 : e.kind === 'island' ? 60 : 50);
       if (p.x < -100 || p.x > PX.W + 100 || p.y < -50 || p.y > PX.H + 50) continue;
