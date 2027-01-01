@@ -95,6 +95,23 @@ window.War = {
     return v;
   },
 
+  // ------------------------------------------------------------ 打垮的海盗浮城
+  // e.data.scrap = 还有几秒自动拆除（现实时间，暂停和交战时不走；main.js 每帧调用）。玩家在卡片或面板上选了「先留着」就没有这个数了
+  wrecks(rdt) {
+    const s = G.s;
+    if (P2() || s.battle) return;
+    for (const e of s.world.entities) {
+      if (!(e.data.scrap > 0)) continue;
+      if ((e.data.scrap -= rdt) > 0) { UI.annexTime(e); continue; }
+      e.data.scrap = 0;
+      log(`${e.name}没人处理，自动拆除。`, 'info');
+      World.dismantle(e);
+      UI.annexGone(e);
+      return;   // 列表变了，别的下一帧再看
+    }
+  },
+  keep(e) { if (e && e.data.scrap) { delete e.data.scrap; log(`${e.name}先留着，要用时选中它拼接或拆解。`, 'info'); } },
+
   // ------------------------------------------------------------ 一场战斗
   begin(e, byEnemy) {
     const s = G.s;

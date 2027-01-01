@@ -602,6 +602,7 @@ window.Combat = {
     G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1.2, max: 1.2 });
     if (e.kind === 'base') {
       e.defeated = true; e.hostile = false; e.sub = 'ruin'; e.name = e.name + '（残骸）';
+      e.data.scrap = D.FOE.wreck;   // 倒计时，见 War.wrecks
       if (last) UI.showAnnex(e);
     } else World.remove(e);
     if (e.raid && window.Proj) Proj.won(e);   // 顶住了试车引来的一波
