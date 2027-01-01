@@ -25,7 +25,7 @@ window.UA = {
   // 资源键 → 图标文件名
   RES: { water: 'water', fish: 'fish', meat: 'meat', veg: 'veg', grain: 'grain', fruit: 'fruit', meal: 'meal', wood: 'wood', scrap: 'scrap', gas: 'gas', coal: 'coal', iron: 'ore',
     steel: 'steel', power: 'power', reore: 'rare_ore', rare: 'rare', uranium: 'uranium', nuke: 'fuel', seeds: 'seed', animals: 'animal', floats: 'float',
-    w_cannon: 'cannon_part', w_missile: 'missile_part', w_drone: 'drone_part', w_plasma: 'plasma_part', rifle: 'rifle', shell: 'shell', rocket: 'rocket' },
+    w_cannon: 'cannon_part', w_missile: 'missile_part', w_drone: 'drone_part', w_plasma: 'plasma_part', rifle: 'rifle', shell: 'shell', rocket: 'rocket', wfloats: 'wfloat' },
   // 科技节点 → 图标
   TECH: { survival: 'tech_survival', sailing: 'tech_sail', woodwork: 'tech_woodwork', drill: 'tech_military', husbandry: 'tech_ranching', fishgear: 'tech_salvage',
     coal1: 'tech_coal1', coal2: 'tech_coal2', coal3: 'tech_coal3', coal4: 'tech_coal4', steel1: 'tech_steel1', steel2: 'tech_steel2', steel3: 'tech_steel3', steel4: 'tech_steel4', steel5: 'tech_steel5', steel6: 'tech_steel6',

@@ -10,7 +10,7 @@ function canPlace(type, x, y, rot, moveId) {
     if (d.unique && countB(type) > 0) return false;
     if (d.max && countB(type) >= d.max) return false;
   }
-  for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) if (!cellFree(key(x + i, y + j), moveId)) return false;
+  for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) if (!cellFree(key(x + i, y + j), moveId, d)) return false;
   if (!roomLeft(type, rot, moveId)) return false;
   return moveId ? true : canPay(d.cost);
 }
@@ -24,8 +24,13 @@ function pathWarn(b, before) {
   if (!D.BUILD[b.type].armor && !Path.reach(b)) toast(`这里没有通路，它没法工作：四周要留一块能走到的空${D.T.tile}`);
   else { const n = Path.blocked() - before; if (n > 0) toast(`这样摆挡住了 ${n} 座建筑的通路，它们会停工`); }
 }
-function cellFree(k, moveId) {
+function needSteel(d) { return !P2() && d.w * d.h > D.WOOD.big && !d.anyTile; }
+// 放不下是不是因为底下有木块
+function onWood(d, x, y) { if (!needSteel(d)) return false; for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) if (isWood(G.s.base.tiles[key(x + i, y + j)])) return true; return false; }
+// d：要放的建筑。占地大的只能放在钢制的地块上
+function cellFree(k, moveId, d) {
   if (!G.s.base.tiles[k]) return false;
+  if (d && needSteel(d) && isWood(G.s.base.tiles[k])) return false;
   const o = G.occ.get(k);
   return !o || o === moveId;
 }
@@ -42,7 +47,7 @@ function startMove(b) {
 function moveBuilding(x, y) {
   const s = G.s, b = G.bmap.get(G.moveId);
   if (!b) { G.mode = null; G.moveId = null; return false; }
-  if (!canPlace(b.type, x, y, G.buildRot, b.id)) { toast(roomLeft(b.type, G.buildRot, b.id) ? `这里放不下（需要空的${D.T.tile}）` : `至少要留一块空的${D.T.tile}给人站`); return false; }
+  if (!canPlace(b.type, x, y, G.buildRot, b.id)) { toast(onWood(rdef(b.type, G.buildRot), x, y) ? '这座建筑占地大，要放在钢制浮力块上' : roomLeft(b.type, G.buildRot, b.id) ? `这里放不下（需要空的${D.T.tile}）` : `至少要留一块空的${D.T.tile}给人站`); return false; }
   const d0 = D.BUILD[b.type], lost = Path.blocked();
   b.x = x; b.y = y;
   if (G.buildRot && d0.w !== d0.h) b.rot = 1; else delete b.rot;
@@ -78,9 +83,14 @@ function reclaimTile(x, y) {
   if (!s.base.tiles[k]) return false;
   if (G.occ.has(k)) return false;
   if (!canReclaim(x, y)) { toast(tileCount() <= 1 ? `这是最后一块${D.T.tile}` : '拆掉这块会让基地断成两半'); return false; }
-  if (s.res.floats + 1 > cap('floats')) { toast(`仓库放不下更多${D.T.tile}`); return false; }
-  delete s.base.tiles[k];
-  s.res.floats += 1; s.seen.floats = true;
+  const fresh = Raft.fresh(k), wood = !P2() && isWood(s.base.tiles[k]);   // 木块：刚铺错的原样收回，泡过水的只剩几根木头
+  if (wood && !fresh) addR('wood', 3);
+  else {
+    const r = wood ? 'wfloats' : 'floats';
+    if (s.res[r] + 1 > cap(r)) { toast(`仓库放不下更多${D.T.tile}`); return false; }
+    s.res[r] += 1; s.seen[r] = true;
+  }
+  delete s.base.tiles[k]; if (s.base.sink) delete s.base.sink[k];
   tilesChanged();
   sfx('tile', { x: s.base.x + x, y: s.base.y + y });
   UI.renderActions();
@@ -93,6 +103,7 @@ function placeBuilding(type, x, y, rot) {
     else if (d.max && countB(type) >= d.max) toast(`${d.name}最多建造 ${d.max} 座`);
     else if (!canPay(d.cost)) toast('材料不足');
     else if (!roomLeft(type, rot)) toast(`至少要留一块空的${D.T.tile}给人站，先扩建`);
+    else if (onWood(d, x, y)) toast(`${d.name}占地 ${d.w * d.h} 格，要建在钢制浮力块上。用「扩建」拿钢制的点木块，可以就地换掉`);
     else toast(`这里放不下（需要空的${D.T.tile}）`);
     return false;
   }
@@ -143,14 +154,15 @@ function expandCandidates() {
   return set;
 }
 function placeTile(x, y) {
-  const s = G.s, k = key(x, y);
-  if (s.base.tiles[k]) return false;
+  const s = G.s, k = key(x, y), mat = P2() ? 's' : Raft.mat(), r = mat === 'w' ? 'wfloats' : 'floats';
+  if (s.base.tiles[k]) return Raft.swap(x, y);   // 拿着钢制的点木块：就地换掉
   if (!expandCandidates().has(k)) return false;
-  if (s.res.floats < 1) { toast(`${D.T.tile}不足`); return false; }
+  if (s.res[r] < 1) { toast(P2() ? `${D.T.tile}不足` : `${D.RES[r].name}用完了`); return false; }
   const blk = Hit.tileBlocked(x, y);
   if (blk) { toast(`这里被${blk.name}挡住了`); return false; }
-  s.res.floats -= 1;
-  s.base.tiles[k] = P2() || countB('shipyard') ? 's' : 'w';
+  s.res[r] -= 1;
+  s.base.tiles[k] = mat;
+  if (mat === 'w') Raft.age(k);
   tilesChanged();
   sfx('tile', { x: s.base.x + x, y: s.base.y + y });
   Hit.eject();
@@ -168,11 +180,13 @@ function rotateBase(dir) {
   const c = baseCenter();
   const old = { x: base.x, y: base.y, tiles: base.tiles, b: base.buildings.map(b => [b.x, b.y, b.rot]) };
   // 本地坐标的点：顺时针 (x, y) → (−y, x)，逆时针 (x, y) → (y, −x)。占 w×h 格的东西要再减去转过去之后的宽度
-  const tiles = {};
+  const tiles = {}, sink = {};
   for (const k in base.tiles) {
-    const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1);
-    tiles[cw ? key(-y - 1, x) : key(y, -x - 1)] = base.tiles[k];
+    const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1), to = cw ? key(-y - 1, x) : key(y, -x - 1);
+    tiles[to] = base.tiles[k];
+    if (base.sink && base.sink[k]) sink[to] = base.sink[k];   // 木块还能撑多久跟着走
   }
+  old.sink = base.sink; if (base.sink) base.sink = sink;
   for (const b of base.buildings) {
     const d = bdef(b), d0 = D.BUILD[b.type], x = b.x, y = b.y;
     if (cw) { b.x = -y - d.h; b.y = x; } else { b.x = y; b.y = -x - d.w; }
@@ -184,7 +198,7 @@ function rotateBase(dir) {
   base.x = c.x - bb.cx; base.y = c.y - bb.cy; // 基地中心在海上的位置不变
   const hit = Hit.heavyHit();
   if (hit) {
-    base.x = old.x; base.y = old.y; base.tiles = old.tiles;
+    base.x = old.x; base.y = old.y; base.tiles = old.tiles; if (old.sink) base.sink = old.sink;
     base.buildings.forEach((b, i) => { b.x = old.b[i][0]; b.y = old.b[i][1]; if (old.b[i][2]) b.rot = old.b[i][2]; else delete b.rot; });
     tilesChanged();
     toast(`转不过去：会撞上${hit.name}`);
@@ -396,7 +410,7 @@ const Input = {
   rehover() { if (Input.last) Input.hover(Input.last.x, Input.last.y); },
   paint(e) {
     const c = Input.cellAt(e.clientX, e.clientY);
-    if (G.s.res.floats < 1) { if (Input.noFloat) return; Input.noFloat = true; }   // 用完了：一次拖动只提示一遍
+    if (G.s.res[P2() || Raft.mat() === 's' ? 'floats' : 'wfloats'] < 1) { if (Input.noFloat) return; Input.noFloat = true; }   // 用完了：一次拖动只提示一遍
     placeTile(c.x, c.y);
   },
   click(sx, sy) {

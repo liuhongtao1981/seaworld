@@ -234,7 +234,7 @@ function newGame() {
     hero: { tool: 'rod', hook: 0, busy: null },
     pop: { worker: 0, soldier: 0, scholar: 0, scientist: 0 },
     health: 100,
-    base: { x: 0, y: 0, tiles: {}, buildings: [], nextId: 1, hp: 60, dmg: 0, nav: null, steer: null },
+    base: { x: 0, y: 0, tiles: {}, buildings: [], nextId: 1, hp: 60, dmg: 0, sink: {}, nav: null, steer: null },
     tech: { survival: true },
     fleet: [],
     queues: { shipyard: [], military: [] },
@@ -305,6 +305,7 @@ function load() {
     G.s = s;
     rebuildMaps();
     if (noSites) World.oldIslands(s);
+    if (s.part !== 2 && !s.base.sink) Raft.old(s);
     if (s.part !== 2 && s.base.dmg === undefined) {   // 旧存档：耐久改成记伤，弹药先给够一次的量
       s.base.dmg = Math.max(0, hullFull() - s.base.hp);
       for (const r of War.AMMO) if (s.base.buildings.some(b => (D.BUILD[b.type].weapon || {}).ammo === r)) { s.res[r] = Math.max(s.res[r], 10); s.seen[r] = true; }
@@ -346,12 +347,25 @@ function gameDur(sec) {
   const m = Math.max(1, Math.ceil(sec));
   return m < 60 ? m + ' 分钟' : Math.floor(m / 60) + ' 小时' + (m % 60 ? ' ' + (m % 60) + ' 分' : '');
 }
+// 木制的地块：'w' 好的，'o' 快沉了的（剩不到 D.WOOD.warn[0] 天，画得旧一点）
+function isWood(t) { return t === 'w' || t === 'o'; }
+// 能升级的建筑：现在这一级的定义（输入、产出换成这一级的）；下一级 { cost, tech, … }，到顶了是 undefined
+const _lvDefs = {};
+function ldef(b) {
+  const d = D.BUILD[b.type], n = b.lvl || 1;
+  if (!d.lv || n < 2) return d;
+  const k = b.type + n;
+  return _lvDefs[k] || (_lvDefs[k] = Object.assign(Object.create(d), { in: d.lv[n - 1].in, out: d.lv[n - 1].out }));
+}
+function lvls(b) { return b.type === 'armor' && !P2() ? D.SHIELD_LVL : D.BUILD[b.type].lv || null; }
+function nextLvl(b) { const l = lvls(b); return l ? l[b.lvl || 1] : undefined; }
 // 防护罩现在这一级、下一级的数据
 function shieldLvl(b, up) { return D.SHIELD_LVL[(b.lvl || 1) - 1 + (up || 0)]; }
 // 一座建筑一共花了多少材料（算上升级的），拆除时按它退
 function spentOn(b) {
   const c = { ...D.BUILD[b.type].cost };
-  if (b.type === 'armor') for (let i = 1; i < (b.lvl || 1); i++) for (const r in D.SHIELD_LVL[i].cost) c[r] = (c[r] || 0) + D.SHIELD_LVL[i].cost[r];
+  const l = lvls(b) || [];
+  for (let i = 1; i < (b.lvl || 1) && l[i]; i++) for (const r in l[i].cost) c[r] = (c[r] || 0) + l[i].cost[r];
   return c;
 }
 // 建筑或地块变化后调用，使各类缓存失效
@@ -398,7 +412,7 @@ function tileList() {
     // 甲板边缘的装饰小物
     q.prop = null;
     if (q.edge && list.length > 5) {
-      const r = hash(q.x * 17 + 5, q.y * 29 + 7), wood = q.t === 'w';
+      const r = hash(q.x * 17 + 5, q.y * 29 + 7), wood = isWood(q.t);
       if (P2()) q.prop = r < 0.05 ? 'crates' : r < 0.12 ? 'neon' : r < 0.16 ? 'lantern' : null;   // 太空里没有盆栽和猫
       else if (r < 0.07) q.prop = 'plant'; else if (r < 0.12) q.prop = 'lantern'; else if (r < 0.15) q.prop = 'crates';
       else if (r < 0.19) q.prop = wood ? 'buoy' : 'neon';

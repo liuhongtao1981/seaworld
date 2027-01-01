@@ -55,6 +55,7 @@ window.Ease = {
   // 多开一班有没有用：武器、大学这类不靠工时产出的不加班；船坞没订单也不加
   useful(b) {
     const d = D.BUILD[b.type];
+    if (d.seats) return false;
     if (d.queue) return !!(G.s.queues[d.queue] && G.s.queues[d.queue].length);
     return !!(d.out || d.research || d.computeBoost);
   },
@@ -77,7 +78,7 @@ window.Ease = {
   setAll(n) {
     const s = G.s;
     s.autoShift = false;
-    for (const b of s.base.buildings) { delete b.shiftLock; if (D.BUILD[b.type].workers) b.shifts = n; }
+    for (const b of s.base.buildings) { delete b.shiftLock; if (D.BUILD[b.type].workers && !D.BUILD[b.type].seats) b.shifts = n; }
     Sim.staff();
   },
   shiftBtns() {
@@ -107,6 +108,8 @@ window.Ease = {
     if (G.hunger && !P2()) out.push({ key: 'hunger', icon: '🍽️', txt: '没有吃的了', fix: '按 F 捕鱼，钓上来就能吃', bad: 1 });
     const add = (key, icon, txt, fix, bad) => { const l = g.get(key); if (l) out.push({ key, icon, txt: txt(l), fix, ids: l.map(b => b.id), bad }); };
     if (!P2()) {
+      const sk = Raft.soon();
+      if (sk.n) out.push({ key: 'sink', icon: '🪵', txt: `${sk.n} 块木制浮力块快沉了（最快 ${sk.days < 1 ? gameDur(sk.days * D.DAY_SECONDS) : sk.days.toFixed(1) + ' 天'}后）${sk.b ? `，上面有 ${sk.b} 座建筑` : ''}`, fix: s.res.floats >= 1 ? '点这里去换成钢制的：拿着钢块点木块就行' : '到造船厂造钢制浮力块，再用「扩建」点木块换掉', act: 'sinkgo', bad: sk.days < 1 });
       if (s.base.fix) out.push({ key: 'fix', icon: '🔧', txt: `全员修船中，还要 ${gameDur(s.base.fix.t)}`, fix: '要工人的设施都停着，修好自动恢复' });
       else if (!s.battle && s.base.dmg > maxBaseHP() * 0.05) out.push({ key: 'hurt', icon: '🔧', txt: `基地受损，耐久 ${Math.round(s.base.hp)} / ${maxBaseHP()}`, fix: `点这里全员修船，约 ${gameDur(War.fixTime())}，期间设施停工`, act: 'fix', bad: s.base.hp < maxBaseHP() * 0.5 });
       const dry = War.ammo().filter(q => q.n < 1);

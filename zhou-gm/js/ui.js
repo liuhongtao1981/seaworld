@@ -87,8 +87,11 @@ window.UI = {
       case 'fish': World.fish(); break;
       case 'expand':
         G.mode = G.mode === 'expand' ? null : 'expand'; G.moveId = null;
-        if (G.mode && s.res.floats < 1) toast(D.T.noFloats);
+        if (G.mode && s.res.floats < 1 && !(s.res.wfloats >= 1)) toast(D.T.noFloats);
+        else if (G.mode && !P2() && Sim.thrust(true) > 0) toast(`基地越大越慢：现在 ${Sim.speed().toFixed(2)} 格/秒，再铺 10 块变成 ${Sim.speed(10).toFixed(2)}`);
         UI.renderActions(); break;
+      case 'mat': G.tileMat = Raft.mat() === 's' ? 'w' : 's'; toast(G.tileMat === 's' ? '改铺钢制浮力块；点木块可以就地换掉' : '改铺木制浮力块：15 天后会沉'); UI.renderActions(); break;
+      case 'sinkgo': Raft.go(); break;
       case 'demolish': G.mode = G.mode === 'demolish' ? null : 'demolish'; G.moveId = null; if (G.mode) toast(`拆除：点击建筑拆掉它；点击空的${D.T.tile}把它收回库存`); UI.renderActions(); break;
       case 'movepick': {
         const on = G.mode === 'movepick' || G.mode === 'move';
@@ -221,15 +224,16 @@ window.UI = {
         sh.lvl++; log(`船只升级为 ${nx.name}。`, 'good'); UI.refreshSide(true); UI.refreshModal(true);
         break;
       }
-      case 'upgradeShield': {
-        const b = G.bmap.get(+arg), nx = b && b.type === 'armor' && !(b.build > 0) && shieldLvl(b, 1); if (!nx) return;
-        if (s.battle) { toast('战斗中不能升级防护罩'); return; }
+      case 'upgrade': {   // 防护罩、淡化厂：马上升好
+        const b = G.bmap.get(+arg), nx = b && !(b.build > 0) && nextLvl(b); if (!nx) return;
+        if (s.battle && b.type === 'armor') { toast('战斗中不能升级防护罩'); return; }
         if (!techOk(nx.tech)) { toast(`需要科技「${D.TECH[nx.tech].name}」`); return; }
         if (!pay(nx.cost)) { toast('材料不足'); return; }
         b.lvl = (b.lvl || 1) + 1; rebuildMaps(); War.hull();
-        G.fx.push({ type: 'shine', x: s.base.x + b.x + 0.5, y: s.base.y + b.y + 0.5, w: 1, h: 1, ht: 12, life: 0.9, max: 0.9 });
+        const d = bdef(b);
+        G.fx.push({ type: 'shine', x: s.base.x + b.x + d.w / 2, y: s.base.y + b.y + d.h / 2, w: d.w, h: d.h, ht: d.ht, life: 0.9, max: 0.9 });
         sfx('place', { x: s.base.x + b.x, y: s.base.y + b.y });
-        log(`防护罩升到 ${b.lvl} 级，基地耐久上限 ${maxBaseHP()}。`, 'good'); UI.refreshSide(true);
+        log(b.type === 'armor' ? `防护罩升到 ${b.lvl} 级，基地耐久上限 ${maxBaseHP()}。` : `${d.name}升到 ${b.lvl} 级。`, 'good'); UI.refreshSide(true);
         break;
       }
       case 'recall': { const sh = s.fleet.find(x => x.id === +arg); if (sh) World.recall(sh); UI.refreshModal(true); break; }
@@ -336,7 +340,7 @@ window.UI = {
     if (P2()) return n !== 'autoHaul' || s.hero.hook > 0;
     switch (n) {
       case 'autoHaul': return false;   // 第一部没有自动打捞：自己点，或者造打捞网
-      case 'expand': return s.res.floats >= 1 || !!s.seen.floats || tileCount() > 4;
+      case 'expand': return s.res.floats >= 1 || s.res.wfloats >= 1 || !!s.seen.floats || !!s.seen.wfloats || tileCount() > 4;
       case 'edit': return s.base.buildings.length > 0;
       case 'tech': return s.rp >= 1 || s.base.buildings.some(b => b.type === 'workbench');
       case 'pop': return popTotal() > 1 || s.base.buildings.some(b => D.BUILD[b.type].workers);
@@ -435,7 +439,7 @@ window.UI = {
     let io = '';
     if (d.in) io += '输入 ' + Object.entries(d.in).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ') + '/分　';
     if (d.out) io += '产出 ' + Object.entries(d.out).map(([r, n]) => `${r === 'rp' ? '🔬' : D.RES[r].icon}${n}`).join(' ') + '/分';
-    $('#build-info').innerHTML = UA.html(`<b>${d.name}</b> <span class="dim">占地 ${d.w * d.h}${d.workers ? ` · ${D.T.worker} ${d.workers}/班` : ''} · 建造 ${gameDur(buildTime(id))}</span><br>${d.desc}${io ? '<br><span class="io">' + io + '</span>' : ''}`);
+    $('#build-info').innerHTML = UA.html(`<b>${d.name}</b> <span class="dim">占地 ${d.w * d.h}${needSteel(d) ? '，要建在钢制浮力块上' : ''}${d.workers ? ` · ${D.T.worker} ${d.workers}/班` : ''} · 建造 ${gameDur(buildTime(id))}</span><br>${d.desc}${io ? '<br><span class="io">' + io + '</span>' : ''}`);
   },
 
   // ------------------------------------------------------------ 底部动作栏
@@ -447,7 +451,8 @@ window.UI = {
     $('#actions').innerHTML = `
       <button data-act="fish" title="快捷键 F">${UA.on && UA.p2() ? ai('ice', D.T.gatherIcon) : D.T.gatherAi ? ai(D.T.gatherAi, D.T.gatherIcon) : D.T.gatherIcon} ${D.T.gatherBtn}<small>${(D.TOOLS[s.hero.tool] || {}).name || ''}</small></button>
       ${UI.can('autoHaul') ? `<button class="${s.hero.auto ? 'on' : ''}${UI.fresh('autoHaul')}" data-act="autoHaul" title="手空着就自动打捞够得着的漂浮物">${UA.on ? '<span class="glyph">⛓</span>' : '⛓️'} 自动打捞<small>${s.hero.auto ? '开着' : '关着'}</small></button>` : ''}
-      ${!UI.can('expand') ? '' : `<button class="${m === 'expand' ? 'on' : ''}${UI.fresh('expand')}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>${D.T.tile} ×${Math.floor(s.res.floats)}</small></button>`}
+      ${!UI.can('expand') ? '' : `<button class="${m === 'expand' ? 'on' : ''}${UI.fresh('expand')}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>${P2() ? `${D.T.tile} ×${Math.floor(s.res.floats)}` : `钢 ${Math.floor(s.res.floats)} · 木 ${Math.floor(s.res.wfloats)}`}</small></button>`}
+      ${m === 'expand' && !P2() ? `<button class="on" data-act="mat" data-tip="点一下换另一种">${UA.on ? UA.ico('ico_res_' + (Raft.mat() === 's' ? 'float' : 'wfloat'), 'big') : Raft.mat() === 's' ? '🧱' : '🪵'} ${Raft.mat() === 's' ? '铺钢制' : '铺木制'}<small>${Raft.mat() === 's' ? '不会沉' : '15 天后沉'}</small></button>` : ''}
       ${!UI.can('edit') ? '' : `<button class="${m === 'movepick' || m === 'move' ? 'on' : ''}${UI.fresh('edit')}" data-act="movepick" title="快捷键 G">${UA.on ? '<span class="glyph">✥</span>' : '✥'} 搬迁<small>${m === 'move' ? '选新位置' : '免费'}</small></button>
       <button class="${m === 'demolish' ? 'on' : ''}" data-act="demolish" title="快捷键 X">${ai('demolish', '🔨')} 拆除<small>返还 50%</small></button>`}
       ${!UI.can('tech') ? '' : `<button class="${UI.fresh('tech')}" data-act="tech" title="快捷键 T">${ai('tech', '🧬')} 科技树<small>科研点 ${fmt(s.rp)}</small></button>`}
@@ -495,10 +500,10 @@ window.UI = {
       return `<div class="mini-row" data-act="sideOpen" data-tip="展开基地概况"><b>${D.T.baseTitle}</b><span class="${hp < mhp * 0.5 ? 'no' : ''}">❤️ ${Math.round(hp)}/${mhp}</span>${sp > 0 ? `<span>${sp.toFixed(2)} 格/秒</span>` : ''}<i>▾</i></div>${jam}${UI.siteHTML()}${goals}${!jam && !goals || !countB('workbench') || tileCount() < 8 ? hint : ''}`;
     }
     return `<h3>${D.T.baseTitle}<button class="x" data-act="sideOpen" data-tip="收起">▴</button></h3>
-      <div class="kv"><span>${D.T.tile}</span><b>${tileCount()} 块（库存 ${Math.floor(s.res.floats)}）</b></div>
+      <div class="kv"><span>${D.T.tile}</span><b>${tileCount()} 块（库存 ${P2() ? Math.floor(s.res.floats) : `钢 ${Math.floor(s.res.floats)}、木 ${Math.floor(s.res.wfloats)}`}）</b></div>
       <div class="kv"><span>耐久</span><b>${Math.round(hp)} / ${mhp}</b></div>
       ${bar(hp / mhp, '#7dff6a')}${P2() ? '' : UI.fixHTML()}
-      <div class="kv"><span>推力 / 航速</span><b>${thr.toFixed(1)} / ${sp.toFixed(2)} 格/秒${thr > 0 && Sim.stall() ? ` <span class="no">缺${Sim.stall()}</span>` : ''}</b></div>
+      <div class="kv" data-tip="${P2() ? '' : `航速 = 推力 ÷ 基地重量，最快 6 格/秒。基地重量 ${Sim.weight().toFixed(1)} = 6 + 浮力块 ${tileCount()} × 0.6；再铺 10 块，航速变成 ${Sim.speed(10).toFixed(2)}`}"><span>推力 / 航速</span><b>${thr.toFixed(1)} / ${sp.toFixed(2)} 格/秒${thr > 0 && Sim.stall() ? ` <span class="no">缺${Sim.stall()}</span>` : ''}</b></div>
       <div class="kv"><span>航行距离</span><b>${Math.round(s.world.dist)} 格</b></div>
       <div class="kv"><span>${D.T.danger}</span><b>Lv ${World.levelAt(baseCenter().x, baseCenter().y)}</b></div>
       <div class="kv"><span>火力</span><b>约 ${fmt(Combat.dps())} /秒</b></div>${!P2() && War.ammo().length ? `<div class="kv"><span>弹药</span><b>${War.ammoStr()}</b></div>` : ''}
@@ -514,7 +519,7 @@ window.UI = {
     if (!countB('rain')) return '💡 淡水很宝贵。建造<b>集雨器</b>，下雨时就能收集淡水。';
     if (s.hero.tool === 'stick') return '💡 选中工作台，制作<b>鱼叉</b>提高捕鱼成功率。';
     if (!countB('shelter') && !s.pop.worker) return '💡 建造<b>简易棚屋</b>，才能收留海上的求救者。';
-    if (tileCount() < 8) return '💡 在工作台制作<b>简易浮力块</b>，再点「扩建」把平台变大。';
+    if (tileCount() < 8) return '💡 在工作台制作<b>木制浮力块</b>，再点「扩建」把平台变大。';
     if (!s.tech.sailing) return '💡 打开<b>科技树</b>研究「航海术」，建造风帆，主动驶向远方的岛屿。';
     if (!s.tech.coal1) return '💡 登上岛屿收集资源。研究「高压火电」，开启工业时代。';
     if (!countB('pp1') && !countB('pp2')) return '💡 煤矿岛和油桶能提供煤。建造<b>高压火电厂</b>获得电力。';
@@ -523,7 +528,7 @@ window.UI = {
     return '💡 目标：点亮科技树尽头的「空天母舰」，让基地腾空而起，飞向太空！';
   },
   buildingHTML(b) {
-    const s = G.s, d = D.BUILD[b.type];
+    const s = G.s, d = ldef(b);
     let h = `<h3>${UA.on && (!d.sp || UA.sp) ? UA.bld(b.type, d.sp) : d.icon} ${d.name}<button class="x" data-act="deselect">✕</button></h3><p class="desc">${d.desc}</p>`;
     if (b.build > 0) h += `<div class="kv"><span>🔨 施工中</span><b>${Math.round((1 - b.build / b.bt) * 100)}% · 还要 ${gameDur(b.build)}</b></div>${bar(1 - b.build / b.bt, '#ffd23f')}
       <p class="dim">建好之前不提供产出、容量和住房${b.nopath ? '；没有通路时也不会施工' : ''}。现在拆除会全额退回材料。</p>`;
@@ -531,7 +536,7 @@ window.UI = {
       const n = b.shifts || 1, c = b.crew || [0, 0, 0], now = Sim.shiftNow();
       h += `<div class="kv"><span>到岗${D.T.worker}（${D.SHIFTS[now].name}）</span><b class="${b.resting ? 'dim' : b.staff < d.workers ? 'no' : ''}">${b.resting ? '休息中' : (b.staff || 0) + ' / ' + d.workers}</b></div>
         <div class="shifts">${D.SHIFTS.map((sh, i) => `<span class="${i >= n ? 'off' : c[i] >= d.workers ? 'ok' : 'short'}${i === now ? ' now' : ''}" data-tip="${sh.name} ${sh.hours}${i >= n ? '：没开这一班' : `：排了 ${c[i]} 人，需要 ${d.workers} 人`}"><i>${sh.name}</i><b>${i >= n ? '—' : c[i] + '/' + d.workers}</b></span>`).join('')}</div>
-        <div class="btns shiftbtn">${[1, 2, 3].map(k => `<button class="${k === n ? 'on' : ''}" data-act="shifts" data-arg="${b.id}:${k}" data-tip="${['只在早班（8–16 点）开工', '早班和中班（8–24 点）开工，需要 2 倍工人', '全天开工，需要 3 倍工人'][k - 1]}">${['只开早班', '早 + 中', '三班全天'][k - 1]}</button>`).join('')}</div>`;
+        ${d.seats ? '<p class="dim">大学不分班，教职工只上早班，学者一直在读。</p>' : `<div class="btns shiftbtn">${[1, 2, 3].map(k => `<button class="${k === n ? 'on' : ''}" data-act="shifts" data-arg="${b.id}:${k}" data-tip="${['只在早班（8–16 点）开工', '早班和中班（8–24 点）开工，需要 2 倍工人', '全天开工，需要 3 倍工人'][k - 1]}">${['只开早班', '早 + 中', '三班全天'][k - 1]}</button>`).join('')}</div>`}`;
     }
     if (d.in || d.out || d.workers) h += `<div class="kv"><span>运转效率</span><b>${Math.round((b.eff || 0) * 100)}%</b></div>${bar(b.eff || 0, '#00f0ff')}`;
     if (d.in) h += `<div class="kv"><span>输入/分</span><b>${Object.entries(d.in).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ')}</b></div>`;
@@ -557,9 +562,14 @@ window.UI = {
     if (d.store) h += `<div class="kv"><span>储量</span><b>${Object.entries(d.store).map(([r, n]) => `${D.RES[r].icon}+${n}`).join(' ')}</b></div>`;
     if (d.housing) h += `<div class="kv"><span>住房</span><b>${d.housing} 人</b></div>`;
     if (b.type === 'armor' && !(b.build > 0)) {
-      const lv = b.lvl || 1, nx = shieldLvl(b, 1);
+      const lv = b.lvl || 1, nx = P2() ? null : nextLvl(b);
       h += `<div class="kv"><span>等级</span><b>${lv} / ${D.SHIELD_LVL.length} 级</b></div><div class="kv"><span>基地耐久</span><b class="${b.dead ? 'no' : ''}">+${shieldLvl(b).armor}${b.dead ? '（没生效）' : ''}</b></div>${P2() ? '' : `<div class="kv"><span>一直耗电/分</span><b>⚡${shieldLvl(b).power}</b></div>`}`;
-      if (nx) h += `<div class="row"><span>升到 ${lv + 1} 级：耐久 +${nx.armor}${P2() ? '' : `，耗电 ${nx.power}/分`}${techOk(nx.tech) ? '' : `<small>🔒 ${D.TECH[nx.tech].name}</small>`}</span><button data-act="upgradeShield" data-arg="${b.id}">${costStr(nx.cost)}</button></div>`;
+      if (nx) h += `<div class="row"><span>升到 ${lv + 1} 级：耐久 +${nx.armor}${P2() ? '' : `，耗电 ${nx.power}/分`}${techOk(nx.tech) ? '' : `<small>🔒 ${D.TECH[nx.tech].name}</small>`}</span><button data-act="upgrade" data-arg="${b.id}">${costStr(nx.cost)}</button></div>`;
+    }
+    if (d.lv && !(b.build > 0)) {
+      const lv = b.lvl || 1, nx = nextLvl(b), io = o => Object.entries(o).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ');
+      h += `<div class="kv"><span>等级</span><b>${lv} / ${d.lv.length} 级</b></div>`;
+      if (nx) h += `<div class="row"><span>升到 ${lv + 1} 级<small>${io(nx.in)} → ${io(nx.out)} /分</small></span><button data-act="upgrade" data-arg="${b.id}">${costStr(nx.cost)}</button></div>`;
     }
     // 专属功能
     if (b.type === 'workbench' || d.craft) {
@@ -575,7 +585,7 @@ window.UI = {
       <div class="btns"><button data-act="train" data-arg="1">+1</button><button data-act="train" data-arg="5">+5</button><button data-act="train" data-arg="-100">清空</button></div>`;
     if (d.seats) h += `<h4>🎓 学者</h4><div class="kv"><span>学者 / 席位</span><b>${s.pop.scholar} / ${Sim.universitySeats()}</b></div>
       <div class="btns"><button data-act="enroll" data-arg="1">入学 +1</button><button data-act="enroll" data-arg="10">+10</button><button data-act="enroll" data-arg="-1">退学 -1</button></div>
-      <p class="dim">下次产生科学家：第 ${(Math.floor((dayOf(s.t) - 1) / 10) + 1) * 10 + 1} 天（需 ≥100 学者）</p>`;
+      <p class="dim">第 ${s.world.sciNext || dayOf(s.t) + D.SCIENTIST_PERIOD_DAYS} 天结算：每 ${D.SCHOLARS_PER_SCIENTIST} 名学者里出 1 名科学家，以后每 ${D.SCIENTIST_PERIOD_DAYS} 天一次。</p>`;
     if (d.research) h += `<div class="kv"><span>当前科研速度</span><b>🔬 ${fmt(Sim.researchRate())}/分</b></div>`;
     h += `<hr><div class="btns">${d.workers || d.in || d.idle || d.thrust || d.weapon || d.autoSalvage || (b.type === 'armor' && !P2()) ? `<button data-act="toggle" data-arg="${b.id}">${b.on ? '⏸ 停工' : '▶ 开工'}</button>` : ''}<button data-act="move" data-arg="${b.id}" title="也可以直接双击建筑">✥ 搬迁</button>${d.keep ? '' : `<button class="danger" data-act="raze" data-arg="${b.id}" title="快捷键 Del">🔨 拆除</button>`}</div>`;
     return h;
@@ -855,7 +865,7 @@ window.UI = {
     const seats = Sim.universitySeats();
     const hasBarracks = s.base.buildings.some(b => D.BUILD[b.type].trainer);
     let needWorkers = 0;
-    for (const b of s.base.buildings) if (b.on && !b.nopath) needWorkers += (D.BUILD[b.type].workers || 0) * (b.shifts || 1);
+    for (const b of s.base.buildings) if (b.on && !b.nopath) needWorkers += (D.BUILD[b.type].workers || 0) * (D.BUILD[b.type].seats ? 1 : b.shifts || 1);
     needWorkers += s.fleet.filter(x => x.type === 'fish').length * 2;
     const nextSci = s.world.sciNext || dayOf(s.t) + D.SCIENTIST_PERIOD_DAYS;
     const html = `<h2>👥 人员管理</h2>
@@ -956,7 +966,7 @@ window.UI = {
       </ul>
       <h4>生存</h4>
       <ul><li>每人每分钟消耗 💧0.3 淡水和 🍽️0.3 食物。缺水缺粮会降低健康度，健康归零时有人死去。</li>
-      <li>下雨时集雨器收集淡水；有电后可建海水淡化中心。</li></ul>
+      <li>下雨时集雨器收集淡水；有电后可建海水淡化厂，能升到三级。</li></ul>
       <h4>人员</h4>
       <ul><li>人员来自救援求救者、击败敌人俘虏、登岛征召土著，最初都是工人。人多了以后求救者会少很多。</li>
       <li>兵营：工人 → 战士（操纵武器）。大学：工人 → 学者；每 3 游戏天，每 25 名学者产生 1 名科学家。</li>
@@ -975,6 +985,9 @@ window.UI = {
       <h4>建造与通路</h4>
       <ul><li>建筑放下后要<b>施工一段时间</b>才建好（越大越久，最长一个游戏日），期间不提供产出、容量和住房；这时拆除会全额退回材料。</li>
       <li>人只能走<b>没有建筑的浮力块</b>。每座建筑至少要有一边挨着连成片的空地（通路），否则头顶出现 🚧 并停工——搬迁它，或者挪开挡路的建筑。仓库和住房的容量不受影响，防护罩不需要通路。</li>
+      <li><b>木制浮力块</b>（工作台做的）铺下去 15 天后会沉，上面的设施一起沉；<b>钢制的</b>（造船厂造的）不会沉。扩建时拿着钢制的点木块，就地换掉，上面有建筑也能换。开局那 4 块不会沉。</li>
+      <li>占地<b>超过 4 格</b>的建筑只能建在钢制浮力块上，造船厂除外。</li>
+      <li>基地越大越慢：航速 = 推力 ÷（6 + 浮力块数 × 0.6），最快每秒 6 格。</li>
       <li>至少要留一块空的浮力块；钓鱼时你会走到通路边缘，面朝大海。</li></ul>
       <h4>遗物</h4>
       <ul><li>有几项科技要先找到旧世界的手稿才能研究（达·芬奇手稿、牛顿的《原理》……），科技树里会写明还缺哪一件。</li>
