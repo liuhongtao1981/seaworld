@@ -504,7 +504,7 @@ window.UI = {
     return `<h3>${D.T.baseTitle}<button class="x" data-act="sideOpen" data-tip="收起">▴</button></h3>
       <div class="kv"><span>${D.T.tile}</span><b>${tileCount()} 块（库存 ${P2() ? Math.floor(s.res.floats) : `钢 ${Math.floor(s.res.floats)}、木 ${Math.floor(s.res.wfloats)}`}）</b></div>
       <div class="kv"><span>耐久</span><b>${Math.round(hp)} / ${mhp}</b></div>
-      ${bar(hp / mhp, '#7dff6a')}${P2() ? '' : UI.fixHTML()}
+      ${bar(hp / mhp, '#7dff6a')}${P2() ? '' : UI.fixHTML()}${War.quiet() && !s.battle ? `<div class="kv" data-tip="刚打完一仗，海盗暂时不会找上门，正好修船。自己去打不受限制"><span>海面平静</span><b class="ok">还有 ${gameDur(s.base.calm - s.t)}</b></div>` : ''}
       <div class="kv" data-tip="${P2() ? '' : `航速 = 推力 ÷ 基地重量，最快 6 格/秒。基地重量 ${Sim.weight().toFixed(1)} = 6 + 浮力块 ${tileCount()} × 0.6；再铺 10 块，航速变成 ${Sim.speed(10).toFixed(2)}`}"><span>推力 / 航速</span><b>${thr.toFixed(1)} / ${sp.toFixed(2)} 格/秒${thr > 0 && Sim.stall() ? ` <span class="no">缺${Sim.stall()}</span>` : ''}</b></div>
       <div class="kv"><span>航行距离</span><b>${Math.round(s.world.dist)} 格</b></div>
       <div class="kv"><span>${D.T.danger}</span><b>Lv ${World.levelAt(baseCenter().x, baseCenter().y)}</b></div>
@@ -527,6 +527,7 @@ window.UI = {
     if (!countB('pp1') && !countB('pp2')) return '💡 煤矿岛和油桶能提供煤。建造<b>高压火电厂</b>获得电力。';
     if (!s.tech.shipyard) return '💡 研究「冶金学」「造船工业」，建造造船厂生产<b>采矿船</b>，从海底获取煤和铁矿石。';
     if (!countB('rnd')) return '💡 研发中心能大幅加快科研。大学能培养学者与科学家。';
+    if (!countB('univ') && !countB('univ2')) return '💡 研究「现代教育」，建造<b>大学</b>。学者和科学家是科研的主力，光靠研发中心很慢。';
     return '💡 目标：点亮科技树尽头的「空天母舰」，让基地腾空而起，飞向太空！';
   },
   buildingHTML(b) {
@@ -565,8 +566,8 @@ window.UI = {
     if (d.housing) h += `<div class="kv"><span>住房</span><b>${d.housing} 人</b></div>`;
     if (b.type === 'armor' && !(b.build > 0)) {
       const lv = b.lvl || 1, nx = P2() ? null : nextLvl(b);
-      h += `<div class="kv"><span>等级</span><b>${lv} / ${D.SHIELD_LVL.length} 级</b></div><div class="kv"><span>基地耐久</span><b class="${b.dead ? 'no' : ''}">+${shieldLvl(b).armor}${b.dead ? '（没生效）' : ''}</b></div>${P2() ? '' : `<div class="kv"><span>一直耗电/分</span><b>⚡${shieldLvl(b).power}</b></div>`}`;
-      if (nx) h += `<div class="row"><span>升到 ${lv + 1} 级：耐久 +${nx.armor}${P2() ? '' : `，耗电 ${nx.power}/分`}${techOk(nx.tech) ? '' : `<small>🔒 ${D.TECH[nx.tech].name}</small>`}</span><button data-act="upgrade" data-arg="${b.id}">${costStr(nx.cost)}</button></div>`;
+      h += `<div class="kv"><span>等级</span><b>${lv} / ${D.SHIELD_LVL.length} 级</b></div><div class="kv"><span>基地耐久</span><b class="${b.dead ? 'no' : ''}">+${shieldLvl(b).armor}${b.dead ? '（没生效）' : ''}</b></div>${P2() ? '' : `<div class="kv"><span>耗电/分</span><b>平时 ⚡${+(shieldLvl(b).power * D.SHIELD_IDLE).toFixed(1)} · 迎敌 ⚡${shieldLvl(b).power}</b></div><div class="kv"><span>现在</span><b>${b.dead ? '没生效' : G.shieldHot ? '迎敌，开足' : '待机'}</b></div>`}`;
+      if (nx) h += `<div class="row"><span>升到 ${lv + 1} 级：耐久 +${nx.armor}${P2() ? '' : `，迎敌耗电 ${nx.power}/分`}${techOk(nx.tech) ? '' : `<small>🔒 ${D.TECH[nx.tech].name}</small>`}</span><button data-act="upgrade" data-arg="${b.id}">${costStr(nx.cost)}</button></div>`;
     }
     if (d.lv && !(b.build > 0)) {
       const lv = b.lvl || 1, nx = nextLvl(b), io = o => Object.entries(o).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ');
@@ -993,7 +994,7 @@ window.UI = {
       <ul><li>人员来自救援求救者、击败敌人俘虏、登岛征召土著，最初都是工人。人多了以后求救者会少很多。</li>
       <li>救上来的人会带来一条<b>海上的消息</b>：哪个方向、大约多远有什么。雷达上用橙色的圈或箭头做记号，留一天。</li>
       <li>兵营：工人 → 战士（操纵武器）。大学：工人 → 学者；每 3 游戏天，每 25 名学者产生 1 名科学家。</li>
-      <li><b>阶段目标</b>：每个时代三个，做到了在右侧小条点一下领奖；仓库放不下时先留着。</li>
+      <li><b>阶段目标</b>：每个时代三个（造船时代建好研发中心后再来三个），做到了在右侧小条点一下领奖；仓库放不下时先留着。</li>
       <li><b>随机事件</b>：每隔几分钟一张二选一的卡片，不暂停游戏，60 秒不选就按不花钱的处理。</li>
       <li>最后三项科技是<b>分段工程</b>：付完科研点还要交材料、稳定供电，再顶住试车引来的海盗。</li>
       <li><b>三班制</b>：一天分早班（8–16 点）、中班（16–24 点）、夜班（0–8 点）。每名工人每天只上一班，下班走回住处休息。建筑默认只开早班；选中建筑可以加开中班、夜班，每多一班要多配一批工人。捕鱼船船员、战士、学者、科学家不轮班。</li>
@@ -1004,7 +1005,8 @@ window.UI = {
       <li>雷达上的三角是敌人：绿色有把握，黄色很悬，红色打不过；<b>点一下看战力</b>。离得近的敌人会一起上来，开打之前先看好周围、想好往哪边撤。</li>
       <li>每一仗不论输赢都有<b>伤亡</b>，敌人越强伤亡越大；打赢了能俘虏更多人。后期人口主要靠作战和土著岛。</li>
       <li>耐久<b>不会自己恢复</b>：打完要下令<b>修船</b>，所有工人都去修，要工人的设施全部停工，修好才恢复。</li>
-      <li><b>防护罩</b>一直要用电（一级 10、二级 30、三级 100 /分），断电 5 秒就失效。</li></ul>
+      <li>打完一仗，海盗至少 <b>4 小时</b>不会找上门，伤得重会更久，够修好船；自己去打不受限制。</li>
+      <li><b>防护罩</b>要用电：敌人靠近或开战时一级 10、二级 30、三级 100 /分，平时待机只要一成。断电 5 秒就失效。</li></ul>
       <h4>建造与通路</h4>
       <ul><li>建筑放下后要<b>施工一段时间</b>才建好（越大越久，最长一个游戏日），期间不提供产出、容量和住房；这时拆除会全额退回材料。</li>
       <li>人只能走<b>没有建筑的浮力块</b>。每座建筑至少要有一边挨着连成片的空地（通路），否则头顶出现 🚧 并停工——搬迁它，或者挪开挡路的建筑。仓库和住房的容量不受影响，防护罩不需要通路。</li>

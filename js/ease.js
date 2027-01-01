@@ -111,11 +111,11 @@ window.Ease = {
       const sk = Raft.soon();
       if (sk.n) out.push({ key: 'sink', icon: '🪵', txt: `${sk.n} 块木制浮力块快沉了（最快 ${sk.days < 1 ? gameDur(sk.days * D.DAY_SECONDS) : sk.days.toFixed(1) + ' 天'}后）${sk.b ? `，上面有 ${sk.b} 座建筑` : ''}`, fix: s.res.floats >= 1 ? '点这里去换成钢制的：拿着钢块点木块就行' : '到造船厂造钢制浮力块，再用「扩建」点木块换掉', act: 'sinkgo', bad: sk.days < 1 });
       if (s.base.fix) out.push({ key: 'fix', icon: '🔧', txt: `全员修船中，还要 ${gameDur(s.base.fix.t)}`, fix: '要工人的设施都停着，修好自动恢复' });
-      else if (!s.battle && s.base.dmg > maxBaseHP() * 0.05) out.push({ key: 'hurt', icon: '🔧', txt: `基地受损，耐久 ${Math.round(s.base.hp)} / ${maxBaseHP()}`, fix: `点这里全员修船，约 ${gameDur(War.fixTime())}，期间设施停工`, act: 'fix', bad: s.base.hp < maxBaseHP() * 0.5 });
+      else if (!s.battle && s.base.dmg > maxBaseHP() * 0.05) out.push({ key: 'hurt', icon: '🔧', txt: `基地受损，耐久 ${Math.round(s.base.hp)} / ${maxBaseHP()}`, fix: `点这里全员修船，约 ${gameDur(War.fixTime())}，期间设施停工${War.quiet() ? `。海盗 ${gameDur(s.base.calm - s.t)}内不会来` : ''}`, act: 'fix', bad: s.base.hp < maxBaseHP() * 0.5 });
       const dry = War.ammo().filter(q => q.n < 1);
       if (dry.length) out.push({ key: 'ammo', icon: D.RES[dry[0].r].icon, txt: `${dry.map(q => D.RES[q.r].name).join('、')}打光了`, fix: '到兵工厂排产；要先有军火库才放得下', bad: 1 });
     }
-    add('shield', '🛡️', l => `${l.length} 座防护罩断电失效`, '一级每分钟要 10 度电，二级 30，三级 100', 1);
+    add('shield', '🛡️', l => `${l.length} 座防护罩断电失效`, '迎敌时一级每分钟要 10 度电，二级 30，三级 100；平时只要一成', 1);
     add('path', '🚧', l => `${l.length} ${nm(l)}没有通路，停工了`, '搬到空地旁边，或者扩建出新的空地', 1);
     add('lack:power', '⚡', l => `${l.length} ${nm(l)}缺电`, '多建电源，或先停掉不急用的建筑', 1);
     add('crew', '👷', l => `${l.length} ${nm(l)}早班缺人`, `多收${D.T.worker}，或先停掉次要的建筑`);
