@@ -1278,7 +1278,7 @@ window.C2 = {
     else if (e.kind === 'hulk') C2.drawHulk(e, T, k);
     else if (e.kind === 'base') C2.drawNpcBase(e, T, k);
     if (e.maxhp && War.has(e)) {
-      const q = C2.P(e.x, e.y, e.data.site ? 128 : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
+      const q = C2.P(e.x, e.y, e.data.site ? A.lmTop(e) : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(q.x - 31, q.y - 1, 62, 7);
       ctx.fillStyle = '#ff3b6b'; ctx.fillRect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 5);
     }
@@ -1923,7 +1923,7 @@ window.C2 = {
       const hov = G.hover && G.hover.e === e.id;
       const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor' || e.kind === 'hulk';
       if (!always && !hov && k < 0.9) continue;
-      const p = C2.P(e.x, e.y, e.data.site ? 128 : e.kind === 'island' ? 60 : 50);
+      const p = C2.P(e.x, e.y, A.labelZ(e));
       if (p.x < -100 || p.x > C2.W + 100 || p.y < -50 || p.y > C2.H + 50) continue;
       const txt = C2.labelOf(e), foe = e.hostile || e.guard;
       const w = ctx.measureText(txt).width + 14;
