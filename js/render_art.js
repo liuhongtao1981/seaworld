@@ -177,7 +177,7 @@ Object.assign(C2, {
     ctx.restore();
     const list = tileList();
     const hw = 32 * k, hh = 16 * k;
-    const kind = q => (q.t === 'w' ? 'wood' : q.t === 'n' ? 'rust' : 'steel');
+    const kind = q => (isWood(q.t) ? 'wood' : q.t === 'n' ? 'rust' : 'steel');
     const sp = P2() && !!A.fr.sp_tile_top_01;   // 第二部的舱板素材：每一帧都以占地菱形的北角为锚点
     for (const q of list) {
       if (!q.ey && !q.ex) continue;
@@ -197,6 +197,12 @@ Object.assign(C2, {
       const nx = o.x + (q.x - q.y) * hw, ny = o.y + (q.x + q.y) * hh, t = kind(q);
       if (sp) { A.draw(ctx, q.t === 'b' ? 'sp_tile_burnt_0' + (q.h > 0.5 ? 2 : 1) : 'sp_tile_top_0' + (1 + Math.min(3, Math.floor(q.h * 4))), nx, ny, k); continue; }
       A.draw(ctx, `tile_${t}_top_0${1 + Math.min(t === 'rust' ? 2 : 3, Math.floor(q.h * (t === 'rust' ? 3 : 4)))}`, nx, ny, k);
+      if (q.t === 'o') {   // 快沉了的木块：泡得发黑，长了青苔，裂了缝
+        const dia = () => { ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx + hw, ny + hh); ctx.lineTo(nx, ny + hh * 2); ctx.lineTo(nx - hw, ny + hh); ctx.closePath(); };
+        ctx.fillStyle = 'rgba(28,36,26,0.5)'; dia(); ctx.fill();
+        ctx.fillStyle = 'rgba(86,120,62,0.4)'; for (let i = 0; i < 4; i++) { const u = hash(q.x * 9 + i, q.y * 7) - 0.5, v = hash(q.y * 9 + i, q.x * 5) - 0.5; ctx.beginPath(); ctx.ellipse(nx + (u - v) * hw * 0.9, ny + hh + (u + v) * hh * 0.9, hw * 0.2, hh * 0.2, 0, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = 'rgba(10,8,6,0.75)'; ctx.lineWidth = Math.max(0.8, 1.3 * k); ctx.beginPath(); ctx.moveTo(nx - hw * 0.5, ny + hh * 0.8); ctx.lineTo(nx - hw * 0.1, ny + hh * 1.05); ctx.lineTo(nx + hw * 0.05, ny + hh * 0.85); ctx.lineTo(nx + hw * 0.45, ny + hh * 1.2); ctx.stroke();
+      }
       if (t !== 'wood' && q.edge && q.h2 < 0.18) A.draw(ctx, 'tile_hazard', nx, ny, k);
     }
     if (!plain && !sp) C2.deckDetail(z);   // 磨损、拼板缝、包边（render_deck.js）；第二部的舱板素材自己带着这些

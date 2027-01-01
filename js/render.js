@@ -266,8 +266,8 @@ window.C2 = {
     for (const q of tileList()) {
       const ax = (q.x - q.y) * hw, ay = (q.x + q.y) * hh;
       const bX = ax + hw, bY = ay + hh, cX = ax, cY = ay + hh * 2, dX = ax - hw, dY = ay + hh;
-      const wood = q.t === 'w';
-      const base = wood ? '#b98a5a' : q.t === 'n' ? '#7d8790' : q.t === 'b' ? '#2c262a' : '#5f8796';   // b：被裁定烧黑的舱板（第二部）
+      const wood = isWood(q.t);
+      const base = q.t === 'o' ? '#7d684a' : wood ? '#b98a5a' : q.t === 'n' ? '#7d8790' : q.t === 'b' ? '#2c262a' : '#5f8796';   // b：被裁定烧黑的舱板（第二部）
       dia(tp.all, ax, ay + hh, 1);
       if (q.ey) {
         const p = add(tp.sideL, shade(base, 0.52));
@@ -326,7 +326,7 @@ window.C2 = {
     if (C2.nightF > 0.05) {
       for (const r of tp.reflect) {
         const q = r.q;
-        const col = C2.powered && q.t !== 'w' ? NEONS[Math.floor(q.h * 40) % 3] : '#ffb860';
+        const col = C2.powered && !isWood(q.t) ? NEONS[Math.floor(q.h * 40) % 3] : '#ffb860';
         const wob = 1 + 0.15 * Math.sin(T * 3 + q.x + q.y * 2);
         C2.light(o.x + r.x, o.y + r.y + 29 * k, 9 * k, col, 0.34 * C2.nightF * wob, 30 * k * wob);
       }
@@ -815,6 +815,7 @@ window.C2 = {
       default: f = C2.box(x, y, w, h, bob, d.ht, col);
     }
     if (C2.baking) return;
+    if (d.lv && b.lvl > 1) { const q = C2.P(s.base.x + b.x + d.w, s.base.y + b.y + d.h, bob); for (let i = 0; i < b.lvl; i++) { const x = q.x + (i - (b.lvl - 1) / 2) * 7 * k, y = q.y - 7 * k; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, 2.2 * k, 0, 7); ctx.fill(); C2.light(x, y, 6 * k, '#ffd23f', 0.7); } }   // 升过级：前角上几颗金灯
     // 状态指示
     const top = C2.P(cx, cy, bob + d.ht + 18);
     if (!b.on) C2.badge(top, '⏸');
@@ -1763,6 +1764,7 @@ window.C2 = {
     ctx.fillStyle = 'rgba(0,240,255,0.07)';
     for (const q of cand) { const i = q.indexOf(','); C2.diamond(s.base.x + +q.slice(0, i), s.base.y + +q.slice(i + 1), 1, 1, 0); ctx.fill(); ctx.stroke(); }
     ctx.setLineDash([]);
+    if (!P2() && Raft.mat() === 's') { ctx.fillStyle = `rgba(255,200,90,${0.16 + 0.08 * Math.sin(T * 4)})`; for (const q of tileList()) if (isWood(q.t)) C2.diamond(s.base.x + q.x, s.base.y + q.y, 1, 1, C2.bob(T), true); }
     if (G.hover && G.hover.cell && cand.has(key(G.hover.cell.x, G.hover.cell.y))) {
       ctx.fillStyle = 'rgba(0,240,255,0.45)'; C2.diamond(s.base.x + G.hover.cell.x, s.base.y + G.hover.cell.y, 1, 1, 0, true);
     }
@@ -1776,7 +1778,7 @@ window.C2 = {
     // 逐格显示能否放置
     for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) {
       const kk = key(x + i, y + j);
-      const good = cellFree(kk, mv);
+      const good = cellFree(kk, mv, d);
       ctx.fillStyle = good ? 'rgba(0,255,170,0.32)' : 'rgba(255,40,80,0.4)';
       C2.diamond(s.base.x + x + i + 0.04, s.base.y + y + j + 0.04, 0.92, 0.92, 1, true);
     }

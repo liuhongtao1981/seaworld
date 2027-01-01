@@ -33,7 +33,8 @@ D.RES = {
   nuke:    { name: '核燃料', icon: '☢️', cat: 'general' },
   seeds:   { name: '植物种子', icon: '🌱', cat: 'general' },
   animals: { name: '驯化动物', icon: '🐐', cat: 'general' },
-  floats:  { name: '浮力块', icon: '🧱', cat: 'general' },
+  floats:  { name: '钢制浮力块', icon: '🧱', cat: 'general' },
+  wfloats: { name: '木制浮力块', icon: '🪵', cat: 'general' },   // 铺下去 15 天后会沉，见 D.WOOD、js/raft.js
   w_cannon:  { name: '炮塔组件', icon: '💣', cat: 'general' },
   w_missile: { name: '垂发组件', icon: '🚀', cat: 'general' },
   w_drone:   { name: '无人机组件', icon: '🛸', cat: 'general' },
@@ -43,6 +44,8 @@ D.RES = {
   rocket:    { name: '导弹', icon: '🎇', cat: 'ammo' },
 };
 D.FOODS = ['meal', 'meat', 'fish', 'veg', 'grain', 'fruit'];
+// 木制浮力块：铺下去几天后沉没（再随机多撑一点，免得一起沉）；剩几天时提醒；占地超过 big 格的建筑不能建在木块上
+D.WOOD = { days: 15, more: 0.6, warn: [3, 1], big: 4, keep: 4 };
 D.BASE_CAP = { general: 40, food: 40, water: 20, coal: 60, iron: 60, power: 60, ammo: 10 };
 
 // ---------------------------------------------------------------- 人员
@@ -81,7 +84,7 @@ D.BUILD = {
   // ---- 求生
   workbench: { name: '工作台', icon: '🛠️', cat: 'survive', w: 1, h: 1, ht: 14, color: '#b07a4a', style: 'bench',
     cost: { wood: 5, scrap: 2 }, hero: true, unique: true, out: { rp: 4 },
-    desc: '失忆的你在这里摸索旧世界的知识（科研点 +4/分）。可制作工具和简易浮力块。' },
+    desc: '失忆的你在这里摸索旧世界的知识（科研点 +4/分）。可制作工具和木制浮力块。' },
   rain: { name: '集雨器', icon: '☔', cat: 'survive', w: 1, h: 1, ht: 10, color: '#6fa8c9', style: 'rain',
     cost: { wood: 4, scrap: 2 }, rain: 2.5, storage: { water: 10 },
     desc: '下雨时收集淡水（雨天 2.5/分，暴雨 5/分）。' },
@@ -127,8 +130,8 @@ D.BUILD = {
   sm6: { name: '一体化钢厂', icon: '🏗️', cat: 'industry', w: 4, h: 2, ht: 40, color: '#4f6fa8', style: 'arc', tech: 'steel6',
     cost: { steel: 1200, rare: 120 }, workers: 6, in: { power: 100, iron: 600 }, out: { steel: 300 }, desc: '占地 8，电 100 + 铁矿石 600 → 钢 300 /分。' },
   shipyard: { name: '造船厂', icon: '⚓', cat: 'industry', w: 3, h: 3, ht: 26, color: '#4c8a8f', style: 'crane', tech: 'shipyard',
-    cost: { steel: 15, wood: 30, scrap: 20 }, workers: 4, idle: { power: 2 }, queue: 'shipyard',
-    desc: '生产浮力块、捕鱼船、采矿船、新能源收集发电船。' },
+    cost: { steel: 15, wood: 30, scrap: 20 }, workers: 4, idle: { power: 2 }, queue: 'shipyard', anyTile: true,
+    desc: '生产钢制浮力块、捕鱼船、采矿船、新能源收集发电船。可以建在木制浮力块上，不过木块会沉，要记得把脚下换成钢制的。' },
   military: { name: '兵工厂', icon: '🎖️', cat: 'industry', w: 3, h: 2, ht: 30, color: '#6b6f45', style: 'factory', tech: 'cannon',
     cost: { steel: 80, scrap: 40 }, workers: 4, idle: { power: 4 }, queue: 'military', desc: '生产炮弹、导弹、步枪，和炮塔、导弹、无人机、等离子炮塔的组件。' },
   refinery: { name: '稀土提炼中心', icon: '💠', cat: 'industry', w: 2, h: 2, ht: 30, color: '#7a5fa6', style: 'tank', tech: 'deepmine',
@@ -145,8 +148,11 @@ D.BUILD = {
     cost: { steel: 40, wood: 20 }, housing: 30, idle: { power: 1 }, desc: '可住 30 人。霓虹招牌闪烁的高层公寓。' },
   arcology: { name: '霓虹生态塔', icon: '🌆', cat: 'life', w: 3, h: 3, ht: 96, color: '#3c4f7a', style: 'tower', tech: 'ai',
     cost: { steel: 300, rare: 40 }, housing: 150, idle: { power: 10 }, desc: '可住 150 人。空中花园与全息广告并存。' },
-  desal: { name: '海水淡化中心', icon: '🚰', cat: 'life', w: 2, h: 2, ht: 22, color: '#5fb3c9', style: 'tank', tech: 'desal',
-    cost: { steel: 15, scrap: 20 }, workers: 1, in: { power: 5 }, out: { water: 12 }, desc: '电 5 → 淡水 12 /分。' },
+  // lv：能升级的建筑，[这一级的输入、产出, 从上一级升上来的花费]，存在 b.lvl（没写就是一级），见 state.js 的 ldef / nextLvl
+  desal: { name: '海水淡化厂', icon: '🚰', cat: 'life', w: 2, h: 2, ht: 22, color: '#5fb3c9', style: 'tank', tech: 'desal',
+    cost: { steel: 15, scrap: 20 }, workers: 1, in: { power: 5 }, out: { water: 12 },
+    lv: [{ in: { power: 5 }, out: { water: 12 } }, { in: { power: 20 }, out: { water: 36 }, cost: { steel: 60, scrap: 60 } }, { in: { power: 80 }, out: { water: 108 }, cost: { steel: 240, scrap: 240 } }],
+    desc: '电 5 → 淡水 12 /分。能升到三级，每升一级产水变成 3 倍：36、108 /分。' },
   hydro: { name: '无土栽培中心', icon: '🥬', cat: 'life', w: 2, h: 3, ht: 22, color: '#7ccf8a', style: 'greenhouse', tech: 'hydro',
     cost: { steel: 15, scrap: 15, seeds: 5 }, workers: 2, in: { power: 8, water: 4 }, out: { veg: 4, grain: 3, fruit: 2 },
     desc: '电 8 + 淡水 4 → 蔬菜 4、谷物 3、水果 2 /分。需要种子建造。' },
@@ -163,6 +169,9 @@ D.BUILD = {
   univ: { name: '大学', icon: '🎓', cat: 'science', w: 3, h: 3, ht: 40, color: '#8f7fbf', style: 'academy', tech: 'education',
     cost: { steel: 40, wood: 40 }, workers: 3, idle: { power: 6 }, seats: 60,
     desc: '工人入学成为学者（60 席位）。每 3 游戏天，每 25 名学者产生 1 名科学家。' },
+  univ2: { name: '大学城', icon: '🎓', cat: 'science', w: 4, h: 4, ht: 52, color: '#8f7fbf', style: 'academy', tech: 'ai', like: ['univ', 4 / 3],
+    cost: { steel: 300, rare: 40 }, workers: 8, idle: { power: 30 }, seats: 300,
+    desc: '一座顶五座大学（300 席位）。占地 16。' },
   rnd: { name: '研发中心', icon: '🔬', cat: 'science', w: 2, h: 2, ht: 36, color: '#5f8fbf', style: 'antenna', tech: 'research',
     cost: { steel: 30, scrap: 30 }, workers: 2, in: { power: 6 }, research: 6,
     desc: '科研 +6/分；全体科学家每人 +8/分、学者每人 +0.8/分（与科学家数量正相关）。' },
@@ -236,9 +245,9 @@ D.GOALS = {
     { id: 'first', name: '收留第一个人', tip: '先建简易棚屋，再开近海上的落水求救者', give: { wood: 8, scrap: 6 } },
   ],
   woodwork: [
-    { id: 'tiles12', name: '地块到 12', tip: '在工作台做浮力块，再点「扩建」', give: { wood: 15, floats: 1 } },
-    { id: 'sail30', name: '航行 30 格', tip: '研究航海术、建风帆，右键海面设定航向', give: { wood: 15, floats: 1 } },
-    { id: 'land', name: '登岛采集一次', tip: '开到海岛 6 格内，点它的「登岛采集」', give: { wood: 15, floats: 1 } },
+    { id: 'tiles12', name: '地块到 12', tip: '在工作台做浮力块，再点「扩建」', give: { wood: 15, wfloats: 1 } },
+    { id: 'sail30', name: '航行 30 格', tip: '研究航海术、建风帆，右键海面设定航向', give: { wood: 15, wfloats: 1 } },
+    { id: 'land', name: '登岛采集一次', tip: '开到海岛 6 格内，点它的「登岛采集」', give: { wood: 15, wfloats: 1 } },
   ],
   coal1: [
     { id: 'fire', name: '火电厂开工', tip: '要有煤、有工人、有通路', give: { coal: 40, rp: 15 } },
@@ -302,7 +311,7 @@ D.LAUNCH = { agrav: 4, bridge: 1, power: 50000, tiles: 120, pop: 60 };
 
 // ---------------------------------------------------------------- 工作台制作
 D.CRAFT = [
-  { id: 'float', name: '简易浮力块', icon: '🧱', cost: { wood: 6, scrap: 3 }, give: { floats: 1 }, desc: '木板与旧油桶捆成的浮块，用于扩建平台。' },
+  { id: 'float', name: '木制浮力块', icon: '🪵', cost: { wood: 6, scrap: 3 }, give: { wfloats: 1 }, desc: '木板与旧油桶捆成的浮块。铺下去 15 天后会损坏沉没，上面的设施一起沉；有了造船厂就换成钢制的。' },
   { id: 'spear', name: '鱼叉', icon: '🔱', cost: { wood: 3, scrap: 2 }, tool: 'spear', desc: '捕鱼成功率与收获提升。' },
   { id: 'rifle', name: '步枪', icon: '🔫', cost: { wood: 4, scrap: 6 }, give: { rifle: 1 }, tech: 'drill', desc: '没在操炮的战士每人一支，1.5 秒一枪，每枪伤害 1.5。不用弹药。' },
   { id: 'rod',   name: '钓竿', icon: '🎣', cost: { wood: 4, scrap: 4 }, tool: 'rod', tech: 'sailing', desc: '更稳定的捕鱼工具。' },
@@ -318,8 +327,8 @@ D.HOOK_RANGE = [4, 7, 11];
 
 // ---------------------------------------------------------------- 船坞 / 军工 生产
 D.SHIPYARD = [
-  { id: 'float', name: '浮力块', icon: '🧱', cost: { steel: 5, power: 5 }, time: 10, give: { floats: 1 }, desc: '钢制浮力块（电力+钢材）。' },
-  { id: 'float10', name: '浮力块 ×10', icon: '🧱', cost: { steel: 50, power: 50 }, time: 80, give: { floats: 10 }, desc: '批量生产。' },
+  { id: 'float', name: '钢制浮力块', icon: '🧱', cost: { steel: 5, power: 5 }, time: 10, give: { floats: 1 }, desc: '不会沉；占地超过 4 格的建筑必须建在它上面。' },
+  { id: 'float10', name: '钢制浮力块 ×10', icon: '🧱', cost: { steel: 50, power: 50 }, time: 80, give: { floats: 10 }, desc: '批量生产。' },
   { id: 'fishboat', name: '捕鱼船', icon: '🚤', cost: { steel: 20, wood: 15 }, time: 40, ship: 'fish', desc: '需 2 名工人驾驶，自动寻找鱼群捕鱼。' },
   { id: 'minesub', name: '采矿船', icon: '🛥️', cost: { steel: 40, power: 20 }, first: { steel: 15 }, time: 60, ship: 'mine', desc: '自动潜艇，下潜海底开采煤和铁矿石。' },
   { id: 'energyship', name: '新能源收集发电船', icon: '🔆', cost: { steel: 30, rare: 5 }, time: 60, ship: 'energy', tech: 'newenergy', desc: '收集风能和太阳能存入电池，需要召回基地卸载。' },
@@ -362,7 +371,7 @@ D.TECH = {
   fishgear:  { name: '渔具改良', cost: 60, col: 2, pre: ['sailing'], desc: '捕鱼船小型/大型渔网。' },
   coal1:     { name: '高压火电', cost: 50, col: 2, pre: ['woodwork'], desc: '高压火电厂、燃煤仓库、电池组。' },
   steel1:    { name: '冶金学', cost: 80, col: 3, pre: ['coal1'], desc: '吹转炉钢厂、铁矿石仓库、防护罩、机械打捞臂。' },
-  desal:     { name: '海水淡化', cost: 60, col: 3, pre: ['coal1'], desc: '海水淡化中心、冷库。' },
+  desal:     { name: '海水淡化', cost: 60, col: 3, pre: ['coal1'], desc: '海水淡化厂、冷库。' },
   shipyard:  { name: '造船工业', cost: 120, col: 4, pre: ['steel1'], desc: '造船厂、重工业仓库。' },
   hydro:     { name: '无土栽培', cost: 120, col: 4, pre: ['desal'], desc: '无土栽培中心、中心厨房。' },
   engine:    { name: '内燃机', cost: 120, col: 4, pre: ['steel1', 'sailing'], desc: '柴油发动机、煤制油装置。' },
@@ -382,7 +391,7 @@ D.TECH = {
   nuke1:     { name: '核物理', cost: 2000, col: 8, pre: ['coal4', 'deepmine'], desc: '原型核发电厂、核燃料加工厂、采矿船 Mk3（铀矿）。' },
   steel5:    { name: '电弧炉', cost: 2000, col: 8, pre: ['steel4', 'coal4'], desc: '电弧炉钢厂。' },
   nuke2:     { name: '二代核电', cost: 3000, col: 9, pre: ['nuke1'], desc: '二代核发电厂。' },
-  ai:        { name: '人工智能', cost: 3500, col: 9, pre: ['nuke1', 'education'], desc: '算力中心、无人机、霓虹生态塔、采矿船 Mk4。' },
+  ai:        { name: '人工智能', cost: 3500, col: 9, pre: ['nuke1', 'education'], desc: '算力中心、大学城、无人机、霓虹生态塔、采矿船 Mk4。' },
   steel6:    { name: '一体化钢厂', cost: 4500, col: 10, pre: ['steel5', 'ai'], desc: '一体化钢厂。' },
   nuke3:     { name: '三代核电', cost: 5000, col: 10, pre: ['nuke2'], desc: '三代核发电厂、核动力推进器。' },
   nuke4:     { name: '四代核电', cost: 7000, col: 11, pre: ['nuke3', 'ai'], desc: '四代核发电厂（占地仅 4）。' },

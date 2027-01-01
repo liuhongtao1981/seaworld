@@ -256,7 +256,7 @@ Object.assign(C2, {
           p.lineTo(X(u + du + (along ? 0 : sh), v + dv + (along ? sh : 0)), Y(u + du + (along ? 0 : sh), v + dv + (along ? sh : 0)));
         }
       }
-      if (q.t !== 'w' && h2 < 0.11) {
+      if (!isWood(q.t) && h2 < 0.11) {
         const r = (0.2 + h * 0.5) * hw * 0.7;
         ctx.save(); ctx.translate(X(q.x + 0.3 + q.h * 0.4, q.y + 0.3 + q.h2 * 0.4), Y(q.x + 0.3 + q.h * 0.4, q.y + 0.3 + q.h2 * 0.4)); ctx.scale(1, 0.5);
         const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);

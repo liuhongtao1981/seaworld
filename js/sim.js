@@ -19,6 +19,7 @@ window.Sim = {
     Sim.movement(dt, m);
     World.tick(dt);
     Combat.tick(dt);
+    if (!P2()) Raft.tick(dt);
     if (!P2() && window.Goals) { Goals.tick(dt); Proj.tick(dt); Ev.tick(dt); }   // 第一部：阶段目标、后期工程、随机事件
     if (P2()) S2.signal(dt, m);   // 第二部：信号值和它引来的东西
     Sim.trackRates(dt);
@@ -86,11 +87,11 @@ window.Sim = {
     }
     if (s.autoShift && window.Ease && !fixing) Ease.shifts(list, avail);
     for (let sh = 0; sh < 3; sh++) for (const b of list) {
-      if (!b.staffed || sh >= (b.shifts || 1)) continue;
+      if (!b.staffed || sh >= (D.BUILD[b.type].seats ? 1 : b.shifts || 1)) continue;   // 大学不分班：加班没有用
       const k = Math.min(D.BUILD[b.type].workers, avail);
       b.crew[sh] = k; avail -= k;
     }
-    for (const b of list) if (b.staffed) { b.resting = now >= (b.shifts || 1); b.staff = b.resting ? 0 : b.crew[now]; }
+    for (const b of list) if (b.staffed) { const seat = !!D.BUILD[b.type].seats; b.resting = !seat && now >= (b.shifts || 1); b.staff = b.resting ? 0 : b.crew[seat ? 0 : now]; }
     G.idleWorkers = avail; G.shift = now;
   },
 
@@ -133,7 +134,7 @@ window.Sim = {
     if (!P2()) War.shields(m);
     let rndEff = 0, computeEff = 0, rndBase = 0;
     for (const b of blds) {
-      const d = D.BUILD[b.type];
+      const d = ldef(b);
       if (b.down) { b.eff = 0; b.unpowered = false; b.starved = false; b.jamT = 0; continue; }
       let ratio = d.workers ? b.staff / d.workers * (window.Ev ? Ev.work(d) : 1) : 1;
       // 常驻耗电
@@ -373,7 +374,9 @@ window.Sim = {
     }
     return t;
   },
-  speed() { return Math.min(6, Sim.thrust(true) / (8 + tileCount() * 0.4)); },
+  // 基地有多重：推力 ÷ 它 = 航速。第一部浮力块越多拖得越慢（D 里没有单独的配置，就这一处）
+  weight(extra) { const n = tileCount() + (extra || 0); return P2() ? 8 + n * 0.4 : 6 + n * 0.6; },
+  speed(extra) { return Math.min(6, Sim.thrust(true) / Sim.weight(extra)); },
   // 现在为什么开不动：null = 能开；'none' = 没有能用的推进装置；否则是缺的那种燃料的名字
   stall() {
     let any = false, lack = null;
@@ -423,7 +426,7 @@ window.Sim = {
         log(why === 'none' || !why ? `没有能用的推进装置，没法${go}。` : `推进器没有${why}了，${go}停止。${P2() && why === D.RES.prop.name ? '反应质量由电解舱生产（要 1 台工蜂）。' : ''}`, 'warn');
         if (window.UI) UI.renderActions();
       }
-      const v = Math.min(6, thr / (8 + tileCount() * 0.4));
+      const v = Math.min(6, thr / Sim.weight());
       base.x += dir.x * v * dt; base.y += dir.y * v * dt;
       moved += v * dt;
       G.moving = v > 0.01; G.heading = dir;

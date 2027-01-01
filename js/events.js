@@ -52,7 +52,7 @@ window.Ev = {
     { id: 'leak', icon: '🕳️', name: '漏水的浮力块', txt: '边上一块浮力块在往下沉，水已经漫上来了。', def: 1, when: () => tileCount() > 10 && !!Ev.leakTile(),
       opts: k => [
         { txt: '修好它', note: '没有别的影响', cost: { wood: Math.round(10 * k) }, run: () => '补丁打上了，不漏了。' },
-        { txt: '割掉它', note: '失去一块空地块', run: () => { const q = Ev.leakTile(); if (!q) return '它自己不漏了。'; delete G.s.base.tiles[q.k]; tilesChanged(); return '绳子一割，它慢慢沉了下去。地块 −1。'; } }] },
+        { txt: '割掉它', note: '失去一块空地块', run: () => { const q = Ev.leakTile(); if (!q) return '它自己不漏了。'; delete G.s.base.tiles[q.k]; if (G.s.base.sink) delete G.s.base.sink[q.k]; tilesChanged(); return '绳子一割，它慢慢沉了下去。地块 −1。'; } }] },
     { id: 'tech', icon: '🧰', name: '难民中的技师', txt: '一条过路的难民船上有个老技师，他看着你的焊缝直摇头：「让我来吧。」', def: 1, when: () => freeHousing() >= 1 && !G.s.ev.fast,
       opts: () => [
         { txt: '收留他', note: '多一名工人；下一座建筑施工快一半', ok: () => freeHousing() >= 1, why: '没有空住处', run: () => { addPeople('worker', 1); G.s.stats.rescued++; G.s.ev.fast = 1; return '老技师带着一箱工具上了船。下一座建筑施工只要一半时间。'; } },

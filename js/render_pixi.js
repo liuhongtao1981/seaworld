@@ -677,7 +677,7 @@ window.PX = {
         if (!(q.ey || q.ex) || q.h > 0.55) continue;
         const p = q.ey ? ISO(bx + q.x + 0.5, by + q.y + 1) : ISO(bx + q.x + 1, by + q.y + 0.5);
         const wob = 1 + 0.15 * Math.sin(T * 3 + q.x + q.y * 2);
-        PX.addLight(p.x, p.y + 26, 9, 30 * wob, powered && q.t !== 'w' ? hexInt(NEONS[Math.floor(q.h * 40) % 3]) : 0xffb860, 0.34 * nightF * wob);
+        PX.addLight(p.x, p.y + 26, 9, 30 * wob, powered && !isWood(q.t) ? hexInt(NEONS[Math.floor(q.h * 40) % 3]) : 0xffb860, 0.34 * nightF * wob);
       }
     }
 
@@ -762,6 +762,7 @@ window.PX = {
         PX.parts.push({ x: q.x, y: q.y, vx: rand(-6, 6), vy: rand(-3, 3), life: 1.4, max: 1.4, size: 3, c: 0xffffff, type: 2 });
       }
       // 状态徽标
+      if (d.lv && b.lvl > 1) { const q = ISO(bx + b.x + d.w, by + b.y + d.h, bz); for (let i = 0; i < b.lvl; i++) { const x = q.x + (i - (b.lvl - 1) / 2) * 7; PX.fxG.circle(x, q.y - 7, 2.2).fill({ color: 0xffd23f }); PX.addLight(x, q.y - 7, 6, 6, 0xffd23f, 0.7); } }   // 升过级：前角上几颗金灯
       const bn = !b.on ? 'off' : b.nopath ? 'nopath' : b.resting ? 'rest' : d.workers && b.staff < d.workers ? 'staff' : b.unpowered ? 'power' : (b.starved && (d.in || d.out)) ? 'warn' : null;
       if (bn && k > 0.5) {
         const q = ISO(bx + b.x + d.w / 2, by + b.y + d.h / 2, bz + d.ht + 18);
@@ -1142,6 +1143,7 @@ window.PX = {
     if (G.mode === 'expand') {
       const cand = expandCandidates(), a = 0.5 + 0.3 * Math.sin(T * 4);
       for (const q of cand) { const i = q.indexOf(','); PX.dia(g, bx + +q.slice(0, i), by + +q.slice(i + 1), 1, 1, 0).fill({ color: 0x00f0ff, alpha: 0.08 }).stroke({ color: 0x00f0ff, width: 1 / k, alpha: a }); }
+      if (!P2() && Raft.mat() === 's') for (const q of tileList()) if (isWood(q.t)) PX.dia(g, bx + q.x, by + q.y, 1, 1, bz).fill({ color: 0xffc85a, alpha: 0.16 + 0.08 * Math.sin(T * 4) });
       if (G.hover && G.hover.cell && cand.has(key(G.hover.cell.x, G.hover.cell.y))) PX.dia(g, bx + G.hover.cell.x, by + G.hover.cell.y, 1, 1, 0).fill({ color: 0x00f0ff, alpha: 0.45 });
     }
     if (G.mode === 'demolish' && G.hover && !G.hover.b && Input.last) {
@@ -1153,7 +1155,7 @@ window.PX = {
       const mv = G.mode === 'move' ? G.moveId : 0;
       const ok = canPlace(G.buildType, x, y, G.buildRot, mv);
       for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) {
-        const kk = key(x + i, y + j), good = cellFree(kk, mv);
+        const kk = key(x + i, y + j), good = cellFree(kk, mv, d);
         PX.dia(g, bx + x + i + 0.04, by + y + j + 0.04, 0.92, 0.92, bz + 1).fill({ color: good ? 0x00ffaa : 0xff2850, alpha: good ? 0.32 : 0.4 });
       }
       const r = PX.buildingRec(G.buildType, G.buildRot, 0), p = ISO(bx + x, by + y, bz + 1);
