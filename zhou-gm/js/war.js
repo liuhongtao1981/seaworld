@@ -126,9 +126,28 @@ window.War = {
     UI.onBattle();
     return false;
   },
+  // 自动攻击（s.autoAtk，底栏开关）：敌人进到 6 格内、连同会一起上来的算在内有把握（绿色），就自己开打。一秒看一次
+  // 不打的：要跑的、刚撤下来或交过钱的、商船、土著；正在修船、伤得超过三成时也不打
+  auto(dt) {
+    const s = G.s;
+    if (!s.autoAtk || (War._at = (War._at || 0) - dt) > 0) return;
+    War._at = 1;
+    if (s.base.fix || s.base.dmg > maxBaseHP() * 0.3 || War.dps() <= 0) return;
+    let best = null, bf = 0.6;
+    for (const e of s.world.entities) {
+      const foe = (e.hostile && !e.defeated && !e.leaving && (e.kind === 'ship' || e.kind === 'base')) || (e.guard && e.data.site);
+      if (!foe || e.calm > s.t || !World.inRange(e)) continue;
+      if (!e.maxhp) Combat.arm(e);
+      const f = War.est(War.band(e)).f;
+      if (f <= bf) { bf = f; best = e; }   // 有好几个就先打最有把握的
+    }
+    if (!best) return;
+    log(`自动攻击：${best.name}，有把握。`, 'info');
+    Combat.start(best, false);
+  },
   tick(dt) {
     const s = G.s, b = s.battle;
-    if (!b) return;
+    if (!b) { War.auto(dt); return; }
     b.more = (b.more || []).filter(id => World.get(id)); b.fly = b.fly || [];
     if (!World.get(b.eid)) { if (War.drop({ id: b.eid })) { War.finish(''); return; } }
     b.t += dt;
