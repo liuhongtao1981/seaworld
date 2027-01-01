@@ -23,7 +23,7 @@ window.War = {
   rest(b, how) {
     const B = G.s.base;
     if (!b.byEnemy && how !== 'win' && how !== 'lose' && b.hurt < maxBaseHP() * 0.05) return;   // 自己开打又马上撤的不算，免得拿来躲海盗
-    B.calm = Math.max(B.calm || 0, G.s.t + Math.max(D.FOE.quiet, B.dmg >= 1 ? War.fixTime() + 30 : 0));
+    B.calm = Math.max(B.calm || 0, G.s.t + D.FOE.quiet);
   },
 
   // ------------------------------------------------------------ 我方火力
@@ -232,7 +232,7 @@ window.War = {
   // 修好要几秒（游戏里的分钟）：看伤了几成、基地多大、有多少人
   fixTime() {
     const B = G.s.base, mx = Math.max(1, hullFull());
-    return clamp(240 * (B.dmg / mx) * Math.sqrt(mx / (25 * (G.s.pop.worker + 2))), 30, 480);
+    return clamp(40 * (B.dmg / mx) * Math.sqrt(mx / (25 * (G.s.pop.worker + 2))), 5, 80);
   },
   canFix() { const B = G.s.base; return !B.fix && !G.s.battle && B.dmg >= 1; },
   fix() {
