@@ -97,7 +97,8 @@ window.World = {
         e.data.rp = Math.round((30 + 25 * e.lvl) * rand(0.8, 1.3));
         if (!P2()) e.data.trees = e.data.trees.map(([x, y, q]) => { const l = Math.hypot(x, y) || 1, d = rand(0.6, 0.74); return [x / l * d, y / l * d, q]; });   // 中间空出来放主遗迹
       }
-    } else if (kind === 'ship') {
+    } else if (kind === 'hulk') Hulk.fill(e);
+    else if (kind === 'ship') {
       e.r = 1.2;
       if (sub === 'pirate') { const used = w.entities.map(o => o.name), l = D.NAMES.pirate.filter(n => !used.includes(n)); e.name = pick(l.length ? l : D.NAMES.pirate); e.hostile = true; }
       else if (sub === 'trader') { e.name = pick(D.NAMES.trader); e.data.offers = World.makeOffers(e.lvl, 3); }
@@ -214,12 +215,12 @@ window.World = {
   tick(dt) {
     const s = G.s, w = s.world;
     const c = baseCenter();
-    const counts = { debris: 0, island: 0, ship: 0, base: 0, survivor: 0, school: 0 };
+    const counts = { debris: 0, island: 0, ship: 0, base: 0, survivor: 0, school: 0, hulk: 0 };
     for (const e of w.entities.slice()) {
       e.x += e.vx * dt; e.y += e.vy * dt;
       const d = Math.hypot(e.x - c.x, e.y - c.y);
       const isTarget = P2() ? s.battle && s.battle.eid === e.id : War.has(e);
-      if (d > 95 && !isTarget && !e.data.busy) {
+      if (d > (e.data.clue ? 170 : e.kind === 'hulk' ? 130 : 95) && !isTarget && !e.data.busy) {   // 有线索的、要追的，留远一点
         const q = e.data.site && World.site(e.data.site);   // 遗迹岛：守军还剩多少记下来
         if (q) q.hp = e.guard ? e.hp : 0;
         World.remove(e); continue;
@@ -237,7 +238,7 @@ window.World = {
       if (hr) {
         const hit = Hit.settle(e, hr, { x: e.vx * dt, y: e.vy * dt }, Hit.SHORE[e.kind]);
         // 闲逛的船撞上了：掉头离开，免得一直顶着；漂浮物顶在浮台上（凹角里滑不出去）也往回漂
-        const roam = e.kind === 'ship' && !isTarget && !e.leaving && !(e.sub === 'pirate' && e.hostile);
+        const roam = e.kind === 'hulk' || (e.kind === 'ship' && !isTarget && !e.leaving && !(e.sub === 'pirate' && e.hostile));
         if (hit && (roam || (hit.kind === 'base' && e.kind !== 'ship'))) {
           const o = hit === true ? c : hit, dx = e.x - o.x, dy = e.y - o.y, l = Math.hypot(dx, dy) || 1, sp = Math.max(0.15, Math.hypot(e.vx, e.vy));
           e.vx = dx / l * sp; e.vy = dy / l * sp;
@@ -254,7 +255,7 @@ window.World = {
       if (P2()) S2.spawn(counts, w); else {
       const storm = w.weather === 'storm';
       if (counts.debris < (storm ? 22 : 14) && Math.random() < (storm ? 0.9 : 0.5)) World.spawnDebris(rand(12, 26));
-      World.syncSites(c);
+      World.syncSites(c); Clue.tick(); Hulk.spawn();
       if (counts.island < D.ISLE.max) World.spawnIsland(World.pickIsland());
       if (counts.school < 3) World.spawnFar('school', null, 10, 35);
       if (counts.survivor < 1 && Math.random() < (popTotal() > 20 ? 0.005 : 0.02)) World.spawnFar('survivor', null, 12, 25);
@@ -282,6 +283,7 @@ window.World = {
     }
     // 打捞网自动打捞
     World.autoSalvage(dt);
+    if (!P2()) Hulk.tick(dt);
     if (P2()) S2.autoProbe(dt);   // 第二部：自主探测坞
     // 主角动作
     World.heroTick(dt);
@@ -339,6 +341,7 @@ window.World = {
   inRange(e) {
     const d = distToBase(e.x, e.y);
     if (e.kind === 'debris') return d <= D.HOOK_RANGE[G.s.hero.hook];
+    if (e.kind === 'hulk') return Hulk.near(e);
     return d - e.r <= 6;
   },
 
@@ -488,6 +491,7 @@ window.World = {
     G.fx.push({ type: 'text', x: e.x, y: e.y, text: '👷+' + k, life: 2, color: '#ffd166' });
     sfx('rescue', { x: e.x, y: e.y });
     UI.refreshSide();
+    Clue.tell(e, k, e.kind === 'ship');   // 他带来一条海上的消息
   },
   // quiet：自主探测坞派的，不写日志
   land(e, quiet) {

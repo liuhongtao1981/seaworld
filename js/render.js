@@ -1275,6 +1275,7 @@ window.C2 = {
       if (Math.sin(T * 4) > 0) { ctx.fillStyle = '#ff3b3b'; ctx.font = `bold ${11 * Math.max(0.8, k)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('SOS', p.x, p.y - 26 * k); C2.light(p.x, p.y - 28 * k, 18, '#ff3b3b', 0.6); }
     } else if (e.kind === 'island') C2.drawIsland(e, T, k);
     else if (e.kind === 'ship') C2.drawNpcShip(e, T, k, bob);
+    else if (e.kind === 'hulk') C2.drawHulk(e, T, k);
     else if (e.kind === 'base') C2.drawNpcBase(e, T, k);
     if (e.maxhp && War.has(e)) {
       const q = C2.P(e.x, e.y, e.data.site ? 128 : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
@@ -1920,7 +1921,7 @@ window.C2 = {
     for (const e of G.s.world.entities) {
       if (e.kind === 'debris' || e.kind === 'school') continue;
       const hov = G.hover && G.hover.e === e.id;
-      const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor';
+      const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor' || e.kind === 'hulk';
       if (!always && !hov && k < 0.9) continue;
       const p = C2.P(e.x, e.y, e.data.site ? 128 : e.kind === 'island' ? 60 : 50);
       if (p.x < -100 || p.x > C2.W + 100 || p.y < -50 || p.y > C2.H + 50) continue;
@@ -1979,9 +1980,9 @@ window.C2 = {
       if (e.kind === 'debris') continue;
       const p = toM(e.x, e.y);
       if (p.d > range) continue;
-      const col = e.hostile || e.guard ? '#ff3b6b' : e.kind === 'island' ? '#7dff6a' : e.kind === 'base' ? '#ffd23f' : e.kind === 'school' ? '#4ff0ff' : e.kind === 'survivor' ? '#ff9f43' : '#e8f8ff';
+      const col = e.hostile || e.guard ? '#ff3b6b' : e.kind === 'island' ? '#7dff6a' : e.kind === 'base' ? '#ffd23f' : e.kind === 'school' ? '#4ff0ff' : e.kind === 'survivor' ? '#ff9f43' : e.kind === 'hulk' ? '#ffb040' : '#e8f8ff';
       ctx.fillStyle = col;
-      const sz = e.kind === 'island' ? 4 : e.kind === 'base' ? 3.5 : 2;
+      const sz = e.kind === 'island' ? 4 : e.kind === 'base' ? 3.5 : e.kind === 'hulk' ? 3 : 2;
       ctx.beginPath(); ctx.arc(p.x, p.y, sz, 0, 7); ctx.fill();
       if (!P2() && (e.hostile || e.guard)) {   // 敌人：三角，按胜算标色（绿 有把握、黄 很悬、红 打不过）
         const c3 = ['#7dff6a', '#ffd23f', '#ff3b6b'][War.threat(e)];
@@ -1989,6 +1990,13 @@ window.C2 = {
         ctx.fillStyle = c3; ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(4.6, 3.6); ctx.lineTo(-4.6, 3.6); ctx.closePath(); ctx.fill(); ctx.restore();
         if (War.has(e)) { ctx.strokeStyle = c3; ctx.beginPath(); ctx.arc(p.x, p.y, 7 + (sweep % 1) * 3, 0, 7); ctx.stroke(); }
       } else if (e.hostile) { ctx.strokeStyle = 'rgba(255,59,107,0.6)'; ctx.beginPath(); ctx.arc(p.x, p.y, sz + 2 + (sweep % 1) * 3, 0, 7); ctx.stroke(); }
+    }
+    if (!P2()) for (const e of s.world.entities) if (e.data.clue) {   // 有人说起过的：橙色的圈；在范围外就在边上画个小箭头
+      const a = toM(e.x, e.y), dx = a.x - cx, dy = a.y - cy, l = Math.hypot(dx, dy) || 1, far = a.d > range || l > rad, m = far ? (rad - 6) / l : 1;
+      ctx.save(); ctx.translate(cx + dx * m, cy + dy * m); ctx.strokeStyle = ctx.fillStyle = '#ffb040'; ctx.lineWidth = 1.5;
+      if (far) { ctx.rotate(Math.atan2(dy, dx)); ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-3, -3.6); ctx.lineTo(-3, 3.6); ctx.closePath(); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(0, 0, 7 + Math.sin(performance.now() / 260) * 1.2, 0, 7); ctx.stroke(); }
+      ctx.restore();
     }
     const nx = World.nextSite();   // 下一件文献所在的岛：在范围外就标在雷达边上
     if (nx) {
