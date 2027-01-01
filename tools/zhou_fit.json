@@ -50,9 +50,9 @@
  "cannon": {
   "front_fill": false,
   "fx": [
-   { "t": "light", "at": [0.66, 0.29], "r": 3, "c": "#4fb8ff", "mode": "blink" },
-   { "t": "muzzle", "at": [0.09, 0.5], "r": 14, "per": 1, "when": "battle" },
-   { "t": "light", "at": [0.4, 0.62], "r": 3, "c": "#ff3030", "mode": "blink", "when": "battle" }
+   { "t": "light", "at": [0.6, 0.645], "r": 3, "c": "#4fb8ff", "mode": "blink" },
+   { "t": "muzzle", "at": [0.88, 0.885], "r": 14, "per": 1, "when": "battle" },
+   { "t": "light", "at": [0.3, 0.6], "r": 3, "c": "#ff3030", "mode": "blink", "when": "battle" }
   ],
   "glow": false
  },

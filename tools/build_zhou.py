@@ -21,6 +21,7 @@
 需要 Pillow 和 numpy。
 """
 import argparse, json, math, os, re, subprocess, sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -33,6 +34,8 @@ for _st in (sys.stdout, sys.stderr):
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'forks', 'zhou', 'bld')
+# 后来补画的建筑（第四批）：同名的顶掉 bld/ 里的
+SRC2 = [os.path.join(ROOT, 'forks', 'zhou', 'bld2'), os.path.join(ROOT, 'forks', 'zhou', '第4批', 'forks', 'zhou', 'bld2')]
 OUT = os.path.join(ROOT, 'sc', 'zhou')
 FIT = os.path.join(ROOT, 'tools', 'zhou_fit.json')
 SCALE = 2          # 和运行时的 @2x 图集一致
@@ -61,8 +64,8 @@ def read_builds():
 
 def find_sources(builds):
     """原图文件 → 建筑键"""
-    res = {}
-    for fn in sorted(os.listdir(SRC)):
+    res, where = {}, {}
+    for d, fn in [(d, fn) for d in [SRC] + SRC2 if os.path.isdir(d) for fn in sorted(os.listdir(d))]:
         if not fn.lower().endswith('.png'):
             continue
         stem = fn[:-4]
@@ -73,9 +76,9 @@ def find_sources(builds):
         key = RENAME.get(stem, stem)
         if key not in builds:
             sys.exit('不认识这张图对应哪座建筑：%s' % fn)
-        if key in res:
+        if where.get(key) == d:
             sys.exit('两张图对应同一座建筑 %s：%s、%s' % (key, res[key], fn))
-        res[key] = fn
+        res[key], where[key] = os.path.join(d, fn), d
     miss = [k for k in builds if k not in res]
     if miss:
         print('提示：这些建筑没有新图，继续用旧图：' + '、'.join(miss))
@@ -225,9 +228,11 @@ def matte(rgb, cfg):
 
 def cutout(path, cfg):
     """原图 → 裁好的 RGBA 图 + 它在原图里的位置"""
-    im = Image.open(path).convert('RGB')
+    im = Image.open(path)
+    own = np.asarray(im.convert('RGBA'))[..., 3]
+    im = im.convert('RGB')
     rgb = np.asarray(im)
-    al = matte(rgb, cfg)
+    al = own if (own < 20).mean() > 0.05 else matte(rgb, cfg)      # 本来就是透明底的，直接用
     ys, xs = np.where(al > 20)
     if not len(xs):
         sys.exit('抠完白底什么都不剩：' + path)
@@ -299,7 +304,7 @@ def glow_layers(im, cfg, pt):
 
 # ------------------------------------------------------------------ 一座建筑
 def process(key, fn, d, cfg):
-    cut, box, src_size = cutout(os.path.join(SRC, fn), cfg)
+    cut, box, src_size = cutout(fn, cfg)
     bw, bh = cut.size
     w, h = d['w'], d['h']
     tw = (w + h) * 32 * SCALE * FILL * cfg.get('scale', 1)
@@ -471,7 +476,7 @@ def grid(srcs, keys, outdir):
     """给原图打上 0–1 的坐标网格（每 0.1 一条线），标特效点位时对照"""
     os.makedirs(outdir, exist_ok=True)
     for key in keys or sorted(srcs):
-        im = Image.open(os.path.join(SRC, srcs[key])).convert('RGB')
+        im = Image.open(srcs[key]).convert('RGB')
         k = 1000 / max(im.size)
         im = im.resize((round(im.size[0] * k), round(im.size[1] * k)), Image.LANCZOS)
         dr = ImageDraw.Draw(im)
@@ -505,8 +510,10 @@ def main():
     with open(FIT, encoding='utf-8') as f:
         fit = json.load(f)
     entries, base = [], {}
-    for key in (a.keys or [k for k in builds if k in srcs]):
-        e = process(key, srcs[key], builds[key], fit.get(key, {}))
+    keys = a.keys or [k for k in builds if k in srcs]
+    with ProcessPoolExecutor(max(1, min(8, (os.cpu_count() or 2) - 1))) as ex:   # 一座一座抠图最费时间，几座一起做
+        done = list(ex.map(process, keys, [srcs[k] for k in keys], [builds[k] for k in keys], [fit.get(k, {}) for k in keys]))
+    for key, e in zip(keys, done):
         base[key] = e
         entries += variants(key, e)
         print('%-10s 物体 %4d×%-4d → %3d×%-3d 压扁 %s%s' % (key, e['cut'].size[0], e['cut'].size[1], e['spr'].size[0], e['spr'].size[1], e['sq'], '  发光层' if e['glow'] else ''), flush=True)

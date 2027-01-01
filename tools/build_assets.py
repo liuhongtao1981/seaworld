@@ -71,7 +71,11 @@ def hulls(frames, pages, isl):
             al = cache[f[0]][f[2]:f[2] + f[4], f[1]:f[1] + f[3]]
             ys, xs = np.nonzero(al > 128)
             u = (xs + 0.5 + f[5] - f[7]) / SCALE * sc / 32    # 屏幕 → 海面：x - y
-            w = (ys + 0.5 + f[6] - f[8]) / SCALE * sc / 16    # x + y
+            dy = ys + 0.5 + f[6] - f[8]
+            if 'ridge' in m:                                  # 整座岛的图：后面高出海面的山脊压到山脚
+                r0, rk = m['ridge']
+                dy = np.where(dy < r0, r0 + (dy - r0) * rk, dy)
+            w = dy / SCALE * sc / 16                          # x + y
             gx, gy = (u + w) / 2, (w - u) / 2
             d = np.hypot(gx, gy)
             i = np.round(np.arctan2(gy, gx) / (2 * np.pi) * HULL_N).astype(int) % HULL_N
@@ -156,6 +160,16 @@ def main():
             frames[fid] = [f[0] + off] + f[1:]
         npc_z = {'anims': z['anims'], 'tips': z['tips']}
 
+    # 第四批：主遗迹（zl_…）和整座画好的海岛（tools/build_zhou4.py）。full：每种岛有哪几张；lm：主遗迹画出来多高
+    b4 = None
+    if isl_z and os.path.isfile(os.path.join(SC, 'zhou', 'b4.json')):
+        b4 = load('zhou/b4.json')
+        off = len(pages)
+        pages += b4['pages']
+        for fid, f in b4['frames'].items():
+            frames[fid] = [f[0] + off] + f[1:]
+        isl_z['isl'].update(b4['isl'])
+
     old = slim(frames, pages) if bld_z else []
 
     bld, ship, isl, misc = {}, {}, {}, {}
@@ -196,6 +210,8 @@ def main():
     if isl_z:
         hulls(frames, pages, isl_z['isl'])
         data['islZ'] = isl_z
+        if b4:
+            isl_z['full'], isl_z['lm'] = b4['full'], b4['lm']
     if ship_z:
         data['shipZ'] = ship_z
     if npc_z:

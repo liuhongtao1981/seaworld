@@ -420,10 +420,10 @@ Object.assign(C2, {
   // ------------------------------------------------------------ 海岛：岛体 + 随机摆放的装饰件
   artIsland(e, T, k, bodyOnly) {
     const size = e.r < 3.9 ? 'm' : 'l';
-    let name = `isl_base_${size}_0${1 + (e.id % 3)}`, body = name + '_base', flip = e.data.flip;
+    let name = `isl_base_${size}_0${1 + (e.id % 3)}`, body = name + '_base', flip = e.data.flip, full = 0;
     if (A.zi) {
       const b = A.islBody(e);
-      name = b.name; body = name + '_' + b.v; flip = b.flip;
+      name = b.name; body = name + '_' + b.v; flip = b.flip; full = b.full;
     }
     const m = A.d.isl[name];
     if (!m || !A.fr[body]) return false;
@@ -441,7 +441,7 @@ Object.assign(C2, {
     if (m.grass && tint) A.drawTinted(ctx, m.grass, tint, p.x, p.y, ks);
     if (flip) ctx.restore();
     const ore = ORE_LOOK[e.sub];
-    if (ore) for (let i = 0; i < 4; i++) {   // 露在地面上的矿
+    if (ore && !full) for (let i = 0; i < 4; i++) {   // 露在地面上的矿
       const a = hash(e.id, i * 5 + 1) * 6.28, d = e.r * (0.12 + hash(e.id, i * 5 + 2) * 0.36), q = C2.P(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 13 * sc), w = (16 + hash(e.id, i * 5 + 3) * 20) * k;
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w);
       g.addColorStop(0, ore.spot); g.addColorStop(0.6, ore.spot); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -453,6 +453,7 @@ Object.assign(C2, {
     const items = e.data.trees.map((t, i) => ({ t, i, p: C2.P(e.x + t[0] * e.r * 0.86, e.y + t[1] * e.r * 0.86, zt) })).sort((a, b) => a.p.y - b.p.y);
     const dk = k * 0.8;
     for (const it of items) {
+      if (full && !(e.sub === 'animals' && it.i % 2) && !(e.sub === 'natives' && it.i % 3 === 2)) continue;   // 树、石头、草屋图里都有了，只放羊和岛民
       const q = it.p, i = it.i, v3 = 1 + (A.zn ? Math.floor(i / 3) + e.id : i) % 3, ds = dk * (0.85 + (it.t[2] - 0.7) * 0.4);
       let id = null;
       switch (e.sub) {

@@ -850,7 +850,7 @@ window.PX = {
         PX.putRec(r, p.x, p.y - zb, DK(e), eAlpha);
         PX.recLights(r, p.x, p.y - zb, eAlpha);
         if (e.data.site) {   // 主遗迹单独一层，绕岛的人按远近排在它前后（drawExpedition）
-          const L = PX.rec('lm:' + e.data.site, () => PX.bake({ ix0: -80, ix1: 80, iy0: -170, iy1: 44 }, 2.5, () => C2.drawLandmark({ x: 0, y: 0, data: { site: e.data.site } }, 0, 2.5), false));
+          const L = PX.rec('lm:' + e.data.site, () => PX.bake({ ix0: -90, ix1: 90, iy0: -A.lmTop(e) - 30, iy1: 50 }, 2.5, () => C2.drawLandmark({ x: 0, y: 0, data: { site: e.data.site } }, 0, 2.5), false));
           PX.putRec(L, p.x, p.y, DK(e) + 0.5, eAlpha);
         }
       } else if (e.kind === 'hulk') {
@@ -866,7 +866,7 @@ window.PX = {
         if (dt && !p2 && Math.hypot(e.vx, e.vy) > 0.05 && Math.random() < 0.2) { const q = ISO(e.x - Math.cos(ang) * 1.2, e.y - Math.sin(ang) * 1.2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.5, max: 1.5, size: 3, c: 0xffffff, type: 2 }); }
       }
       if (e.maxhp && War.has(e)) {
-        const q = PX.P(e.x, e.y, e.data.site ? 128 : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
+        const q = PX.P(e.x, e.y, e.data.site ? A.lmTop(e) : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
         PX.uiG.rect(q.x - 31, q.y - 1, 62, 7).fill({ color: 0x000000, alpha: 0.6 }).rect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 5).fill({ color: 0xff3b6b });
       }
     }
@@ -1279,7 +1279,7 @@ window.PX = {
       const hov = G.hover && G.hover.e === e.id;
       const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor' || e.kind === 'hulk';
       if (!always && !hov && k < 0.9) continue;
-      const p = PX.P(e.x, e.y, e.data.site ? 128 : e.kind === 'island' ? 60 : 50);
+      const p = PX.P(e.x, e.y, A.labelZ(e));
       if (p.x < -100 || p.x > PX.W + 100 || p.y < -50 || p.y > PX.H + 50) continue;
       const txt = C2.labelOf(e), foe = e.hostile || e.guard;
       const stKey = txt + (foe ? 'h' : '') + (hov ? 'v' : '');

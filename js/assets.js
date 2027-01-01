@@ -81,9 +81,29 @@ window.A = {
   // 地貌跟着岛的种类走（森林采尽了变半枯）；带沙滩 / 不带沙滩两款按编号轮换。画图和碰撞都用它
   islBody(e) {
     if (!A.zi) return null;
+    const full = A.d.islZ && A.d.islZ.full && A.d.islZ.full[e.sub];   // 这种岛有整座画好的图（tools/build_zhou4.py）：直接用，不再拼装饰件
+    if (full) return { name: full[(e.id >> 1) % full.length], v: 'base', flip: e.data.flip ? 1 : 0, full: 1 };
     const size = e.r < 3.5 ? 's' : e.r < 4.4 ? 'm' : 'l';
     const land = e.sub === 'forest' && e.data.depleted ? [2] : ISLAND_LAND[e.sub] || [1];
     return { name: `isl_base_${size}_0${land[(e.id >> 1) % land.length]}`, v: e.id % 2 ? 'grass' : 'base', flip: e.data.flip ? 1 : 0 };
+  },
+
+  // 上岛的人绕着走的圈（世界坐标）。整座画好的岛，中间可能是山、是矿洞，只能在平地上走
+  islWalk(e) {
+    const b = !P2() && A.ready && A.islBody(e), m = b && b.full && A.d.isl[b.name], w = m && m.walk;
+    if (!w) return { x: e.x, y: e.y, r: e.r * 0.5 };
+    const [u, v] = b.flip ? [w[1], w[0]] : w;
+    return { x: e.x + u * e.r, y: e.y + v * e.r, r: w[2] * e.r };
+  },
+  // 主遗迹画出来多高（逻辑像素）：名牌、血条要放在它上面
+  lmTop(e) { const t = A.ready && A.d.islZ && A.d.islZ.lm && A.fr['zl_' + e.data.site] && A.d.islZ.lm[e.data.site]; return t ? t + 20 : 128; },
+
+  // 名牌离海面多高：主遗迹在塔尖上；整座画好的岛有山，放到山腰以上，别挡住岛上的东西
+  labelZ(e) {
+    if (e.data.site) return A.lmTop(e);
+    if (e.kind !== 'island') return 50;
+    const b = !P2() && A.ready && A.islBody(e), m = b && b.full && A.d.isl[b.name];
+    return m ? Math.max(60, m.a[1] * 2 * e.r / m.nom * 0.96 * 0.85) : 60;
   },
 
   // 第二部（太空篇）的图集：索引在 js/space_data.js（由 tools/build_space.py 生成），进第二部时才去读图。

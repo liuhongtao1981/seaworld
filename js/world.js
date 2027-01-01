@@ -512,7 +512,7 @@ window.World = {
     const e = World.get(ex.eid);
     if (!e) return [];
     const u = clamp(1 - ex.t / ex.max, 0, 1), from = nearestTileWorld(e.x, e.y) || baseCenter();
-    const a0 = Math.atan2(from.y - e.y, from.x - e.x), R = e.r * 0.5;
+    const a0 = Math.atan2(from.y - e.y, from.x - e.x), wk = window.A && A.islWalk ? A.islWalk(e) : { x: e.x, y: e.y, r: e.r * 0.5 }, R = wk.r;
     const sr = P2() ? e.r * 0.98 : Math.max(e.r * 0.8, Hit.islR(e, a0) - 0.3);   // 木筏停在岸边
     const shore = { x: e.x + Math.cos(a0) * sr, y: e.y + Math.sin(a0) * sr };
     const dock = { x: from.x - Math.cos(a0) * 0.9, y: from.y - Math.sin(a0) * 0.9 }; // 基地边上、朝着岛的水面
@@ -527,7 +527,7 @@ window.World = {
     const turn = (u - GO) / (BACK - GO) * Math.PI * 2, n = ex.n || 1;
     for (let i = 0; i < n + (ex.truck ? 1 : 0); i++) {
       const a = a0 + Math.max(0, turn - i * 0.42), back = turn - i * 0.42 < 0 || a >= a0 + Math.PI * 2;
-      const p = back ? { x: e.x + Math.cos(a0) * R, y: e.y + Math.sin(a0) * R } : { x: e.x + Math.cos(a) * R, y: e.y + Math.sin(a) * R };
+      const p = back ? { x: wk.x + Math.cos(a0) * R, y: wk.y + Math.sin(a0) * R } : { x: wk.x + Math.cos(a) * R, y: wk.y + Math.sin(a) * R };
       out.push({ kind: i < n ? 'person' : 'truck', x: p.x, y: p.y, ang: a + Math.PI / 2, moving: !back });
     }
     return out;
