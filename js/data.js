@@ -450,7 +450,7 @@ D.ISLANDS = {
 };
 // 第一部的岛：同时有几座、出现在离基地多远、彼此至少隔多远（岛心之间，格）；w 是各种岛出现的权重。
 // 遗迹岛不在这里：一共六座，位置开局就定好（World.initSites）
-D.ISLE = { max: 8, near: 30, far: 85, gap: 24,
+D.ISLE = { max: 8, near: 30, far: 85, gap: 24, gapMax: 44,   // 基地大了 gap 跟着变大，最多到 gapMax（World.isleGap）
   w: { forest: 20, coal: 14, iron: 16, seeds: 12, animals: 11, natives: 17, reore: 6, uranium: 4 } };
 // 土著：送礼的成功率、每被拒一次加多少、礼物贵多少；武力征召时动手的机会、每人的耐久和伤害、打赢后肯跟你走的比例
 D.NATIVES = { gift: 0.6, more: 0.15, dearer: 0.5, fight: 0.5, hp: 14, atk: 0.4, join: 0.6 };

@@ -1173,13 +1173,17 @@ window.PX = {
     }
     // 航线
     if (s.base.nav && !G.launchT) {
-      const c = baseCenter(), a = ISO(c.x, c.y), b = ISO(s.base.nav.x, s.base.nav.y), fg = PX.fxG;
-      const len = Math.hypot(b.x - a.x, b.y - a.y), nseg = Math.min(60, Math.floor(len / 14)), off = (T * 1.4) % 1;
-      for (let i = 0; i < nseg; i++) { const t0 = (i + off) / nseg, t1 = Math.min(1, (i + off + 0.45) / nseg); fg.moveTo(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0).lineTo(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1); }
-      if (nseg) fg.stroke({ color: 0x00f0ff, width: 1.5 / k, alpha: 0.5 });
+      const p2 = P2(), L = Route.line(), b = ISO(L.x, L.y), fg = PX.fxG, col = L.bad ? 0xffb040 : 0x00f0ff, off = (T * 1.4) % 1;   // 到不了：橙色，只画到最近的地方
+      if (!p2) { L.pts.forEach(([x, y], i) => { const q = ISO(x, y); i ? fg.lineTo(q.x, q.y) : fg.moveTo(q.x, q.y); }); fg.stroke({ color: 0x04142c, width: 6 / k, alpha: 0.45, join: 'round' }); }   // 垫一条深色的底，亮海面上也看得清
+      let any = false;
+      for (let n = 1; n < L.pts.length; n++) {
+        const a = ISO(L.pts[n - 1][0], L.pts[n - 1][1]), e = ISO(L.pts[n][0], L.pts[n][1]), nseg = Math.min(60, Math.max(1, Math.floor(Math.hypot(e.x - a.x, e.y - a.y) / 14)));
+        for (let i = 0; i < nseg; i++) { const t0 = (i + off) / nseg, t1 = Math.min(1, (i + off + 0.45) / nseg); if (t0 < 1) { fg.moveTo(a.x + (e.x - a.x) * t0, a.y + (e.y - a.y) * t0).lineTo(a.x + (e.x - a.x) * t1, a.y + (e.y - a.y) * t1); any = true; } }
+      }
+      if (any) fg.stroke(p2 ? { color: col, width: 1.5 / k, alpha: 0.5 } : { color: L.bad ? 0xffc46a : 0x8ff8ff, width: 2.5 / k, alpha: 1 });
       const r = 14 + Math.sin(T * 4) * 3;
-      fg.ellipse(b.x, b.y, r, r / 2).stroke({ color: 0x00f0ff, width: 2 / k }).ellipse(b.x, b.y, r * 0.4, r * 0.2).stroke({ color: 0x00f0ff, width: 2 / k });
-      PX.addLight(b.x, b.y, 30, 30, 0x00f0ff, 0.5);
+      fg.ellipse(b.x, b.y, r, r / 2).stroke({ color: col, width: 2 / k }).ellipse(b.x, b.y, r * 0.4, r * 0.2).stroke({ color: col, width: 2 / k });
+      PX.addLight(b.x, b.y, 30, 30, col, 0.5);
     }
   },
   drawSkyLife(T, dl, k, c) {

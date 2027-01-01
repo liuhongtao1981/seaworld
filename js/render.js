@@ -715,7 +715,7 @@ window.C2 = {
         }
         if (st === 'arc' && active) {
           const p = C2.P(cx, cy, zt + 4);
-          ctx.strokeStyle = '#9ff4ff'; ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#9ff4ff'; ctx.lineWidth = P2() ? 1.5 : 2.5;
           ctx.beginPath(); ctx.moveTo(p.x - 10 * k, p.y); for (let i = 0; i < 5; i++) ctx.lineTo(p.x - 10 * k + i * 5 * k, p.y - rand(2, 12) * k); ctx.stroke();
           C2.light(p.x, p.y, 32 * k, '#6fd3ff', 0.7);
         }
@@ -1742,15 +1742,16 @@ window.C2 = {
   drawNav(T) {
     const s = G.s, ctx = C2.ctx, k = C2.cam.zoom;
     if (!s.base.nav) return;
-    const c = baseCenter();
-    const a = C2.P(c.x, c.y, 0), b = C2.P(s.base.nav.x, s.base.nav.y, 0);
-    ctx.strokeStyle = 'rgba(0,240,255,0.5)'; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -T * 20; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    const L = Route.line(), b = C2.P(L.x, L.y, 0), col = L.bad ? '#ffb040' : '#00f0ff';   // 到不了：橙色，只画到最近的地方
+    const go = () => { ctx.beginPath(); L.pts.forEach(([x, y], i) => { const p = C2.P(x, y, 0); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke(); };
+    if (!P2()) { ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(4,20,44,0.45)'; ctx.lineWidth = 6; go(); }   // 垫一条深色的底，亮海面上也看得清
+    ctx.strokeStyle = P2() ? 'rgba(0,240,255,0.5)' : L.bad ? '#ffc46a' : '#8ff8ff'; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -T * 20; ctx.lineWidth = 1.5;
+    go(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
     const r = (14 + Math.sin(T * 4) * 3) * k;
-    ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 2;
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(b.x, b.y, r, r / 2, 0, 0, 7); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(b.x, b.y, r * 0.4, r * 0.2, 0, 0, 7); ctx.stroke();
-    C2.light(b.x, b.y, 30 * k, '#00f0ff', 0.5);
+    C2.light(b.x, b.y, 30 * k, col, 0.5);
   },
   drawModeOverlay(T) {
     const s = G.s, ctx = C2.ctx;
@@ -2007,7 +2008,12 @@ window.C2 = {
       ctx.fill(); ctx.stroke(); ctx.restore();
       if (m < 1) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#f0d4ff'; const q = (rad - 24) / l; ctx.fillText(Math.round(nx.d), cx + dx * q, cy + dy * q + 3.5); }
     }
-    if (s.base.nav) { const p = toM(s.base.nav.x, s.base.nav.y); ctx.strokeStyle = '#00f0ff'; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.stroke(); }
+    if (s.base.nav) {
+      const L = Route.line(), p = toM(L.x, L.y);
+      ctx.strokeStyle = L.bad ? '#ffb040' : '#00f0ff';
+      if (!P2()) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 7); ctx.clip(); ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.beginPath(); L.pts.forEach(([x, y], i) => { const q = toM(x, y); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.stroke();
+    }
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 7); ctx.fill();
     G.minimapPick = (mx, my) => {   // 雷达上点中的敌人
       let b = null, bd = 9;

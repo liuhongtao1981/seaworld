@@ -394,7 +394,7 @@ window.Sim = {
   },
   movement(dt, m) {
     const s = G.s, base = s.base;
-    let dir = null;
+    let dir = null, lim = Infinity;   // lim：离航线的下一个拐点多远，一步别冲过头
     if (base.steer && (base.steer.x || base.steer.y)) {
       const l = Math.hypot(base.steer.x, base.steer.y); dir = { x: base.steer.x / l, y: base.steer.y / l };
     } else if (base.nav) {
@@ -405,7 +405,8 @@ window.Sim = {
         if (to.kind === 'hulk' && Hulk.near(to) && distToBase(to.x, to.y) - to.r < 1.5) { base.nav.x = c.x; base.nav.y = c.y; }
       }
       const dx = base.nav.x - c.x, dy = base.nav.y - c.y, d = Math.hypot(dx, dy);
-      if (d < 0.6) { base.nav = null; log('已抵达目的地。', 'info'); }
+      if (!P2() && d >= 0.6) { dir = Route.next(); if (dir) lim = dir.d; }   // 第一部：绕开海岛和浮台，见 js/route.js
+      else if (d < 0.6) { base.nav = null; log('已抵达目的地。', 'info'); }
       else dir = { x: dx / d, y: dy / d };
     }
     let moved = 0;
@@ -431,7 +432,7 @@ window.Sim = {
         log(why === 'none' || !why ? `没有能用的推进装置，没法${go}。` : `推进器没有${why}了，${go}停止。${P2() && why === D.RES.prop.name ? '反应质量由电解舱生产（要 1 台工蜂）。' : ''}`, 'warn');
         if (window.UI) UI.renderActions();
       }
-      const v = Math.min(6, thr / Sim.weight());
+      const v = Math.min(6, thr / Sim.weight(), lim / dt);
       base.x += dir.x * v * dt; base.y += dir.y * v * dt;
       moved += v * dt;
       G.moving = v > 0.01; G.heading = dir;
@@ -444,14 +445,18 @@ window.Sim = {
     const hit = Hit.blockedBy(x0, y0);
     if (hit) {
       const nx = base.x, ny = base.y, want = Math.hypot(nx - x0, ny - y0);
-      base.y = y0;
-      if (Hit.blockedBy(x0, y0)) {
-        base.x = x0; base.y = ny;
-        if (Hit.blockedBy(x0, y0)) base.y = y0;
+      if (!P2() && dir) Route.slide(x0, y0, nx - x0, ny - y0, hit, !base.nav);   // 第一部开着船：顺着岸滑过去
+      else {
+        base.y = y0;
+        if (Hit.blockedBy(x0, y0)) {
+          base.x = x0; base.y = ny;
+          if (Hit.blockedBy(x0, y0)) base.y = y0;
+        }
       }
       moved = Math.hypot(base.x - x0, base.y - y0);
       // 基本走不动了：停船，免得白烧燃料
-      if (base.nav && moved < want * 0.2) { base.nav = null; G.moving = false; log(`基地靠上了${hit.name}，${P2() ? '停止变轨' : '已停船'}。`, 'info'); }
+      if (base.nav && moved < want * 0.2 && !P2()) Route.bump(hit);
+      else if (base.nav && moved < want * 0.2) { base.nav = null; G.moving = false; log(`基地靠上了${hit.name}，${P2() ? '停止变轨' : '已停船'}。`, 'info'); }
     }
     s.world.dist += moved;
   },
