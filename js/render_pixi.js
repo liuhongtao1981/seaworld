@@ -436,7 +436,7 @@ window.PX = {
   },
   // 按实体缓存（海岛、非玩家基地各不相同）；状态变化时重新烘焙
   entityRec(e) {
-    const key = e.kind === 'island' ? (e.data.depleted ? 1 : 0) + ':' + (e.data.studied ? 1 : 0) : e.sub;
+    const key = e.kind === 'island' ? (e.data.depleted ? 1 : 0) + ':' + (e.data.studied ? 1 : 0) + ':' + (e.guard ? 1 : 0) : e.sub;
     let r = PX.entRecs.get(e.id);
     if (r && r.key === key) { r.used = G.frame; return r; }
     if (r) PX.freeRec(r);
@@ -848,6 +848,10 @@ window.PX = {
         const zb = e.kind === 'base' ? Math.sin(T * 1.1 + e.seed) * 1.2 : 0;
         PX.putRec(r, p.x, p.y - zb, DK(e), eAlpha);
         PX.recLights(r, p.x, p.y - zb, eAlpha);
+        if (e.data.site) {   // 主遗迹单独一层，绕岛的人按远近排在它前后（drawExpedition）
+          const L = PX.rec('lm:' + e.data.site, () => PX.bake({ ix0: -80, ix1: 80, iy0: -170, iy1: 44 }, 2.5, () => C2.drawLandmark({ x: 0, y: 0, data: { site: e.data.site } }, 0, 2.5), false));
+          PX.putRec(L, p.x, p.y, DK(e) + 0.5, eAlpha);
+        }
       } else if (e.kind === 'ship') {
         const ang = Math.atan2(e.vy, e.vx) || e.seed;
         r = PX.npcShipRec(e.sub, PX.dirOf(ang));
@@ -856,7 +860,7 @@ window.PX = {
         if (dt && !p2 && Math.hypot(e.vx, e.vy) > 0.05 && Math.random() < 0.2) { const q = ISO(e.x - Math.cos(ang) * 1.2, e.y - Math.sin(ang) * 1.2); PX.parts.push({ x: q.x, y: q.y, vx: 0, vy: 0, life: 1.5, max: 1.5, size: 3, c: 0xffffff, type: 2 }); }
       }
       if (e.maxhp && s.battle && s.battle.eid === e.id) {
-        const q = PX.P(e.x, e.y, 50); q.y += 9;   // 压在名牌正下方，不盖住名字
+        const q = PX.P(e.x, e.y, e.data.site ? 128 : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
         PX.uiG.rect(q.x - 31, q.y - 1, 62, 7).fill({ color: 0x000000, alpha: 0.6 }).rect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 5).fill({ color: 0xff3b6b });
       }
     }
@@ -1258,19 +1262,19 @@ window.PX = {
       const hov = G.hover && G.hover.e === e.id;
       const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor';
       if (!always && !hov && k < 0.9) continue;
-      const p = PX.P(e.x, e.y, e.kind === 'island' ? 60 : 50);
+      const p = PX.P(e.x, e.y, e.data.site ? 128 : e.kind === 'island' ? 60 : 50);
       if (p.x < -100 || p.x > PX.W + 100 || p.y < -50 || p.y > PX.H + 50) continue;
-      const txt = e.kind === 'survivor' ? D.T.sos + e.name : `${e.name}${e.kind !== 'island' || e.sub === 'natives' ? ' Lv' + e.lvl : ''}${e.data.depleted ? ' (已采尽)' : ''}`;
-      const stKey = txt + (e.hostile ? 'h' : '') + (hov ? 'v' : '');
+      const txt = C2.labelOf(e), foe = e.hostile || e.guard;
+      const stKey = txt + (foe ? 'h' : '') + (hov ? 'v' : '');
       let l = PX.labels.get(e.id);
       if (!l) {
         l = { c: new PIXI.Container(), bg: new PIXI.Graphics(), t: new PIXI.Text({ text: '', style: { fontFamily: '"Noto Sans SC","Microsoft YaHei",sans-serif', fontSize: 12, fill: 0xe8f8ff } }) };
         l.t.anchor.set(0.5); l.t.position.set(0, -4.5); l.c.addChild(l.bg, l.t); PX.labelL.addChild(l.c); PX.labels.set(e.id, l);
       }
       if (l.key !== stKey) {
-        l.key = stKey; l.t.text = txt; l.t.style.fill = e.hostile ? 0xffb3c4 : 0xe8f8ff;
+        l.key = stKey; l.t.text = txt; l.t.style.fill = foe ? 0xffb3c4 : 0xe8f8ff;
         const w = l.t.width + 14;
-        l.bg.clear().roundRect(-w / 2, -14, w, 19, 9).fill({ color: e.hostile ? 0x50001e : 0x081028, alpha: e.hostile ? 0.75 : 0.65 }).stroke({ color: e.hostile ? 0xff3b6b : 0x00f0ff, width: 1, alpha: e.hostile || hov ? 1 : 0.3 });
+        l.bg.clear().roundRect(-w / 2, -14, w, 19, 9).fill({ color: foe ? 0x50001e : 0x081028, alpha: foe ? 0.75 : 0.65 }).stroke({ color: foe ? 0xff3b6b : 0x00f0ff, width: 1, alpha: foe || hov ? 1 : 0.3 });
       }
       l.c.position.set(Math.round(p.x), Math.round(p.y)); l.c.visible = true; l.c.alpha = eAlpha; l.used = used;
     }

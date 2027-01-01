@@ -240,7 +240,7 @@ D.GOALS = {
   ],
   steel1: [
     { id: 'steel50', name: '累计炼钢 50', tip: '钢厂要煤和铁矿石', give: { steel: 15, rp: 25 } },
-    { id: 'relic', name: '找到第一件遗物', tip: '遗迹岛必得一件；登岛、数据胶囊也可能有', give: { steel: 15, rp: 25 } },
+    { id: 'relic', name: '找到第一件遗物', tip: '只在遗迹岛上。雷达边上有方向，打掉守军再派队上去搜', give: { steel: 15, rp: 25 } },
     { id: 'gun', name: '建一座武器', tip: '研究军事训练后可以建弓箭塔', give: { steel: 15, rp: 25 } },
   ],
   shipyard: [
@@ -383,23 +383,24 @@ D.TECH = {
 
 // ---------------------------------------------------------------- 遗物
 // 旧世界留下的手稿和书，每件是一项科技的前提（顺序 = 科技的先后）。要到海岛上去找：
-// 考察遗迹岛必得一件；登岛采集、打捞数据胶囊偶尔也能捡到。找到时还会随机加一些科研点。
+// 每件只在一座确定的遗迹岛上（site），别处找不到。岛上有武装驻守，打掉了才能派队上去搜。找到时还会随机加一些科研点。
+// site：at 岛中间的主遗迹；dist 离开局位置多远（格）；lvl / hp / atk 守军的等级、耐久、每秒伤害，越往后的科技守得越严。
 D.RELICS = {
-  davinci:  { name: '达·芬奇手稿', icon: '📜', tech: 'shipyard',
+  davinci:  { name: '达·芬奇手稿', icon: '📜', tech: 'shipyard', site: { at: '比萨斜塔', dist: 45, lvl: 1, hp: 100, atk: 2.5 },
     story: '泛黄的纸页上画满了齿轮、螺旋桨和船体的剖面。五百多年前的一个人，已经把会动的机器想了个遍。' },
-  newton:   { name: '牛顿《自然哲学的数学原理》', icon: '📕', tech: 'research',
+  newton:   { name: '牛顿《自然哲学的数学原理》', icon: '📕', tech: 'research', site: { at: '大本钟', dist: 80, lvl: 2, hp: 200, atk: 4 },
     story: '一本被海水泡皱的厚书。三条定律加上万有引力——世界第一次可以被算出来。' },
-  faraday:  { name: '法拉第的实验日记', icon: '📓', tech: 'newenergy',
+  faraday:  { name: '法拉第的实验日记', icon: '📓', tech: 'newenergy', site: { at: '哈利法塔', dist: 130, lvl: 5, hp: 1200, atk: 15 },
     story: '线圈、磁铁和密密麻麻的手写记录：让磁场动起来，导线里就有了电。' },
-  curie:    { name: '居里夫人的实验记录', icon: '📗', tech: 'nuke1',
+  curie:    { name: '居里夫人的实验记录', icon: '📗', tech: 'nuke1', site: { at: '埃菲尔铁塔', dist: 180, lvl: 8, hp: 4000, atk: 40 },
     story: '铅盒里的笔记本到今天还带着微弱的放射性。她从几吨矿渣里，提炼出了会自己发光的元素。' },
-  turing:   { name: '图灵的论文手稿', icon: '📘', tech: 'ai',
+  turing:   { name: '图灵的论文手稿', icon: '📘', tech: 'ai', site: { at: '东方明珠塔', dist: 240, lvl: 11, hp: 7000, atk: 60 },
     story: '《论可计算数》。一台只会读写纸带的、想象中的机器，后来变成了所有的计算机。' },
-  einstein: { name: '爱因斯坦的相对论手稿', icon: '📙', tech: 'antigrav',
+  einstein: { name: '爱因斯坦的相对论手稿', icon: '📙', tech: 'antigrav', site: { at: '自由女神像', dist: 300, lvl: 15, hp: 40000, atk: 200 },
     story: '质量让时空弯曲，弯曲的时空告诉物体怎样运动。读懂它，也许就能让一座城市离开海面。' },
 };
 for (const id in D.RELICS) D.TECH[D.RELICS[id].tech].need = id;
-D.EXPEDITION = { time: 10, relicChance: 0.12, capsuleChance: 0.05, truckTech: 'engine', truckBonus: 1.5 };
+D.EXPEDITION = { time: 10, relicTime: 16, relicChance: 0, capsuleChance: 0, truckTech: 'engine', truckBonus: 1.5 };
 
 // ---------------------------------------------------------------- 海上事物
 D.DEBRIS = [
@@ -416,10 +417,19 @@ D.ISLANDS = {
   forest:  { name: '森林岛', color: '#5fa35a', desc: '可获取木材', pool: { wood: [60, 120] }, per: { wood: [15, 25] } },
   seeds:   { name: '花果岛', color: '#86c26a', desc: '可获取植物种子', pool: { seeds: [10, 20], fruit: [20, 40] }, per: { seeds: [3, 6], fruit: [5, 10] } },
   animals: { name: '牧原岛', color: '#a7c46a', desc: '可获取驯化动物', pool: { animals: [3, 6], meat: [20, 40] }, per: { animals: [1, 2], meat: [6, 10] } },
-  ore:     { name: '矿脉岛', color: '#8f8a7a', desc: '可获取煤与铁矿石', pool: { coal: [80, 160], iron: [100, 200] }, per: { coal: [15, 25], iron: [20, 35] } },
+  coal:    { name: '煤矿岛', color: '#5c5a58', desc: '黑色的煤层露在断崖上，可获取煤', pool: { coal: [140, 260] }, per: { coal: [28, 42] } },
+  iron:    { name: '铁矿岛', color: '#9a6a52', desc: '锈红色的露天矿坑，可获取铁矿石', pool: { iron: [180, 340] }, per: { iron: [36, 55] } },
+  reore:   { name: '稀土矿岛', color: '#9a90ac', desc: '岩缝里长着淡紫色的晶体，可获取稀土矿', pool: { reore: [40, 80] }, per: { reore: [8, 14] } },
+  uranium: { name: '铀矿岛', color: '#8f9468', desc: '岩缝里透着暗绿色的光，可获取铀矿', pool: { uranium: [14, 28] }, per: { uranium: [3, 6] } },
   natives: { name: '土著岛', color: '#7fb06a', desc: '可征召土著' },
-  relic:   { name: '遗迹岛', color: '#6d7f8a', desc: '可获取旧文明知识' },
+  relic:   { name: '遗迹岛', color: '#6d7f8a', desc: '旧世界的废墟，藏着一件科技文献，有武装驻守' },
 };
+// 第一部的岛：同时有几座、出现在离基地多远、彼此至少隔多远（岛心之间，格）；w 是各种岛出现的权重。
+// 遗迹岛不在这里：一共六座，位置开局就定好（World.initSites）
+D.ISLE = { max: 8, near: 30, far: 85, gap: 24,
+  w: { forest: 20, coal: 14, iron: 16, seeds: 12, animals: 11, natives: 17, reore: 6, uranium: 4 } };
+// 土著：送礼的成功率、每被拒一次加多少、礼物贵多少；武力征召时动手的机会、每人的耐久和伤害、打赢后肯跟你走的比例
+D.NATIVES = { gift: 0.6, more: 0.15, dearer: 0.5, fight: 0.5, hp: 14, atk: 0.4, join: 0.6 };
 
 D.FACTIONS = {
   pirate:  { name: '海盗浮城', color: '#ff3b6b', hostile: true },

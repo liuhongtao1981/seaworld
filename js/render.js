@@ -94,9 +94,10 @@ window.C2 = {
     if (launch < 2) for (const e of s.world.entities) {
       if (e.kind === 'school') continue;
       objs.push({ k: dk(e), f: C2.drawEntity, a: e });
+      if (e.data.site) objs.push({ k: dk(e) + 0.015, f: q => C2.drawLandmark(q), a: e });
     }
     if (launch < 2) for (const sh of s.fleet) if (sh.type !== 'mine') objs.push({ k: dk(sh), f: C2.drawShip, a: sh });
-    if (launch < 2 && s.expeditions) for (const ex of s.expeditions) { const e = World.get(ex.eid); if (e) objs.push({ k: dk(e) + 0.02, f: C2.drawExpedition, a: ex }); }
+    if (launch < 2 && s.expeditions) for (const ex of s.expeditions) { const e = World.get(ex.eid); if (!e) continue; if (e.data.site) objs.push({ k: dk(e) + 0.01, f: (x, T) => C2.drawExpedition(x, T, -1), a: ex }, { k: dk(e) + 0.02, f: (x, T) => C2.drawExpedition(x, T, 1), a: ex }); else objs.push({ k: dk(e) + 0.02, f: (x, T) => C2.drawExpedition(x, T), a: ex }); }
     for (const w of C2.walkers) if (!w.asleep) objs.push({ k: dk(w), f: C2.drawPerson, a: w });
     objs.push({ k: dk('hero'), f: C2.drawHero, a: hero });
     objs.sort((a, b) => a.k - b.k);
@@ -1202,9 +1203,11 @@ window.C2 = {
   },
 
   // ------------------------------------------------------------ 登岛的探索队：木筏、绕岛走一圈的人、运输车
-  drawExpedition(ex, T) {
-    const k = C2.cam.zoom;
+  // side：岛中间有主遗迹时分两遍画，-1 = 绕到它后面的人，1 = 前面的
+  drawExpedition(ex, T, side) {
+    const k = C2.cam.zoom, c = side && World.get(ex.eid);
     for (const a of World.expeditionActors(ex)) {
+      if (c && (a.x + a.y >= c.x + c.y ? 1 : -1) !== side) continue;
       const q = C2.P(a.x, a.y, a.kind === 'boat' ? Math.sin(T * 2 + a.x) * 1.2 : 5);
       if (C2.off(q, 40)) continue;
       const dir = Path.dir(Math.cos(a.ang), Math.sin(a.ang));
@@ -1266,7 +1269,7 @@ window.C2 = {
     else if (e.kind === 'ship') C2.drawNpcShip(e, T, k, bob);
     else if (e.kind === 'base') C2.drawNpcBase(e, T, k);
     if (e.maxhp && G.s.battle && G.s.battle.eid === e.id) {
-      const q = C2.P(e.x, e.y, 50); q.y += 9;   // 压在名牌正下方，不盖住名字
+      const q = C2.P(e.x, e.y, e.data.site ? 128 : 50); q.y += 9;   // 压在名牌正下方，不盖住名字
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(q.x - 31, q.y - 1, 62, 7);
       ctx.fillStyle = '#ff3b6b'; ctx.fillRect(q.x - 30, q.y, 60 * Math.max(0, e.hp / e.maxhp), 5);
     }
@@ -1331,7 +1334,7 @@ window.C2 = {
     }
     ctx.fillStyle = '#b89a62'; C2.fillPoly(C2.islandPoly(e, 1, 0));
     ctx.fillStyle = '#efdca6'; C2.fillPoly(C2.islandPoly(e, 1, 8));
-    const grass = e.sub === 'relic' ? '#7c8f76' : e.sub === 'ore' ? '#8f8a7a' : I.color;
+    const grass = e.sub === 'relic' ? '#7c8f76' : I.color;
     ctx.fillStyle = shade(grass, 0.72); C2.fillPoly(C2.islandPoly(e, 0.83, 9));
     ctx.fillStyle = shade(grass, 0.9); C2.fillPoly(C2.islandPoly(e, 0.82, 14));
     ctx.fillStyle = grass; C2.fillPoly(C2.islandPoly(e, 0.72, 17));
@@ -1351,11 +1354,11 @@ window.C2 = {
           ctx.fillStyle = '#d8b45a'; ctx.beginPath(); ctx.moveTo(p.x - 10 * k, p.y - 5 * k); ctx.lineTo(p.x, p.y - 17 * k); ctx.lineTo(p.x + 10 * k, p.y - 5 * k); ctx.fill();
           C2.light(p.x, p.y - 3, 22 * k, '#ff9f43', 0.65 * C2.nightF);
         }
-      } else if (e.sub === 'ore') {
-        ctx.fillStyle = i % 2 ? '#5a5650' : '#3a3632';
+      } else if (ORE_LOOK[e.sub]) {
+        ctx.fillStyle = { coal: '#2c2a29', iron: i % 2 ? '#8a4a30' : '#6a3826', reore: i % 2 ? '#a896cc' : '#6e6484', uranium: i % 2 ? '#7f9440' : '#57622f' }[e.sub];
         ctx.beginPath(); ctx.moveTo(p.x - 8 * k * sc, p.y); ctx.lineTo(p.x - 3 * k, p.y - 10 * k * sc); ctx.lineTo(p.x + 6 * k * sc, p.y - 6 * k); ctx.lineTo(p.x + 9 * k * sc, p.y); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(p.x - 8 * k * sc, p.y); ctx.lineTo(p.x - 3 * k, p.y - 10 * k * sc); ctx.lineTo(p.x - 1 * k, p.y); ctx.fill();
-        if (i % 4 === 0) { ctx.fillStyle = '#b06a4a'; ctx.fillRect(p.x - 2 * k, p.y - 5 * k, 3 * k, 3 * k); }
+        if (i % 4 === 0 && e.sub === 'iron') { ctx.fillStyle = '#b06a4a'; ctx.fillRect(p.x - 2 * k, p.y - 5 * k, 3 * k, 3 * k); }
       } else if (e.sub === 'relic') {
         if (i % 2 === 0) {
           const hgt = (14 + hash(i, e.id) * 30) * k;
@@ -1370,6 +1373,7 @@ window.C2 = {
         } else C2.tree(p.x, p.y, sc * 0.8, 0);
       }
     }
+    if (e.data.site && e.guard) C2.drawGuards(e, T, k);
   },
   hull(x, y, ang, len, wid, z, color, deck) {
     const ctx = C2.ctx;
@@ -1891,14 +1895,14 @@ window.C2 = {
       const hov = G.hover && G.hover.e === e.id;
       const always = e.kind === 'island' || e.kind === 'base' || e.hostile || e.kind === 'survivor';
       if (!always && !hov && k < 0.9) continue;
-      const p = C2.P(e.x, e.y, e.kind === 'island' ? 60 : 50);
+      const p = C2.P(e.x, e.y, e.data.site ? 128 : e.kind === 'island' ? 60 : 50);
       if (p.x < -100 || p.x > C2.W + 100 || p.y < -50 || p.y > C2.H + 50) continue;
-      const txt = e.kind === 'survivor' ? D.T.sos + e.name : `${e.name}${e.kind !== 'island' || e.sub === 'natives' ? ' Lv' + e.lvl : ''}${e.data.depleted ? ' (已采尽)' : ''}`;
+      const txt = C2.labelOf(e), foe = e.hostile || e.guard;
       const w = ctx.measureText(txt).width + 14;
-      ctx.fillStyle = e.hostile ? 'rgba(80,0,30,0.75)' : 'rgba(8,16,40,0.65)';
+      ctx.fillStyle = foe ? 'rgba(80,0,30,0.75)' : 'rgba(8,16,40,0.65)';
       roundRect(ctx, p.x - w / 2, p.y - 14, w, 19, 9); ctx.fill();
-      ctx.strokeStyle = e.hostile ? '#ff3b6b' : hov ? '#00f0ff' : 'rgba(0,240,255,0.3)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = e.hostile ? '#ffb3c4' : '#e8f8ff';
+      ctx.strokeStyle = foe ? '#ff3b6b' : hov ? '#00f0ff' : 'rgba(0,240,255,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = foe ? '#ffb3c4' : '#e8f8ff';
       ctx.fillText(txt, p.x, p.y);
     }
   },
@@ -1948,11 +1952,20 @@ window.C2 = {
       if (e.kind === 'debris') continue;
       const p = toM(e.x, e.y);
       if (p.d > range) continue;
-      const col = e.hostile ? '#ff3b6b' : e.kind === 'island' ? '#7dff6a' : e.kind === 'base' ? '#ffd23f' : e.kind === 'school' ? '#4ff0ff' : e.kind === 'survivor' ? '#ff9f43' : '#e8f8ff';
+      const col = e.hostile || e.guard ? '#ff3b6b' : e.kind === 'island' ? '#7dff6a' : e.kind === 'base' ? '#ffd23f' : e.kind === 'school' ? '#4ff0ff' : e.kind === 'survivor' ? '#ff9f43' : '#e8f8ff';
       ctx.fillStyle = col;
       const sz = e.kind === 'island' ? 4 : e.kind === 'base' ? 3.5 : 2;
       ctx.beginPath(); ctx.arc(p.x, p.y, sz, 0, 7); ctx.fill();
       if (e.hostile) { ctx.strokeStyle = 'rgba(255,59,107,0.6)'; ctx.beginPath(); ctx.arc(p.x, p.y, sz + 2 + (sweep % 1) * 3, 0, 7); ctx.stroke(); }
+    }
+    const nx = World.nextSite();   // 下一件文献所在的岛：在范围外就标在雷达边上
+    if (nx) {
+      const a = toM(nx.q.x, nx.q.y), dx = a.x - cx, dy = a.y - cy, l = Math.hypot(dx, dy) || 1, m = Math.min(1, (rad - 7) / l), x = cx + dx * m, y = cy + dy * m;
+      ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#e6b6ff'; ctx.strokeStyle = '#2a0c44'; ctx.lineWidth = 1;
+      if (m < 1) { ctx.rotate(Math.atan2(dy, dx)); ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -5); ctx.lineTo(-2, 0); ctx.lineTo(-4, 5); ctx.closePath(); }
+      else { ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(5, 0); ctx.lineTo(0, 6); ctx.lineTo(-5, 0); ctx.closePath(); }
+      ctx.fill(); ctx.stroke(); ctx.restore();
+      if (m < 1) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#f0d4ff'; const q = (rad - 24) / l; ctx.fillText(Math.round(nx.d), cx + dx * q, cy + dy * q + 3.5); }
     }
     if (s.base.nav) { const p = toM(s.base.nav.x, s.base.nav.y); ctx.strokeStyle = '#00f0ff'; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.stroke(); }
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 7); ctx.fill();
