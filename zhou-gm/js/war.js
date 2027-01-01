@@ -18,6 +18,13 @@ window.War = {
   has(e) { const b = G.s.battle; return !!b && (b.eid === e.id || (!!b.more && b.more.includes(e.id))); },
   foes() { const b = G.s.battle; return b ? [b.eid, ...(b.more || [])].map(id => World.get(id)).filter(Boolean) : []; },
   near(e) { return distToBase(e.x, e.y) - e.r; },
+  // 刚打完一仗的平静期：海盗不会主动找上门（试车引来的除外），自己去打不受限制。s.base.calm = 到什么时候
+  quiet() { return !P2() && G.s.base.calm > G.s.t; },
+  rest(b, how) {
+    const B = G.s.base;
+    if (!b.byEnemy && how !== 'win' && how !== 'lose' && b.hurt < maxBaseHP() * 0.05) return;   // 自己开打又马上撤的不算，免得拿来躲海盗
+    B.calm = Math.max(B.calm || 0, G.s.t + Math.max(D.FOE.quiet, B.dmg >= 1 ? War.fixTime() + 30 : 0));
+  },
 
   // ------------------------------------------------------------ 我方火力
   // 战士先去操炮（威力大的先配人），没弹药、没电的不占人；剩下的人有枪就开枪
@@ -172,8 +179,10 @@ window.War = {
   finish(how) {
     const s = G.s, b = s.battle;
     s.battle = null;
+    War.hull();
     if (b && how && (b.t > 3 || b.hurt > 5)) War.toll(b, how);
-    if (b && how && s.base.dmg > maxBaseHP() * 0.02) log(`基地受损，耐久 ${Math.round(s.base.hp)} / ${maxBaseHP()}。耐久不会自己恢复，找个安全的地方下令修船。`, 'tip');
+    if (b) War.rest(b, how);
+    if (b && how && s.base.dmg > maxBaseHP() * 0.02) log(`基地受损，耐久 ${Math.round(s.base.hp)} / ${maxBaseHP()}。耐久不会自己恢复，${War.quiet() ? `接下来 ${gameDur(s.base.calm - s.t)}海盗不会找上门，趁现在下令修船` : '找个安全的地方下令修船'}。`, 'tip');
     UI.onBattle();
   },
   toll(b, how) {
@@ -195,12 +204,21 @@ window.War = {
     B.hp = mx - B.dmg;
     if (!G.s.battle && B.hp < 1) B.hp = 1;
   },
-  // 防护罩吃电；断电超过 5 秒这一座就不算数了，来电马上恢复。m = 分钟
+  // 有没有敌人逼近：正在打、海盗船已经盯上基地、浮城挨得很近、试车引来的。防护罩看它决定开足还是待机
+  alert() {
+    const s = G.s;
+    if (s.battle) return true;
+    const q = War.quiet(), c = baseCenter();
+    return s.world.entities.some(e => e.hostile && !e.leaving && !e.defeated && !(e.calm > s.t) && (e.raid || (!q && (e.kind === 'base' ? War.near(e) < 10 : e.kind === 'ship' && (e.warned || Math.hypot(e.x - c.x, e.y - c.y) < 24)))));
+  },
+  // 防护罩吃电：敌人逼近、开战时开足，平时待机只要一成。断电超过 5 秒这一座就不算数了，来电马上恢复。m = 分钟
   shields(m) {
     const l = G.shields || [];
+    if (!l.length) { G.shieldOff = 0; return; }
+    const k = (G.shieldHot = War.alert()) ? 1 : D.SHIELD_IDLE;
     let off = 0;
     for (const b of l) {
-      const need = shieldLvl(b).power * m;
+      const need = shieldLvl(b).power * k * m;
       if (b.on && getR('power') >= need) { addR('power', -need); b.cut = 0; } else b.cut = Math.min(99, (b.cut || 0) + m * 60);
       b.dead = !b.on || b.cut > 5;
       b.unpowered = b.on && b.dead;

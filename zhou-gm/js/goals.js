@@ -1,5 +1,5 @@
 // 海洋崛起 —— 第一部的阶段目标，和后期三项科技的分段工程
-//   目标：每个时代三个（D.GOALS），达成后在右侧小条点一下领奖；进了下一个时代，没做完的还在
+//   目标：每个时代三个，造船时代六个（D.GOALS），达成后在右侧小条点一下领奖；进了下一个时代，没做完的还在
 //     s.goals = { done: {id: 1 达成过}, got: {id: 1 领过奖} }
 //   工程：付完科研点只是开工（D.PROJECTS），还要 ① 交材料 ② 稳定供电 ③ 顶住袭击，做完才算掌握
 //     s.projects[科技] = { step: 0–2, got: {资源: 已交}, prog: 供电秒数, on: 正在供电, hold: 玩家叫停,
@@ -26,6 +26,9 @@ window.Goals = {
     yard: () => [countDone('shipyard'), 1],
     sub: s => [Math.max(s.stats.mine || 0, s.fleet.filter(f => f.type === 'mine').length), 1],
     rnd: () => [countDone('rnd'), 1],
+    univ: () => [countDone('univ') + countDone('univ2'), 1],
+    sch25: s => [s.pop.scholar, 25],
+    sci1: s => [s.pop.scientist, 1],
     nuke: s => [+s.base.buildings.some(b => /^np\d$/.test(b.type) && b.eff > 0), 1],
     kill5: s => [s.stats.kills, 5],
     sci3: s => [s.pop.scientist, 3],
@@ -45,16 +48,18 @@ window.Goals = {
   eraOf(s) { let n = 0; D.ERAS.forEach(([t], i) => { if (s.tech[t]) n = i; }); return n; },
   // 旧存档：已经过去的时代直接算完成，不补发奖励
   migrate(s) {
-    if (s.goals) return;
-    s.goals = { done: {}, got: {} };
+    if (s.goals && s.goals.v) return;
+    const old = s.goals;   // 有目标、但还没有后来加的那几个（after）的存档：只补这几个
+    s.goals = old || { done: {}, got: {} };
+    s.goals.v = 1;
     const n = Goals.eraOf(s);
-    for (let i = 0; i < n; i++) for (const g of D.GOALS[D.ERAS[i][0]] || []) s.goals.done[g.id] = s.goals.got[g.id] = 1;
+    for (let i = 0; i < n; i++) for (const g of D.GOALS[D.ERAS[i][0]] || []) if (!old || g.after) s.goals.done[g.id] = s.goals.got[g.id] = 1;
   },
   // 还没领的目标：能领的在前，然后是现在这个时代的，再往前是更早的
   open() {
     const s = G.s, out = [];
     if (P2() || !s.goals) return out;
-    D.ERAS.forEach(([t], i) => { if (s.tech[t]) for (const g of D.GOALS[t] || []) if (!s.goals.got[g.id]) out.push({ g, i, done: !!s.goals.done[g.id] }); });
+    D.ERAS.forEach(([t], i) => { if (s.tech[t]) for (const g of D.GOALS[t] || []) if (!s.goals.got[g.id] && (!g.after || s.goals.done[g.after])) out.push({ g, i, done: !!s.goals.done[g.id] }); });
     return out.sort((a, b) => b.done - a.done || b.i - a.i);
   },
   get(id) { for (const t in D.GOALS) for (const g of D.GOALS[t]) if (g.id === id) return g; return null; },

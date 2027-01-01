@@ -309,7 +309,7 @@ function load() {
     if (s.part !== 2 && s.base.dmg === undefined) {   // 旧存档：耐久改成记伤，弹药先给够一次的量
       s.base.dmg = Math.max(0, hullFull() - s.base.hp);
       for (const r of War.AMMO) if (s.base.buildings.some(b => (D.BUILD[b.type].weapon || {}).ammo === r)) { s.res[r] = Math.max(s.res[r], 10); s.seen[r] = true; }
-      log('规则更新：炮塔和导弹要用弹药，由兵工厂生产，存在军火库；防护罩一直要用电；战后耐久不会自己恢复，要下令修船；每一仗都有伤亡。', 'tip');
+      log('规则更新：炮塔和导弹要用弹药，由兵工厂生产，存在军火库；防护罩要用电；战后耐久不会自己恢复，要下令修船；每一仗都有伤亡。', 'tip');
     }
     if (!s.rules) {
       s.rules = 2;

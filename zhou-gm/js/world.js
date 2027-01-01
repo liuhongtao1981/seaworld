@@ -14,7 +14,7 @@ window.World = {
   },
   levelAt(x, y) {
     const d = Math.hypot(x, y);
-    return Math.max(1, 1 + Math.floor(d / 80) + Math.floor((dayOf(G.s.t) - 1) / 2));
+    return Math.max(1, 1 + Math.floor(d / 80) + Math.floor((dayOf(G.s.t) - 1) / (P2() ? 2 : D.FOE.rise)));
   },
 
   // ------------------------------------------------------------ 遗迹岛（第一部）
@@ -244,7 +244,7 @@ window.World = {
           e.vx = dx / l * sp; e.vy = dy / l * sp;
         }
       }
-      if (e.kind === 'base' && e.hostile && !e.defeated && !s.battle && !(e.calm > s.t)) {
+      if (e.kind === 'base' && e.hostile && !e.defeated && !s.battle && !(e.calm > s.t) && (e.raid || !War.quiet())) {
         if (distToBase(e.x, e.y) - e.r < 4) Combat.start(e, true);
       }
     }
@@ -320,8 +320,13 @@ window.World = {
   },
   shipAI(e, dt, d) {
     if (P2()) return S2.shipAI(e, dt, d);
-    const s = G.s, c = baseCenter();
-    if (e.sub === 'pirate' && e.hostile && !e.leaving && !(e.calm > s.t) && s.t > 600) {
+    const s = G.s, c = baseCenter(), foe = e.sub === 'pirate' && e.hostile && !e.leaving;
+    if (foe && !e.raid && War.quiet() && !War.has(e)) {   // 刚打完一仗：海盗退到远处观望，平静期过了再来
+      e.warned = false;
+      if (d < 27) { const l = d || 1; e.vx = (e.x - c.x) / l * 0.5; e.vy = (e.y - c.y) / l * 0.5; return; }
+      if (d < 32) { e.vx *= 0.9; e.vy *= 0.9; return; }
+    }
+    if (foe && !(e.calm > s.t) && s.t > 600 && (e.raid || !War.quiet())) {
       if (d < 22 || e.raid || (e.data.squad && World.ents().some(o => o !== e && o.data.squad === e.data.squad && o.warned))) {   // 成队的一起上
         const sp = 0.5 + e.lvl * 0.03;
         const dx = c.x - e.x, dy = c.y - e.y, l = Math.hypot(dx, dy) || 1;

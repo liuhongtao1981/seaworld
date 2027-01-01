@@ -224,7 +224,7 @@ D.BUILD = {
   plasma: { name: '等离子炮塔', icon: '🔮', cat: 'military', w: 2, h: 2, ht: 30, color: '#5a3a8a', style: 'turret', tech: 'plasma',
     cost: { steel: 200, w_plasma: 1 }, weapon: { every: 3, shot: 1800, dmg: 600, crew: 3, power: 200 }, desc: '3 秒一发，每发伤害 1800。需 3 名战士，战斗时耗电 200/分，有电就有火力。' },
   armor: { name: '防护罩', icon: '🛡️', cat: 'military', w: 1, h: 1, ht: 6, color: '#7a8a9a', style: 'plate', tech: 'steel1',
-    cost: { steel: 15 }, armor: 100, desc: '基地耐久 +100，一直要用电（10/分），断电就失效。能升到三级，每升一级防护力变成 4 倍：一座三级抵 16 座一级。不需要通路。' },
+    cost: { steel: 15 }, armor: 100, desc: '基地耐久 +100。敌人靠近或开战时耗电 10/分，平时只要 1/分；断电就失效。能升到三级，每升一级防护力变成 4 倍：一座三级抵 16 座一级。不需要通路。' },
 
   // ---- 空天
   agrav: { name: '反重力引擎', icon: '🌌', cat: 'sky', w: 2, h: 2, ht: 34, color: '#8a5cff', style: 'agrav', tech: 'antigrav',
@@ -237,7 +237,7 @@ D.BUILD = {
 D.ERAS = [['survival', '漂流时代'], ['woodwork', '木筏时代'], ['coal1', '蒸汽时代'], ['steel1', '钢铁时代'], ['shipyard', '造船时代'],
   ['nuke1', '原子时代'], ['ai', '智能时代'], ['fusion', '聚变时代'], ['antigrav', '反重力时代'], ['skycarrier', '空天时代']];
 
-// 阶段目标：每个时代三个。达成的判断在 js/goals.js 的 Goals.V 里；give 是奖励（rp = 科研点）
+// 阶段目标：每个时代三个，造船时代后面再接三个。达成的判断在 js/goals.js 的 Goals.V 里；give 是奖励（rp = 科研点）；after：那个目标做到了才出现
 D.GOALS = {
   survival: [
     { id: 'bench', name: '建成工作台', tip: '木材 5、废料 2。它会慢慢产出科研点', give: { wood: 8, scrap: 6 } },
@@ -263,6 +263,9 @@ D.GOALS = {
     { id: 'yard', name: '建成造船厂', tip: '钢材 15、木材 30、废料 20', give: { steel: 40, rp: 60 } },
     { id: 'sub', name: '第一艘采矿船下水', tip: '第一艘只要钢材 15，不耗电', give: { steel: 40, rp: 60 } },
     { id: 'rnd', name: '建成研发中心', tip: '研究科学方法后可以建', give: { steel: 40, rp: 60 } },
+    { id: 'univ', after: 'rnd', name: '建成大学', tip: '先研究「现代教育」。离核物理还有四千多科研点，光靠研发中心很慢，要靠学者', give: { steel: 40, rp: 120 } },
+    { id: 'sch25', after: 'rnd', name: '学者到 25 人', tip: '选中大学点「入学」，工人就成了学者，每人每分钟 0.8 科研点（要有研发中心在开工）', give: { steel: 40, rp: 120 } },
+    { id: 'sci1', after: 'rnd', name: '培养出第一名科学家', tip: '大学每 3 天把每 25 名学者中的 1 名培养成科学家，每人每分钟 8 科研点', give: { steel: 40, rp: 120 } },
   ],
   nuke1: [
     { id: 'nuke', name: '核电厂开工', tip: '核燃料加工厂把铀矿变成核燃料', give: { rare: 40, rp: 400 } },
@@ -293,7 +296,8 @@ D.GOALS = {
 
 // 后期三项科技是分段工程：付完科研点开工，再 ① 交材料 ② 稳定供电 secs 秒（每分钟 power 度）③ 顶住 raid 里的袭击
 // 防护罩的三级（b.lvl = 1–3，没写就是一级）：armor 是这一级总共加多少耐久，cost 是从上一级升上来的花费。
-// power 是这一级每分钟耗的电，一直要给，断电 5 秒就失效（js/war.js）
+// power 是敌人靠近、开战时每分钟耗的电，平时只耗它的 SHIELD_IDLE；断电 5 秒就失效（js/war.js）
+D.SHIELD_IDLE = 0.1;
 D.SHIELD_LVL = [
   { armor: 100, power: 10, color: '#5fe8ff' },
   { armor: 400, power: 30, cost: { steel: 45 }, tech: 'steel2', color: '#8f9bff' },
@@ -464,7 +468,9 @@ D.HULK = {
 // reach 追到几格内能拴缆绳、time 搬几秒、slow / quick 漂多快（格/秒）、fast 是快的那种的机会、spawn 每秒出现的机会
 D.HULK_RULE = { reach: 3, time: 6, slow: [0.35, 0.65], quick: [0.8, 1.2], fast: 0.4, spawn: 0.007 };
 // 海上的敌人（第一部）：同时最多几条船、几座浮台；海盗占多少（第 5 天前 / 后）；从第几天起成队出现、多大机会；耐久和伤害在公式上再乘多少
-D.FOE = { ships: 6, bases: 3, spawn: 0.1, pirate: [0.5, 0.62], squadDay: 5, squad: 0.4, hp: 1.25, atk: 1.15 };
+D.FOE = { ships: 6, bases: 3, spawn: 0.1, pirate: [0.5, 0.62], squadDay: 5, squad: 0.4, hp: 1.25, atk: 1.15,
+  rise: 4,      // 海域危险度几天涨一级（第二部还是 2 天）
+  quiet: 240 };  // 打完一仗，海盗至少多少秒（游戏里的分钟）不会找上门；伤得重就延长到够修好船
 
 D.FACTIONS = {
   pirate:  { name: '海盗浮城', color: '#ff3b6b', hostile: true },

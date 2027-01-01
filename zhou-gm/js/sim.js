@@ -609,7 +609,7 @@ window.Combat = {
       const n = Math.floor(s.res[r] * 0.3);
       if (n > 0) { s.res[r] -= n; lost.push(D.RES[r].icon + fmt(n)); }
     }
-    s.base.dmg = hullFull() - maxBaseHP() * 0.2; War.hull();
+    s.base.dmg -= maxBaseHP() * 0.2; War.hull();   // 剩两成。按眼下的上限算：护罩断着电的时候，没通电的那部分本来就没挨打
     for (const o of all) { o.calm = s.t + 180; if (o.kind === 'ship') o.leaving = true; }
     log(`基地被 ${e.name}${all.length > 1 ? ` 等 ${all.length} 个敌人` : ''} 击破，被劫走 ${lost.join(' ') || '少量物资'}。他们扬长而去……`, 'bad');
     War.finish('lose');
