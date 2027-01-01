@@ -16,7 +16,9 @@ window.Hit = {
   islHull(e) {
     if (P2()) return null;
     const b = A.islBody(e), m = b && A.d.isl[b.name];
-    return m && m.hull && m.hull[b.v] || null;
+    const h = m && m.hull && m.hull[b.v] || null;
+    if (!h || !b.flip) return h;
+    return h.flip || (h.flip = h.map((_, i) => { const n = h.length, t = ((n / 4 - i) % n + n) % n, j = Math.floor(t), f = t - j; return h[j % n] * (1 - f) + h[(j + 1) % n] * f; }));   // 画面左右翻转 = 世界坐标 x、y 对调：角度 a → 90° − a
   },
   islR(e, ang, h) {
     if (h === undefined) h = Hit.islHull(e);

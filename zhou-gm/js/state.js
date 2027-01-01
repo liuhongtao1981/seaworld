@@ -298,10 +298,12 @@ function load() {
       s.seenBuilt = {};
       for (const b of s.base.buildings) if (!(b.build > 0)) s.seenBuilt[b.type] = 1;
     }
+    const noSites = s.part !== 2 && !s.world.sites;
     if (s.part !== 2 && window.Goals) Goals.migrate(s);   // 旧存档：过去的时代算完成，不补发奖励
     for (const id in D.RELICS) if (s.tech[D.RELICS[id].tech]) s.relics[id] = true; // 旧存档里已经研究过的科技：对应的遗物直接补上
     G.s = s;
     rebuildMaps();
+    if (noSites) World.oldIslands(s);
     if (!s.rules) {
       s.rules = 2;
       log('规则更新：① 建筑要挨着空的浮力块（通路）才能工作；② 工人每天只上一班 8 小时，建筑默认只开早班，在建筑面板里可以加开中班、夜班。', 'tip');

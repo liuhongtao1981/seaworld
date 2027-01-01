@@ -567,6 +567,14 @@ window.Combat = {
     if (e.kind === 'base') { add('steel', 10 * L); add('coal', 15 * L); add('iron', 20 * L); add('meal', 5 * L); }
     if (e.sub === 'trader' && e.data.offers) for (const o of e.data.offers) for (const r in o.give) add(r, o.give[r]);
     const got = [];
+    if (e.kind === 'island') {   // 遗迹岛的守军、动了手的土著
+      const g = Ev.gain({ scrap: Math.round(6 * L + 5), wood: Math.round(4 * L), steel: L >= 2 ? Math.round(6 * L) : 0, rare: L >= 5 ? L * 2 : 0 });
+      log(`打赢了！从阵地上缴获 ${g}。`, 'good');
+      G.fx.push({ type: 'boom', x: e.x, y: e.y, life: 1.2, max: 1.2 });
+      World.guardDown(e);
+      UI.onBattle(); UI.refreshSide(true);
+      return;
+    }
     for (const r in loot) { const g = addR(r, loot[r]); if (g >= 1) got.push(D.RES[r].icon + Math.floor(g)); }
     const pris = e.kind === 'base' ? randi(3, 5 + L) : randi(1, 2 + Math.floor(L / 2));
     const kept = addPeople('worker', pris);

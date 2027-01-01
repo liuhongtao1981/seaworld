@@ -25,8 +25,10 @@ window.BX = {
     let from, to, kind, color;
     if (o.foe) {
       kind = 'enemy'; color = '#ff5a4a';
-      from = { x: e.x + rand(-0.6, 0.6), y: e.y + rand(-0.6, 0.6), z: 12 };
-      const t = nearestTileWorld(e.x, e.y), l = Math.hypot(e.x - t.x, e.y - t.y) || 1, ux = (e.x - t.x) / l, uy = (e.y - t.y) / l;
+      const t = nearestTileWorld(e.x, e.y);
+      if (e.kind === 'island') { const a = Math.atan2(t.y - e.y, t.x - e.x) + rand(-0.7, 0.7); from = { x: e.x + Math.cos(a) * e.r * 0.6, y: e.y + Math.sin(a) * e.r * 0.6, z: 16 }; }   // 岛上的守军：从朝着基地的那一边打过来
+      else from = { x: e.x + rand(-0.6, 0.6), y: e.y + rand(-0.6, 0.6), z: 12 };
+      const l = Math.hypot(e.x - t.x, e.y - t.y) || 1, ux = (e.x - t.x) / l, uy = (e.y - t.y) / l;
       if (miss) { const d = 1 + Math.random() * 1.3, w = rand(-1.6, 1.6); to = { x: t.x + ux * d - uy * w, y: t.y + uy * d + ux * w }; }
       else { const w = rand(-1.4, 1.4), d = Math.random() * 1.2; to = { x: t.x - ux * d - uy * w, y: t.y - uy * d + ux * w }; }
     } else {

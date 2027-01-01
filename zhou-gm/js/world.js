@@ -17,6 +17,60 @@ window.World = {
     return Math.max(1, 1 + Math.floor(d / 80) + Math.floor((dayOf(G.s.t) - 1) / 2));
   },
 
+  // ------------------------------------------------------------ 遗迹岛（第一部）
+  // 六件文献各有一座岛，位置在开局时定好，存在 s.world.sites：[{ id: 文献, x, y, clr: 守军已经打掉, got: 已经搜过, hp: 守军还剩多少 }]
+  // 岛离得近了才变成海上的实体，远了再收起来，状态留在 sites 里
+  initSites(s, c) {
+    const cur = s.world.current, out = [];
+    let a = Math.atan2(cur.y, cur.x) + rand(-1.1, 1.1);
+    const turn = Math.random() < 0.5 ? 1 : -1;
+    for (const id in D.RELICS) {
+      const S = D.RELICS[id].site;
+      if (!S) continue;
+      out.push({ id, x: c.x + Math.cos(a) * S.dist, y: c.y + Math.sin(a) * S.dist, clr: s.relics[id] ? 1 : 0, got: s.relics[id] ? 1 : 0 });
+      a += turn * rand(0.45, 1.35);
+    }
+    return s.world.sites = out;
+  },
+  // 旧存档：矿脉岛拆成煤矿岛、铁矿岛；没有固定位置的遗迹岛收起来，六座新的在基地四周定好位置；自动打捞关掉
+  oldIslands(s) {
+    const busy = new Set((s.expeditions || []).map(x => x.eid));
+    s.world.entities = s.world.entities.filter(e => !(e.kind === 'island' && e.sub === 'relic'));
+    for (const e of s.world.entities) if (e.kind === 'island' && e.sub === 'ore') {
+      e.sub = e.id % 2 ? 'coal' : 'iron';
+      e.name = e.name.replace('矿脉岛', D.ISLANDS[e.sub].name);
+      if (e.data.pool) e.data.pool = { [e.sub]: (e.data.pool[e.sub] || 0) * 2 };
+      if (busy.has(e.id)) e.data.busy = true;
+    }
+    if (s.hero) delete s.hero.auto;
+    World.initSites(s, baseCenter());
+    log('海图更新：六件科技文献各有一座遗迹岛，位置固定，有武装驻守，别处不再能捡到。雷达边上会标出下一件在哪个方向。矿脉岛分成了煤矿岛、铁矿岛、稀土矿岛、铀矿岛。', 'tip');
+  },
+  site(id) { return (G.s.world.sites || []).find(q => q.id === id); },
+  // 下一件该去找的文献所在的岛：{ q: 岛, id, d: 离基地多远, dir: 屏幕上的方向 }；都找到了返回 null
+  nextSite() {
+    if (P2()) return null;
+    const id = World.nextRelic(), q = id && World.site(id);
+    if (!q) return null;
+    const c = baseCenter();
+    return { q, id, d: Math.max(0, distToBase(q.x, q.y) - 6), dir: World.bearing(q.x - c.x, q.y - c.y) };
+  },
+  // 世界坐标的方向在屏幕上是哪边（上北下南）
+  bearing(dx, dy) { return ['东', '东南', '南', '西南', '西', '西北', '北', '东北'][((Math.round(Math.atan2(dx + dy, dx - dy) / (Math.PI / 4)) % 8) + 8) % 8]; },
+  syncSites(c) {
+    const s = G.s;
+    for (const q of s.world.sites || []) {
+      if (Math.hypot(q.x - c.x, q.y - c.y) > 90 || s.world.entities.some(e => e.data.site === q.id)) continue;
+      for (const o of s.world.entities.slice()) if ((o.kind === 'island' || o.kind === 'base') && Math.hypot(o.x - q.x, o.y - q.y) < 18 && !(s.battle && s.battle.eid === o.id)) World.remove(o);   // 占了它的位置的岛让开
+      const S = D.RELICS[q.id].site, e = World.make('island', 'relic', q.x, q.y, { lvl: S.lvl, r: 5.4 });
+      e.data.site = q.id; e.name = '遗迹岛·' + S.at;
+      if (q.clr) { e.data.clr = 1; } else World.garrison(e, S.hp, S.atk, q.hp);
+      if (q.got) { e.data.studied = true; e.data.depleted = true; }
+    }
+  },
+  // 岛上有武装：耐久和伤害记在实体上，和敌船一样用（见 sim.js 的 Combat）
+  garrison(e, hp, atk, left) { e.guard = 1; e.maxhp = Math.round(hp); e.hp = left > 0 ? left : e.maxhp; e.atk = atk; },
+
   make(kind, sub, x, y, extra) {
     const w = G.s.world;
     const e = Object.assign({ id: w.nextId++, kind, sub, x, y, vx: 0, vy: 0, r: 0.5, data: {}, seed: Math.random() * 1000 }, extra || {});
@@ -33,12 +87,16 @@ window.World = {
     } else if (kind === 'island') {
       const I = D.ISLANDS[sub];
       e.name = pick(D.NAMES.island) + '·' + I.name;
-      e.r = rand(3, 5.5);
+      e.r = e.r > 1 ? e.r : rand(3, 5.5);
+      if (!P2() && Math.random() < 0.5) e.data.flip = 1;   // 左右镜像，同一张岛图多一种轮廓
       e.data.shape = Array.from({ length: 18 }, () => rand(0.75, 1.1));
       e.data.trees = Array.from({ length: Math.round(e.r * 4) }, () => { const a = rand(0, 6.28), rr = Math.sqrt(Math.random()) * 0.7; return [Math.cos(a) * rr, Math.sin(a) * rr, rand(0.7, 1.3)]; });
       if (I.pool) { e.data.pool = {}; for (const r in I.pool) e.data.pool[r] = randi(...I.pool[r]); }
       if (sub === 'natives') e.data.people = randi(4, 10 + e.lvl);
-      if (sub === 'relic') e.data.rp = Math.round((30 + 25 * e.lvl) * rand(0.8, 1.3));
+      if (sub === 'relic') {
+        e.data.rp = Math.round((30 + 25 * e.lvl) * rand(0.8, 1.3));
+        if (!P2()) e.data.trees = e.data.trees.map(([x, y, q]) => { const l = Math.hypot(x, y) || 1, d = rand(0.6, 0.74); return [x / l * d, y / l * d, q]; });   // 中间空出来放主遗迹
+      }
     } else if (kind === 'ship') {
       e.r = 1.2;
       if (sub === 'pirate') { e.name = pick(D.NAMES.pirate); e.hostile = true; }
@@ -98,6 +156,7 @@ window.World = {
     const c = baseCenter();
     const cur = G.s.world.current, cl = Math.hypot(cur.x, cur.y);
     for (let i = 0; i < 12; i++) World.spawnDebris(rand(3, 14));
+    World.initSites(G.s, c);
     // 顺着洋流方向的第一座森林岛
     World.make('island', 'forest', c.x + cur.x / cl * 17, c.y + cur.y / cl * 17, { lvl: 1 });
     World.make('school', null, c.x - 6, c.y + 5);
@@ -120,7 +179,23 @@ window.World = {
     for (const d of D.DEBRIS) { r -= d.w; if (r <= 0) { sub = d.id; break; } }
     return World.make('debris', sub, x, y, { vx: (tx - x) / l * sp + cur.x, vy: (ty - y) / l * sp + cur.y, lvl: 1 });
   },
+  // 第一部的海岛：四面八方都试几个点，挑离别的岛、浮台最远的，不让它们聚堆。离得都不够远就先不刷
+  spawnIsland(sub) {
+    const c = baseCenter(), I = D.ISLE, solid = World.ents().filter(e => e.kind === 'island' || e.kind === 'base').concat((G.s.world.sites || []).filter(q => Math.hypot(q.x - c.x, q.y - c.y) < 130).map(q => ({ x: q.x, y: q.y, kind: 'island' })));
+    let best = null, bd = 0;
+    for (let i = 0; i < 14; i++) {
+      // 在航行的话多往前方刷，免得开过去是一片空海
+      const a = G.moving && G.heading && Math.random() < 0.6 ? Math.atan2(G.heading.y, G.heading.x) + rand(-1.2, 1.2) : rand(0, Math.PI * 2);
+      const d = Math.sqrt(rand(I.near * I.near, I.far * I.far)), x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d;
+      if (distToBase(x, y) < 20) continue;
+      let m = 60;
+      for (const e of solid) m = Math.min(m, Math.hypot(e.x - x, e.y - y) + (e.kind === 'base' ? 10 : 0));
+      if (m >= I.gap && m > bd) { bd = m; best = { x, y }; }
+    }
+    return best && World.make('island', sub, best.x, best.y);
+  },
   spawnFar(kind, sub, rmin, rmax) {
+    if (kind === 'island' && !P2()) return World.spawnIsland(sub);
     const c = baseCenter();
     let a;
     if (G.moving && G.heading && Math.random() < 0.75) a = Math.atan2(G.heading.y, G.heading.x) + rand(-1, 1);
@@ -144,7 +219,12 @@ window.World = {
       e.x += e.vx * dt; e.y += e.vy * dt;
       const d = Math.hypot(e.x - c.x, e.y - c.y);
       const isTarget = s.battle && s.battle.eid === e.id;
-      if (d > 95 && !isTarget) { World.remove(e); continue; }
+      if (d > 95 && !isTarget && !e.data.busy) {
+        const q = e.data.site && World.site(e.data.site);   // 遗迹岛：守军还剩多少记下来
+        if (q) q.hp = e.guard ? e.hp : 0;
+        World.remove(e); continue;
+      }
+      if (e.guard && !isTarget && e.hp < e.maxhp) e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.002 * dt);   // 没在打的时候，守军慢慢补员
       if (e.kind === 'debris' && d > 40) { World.remove(e); continue; }
       counts[e.kind]++;
       if (e.kind === 'school') {
@@ -174,7 +254,8 @@ window.World = {
       if (P2()) S2.spawn(counts, w); else {
       const storm = w.weather === 'storm';
       if (counts.debris < (storm ? 22 : 14) && Math.random() < (storm ? 0.9 : 0.5)) World.spawnDebris(rand(12, 26));
-      if (counts.island < 3) World.spawnFar('island', World.pickIsland(), 30, 60);
+      World.syncSites(c);
+      if (counts.island < D.ISLE.max) World.spawnIsland(World.pickIsland());
       if (counts.school < 3) World.spawnFar('school', null, 10, 35);
       if (counts.survivor < 1 && Math.random() < 0.02) World.spawnFar('survivor', null, 12, 25);
       const day = dayOf(s.t);
@@ -205,8 +286,9 @@ window.World = {
   nextRelic() { for (const id in D.RELICS) if (!G.s.relics[id] && (!D.RELICS[id].sector || D.RELICS[id].sector === (G.s.sector || 1))) return id; return null; },
   // 捡到一件遗物：随机加科研点，弹出一段小故事。没有可捡的了返回 false
   // site：是不是在遗物所在的那个天体上（siteOnly 的遗物在别处捡不到）
-  findRelic(where, site) {
-    const s = G.s, id = World.nextRelic();
+  // only：指定是哪一件（第一部的遗迹岛，每座岛上的是固定的）
+  findRelic(where, site, only) {
+    const s = G.s, id = only && !s.relics[only] ? only : only ? null : World.nextRelic();
     if (!id || (D.RELICS[id].siteOnly && !site)) return false;
     const R = D.RELICS[id], rp = randi(20, 60) + D.TECH[R.tech].col * 10;
     s.relics[id] = true;
@@ -215,21 +297,17 @@ window.World = {
     if (window.UI) UI.showRelic(id, rp, where);
     return true;
   },
-  // 眼下是不是只差一件遗物就能研究某项科技（是的话多刷一些遗迹岛，免得卡住）
+  // 第二部：眼下是不是只差一件遗物就能研究某项科技（是的话多刷一些能找到遗物的天体，免得卡住）
   relicWanted() {
     const id = World.nextRelic();
     return !!id && D.TECH[D.RELICS[id].tech].pre.every(p => G.s.tech[p]);
   },
   pickIsland() {
     if (P2()) return S2.pickBody();
-    if (World.relicWanted() && Math.random() < 0.35) return 'relic';
-    const r = Math.random();
-    if (r < 0.25) return 'forest';
-    if (r < 0.42) return 'ore';
-    if (r < 0.57) return 'seeds';
-    if (r < 0.7) return 'animals';
-    if (r < 0.85) return 'natives';
-    return 'relic';
+    const W = D.ISLE.w;
+    let r = Math.random() * Object.values(W).reduce((a, b) => a + b, 0);
+    for (const k in W) if ((r -= W[k]) < 0) return k;
+    return 'forest';
   },
   shipAI(e, dt, d) {
     if (P2()) return S2.shipAI(e, dt, d);
@@ -409,10 +487,11 @@ window.World = {
     const s = G.s;
     if (!World.inRange(e)) { if (!quiet) toast(D.T.landFar); return; }
     if (e.data.busy) return;
+    if (e.guard) { if (!quiet) toast('岛上有武装驻守，先把他们打掉'); return; }
     s.expeditions = s.expeditions || [];
     e.data.busy = true;
-    const X = D.EXPEDITION, truck = !!s.tech[X.truckTech];
-    s.expeditions.push({ eid: e.id, t: X.time, max: X.time, truck, n: clamp(s.pop.worker, 1, 3), auto: quiet ? 1 : 0 });
+    const X = D.EXPEDITION, truck = !!s.tech[X.truckTech], time = e.data.site ? X.relicTime : X.time;
+    s.expeditions.push({ eid: e.id, t: time, max: time, truck, n: clamp(s.pop.worker, 1, 3), auto: quiet ? 1 : 0 });
     if (!quiet) log(D.T.landLog(truck, e.name), 'info');
     UI.refreshSide();
   },
@@ -453,6 +532,7 @@ window.World = {
       if (!e) continue;
       e.data.busy = false;
       const I = D.ISLANDS[e.sub];
+      if (e.data.site) { World.searched(e); continue; }   // 第一部的遗迹岛
       if (I.risk && Math.random() < I.risk) {   // 第二部：又旧又脆的残舱，探测时可能塌
         s.health = Math.max(5, s.health - 3);
         log(`${e.name} 塌了一截。探测机体退了出来，什么都没带回，意识完整度 −3。`, 'warn');
@@ -478,23 +558,67 @@ window.World = {
       UI.refreshSide();
     }
   },
+  // 守军被打掉了（Combat.win 调用）
+  guardDown(e) {
+    e.guard = 0; delete e.maxhp; delete e.hp; delete e.atk;
+    if (e.data.site) {
+      const q = World.site(e.data.site);
+      if (q) { q.clr = 1; q.hp = 0; }
+      e.data.clr = 1;
+      log(`「${e.name}」的守军被打掉了。派一队人上岛，文献就在${D.RELICS[e.data.site].site.at}里。`, 'good');
+    } else if (e.sub === 'natives') {
+      const n = e.data.people, will = Math.max(1, Math.round(n * D.NATIVES.join)), k = addPeople('worker', will);
+      e.data.people = 0; e.data.depleted = true;
+      log(`${e.name} 的土著放下了武器。${k} 人跟你走了${k < will ? `（住处不足，另外 ${will - k} 人留在岛上）` : ''}，其余的散进了林子。`, 'good');
+    }
+  },
+  // 搜索队从遗迹岛回来
+  searched(e) {
+    const s = G.s, id = e.data.site, q = World.site(id), rp = World.studyRP(e);
+    e.data.studied = true; e.data.depleted = true;
+    if (q) q.got = 1;
+    addR('rp', rp);
+    log(D.T.studyLog(e.name, rp), 'good');
+    G.fx.push({ type: 'text', x: e.x, y: e.y, text: '🔬+' + rp, life: 2.5, color: '#c88bff' });
+    sfx('pickup', { x: e.x, y: e.y, k: 'data' });
+    s.stats.land = (s.stats.land || 0) + 1;
+    World.findRelic(D.RELICS[id].site.at, true, id);
+    UI.refreshSide();
+  },
+  studyRP(e) { const p = G.s.pop; return Math.round(e.data.rp * (1 + p.scientist * 0.25 + p.scholar * 0.005)); },
+  // 送礼要多少食物、有几成把握：被拒一次，下次贵一半，也更容易成
+  giftOf(e) { const N = D.NATIVES, k = e.data.no || 0; return { cost: Math.round(e.data.people * 3 * (1 + N.dearer * k)), p: Math.min(0.95, N.gift + N.more * k) }; },
   recruitNatives(e, force) {
-    const s = G.s;
+    const s = G.s, N = D.NATIVES;
     if (!World.inRange(e)) { toast('太远了'); return; }
+    if (e.guard) { toast('他们已经和你动手了'); return; }
     const n = e.data.people;
+    if (n <= 0) return;
+    if (freeHousing() <= 0) { toast('没有空余住处'); return; }
     if (force) {
       if (s.pop.soldier + 1 < Math.ceil(n / 3)) { toast(`至少需要 ${Math.ceil(n / 3)} 名战士（含你自己）`); return; }
+      if (Math.random() < N.fight) {   // 不服：打上门来
+        World.garrison(e, n * N.hp, n * N.atk);
+        e.lvl = Math.max(1, Math.round(n / 4));
+        log(`${e.name} 的土著不肯走，抄起长矛和独木舟朝基地冲了过来！`, 'warn');
+        if (s.battle) return;
+        Combat.start(e, true);
+        return;
+      }
       const k = addPeople('worker', n);
-      if (k === 0) { toast('没有空余住处'); return; }
       e.data.people -= k;
       s.health = Math.max(0, s.health - 5);
       log(`你以武力征召了 ${k} 名土著。人们沉默不语。`, 'warn');
     } else {
-      const cost = n * 3;
-      if (foodTotal() < cost) { toast(`需要 ${cost} 份食物作为礼物`); return; }
+      const q = World.giftOf(e);
+      if (foodTotal() < q.cost) { toast(`需要 ${q.cost} 份食物作为礼物`); return; }
+      eatFood(q.cost);
+      if (Math.random() >= q.p) {
+        e.data.no = (e.data.no || 0) + 1;
+        log(`${e.name} 的长老收下了礼物，摇了摇头。再送一次要更多，不过他们也更愿意听了。`, 'warn');
+        UI.refreshSide(); return;
+      }
       const k = addPeople('worker', n);
-      if (k === 0) { toast('没有空余住处'); return; }
-      eatFood(k * 3);
       e.data.people -= k;
       log(`土著接受了你的礼物，${k} 人加入了你的海上家园！`, 'good'); sfx('rescue', { x: e.x, y: e.y });
     }

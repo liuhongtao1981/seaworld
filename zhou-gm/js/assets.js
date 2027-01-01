@@ -82,7 +82,7 @@ window.A = {
     if (!A.zi) return null;
     const size = e.r < 3.5 ? 's' : e.r < 4.4 ? 'm' : 'l';
     const land = e.sub === 'forest' && e.data.depleted ? [2] : ISLAND_LAND[e.sub] || [1];
-    return { name: `isl_base_${size}_0${land[(e.id >> 1) % land.length]}`, v: e.id % 2 ? 'grass' : 'base' };
+    return { name: `isl_base_${size}_0${land[(e.id >> 1) % land.length]}`, v: e.id % 2 ? 'grass' : 'base', flip: e.data.flip ? 1 : 0 };
   },
 
   // 第二部（太空篇）的图集：索引在 js/space_data.js（由 tools/build_space.py 生成），进第二部时才去读图。
@@ -169,7 +169,8 @@ window.A = {
     c = document.createElement('canvas'); c.width = f[3]; c.height = f[4];
     const x = c.getContext('2d'), pg = A.pages[f[0]];
     x.drawImage(pg, f[1], f[2], f[3], f[4], 0, 0, f[3], f[4]);
-    x.globalCompositeOperation = 'color'; x.fillStyle = color; x.fillRect(0, 0, f[3], f[4]);
+    const mul = color[0] === '*';   // '*#444' = 正片叠底（压暗），其余只换颜色、保留明暗
+    x.globalCompositeOperation = mul ? 'multiply' : 'color'; x.fillStyle = mul ? color.slice(1) : color; x.fillRect(0, 0, f[3], f[4]);
     x.globalCompositeOperation = 'destination-in'; x.drawImage(pg, f[1], f[2], f[3], f[4], 0, 0, f[3], f[4]);
     return A._tint[kk] = c;
   },

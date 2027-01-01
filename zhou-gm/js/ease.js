@@ -1,5 +1,5 @@
 // 海洋崛起 —— 减少重复操作：连续打捞、自动排班、「现在卡在哪」
-//   打捞：忙着的时候再点别的漂浮物会排队；按住漂浮物拖过一串，一次全排上。做出打捞钩以后可以开「自动打捞」，手空着就捞够得着的
+//   打捞：忙着的时候再点别的漂浮物会排队；按住漂浮物拖过一串，一次全排上。第二部装了机械臂以后可以开「自动打捞」，手空着就捞够得着的
 //   排班：s.autoShift 打开后，早班先排满，剩下的工人按优先级补中班、夜班；玩家单独调过班次的建筑（b.shiftLock）不动
 //   卡点：把停工、减产的原因归类，点一条就跳到那座建筑，再点跳下一座
 'use strict';
@@ -39,7 +39,7 @@ window.Ease = {
       const e = World.get(Ease.q.shift());
       if (e && World.inRange(e)) { World.salvage(e); return; }
     }
-    if (!s.hero.auto || s.hero.hook < 1 || s.battle) return;
+    if (!P2() || !s.hero.auto || s.hero.hook < 1 || s.battle) return;   // 自动打捞只有第二部有：第一部要自己点，或者造打捞网
     if ((Ease.wait -= dt) > 0) return;
     Ease.wait = 0.5;
     let best = null, bd = 1e9;

@@ -128,7 +128,7 @@ window.UI = {
         if (!P2() && !s.hero.busy) World.hero().craft = 1.3;   // 主角敲几下锤子
         if (c.give) for (const r in c.give) addR(r, c.give[r]);
         if (c.tool) { s.hero.tool = c.tool; log(`你做出了${c.name}。`, 'good'); }
-        if (c.hook) { if (!s.hero.hook) { s.hero.auto = true; log('自动打捞已打开：手空着就会去捞够得着的漂浮物，底栏可以关。', 'tip'); } s.hero.hook = Math.max(s.hero.hook, c.hook); log(`你做出了${c.name}，打捞距离提升到 ${D.HOOK_RANGE[s.hero.hook]} 格。`, 'good'); }
+        if (c.hook) { if (!s.hero.hook && P2()) { s.hero.auto = true; log('自动打捞已打开：手空着就会去捞够得着的漂浮物，底栏可以关。', 'tip'); } s.hero.hook = Math.max(s.hero.hook, c.hook); log(`你做出了${c.name}，打捞距离提升到 ${D.HOOK_RANGE[s.hero.hook]} 格。`, 'good'); }
         UI.refreshSide(true);
         break;
       }
@@ -180,6 +180,7 @@ window.UI = {
       case 'gift': { const e = World.get(+arg); if (e) World.recruitNatives(e, false); break; }
       case 'force': { const e = World.get(+arg); if (e) World.recruitNatives(e, true); break; }
       case 'relic': { const e = World.get(+arg); if (e) World.studyRelic(e); break; }
+      case 'gosite': { const q = World.site(arg); if (q) { s.base.nav = { x: q.x, y: q.y }; s.base.steer = null; const why = Sim.stall(); toast(why === 'none' ? '基地没有推进装置——先研究「航海术」建造风帆' : why ? `推进器没有${why}，开不动` : `航向已设定：遗迹岛·${D.RELICS[arg].site.at}`); UI.renderActions(); } break; }
       case 'trade': { const [id, i] = arg.split(':'); const e = World.get(+id); if (e) World.trade(e, +i); break; }
       case 'attack': {
         const e = World.get(+arg); if (!e) return;
@@ -334,7 +335,7 @@ window.UI = {
     const s = G.s;
     if (P2()) return n !== 'autoHaul' || s.hero.hook > 0;
     switch (n) {
-      case 'autoHaul': return s.hero.hook > 0;
+      case 'autoHaul': return false;   // 第一部没有自动打捞：自己点，或者造打捞网
       case 'expand': return s.res.floats >= 1 || !!s.seen.floats || tileCount() > 4;
       case 'edit': return s.base.buildings.length > 0;
       case 'tech': return s.rp >= 1 || s.base.buildings.some(b => b.type === 'workbench');
@@ -491,7 +492,7 @@ window.UI = {
     const hint = `<div class="hint">${P2() ? UI2.hint() : UI.hint()}</div>`;
     const jam = Ease.jamHTML(UI.pref.side ? 6 : 2), goals = P2() ? '' : Goals.html(UI.pref.side ? 9 : 3);
     if (!UI.pref.side) {   // 没选中东西时只留一小条：耐久、航速，加上最要紧的卡点（没有卡点就给提示）
-      return `<div class="mini-row" data-act="sideOpen" data-tip="展开基地概况"><b>${D.T.baseTitle}</b><span class="${hp < mhp * 0.5 ? 'no' : ''}">❤️ ${Math.round(hp)}/${mhp}</span>${sp > 0 ? `<span>${sp.toFixed(2)} 格/秒</span>` : ''}<i>▾</i></div>${jam}${goals}${!jam && !goals || !countB('workbench') || tileCount() < 8 ? hint : ''}`;
+      return `<div class="mini-row" data-act="sideOpen" data-tip="展开基地概况"><b>${D.T.baseTitle}</b><span class="${hp < mhp * 0.5 ? 'no' : ''}">❤️ ${Math.round(hp)}/${mhp}</span>${sp > 0 ? `<span>${sp.toFixed(2)} 格/秒</span>` : ''}<i>▾</i></div>${jam}${UI.siteHTML()}${goals}${!jam && !goals || !countB('workbench') || tileCount() < 8 ? hint : ''}`;
     }
     return `<h3>${D.T.baseTitle}<button class="x" data-act="sideOpen" data-tip="收起">▴</button></h3>
       <div class="kv"><span>${D.T.tile}</span><b>${tileCount()} 块（库存 ${Math.floor(s.res.floats)}）</b></div>
@@ -503,7 +504,7 @@ window.UI = {
       <div class="kv"><span>火力</span><b>${Combat.dps()} /秒</b></div>
       <div class="kv"><span>${D.T.idle}</span><b>${G.idleWorkers || 0}</b></div>
       <hr>
-      ${jam}${goals}${hint}`;
+      ${jam}${UI.siteHTML()}${goals}${hint}`;
   },
   hint() {
     const s = G.s;
@@ -516,7 +517,7 @@ window.UI = {
     if (tileCount() < 8) return '💡 在工作台制作<b>简易浮力块</b>，再点「扩建」把平台变大。';
     if (!s.tech.sailing) return '💡 打开<b>科技树</b>研究「航海术」，建造风帆，主动驶向远方的岛屿。';
     if (!s.tech.coal1) return '💡 登上岛屿收集资源。研究「高压火电」，开启工业时代。';
-    if (!countB('pp1') && !countB('pp2')) return '💡 矿脉岛和油桶能提供煤。建造<b>高压火电厂</b>获得电力。';
+    if (!countB('pp1') && !countB('pp2')) return '💡 煤矿岛和油桶能提供煤。建造<b>高压火电厂</b>获得电力。';
     if (!s.tech.shipyard) return '💡 研究「冶金学」「造船工业」，建造造船厂生产<b>采矿船</b>，从海底获取煤和铁矿石。';
     if (!countB('rnd')) return '💡 研发中心能大幅加快科研。大学能培养学者与科学家。';
     return '💡 目标：点亮科技树尽头的「空天母舰」，让基地腾空而起，飞向太空！';
@@ -614,14 +615,16 @@ window.UI = {
         h += `<div class="kv"><span>剩余资源</span><b>${Object.entries(e.data.pool).map(([r, n]) => `${D.RES[r].icon}${n}`).join(' ')}</b></div>`;
         h += `<div class="btns">${e.data.depleted ? '<i class="dim">已采尽</i>' : `<button data-act="land" data-arg="${e.id}" ${e.data.busy ? 'disabled' : ''}>${e.data.busy ? '⏳ 探索中…' : '🏝 登岛采集'}</button>`}${go}</div>`;
       }
-      if (e.sub === 'natives') {
-        const n = e.data.people;
-        h += n > 0 ? `<p class="desc">岛上住着 ${n} 名土著。可以赠送食物邀请他们加入，也可以武力征召。</p>
-          <div class="btns"><button data-act="gift" data-arg="${e.id}">🎁 赠礼征召（🍽️${n * 3}）</button><button class="danger" data-act="force" data-arg="${e.id}">⚔ 武力征召</button>${go}</div>` : '<p class="dim">土著已全部离开了这座岛。</p>';
+      if (e.guard) h += UI.garrisonHTML(e, go);
+      else if (e.sub === 'natives') {
+        const n = e.data.people, q = World.giftOf(e);
+        h += n > 0 ? `<p class="desc">岛上住着 ${n} 名土著。送食物请他们加入，不一定答应；武力征召，有一半的机会他们会打上门来。</p>
+          <div class="btns"><button data-act="gift" data-arg="${e.id}" data-tip="被拒绝一次，下次礼物贵一半，成功率 +${Math.round(D.NATIVES.more * 100)}%。礼物不退">🎁 赠礼征召（🍽️${q.cost} · 成功率 ${Math.round(q.p * 100)}%）</button><button class="danger" data-act="force" data-arg="${e.id}" data-tip="要有 ${Math.ceil(n / 3)} 名战士（含你自己）。动起手来：耐久 ${n * D.NATIVES.hp}、伤害 ${(n * D.NATIVES.atk).toFixed(1)}/秒">⚔ 武力征召</button>${go}</div>` : '<p class="dim">土著已全部离开了这座岛。</p>';
       }
-      if (e.sub === 'relic') {
-        h += e.data.studied ? '<p class="dim">遗迹已经考察完毕。</p>' : `<p class="desc">霓虹灯管仍在闪烁的旧文明废墟。科学家越多，能破译的文明知识越多。${World.nextRelic() ? '<br>废墟深处似乎还压着一件<b>旧世界的手稿</b>。' : ''}</p>
-          <div class="btns"><button data-act="relic" data-arg="${e.id}">📜 考察遗迹（约 🔬${Math.round(e.data.rp * (1 + s.pop.scientist * 0.25 + s.pop.scholar * 0.005))}）</button>${go}</div>`;
+      if (e.data.site && !e.guard) {
+        const R = D.RELICS[e.data.site];
+        h += e.data.studied ? '<p class="dim">这里已经搜过了。</p>' : `<p class="desc">${R.site.at}的残骸立在岛中间，守军已经打掉了。派一队工人上去，绕着它搜一圈。科学家越多，破译出来的知识越多。</p>
+          <div class="btns"><button data-act="land" data-arg="${e.id}" ${e.data.busy ? 'disabled' : ''}>${e.data.busy ? '⏳ 搜索中…' : `📜 上岛搜索（${R.icon} ${R.name}，约 🔬${World.studyRP(e)}）`}</button>${go}</div>`;
       }
     } else if (e.kind === 'ship' || e.kind === 'base') {
       if (!e.maxhp) Combat.arm(e);
@@ -644,6 +647,23 @@ window.UI = {
       }
     }
     return h;
+  },
+  // 有守军的岛：战力、我方战力、进攻
+  garrisonHTML(e, go) {
+    const s = G.s, R = e.data.site && D.RELICS[e.data.site];
+    return `<p class="desc">${R ? `${R.site.at}的残骸立在岛中间，「${R.name}」就藏在里面。一伙武装占着这座岛，不会追出来，不打掉他们就上不去。` : '他们拿起了武器，不会再和你谈了。打赢了，大半人会跟你走。'}</p>
+      <div class="kv"><span>守军</span><b>耐久 ${Math.round(e.hp)} / ${e.maxhp} · 伤害 ${e.atk.toFixed(1)}/秒</b></div>
+      <div class="kv"><span>我方</span><b>${Combat.dps()}/秒 · 耐久 ${Math.round(s.base.hp)}</b></div>
+      ${Proj.odds([{ hp: e.hp, atk: e.atk }])}
+      <div class="btns"><button class="danger" data-act="attack" data-arg="${e.id}">⚔ 进攻</button>${go}</div><p class="dim">撤下来以后守军会慢慢补员。</p>`;
+  },
+  // 下一件科技文献在哪：前置科技齐了就一直挂着；展开侧栏时总能看到
+  siteHTML() {
+    const n = World.nextSite();
+    if (!n) return '';
+    const R = D.RELICS[n.id], want = D.TECH[R.tech].pre.every(p => G.s.tech[p]);
+    if (!want && !UI.pref.side) return '';
+    return `<div class="goals"><button class="goal${want ? ' proj' : ''}" data-act="gosite" data-arg="${n.id}" data-tip="${escHtml(`研究「${D.TECH[R.tech].name}」要先找到它\n遗迹岛·${R.site.at}，守军 Lv${R.site.lvl}（耐久 ${R.site.hp}，伤害 ${R.site.atk}/秒）\n点一下把航向定过去`)}"><b>${R.icon} ${R.name}</b><small>${n.dir}边 ${Math.round(n.d)} 格 · ${n.q.clr ? '守军已打掉' : '有守军 Lv' + R.site.lvl}</small></button></div>`;
   },
   entIcon(e) {
     if (P2() && UA.on && UA.sp && UA.entity(e)) return UA.entity(e);
@@ -906,7 +926,7 @@ window.UI = {
       <h4>操作</h4>
       <ul>
         <li><b>左键</b>：点击漂浮物打捞 / 选择建筑、船只、海岛等</li>
-        <li><b>连续打捞</b>：忙着的时候接着点会排队（青色圈，再点一下取消）；按住漂浮物<b>拖过一串</b>，一次全排上。做出打捞钩之后底栏可以开「自动打捞」</li>
+        <li><b>连续打捞</b>：忙着的时候接着点会排队（青色圈，再点一下取消）；按住漂浮物<b>拖过一串</b>，一次全排上。想省手就造<b>打捞网</b>，它会自己捞</li>
         <li><b>B</b>：收起 / 展开建造栏（不用时会自己收起，点 📌 钉住）；右侧小条会告诉你<b>现在卡在哪</b>，点一下跳过去</li>
         <li><b>右键海面</b>：设定航向（需要风帆或发动机）；<b>WASD</b>：手动驾驶</li>
         <li><b>拖动</b>：平移视角；<b>滚轮</b>：缩放；<b>空格</b>：回到基地</li>
@@ -935,11 +955,13 @@ window.UI = {
       <li>研发中心的科研速度、遗迹岛获得的文明知识，都与科学家数量正相关。</li></ul>
       <h4>建造与通路</h4>
       <ul><li>建筑放下后要<b>施工一段时间</b>才建好（越大越久，最长一个游戏日），期间不提供产出、容量和住房；这时拆除会全额退回材料。</li>
-      <li>人只能走<b>没有建筑的浮力块</b>。每座建筑至少要有一边挨着连成片的空地（通路），否则头顶出现 🚧 并停工——搬迁它，或者挪开挡路的建筑。仓库和住房的容量不受影响，装甲板不需要通路。</li>
+      <li>人只能走<b>没有建筑的浮力块</b>。每座建筑至少要有一边挨着连成片的空地（通路），否则头顶出现 🚧 并停工——搬迁它，或者挪开挡路的建筑。仓库和住房的容量不受影响，防护罩不需要通路。</li>
       <li>至少要留一块空的浮力块；钓鱼时你会走到通路边缘，面朝大海。</li></ul>
       <h4>遗物</h4>
       <ul><li>有几项科技要先找到旧世界的手稿才能研究（达·芬奇手稿、牛顿的《原理》……），科技树里会写明还缺哪一件。</li>
-      <li><b>考察遗迹岛</b>必得一件；登岛采集、打捞数据胶囊偶尔也能捡到。每次找到还会随机得到一些科研点。</li>
+      <li>六件文献各在一座<b>遗迹岛</b>上，位置固定，别处找不到。雷达边上的紫色箭头和右侧小条会告诉你下一件在哪个方向、多远。</li>
+      <li>遗迹岛有<b>武装驻守</b>，越往后的科技守得越严。他们不会追出来；打掉以后派工人上岛，绕着中间的遗迹搜一圈，就能带回文献和一些科研点。</li>
+      <li><b>土著</b>不一定肯来：送礼可能被拒，武力征召可能打起来。</li>
       <li>登岛采集时探索队会划木筏上岛走一圈；研究「内燃机」后带上运输车，每次多带回一半。</li></ul>
       <h4>产业链</h4>
       <ul><li>采矿船（海底）→ 煤、铁矿石 → 炼钢厂 → 钢材 → 造船厂 → 浮力块 → 扩建基地</li>

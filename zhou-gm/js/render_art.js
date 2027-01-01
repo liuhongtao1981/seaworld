@@ -11,11 +11,47 @@ function dir4(dx, dy) { return (dx + dy >= 0 ? 's' : 'n') + (dx - dy >= 0 ? 'e' 
 
 const FISH_GEAR_PART = ['spear', 'rod', 'small_net', 'large_net', 'fish_cannon'];
 const ADD_ANIMS = { holo: 1, plasma: 1, arc: 1, weld: 1, charge: 1, exhaust: 1, fire: 1 };
-const ISLAND_TINT = { forest: 'forest', seeds: 'orchard', animals: 'pasture', ore: 'mineral', relic: 'ruin', natives: 'forest' };
+const ISLAND_TINT = { forest: 'forest', seeds: 'orchard', animals: 'pasture', coal: 'mineral', iron: 'mineral', reore: 'mineral', uranium: 'mineral', relic: 'ruin', natives: 'forest' };
 // 新海岛图：三款地貌（1 青草、2 半枯、3 荒石）按岛的种类挑，不再给草地染色
-const ISLAND_LAND = { forest: [1], seeds: [1], animals: [2, 1], natives: [1, 2], ore: [3], relic: [3, 2] };
+const ISLAND_LAND = { forest: [1], seeds: [1], animals: [2, 1], natives: [1, 2], coal: [3], iron: [3], reore: [3], uranium: [3, 2], relic: [3, 2] };
+
+// 矿岛：地上的矿斑、石头染成什么颜色（* 开头 = 正片叠底，压暗）、缝里透出来的光。专门的矿岛图到了以后就用不上了
+const ORE_LOOK = { coal: { spot: 'rgba(18,16,15,0.5)', rock: '*#4a4644' }, iron: { spot: 'rgba(140,62,30,0.42)', rock: '#7c5140' },
+  reore: { spot: 'rgba(150,120,200,0.3)', rock: '#9a8cc0', shard: '#c9a8ff' }, uranium: { spot: 'rgba(96,120,40,0.34)', rock: '#8a9458', glow: '#8dff4a' } };
 
 Object.assign(C2, {
+  // 海岛名牌：有守军的写等级、标红（两种渲染器共用）
+  labelOf(e) {
+    if (e.kind === 'survivor') return D.T.sos + e.name;
+    return `${e.name}${e.kind !== 'island' || e.sub === 'natives' || e.guard ? ' Lv' + e.lvl : ''}${e.guard ? ' · ' + (e.sub === 'natives' ? '敌对' : '有守军') : e.data.site ? (e.data.studied ? ' (已搜过)' : ' · 等你搜索') : e.data.depleted ? ' (已采尽)' : ''}`;
+  },
+  // 遗迹岛中间的主遗迹：单独一座，按岛心的远近排序，人绕到后面会被它挡住。
+  // zl_<文献> 是专门画的图（第四批素材）；还没有的话，用几件废墟小件放大了凑一座
+  drawLandmark(e, T, k) {
+    k = k || C2.cam.zoom;
+    const p = C2.P(e.x, e.y, 7), id = e.data.site, ctx = C2.ctx;
+    if (C2.off && !C2.baking && C2.off(p, 160 * k)) return;
+    if (A.ready && A.draw(ctx, 'zl_' + id, p.x, p.y, k)) return;
+    const h = Object.keys(D.RELICS).indexOf(id);
+    if (A.ready && A.fr.isl_deco_ruin_01_base) {
+      for (const [dx, dy, n, q] of [[-15, -5, 1, 1.5], [14, -6, 2, 1.6], [0, 3, 0, 2.5], [-17, 8, 3, 1], [17, 9, 1, 0.9]]) A.draw(ctx, `isl_deco_ruin_0${1 + (h + n) % 4}_base`, p.x + dx * k, p.y + dy * k, k * q);
+    } else {
+      for (const [dx, dy, w, H] of [[-12, -3, 9, 34], [9, -5, 11, 52], [-2, 2, 13, 70]]) {
+        ctx.fillStyle = '#5c6a74'; ctx.fillRect(p.x + (dx - w / 2) * k, p.y + (dy - H) * k, w * k, H * k);
+        ctx.fillStyle = '#414c55'; ctx.fillRect(p.x + dx * k, p.y + (dy - H) * k, w / 2 * k, H * k);
+      }
+    }
+  },
+  // 驻守的人：站在主遗迹四周。守军的图（chr_guard_…）还没有就用战士的，脚下加一圈红
+  drawGuards(e, T, k) {
+    const ctx = C2.ctx, n = Math.min(7, 3 + Math.floor(e.lvl / 3));
+    for (let i = 0; i < n; i++) {
+      const a = (i + 0.5) / n * Math.PI * 1.5 - 0.6, q = C2.P(e.x + Math.cos(a) * e.r * 0.47, e.y + Math.sin(a) * e.r * 0.47, 7), d = dir4(Math.cos(a), Math.sin(a));
+      ctx.strokeStyle = 'rgba(255,70,60,0.75)'; ctx.lineWidth = 1.3 * k; ctx.beginPath(); ctx.ellipse(q.x, q.y, 7 * k, 3.5 * k, 0, 0, 7); ctx.stroke();
+      if (A.ready && (A.draw(ctx, `chr_guard_idle_${d}_00`, q.x, q.y, k) || A.draw(ctx, `chr_soldier_idle_${d}_00`, q.x, q.y, k))) continue;
+      C2.figure(q, 'soldier', k, d);
+    }
+  },
   // 按元数据登记的灯光（坐标相对画布左上，ax/ay 为锚点）
   artLights(list, p, ax, ay, k, seed, mul) {
     if (!list) return;
@@ -355,10 +391,10 @@ Object.assign(C2, {
   // ------------------------------------------------------------ 海岛：岛体 + 随机摆放的装饰件
   artIsland(e, T, k, bodyOnly) {
     const size = e.r < 3.9 ? 'm' : 'l';
-    let name = `isl_base_${size}_0${1 + (e.id % 3)}`, body = name + '_base';
+    let name = `isl_base_${size}_0${1 + (e.id % 3)}`, body = name + '_base', flip = e.data.flip;
     if (A.zi) {
       const b = A.islBody(e);
-      name = b.name; body = name + '_' + b.v;
+      name = b.name; body = name + '_' + b.v; flip = b.flip;
     }
     const m = A.d.isl[name];
     if (!m || !A.fr[body]) return false;
@@ -370,9 +406,19 @@ Object.assign(C2, {
       ctx.fillStyle = 'rgba(120,240,228,0.16)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * 1.55, ry * 1.55, 0, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(150,248,236,0.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, rx * 1.3, ry * 1.3, 0, 0, 7); ctx.fill();
     }
+    if (flip) { ctx.save(); ctx.translate(p.x * 2, 0); ctx.scale(-1, 1); }   // 左右镜像
     A.draw(ctx, body, p.x, p.y, ks);
     const tint = m.tints && m.tints[ISLAND_TINT[e.sub] || 'forest'];
     if (m.grass && tint) A.drawTinted(ctx, m.grass, tint, p.x, p.y, ks);
+    if (flip) ctx.restore();
+    const ore = ORE_LOOK[e.sub];
+    if (ore) for (let i = 0; i < 4; i++) {   // 露在地面上的矿
+      const a = hash(e.id, i * 5 + 1) * 6.28, d = e.r * (0.12 + hash(e.id, i * 5 + 2) * 0.36), q = C2.P(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 13 * sc), w = (16 + hash(e.id, i * 5 + 3) * 20) * k;
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w);
+      g.addColorStop(0, ore.spot); g.addColorStop(0.6, ore.spot); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1, 0.5); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w, 0, 7); ctx.fill(); ctx.restore();
+      if (ore.glow) C2.light(q.x, q.y, 20 * k, ore.glow, 0.16 + 0.34 * C2.nightF);
+    }
     // 装饰件：沿用存档里的随机位置，由近到远排序
     const zt = 13 * sc;
     const items = e.data.trees.map((t, i) => ({ t, i, p: C2.P(e.x + t[0] * e.r * 0.86, e.y + t[1] * e.r * 0.86, zt) })).sort((a, b) => a.p.y - b.p.y);
@@ -400,7 +446,17 @@ Object.assign(C2, {
             A.draw(ctx, `chr_native_idle_${A.fr['chr_native_idle_' + nd + '_' + nf] ? nd : 'se'}_${nf}`, q.x, q.y, k); continue;
           }
           id = `isl_deco_tree_round_0${v3}`; break;
-        case 'ore': id = `isl_deco_rock_0${1 + (i % 4)}`; break;
+        case 'coal': case 'iron': case 'reore': case 'uranium':
+          A.drawTinted(ctx, `isl_deco_rock_0${1 + (i % 4)}`, ore.rock, q.x, q.y, ds);
+          if (ore.shard && i % 2 === 0 && !e.data.depleted) {   // 晶体
+            for (const [dx, h, w] of [[-5, 13, 3], [0, 19, 3.6], [5, 11, 2.8]]) {
+              const x = q.x + dx * ds, y = q.y + 1 * ds;
+              ctx.fillStyle = shade(ore.shard, 0.72); ctx.beginPath(); ctx.moveTo(x - w * ds, y); ctx.lineTo(x + dx * 0.25 * ds, y - h * ds); ctx.lineTo(x + w * ds, y); ctx.fill();
+              ctx.fillStyle = ore.shard; ctx.beginPath(); ctx.moveTo(x - w * ds, y); ctx.lineTo(x + dx * 0.25 * ds, y - h * ds); ctx.lineTo(x, y); ctx.fill();
+            }
+            C2.light(q.x, q.y - 8 * ds, 12 * k, ore.shard, 0.12 + 0.4 * C2.nightF);
+          }
+          continue;
         case 'relic':
           if (i % 2 === 0) {
             const rn = `isl_deco_ruin_0${1 + (i % 4)}`;
@@ -417,6 +473,7 @@ Object.assign(C2, {
       }
       if (id) A.draw(ctx, id, q.x, q.y, ds);
     }
+    if (e.data.site && e.guard) C2.drawGuards(e, T, k);
     return true;
   },
 
