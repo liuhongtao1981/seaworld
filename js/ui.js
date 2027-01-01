@@ -210,7 +210,7 @@ window.UI = {
       case 'projRaid': Proj.raid(arg); if (Proj.active()) UI.closeModal(); break;
       case 'autoShift': Ease.setAuto(!G.s.autoShift); toast(G.s.autoShift ? '自动排班已打开' : '自动排班已关掉，班次保持现在的样子'); UI.refreshSide(true); UI.refreshModal(); break;
       case 'allShift': Ease.setAll(+arg); UI.refreshSide(true); UI.refreshModal(); break;
-      case 'autoHaul': G.s.hero.auto = !G.s.hero.auto; toast(G.s.hero.auto ? '自动打捞：手空着就捞够得着的漂浮物' : '自动打捞已关掉'); UI.renderActions(); break;
+      case 'autoHaul': if (!P2()) { Ease.cycle(); UI.renderActions(); break; } G.s.hero.auto = !G.s.hero.auto; toast(G.s.hero.auto ? '自动打捞：手空着就捞够得着的漂浮物' : '自动打捞已关掉'); UI.renderActions(); break;
       case 'jam': Ease.go(arg); UI.refreshSide(true); break;
       case 'none': break;
       case 'sideOpen': UI.pref.side = !UI.pref.side; UI.savePref(); UI.refreshSide(true); break;
@@ -341,7 +341,6 @@ window.UI = {
     const s = G.s;
     if (P2()) return n !== 'autoHaul' || s.hero.hook > 0;
     switch (n) {
-      case 'autoHaul': return false;   // 第一部没有自动打捞：自己点，或者造打捞网
       case 'expand': return s.res.floats >= 1 || s.res.wfloats >= 1 || !!s.seen.floats || !!s.seen.wfloats || tileCount() > 4;
       case 'edit': return s.base.buildings.length > 0;
       case 'tech': return s.rp >= 1 || s.base.buildings.some(b => b.type === 'workbench');
@@ -452,7 +451,8 @@ window.UI = {
     const ai = (n, e) => (UA.on ? UA.ico(UA.action(n), 'big') : e);
     $('#actions').innerHTML = `
       <button data-act="fish" title="快捷键 F">${UA.on && UA.p2() ? ai('ice', D.T.gatherIcon) : D.T.gatherAi ? ai(D.T.gatherAi, D.T.gatherIcon) : D.T.gatherIcon} ${D.T.gatherBtn}<small>${(D.TOOLS[s.hero.tool] || {}).name || ''}</small></button>
-      ${UI.can('autoHaul') ? `<button class="${s.hero.auto ? 'on' : ''}${UI.fresh('autoHaul')}" data-act="autoHaul" title="手空着就自动打捞够得着的漂浮物">${UA.on ? '<span class="glyph">⛓</span>' : '⛓️'} 自动打捞<small>${s.hero.auto ? '开着' : '关着'}</small></button>` : ''}
+      ${P2() ? '' : `<button class="${Ease.mode()[0] ? 'on' : ''}" data-act="autoHaul" data-tip="点一下换一种：关 → 自动收集（够不着东西时钓鱼）→ 自动钓鱼（快捷键 C）。战斗时停下；你自己点的优先">${UA.on ? '<span class="glyph">⟲</span>' : '⟲'} 自动<small>${Ease.mode()[1]}</small></button>`}
+      ${P2() && UI.can('autoHaul') ? `<button class="${s.hero.auto ? 'on' : ''}${UI.fresh('autoHaul')}" data-act="autoHaul" title="手空着就自动打捞够得着的漂浮物">${UA.on ? '<span class="glyph">⛓</span>' : '⛓️'} 自动打捞<small>${s.hero.auto ? '开着' : '关着'}</small></button>` : ''}
       ${!UI.can('expand') ? '' : `<button class="${m === 'expand' ? 'on' : ''}${UI.fresh('expand')}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>${P2() ? `${D.T.tile} ×${Math.floor(s.res.floats)}` : `钢 ${Math.floor(s.res.floats)} · 木 ${Math.floor(s.res.wfloats)}`}</small></button>`}
       ${m === 'expand' && !P2() ? `<button class="on" data-act="mat" data-tip="点一下换另一种">${UA.on ? UA.ico('ico_res_' + (Raft.mat() === 's' ? 'float' : 'wfloat'), 'big') : Raft.mat() === 's' ? '🧱' : '🪵'} ${Raft.mat() === 's' ? '铺钢制' : '铺木制'}<small>${Raft.mat() === 's' ? '不会沉' : '15 天后沉'}</small></button>` : ''}
       ${!UI.can('edit') ? '' : `<button class="${m === 'movepick' || m === 'move' ? 'on' : ''}${UI.fresh('edit')}" data-act="movepick" title="快捷键 G">${UA.on ? '<span class="glyph">✥</span>' : '✥'} 搬迁<small>${m === 'move' ? '选新位置' : '免费'}</small></button>
@@ -975,6 +975,7 @@ window.UI = {
         <li><b>B</b>：收起 / 展开建造栏（不用时会自己收起，点 📌 钉住）；右侧小条会告诉你<b>现在卡在哪</b>，点一下跳过去</li>
         <li><b>右键海面</b>：设定航向（需要风帆或发动机），基地会自己绕开海岛和浮台；航线是青色的，变成橙色说明水路堵住了，只能开到最近的地方。<b>WASD</b>：手动驾驶，碰到岸会顺着滑过去</li>
         <li><b>拖动</b>：平移视角；<b>滚轮</b>：缩放；<b>空格</b>：回到基地</li>
+        <li>底栏「自动」或按 <b>C</b>：让主角<b>自动收集</b>（手空着就捞够得着的漂浮物，够不着东西时钓鱼）或<b>自动钓鱼</b>，再点一次关掉。战斗时停下，你自己点的优先</li>
         <li><b>F</b> 捕鱼 · <b>E</b> 扩建 · <b>G</b> 搬迁 · <b>X</b> 拆除 · <b>T</b> 科技树 · <b>P</b> 人员 · <b>V</b> 船队 · <b>L</b> 排行榜</li>
         <li><b>ESC</b> 取消当前操作；没有操作时弹出「退出到首页」，确认后保存并回到首页；那里也可以<b>重新开始</b>这座小岛</li>
         <li>雷达左边的 <b>1× / 2× / 4×</b> 放大镜切换画面大小（1× 最小），滚轮可以在这之间连续缩放</li>

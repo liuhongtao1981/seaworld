@@ -1,5 +1,6 @@
 // 海洋崛起 —— 减少重复操作：连续打捞、自动排班、「现在卡在哪」
 //   打捞：忙着的时候再点别的漂浮物会排队；按住漂浮物拖过一串，一次全排上。第二部装了机械臂以后可以开「自动打捞」，手空着就捞够得着的
+//   自动：第一部的主角可以开「自动收集」（够不着东西时就钓鱼）或「自动钓鱼」，存在 s.hero.auto：'loot' / 'fish' / 没有 = 关
 //   排班：s.autoShift 打开后，早班先排满，剩下的工人按优先级补中班、夜班；玩家单独调过班次的建筑（b.shiftLock）不动
 //   卡点：把停工、减产的原因归类，点一条就跳到那座建筑，再点跳下一座
 'use strict';
@@ -39,7 +40,8 @@ window.Ease = {
       const e = World.get(Ease.q.shift());
       if (e && World.inRange(e)) { World.salvage(e); return; }
     }
-    if (!P2() || !s.hero.auto || s.hero.hook < 1 || s.battle) return;   // 自动打捞只有第二部有：第一部要自己点，或者造打捞网
+    if (!s.hero.auto || s.battle || (P2() ? s.hero.hook < 1 : !Ease.mode()[0])) return;
+    if (s.hero.auto === 'fish' && !P2()) { Ease.fish(); return; }
     if ((Ease.wait -= dt) > 0) return;
     Ease.wait = 0.5;
     let best = null, bd = 1e9;
@@ -49,6 +51,19 @@ window.Ease = {
       if (d < bd) { bd = d; best = e; }
     }
     if (best) World.salvage(best, true);
+    else if (!P2()) Ease.fish();   // 没有够得着的：先钓鱼，钓完这一竿再看
+  },
+  // 自动钓一竿；食物仓库快满了就歇着
+  fish() { if (getR('fish') < capC('fish') - 1) World.fish(true); },
+  // 第一部：关 → 自动收集 → 自动钓鱼 → 关
+  MODES: [['', '关着', '自动已关掉，主角等你点'], ['loot', '收集', '自动收集：手空着就捞够得着的漂浮物，够不着东西时钓鱼'], ['fish', '钓鱼', '自动钓鱼：手空着就一直钓，食物仓库满了就歇着']],
+  mode() { return Ease.MODES.find(m => m[0] === G.s.hero.auto) || Ease.MODES[0]; },
+  cycle() {
+    const s = G.s, m = Ease.MODES[(Ease.MODES.indexOf(Ease.mode()) + 1) % Ease.MODES.length];
+    if (m[0]) s.hero.auto = m[0]; else delete s.hero.auto;
+    if (s.hero.busy && s.hero.busy.auto) s.hero.busy = null;   // 换了做法：手上自动做的那件放下
+    Ease.wait = 0;
+    toast(m[2]);
   },
 
   // ------------------------------------------------------------ 自动排班
