@@ -126,20 +126,37 @@ window.War = {
     UI.onBattle();
     return false;
   },
-  // 自动攻击（s.autoAtk，底栏开关）：敌人进到 6 格内、连同会一起上来的算在内有把握（绿色），就自己开打。一秒看一次
-  // 不打的：要跑的、刚撤下来或交过钱的、商船、土著；正在修船、伤得超过三成时也不打
+  // 自动攻击（底栏，存在 s.autoAtk）：关 → 海盗 → 所有能进攻的 → 关。目标进到 6 格内、连同会一起上来的算在内有把握（绿色），就自己开打。一秒看一次
+  // pirate = 海盗船、海盗浮城；all = 面板上有「进攻」「抢夺」按钮的都算：再加遗迹岛守军、动了手的土著、商船、商队浮台、难民船
+  // 都不打的：要跑的、刚撤下来或交过钱的；正在修船、伤得超过三成时也不打
+  ATK: [['', '关着', '自动攻击已关掉，等你下令'], ['pirate', '海盗', '自动攻击海盗：海盗船、海盗浮城进到 6 格内、有把握就自己开打'], ['all', '所有目标', '自动攻击所有目标：守军、商船、商队浮台、难民船也打，想交易、救人时记得换一档']],
+  atk() { const v = G.s.autoAtk === true ? 'pirate' : G.s.autoAtk; return War.ATK.find(m => m[0] === v) || War.ATK[0]; },   // true = 只有开关时存下的
+  cycleAtk() {
+    const m = War.ATK[(War.ATK.indexOf(War.atk()) + 1) % War.ATK.length];
+    if (m[0]) G.s.autoAtk = m[0]; else delete G.s.autoAtk;
+    War._at = 0;
+    toast(m[2]);
+  },
+  // 这一档打不打它；2 = 海盗、守军（先打），1 = 其他
+  prey(e, mode) {
+    if (e.defeated || e.leaving) return 0;
+    const ship = e.kind === 'ship' || (e.kind === 'base' && e.sub !== 'ruin');
+    if (ship && e.hostile) return 2;
+    return mode !== 'all' ? 0 : e.guard ? 2 : ship ? 1 : 0;
+  },
   auto(dt) {
     const s = G.s;
-    if (!s.autoAtk || (War._at = (War._at || 0) - dt) > 0) return;
+    const mode = War.atk()[0];
+    if (!mode || (War._at = (War._at || 0) - dt) > 0) return;
     War._at = 1;
     if (s.base.fix || s.base.dmg > maxBaseHP() * 0.3 || War.dps() <= 0) return;
-    let best = null, bf = 0.6;
+    let best = null, bf = 0.6, bp = 1;
     for (const e of s.world.entities) {
-      const foe = (e.hostile && !e.defeated && !e.leaving && (e.kind === 'ship' || e.kind === 'base')) || (e.guard && e.data.site);
-      if (!foe || e.calm > s.t || !World.inRange(e)) continue;
+      const p = War.prey(e, mode);
+      if (p < bp || e.calm > s.t || !World.inRange(e)) continue;
       if (!e.maxhp) Combat.arm(e);
       const f = War.est(War.band(e)).f;
-      if (f <= bf) { bf = f; best = e; }   // 有好几个就先打最有把握的
+      if (f <= 0.6 && (p > bp || f <= bf)) { bf = f; bp = p; best = e; }   // 有好几个：海盗、守军先打，同一类里先打最有把握的
     }
     if (!best) return;
     log(`自动攻击：${best.name}，有把握。`, 'info');

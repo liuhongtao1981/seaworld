@@ -189,8 +189,7 @@ window.UI = {
       case 'trade': { const [id, i] = arg.split(':'); const e = World.get(+id); if (e) World.trade(e, +i); break; }
       case 'autoAtk': {
         if (P2() || !UI.can('autoAtk')) { if (!P2()) toast('先研究「军事训练」，有了武器才能自动攻击'); break; }
-        s.autoAtk = !s.autoAtk;
-        toast(s.autoAtk ? '自动攻击：海盗进到 6 格内、有把握打赢就自己开打' : '自动攻击已关掉，等你下令'); UI.renderActions(); break;
+        War.cycleAtk(); UI.renderActions(); break;
       }
       case 'attack': {
         const e = World.get(+arg); if (!e) return;
@@ -458,7 +457,7 @@ window.UI = {
     $('#actions').innerHTML = `
       <button data-act="fish" title="快捷键 F">${UA.on && UA.p2() ? ai('ice', D.T.gatherIcon) : D.T.gatherAi ? ai(D.T.gatherAi, D.T.gatherIcon) : D.T.gatherIcon} ${D.T.gatherBtn}<small>${(D.TOOLS[s.hero.tool] || {}).name || ''}</small></button>
       ${P2() ? '' : `<button class="${Ease.mode()[0] ? 'on' : ''}" data-act="autoHaul" data-tip="点一下换一种：关 → 自动收集（够不着东西时钓鱼）→ 自动钓鱼（快捷键 C）。战斗时停下；你自己点的优先">${UA.on ? '<span class="glyph">⟲</span>' : '⟲'} 自动<small>${Ease.mode()[1]}</small></button>`}
-      ${P2() || !UI.can('autoAtk') ? '' : `<button class="${s.autoAtk ? 'on' : ''}${UI.fresh('autoAtk')}" data-act="autoAtk" data-tip="海盗进到 6 格内、估计有把握（雷达上是绿色）就自己开打，遗迹岛的守军也算。很悬的、打不过的不打，正在修船或伤得重也不打（快捷键 Z）">${UA.on ? '<span class="glyph">⚔</span>' : '⚔'} 自动攻击<small>${s.autoAtk ? '开着' : '关着'}</small></button>`}
+      ${P2() || !UI.can('autoAtk') ? '' : `<button class="${War.atk()[0] ? 'on' : ''}${UI.fresh('autoAtk')}" data-act="autoAtk" data-tip="点一下换一种：关 → 海盗 → 所有能进攻的（守军、商船、商队浮台、难民船也打）。进到 6 格内、估计有把握才打；正在修船或伤得重不打（快捷键 Z）">${UA.on ? '<span class="glyph">⚔</span>' : '⚔'} 自动攻击<small>${War.atk()[1]}</small></button>`}
       ${P2() && UI.can('autoHaul') ? `<button class="${s.hero.auto ? 'on' : ''}${UI.fresh('autoHaul')}" data-act="autoHaul" title="手空着就自动打捞够得着的漂浮物">${UA.on ? '<span class="glyph">⛓</span>' : '⛓️'} 自动打捞<small>${s.hero.auto ? '开着' : '关着'}</small></button>` : ''}
       ${!UI.can('expand') ? '' : `<button class="${m === 'expand' ? 'on' : ''}${UI.fresh('expand')}" data-act="expand" title="快捷键 E">${ai('expand', '🧱')} 扩建<small>${P2() ? `${D.T.tile} ×${Math.floor(s.res.floats)}` : `钢 ${Math.floor(s.res.floats)} · 木 ${Math.floor(s.res.wfloats)}`}</small></button>`}
       ${m === 'expand' && !P2() ? `<button class="on" data-act="mat" data-tip="点一下换另一种">${UA.on ? UA.ico('ico_res_' + (Raft.mat() === 's' ? 'float' : 'wfloat'), 'big') : Raft.mat() === 's' ? '🧱' : '🪵'} ${Raft.mat() === 's' ? '铺钢制' : '铺木制'}<small>${Raft.mat() === 's' ? '不会沉' : '15 天后沉'}</small></button>` : ''}
@@ -1010,7 +1009,7 @@ window.UI = {
       <h4>作战</h4>
       <ul><li>武器<b>一发一发地打</b>：炮塔用炮弹，导弹垂发单元用导弹，打光了就没有火力。弹药在<b>兵工厂</b>生产，存在<b>军火库</b>里。弓箭塔、步枪不用弹药；无人机平台、等离子炮塔有电就行。</li>
       <li>没在操炮的战士每人拿一支<b>步枪</b>就能一起打，工作台和兵工厂都能做。</li>
-      <li>底栏<b>「自动攻击」</b>（快捷键 <b>Z</b>）：海盗进到 6 格内、估计有把握就自己开打，遗迹岛的守军也算；很悬的、打不过的不打，正在修船或伤得超过三成也不打。每一仗照样有伤亡、用弹药。</li>
+      <li>底栏<b>「自动攻击」</b>（快捷键 <b>Z</b>），点一下换一种：关 → <b>海盗</b> → <b>所有目标</b>（遗迹岛守军、动了手的土著、商船、商队浮台、难民船也打）。进到 6 格内、估计有把握才打；正在修船或伤得超过三成不打。每一仗照样有伤亡、用弹药。</li>
       <li>雷达上的三角是敌人：绿色有把握，黄色很悬，红色打不过；<b>点一下看战力</b>。离得近的敌人会一起上来，开打之前先看好周围、想好往哪边撤。</li>
       <li>每一仗不论输赢都有<b>伤亡</b>，敌人越强伤亡越大；打赢了能俘虏更多人。后期人口主要靠作战和土著岛。</li>
       <li>耐久<b>不会自己恢复</b>：打完要下令<b>修船</b>，所有工人都去修，要工人的设施全部停工，修好才恢复。</li>
