@@ -220,7 +220,7 @@ D.BUILD = {
   missile: { name: '导弹垂发单元', icon: '🚀', cat: 'military', w: 2, h: 1, ht: 20, color: '#6a7a6a', style: 'turret', tech: 'missile',
     cost: { steel: 30, w_missile: 1 }, weapon: { every: 8, shot: 360, dmg: 45, crew: 2, ammo: 'rocket' }, desc: '8 秒一发，垂直升空再转向目标，每发伤害 360，用掉导弹 1 枚。需 2 名战士。建造要垂发组件。' },
   drone: { name: '无人机平台', icon: '🛸', cat: 'military', w: 2, h: 2, ht: 16, color: '#4a5a7a', style: 'pad', tech: 'ai',
-    cost: { steel: 60, w_drone: 1 }, weapon: { every: 6, shot: 840, dmg: 140, crew: 2, power: 10 }, desc: '6 秒起飞一批无人机，飞过去攻击再返航，每批伤害 840。需 2 名战士，战斗时耗电 10/分，不用弹药。' },
+    cost: { steel: 60, w_drone: 1 }, weapon: { every: 6, shot: 840, dmg: 140, crew: 2, power: 10 }, desc: '坪上停着 3 架无人机，每 6 秒出击一趟，打完飞回来降落，每趟伤害 840。需 2 名战士，战斗时耗电 10/分，不用弹药。' },
   plasma: { name: '等离子炮塔', icon: '🔮', cat: 'military', w: 2, h: 2, ht: 30, color: '#5a3a8a', style: 'turret', tech: 'plasma',
     cost: { steel: 200, w_plasma: 1 }, weapon: { every: 3, shot: 1800, dmg: 600, crew: 3, power: 200 }, desc: '3 秒一发，每发伤害 1800。需 3 名战士，战斗时耗电 200/分，有电就有火力。' },
   armor: { name: '防护罩', icon: '🛡️', cat: 'military', w: 1, h: 1, ht: 6, color: '#7a8a9a', style: 'plate', tech: 'steel1',

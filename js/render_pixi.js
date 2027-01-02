@@ -761,6 +761,7 @@ window.PX = {
         const q = ISO(bx + b.x + 0.5 - G.heading.x * 0.8, by + b.y + 0.5 - G.heading.y * 0.8);
         PX.parts.push({ x: q.x, y: q.y, vx: rand(-6, 6), vy: rand(-3, 3), life: 1.4, max: 1.4, size: 3, c: 0xffffff, type: 2 });
       }
+      if (b.type === 'drone') PX.padDrones(b, bz, DK(b), T, dt, k);
       // 状态徽标
       if (d.lv && b.lvl > 1) { const q = ISO(bx + b.x + d.w, by + b.y + d.h, bz); for (let i = 0; i < b.lvl; i++) { const x = q.x + (i - (b.lvl - 1) / 2) * 7; PX.fxG.circle(x, q.y - 7, 2.2).fill({ color: 0xffd23f }); PX.addLight(x, q.y - 7, 6, 6, 0xffd23f, 0.7); } }   // 升过级：前角上几颗金灯
       const bn = !b.on ? 'off' : b.nopath ? 'nopath' : b.resting ? 'rest' : d.workers && b.staff < d.workers ? 'staff' : b.unpowered ? 'power' : (b.starved && (d.in || d.out)) ? 'warn' : null;
@@ -989,6 +990,22 @@ window.PX = {
     sp.alpha = a === undefined ? 1 : a; sp.tint = 0xffffff; sp.blendMode = add ? 'add' : 'normal';
     return sp;
   },
+  // 无人机：贴图和夜色（两处要一样，离开坪面上空时才不会闪一下）
+  _dr: {},
+  droneTex(d) { const c = BX.droneCv(d.ang, d.spin, PX.T); return PX._dr[c._k] || (PX._dr[c._k] = PX.tex(c)); },
+  droneTint() { const v = 1 - PX.nightF, m = (a, b) => Math.round(a + (b - a) * v); return (m(0x78, 255) << 16) | (m(0x86, 255) << 8) | m(0xb8, 255); },
+  // 停在坪上的、正在升空降落的：和平台一起排先后
+  padDrones(b, bz, dk, T, dt, k) {
+    BX.pads(b).forEach((d, i) => {
+      const g = ISO(d.x, d.y, d.deck + bz), q = ISO(d.x, d.y, d.z + bz), r = 11 + d.off * 0.12, id = BX.droneArt(d.ang);
+      if (!PX.tDrSh) { const c = document.createElement('canvas'); c.width = 96; c.height = 48; const x = c.getContext('2d'); x.fillStyle = '#000'; x.beginPath(); x.ellipse(48, 24, 44, 22, 0, 0, 7); x.fill(); PX.tDrSh = PX.tex(c); }
+      PX.item(PX.tDrSh, g.x - r * 48 / 44, g.y - r * 24 / 44, r / 44, 0.34 - Math.min(0.22, d.off * 0.008), dk + 0.0005);
+      const it = id ? PX.putFrame(id, q.x, q.y, dk + 0.0006 + i * 0.0001, 1) : PX.item(PX.droneTex(d), q.x - 32, q.y - 30, 0.25, 1, dk + 0.0006 + i * 0.0001);
+      it.tint = PX.droneTint();
+      if (!id && d.spin > 0.15) PX.addLight(q.x, q.y - 3, 6, 6, 0x7df9ff, (0.18 + 0.3 * PX.nightF) * d.spin);
+      if (k > 0.45) { PX._bio.p = g; PX._bio.k = k; BX.wash(PX._bio, d, T, dt); }
+    });
+  },
   drawFx(dt, T, k) {
     BX.step(dt);
     if (!PX.bxP) { PX.bxP = PX.pool(PX.wHigh); PX.wHigh.setChildIndex(PX.bxP.c, PX.wHigh.getChildIndex(PX.fxP.c)); }
@@ -1021,14 +1038,14 @@ window.PX = {
         PX.addLight(x, y, f.kind === 'rifle' ? 6 : 18, f.kind === 'rifle' ? 6 : 18, col, 0.8);
         if (f.kind === 'missile' && dt && !p2 && Math.random() < 40 * dt) { PX._bio.p = { x: x0, y: y0 }; PX._bio.puff(rand(-1.5, 1.5), 3, 3.5, 6, 1.1); }   // 尾烟
       } else if (f.type === 'drones') {
-        const t = 1 - f.life / f.max;
-        if (!PX.tDrone) { const c = document.createElement('canvas'); c.width = 72; c.height = 44; C2.droneShape(c.getContext('2d'), 36, 22, 3, 0); PX.tDrone = PX.tex(c); }
         for (let i = 0; i < f.n; i++) {
-          const d = BX.drone(f, i, t), q = ISO(d.x, d.y, d.z), g = ISO(d.x, d.y, 0);
-          PX.fxG.ellipse(g.x, g.y, 5, 2.4).fill({ color: 0x000000, alpha: 0.18 });
-          if (A.ready && PX.bxFrame('ent_drone_d0' + ((Math.round((d.ang + Math.PI / 4) / (Math.PI / 4)) % 8) + 8) % 8, q.x, q.y, 1, 0)) continue;
-          const sp = PX.bxP.get(); sp.texture = PX.tDrone; sp.anchor.set(0.5); sp.position.set(q.x, q.y); sp.rotation = 0; sp.scale.set(1.6 / 3); sp.alpha = 1; sp.tint = 0xffffff; sp.blendMode = 'normal';
-          PX.addLight(q.x, q.y, 7, 7, 0x7df9ff, 0.7);
+          const d = BX.drone(f, i);
+          if (d.pad) continue;   // 还在坪上方的跟平台一起画了
+          const q = ISO(d.x, d.y, d.z), g = ISO(d.x, d.y, 0), id = BX.droneArt(d.ang);
+          PX.fxG.ellipse(g.x, g.y, 8, 4).fill({ color: 0x000000, alpha: 0.18 * d.a });
+          const sp = id ? PX.bxFrame(id, q.x, q.y, 1, 0, d.a) : PX.bxP.get();
+          if (!id) { sp.texture = PX.droneTex(d); sp.anchor.set(0.5, 0.625); sp.position.set(q.x, q.y); sp.rotation = 0; sp.scale.set(0.25); sp.alpha = d.a; sp.blendMode = 'normal'; PX.addLight(q.x, q.y - 3, 6, 6, 0x7df9ff, (0.18 + 0.3 * PX.nightF) * d.a); }
+          sp.tint = PX.droneTint();
         }
       } else if (f.type === 'flash') {
         const a = ISO(f.from.x, f.from.y, f.from.z || 0), t = f.life / f.max;
