@@ -201,7 +201,6 @@ window.UI = {
       case 'tribute': { const e = World.get(+arg); if (e) World.payTribute(e); break; }
       case 'scavenge': { const e = World.get(+arg); if (e) World.scavengeRuin(e); break; }
       case 'annex': { const e = World.get(+arg); if (e) { World.annex(e); UI.closeModal(); } break; }
-      case 'keepWreck': War.keep(World.get(+arg)); UI.refreshSide(true); break;
       case 'dismantle': { const e = World.get(+arg); if (e) { if (!World.inRange(e)) { toast('太远了'); return; } World.dismantle(e); UI.closeModal(); } break; }
       case 'goto': { const e = World.get(+arg); if (e) { s.base.nav = { x: e.x, y: e.y }; if (!P2() && (e.kind === 'hulk' || e.kind === 'ship')) s.base.nav.eid = e.id; s.base.steer = null; toast('航向已设定：' + e.name); } break; }
       case 'retreat': Combat.retreat(); break;
@@ -670,7 +669,7 @@ window.UI = {
       }
       if (e.sub === 'refugee') h += `<p class="desc">船上挤满了逃难的人（${e.data.people} 人）。</p><div class="btns"><button data-act="rescue" data-arg="${e.id}">⚓ 接纳难民</button></div>`;
       if (e.sub === 'ruin') {
-        h += `<p class="desc">无人的废弃平台，可以拖回拼接到你的基地上。</p>${e.data.scrap > 0 ? `<p class="warn">${Math.ceil(e.data.scrap)} 秒后自动拆解。</p>` : ''}<div class="btns">${e.data.loot ? `<button data-act="scavenge" data-arg="${e.id}">🔦 搜刮</button>` : ''}<button data-act="annex" data-arg="${e.id}">🧩 拼接</button><button data-act="dismantle" data-arg="${e.id}">🔨 拆解</button>${e.data.scrap > 0 ? `<button data-act="keepWreck" data-arg="${e.id}">先留着</button>` : ''}</div>`;
+        h += `<p class="desc">无人的废弃平台，可以拖回拼接到你的基地上。</p>${e.data.scrap > 0 ? `<p class="warn">${Math.ceil(e.data.scrap)} 秒后自动拆解。</p>` : ''}<div class="btns">${e.data.loot ? `<button data-act="scavenge" data-arg="${e.id}">🔦 搜刮</button>` : ''}<button data-act="annex" data-arg="${e.id}">🧩 拼接</button><button data-act="dismantle" data-arg="${e.id}">🔨 拆解</button></div>`;
       } else {
         h += `<div class="btns">${e.hostile ? `<button data-act="tribute" data-arg="${e.id}">💰 保护费（${costStr({ fish: 5 * e.lvl, scrap: 5 * e.lvl })}）</button>` : ''}
           <button class="danger" data-act="attack" data-arg="${e.id}">⚔ ${e.hostile ? '进攻' : '抢夺'}</button>${go}</div>`;
@@ -764,7 +763,6 @@ window.UI = {
     UI.modalKey = key || null;
   },
   closeModal() {
-    if (UI.modalKey === 'annex' && UI._annex && !P2()) War.keep(World.get(UI._annex));   // 关掉卡片 = 先留着，不再自动拆
     if (UI.modalKey === 'intro') UI.inTitle = false;
     $('#modal').className = 'modal hidden'; UI.modalKey = null;
     $('#modal').style.backgroundImage = '';
@@ -963,7 +961,7 @@ window.UI = {
       <p class="dim">${miss.pre.length ? `研究「${t.name}」还需要先掌握：${miss.pre.map(p => D.TECH[p].name).join('、')}。` : `现在可以去科技树研究「${t.name}」了。`}</p>
       <div class="btns"><button data-act="tech">打开科技树</button>${R.mem ? `<button data-act="replayMem" data-arg="${id}">重看回放</button>` : ''}<button data-act="closeModal">收好</button></div></div>`, 'reliccard', 'relic');
   },
-  // 打垮了海盗浮城：拼接、拆解还是先留着。D.FOE.wreck 秒不选就自动拆
+  // 打垮了海盗浮城：拼接还是拆解。D.FOE.wreck 秒不拼接就自动拆，关掉卡片也一样
   annexTime(e) {
     const t = UI.modalKey === 'annex' && UI._annex === e.id && $('#annex-t'), n = Math.ceil(e.data.scrap);
     if (t && t.textContent !== String(n)) t.textContent = n;
@@ -971,8 +969,8 @@ window.UI = {
   annexGone(e) { if (UI.modalKey === 'annex' && UI._annex === e.id) { UI._annex = 0; UI.closeModal(); } UI.refreshSide(true); },
   showAnnex(e) {
     UI._annex = e.id;
-    UI.modal(`<h2>🧩 ${e.name}</h2><p class="desc">敌方基地已被击溃。你可以把它的 ${e.data.tiles} 个浮力块拼接到自己的基地上，或者拆解成材料。（需在 6 格内）</p>${e.data.scrap > 0 ? `<p class="warn"><b id="annex-t">${Math.ceil(e.data.scrap)}</b> 秒不选就自动拆解。</p>` : ''}
-      <div class="btns"><button data-act="annex" data-arg="${e.id}">🧩 拼接到基地</button><button data-act="dismantle" data-arg="${e.id}">🔨 拆解</button><button data-act="close">先留着</button></div>`, '', 'annex');
+    UI.modal(`<h2>🧩 ${e.name}</h2><p class="desc">敌方基地已被击溃。你可以把它的 ${e.data.tiles} 个浮力块拼接到自己的基地上，或者拆解成材料。（需在 6 格内）</p>${e.data.scrap > 0 ? `<p class="warn"><b id="annex-t">${Math.ceil(e.data.scrap)}</b> 秒内不拼接就自动拆解，关掉这张卡片也一样。</p>` : ''}
+      <div class="btns"><button data-act="annex" data-arg="${e.id}">🧩 拼接到基地</button><button data-act="dismantle" data-arg="${e.id}">🔨 拆解</button></div>`, '', 'annex');
   },
   showHelp() {
     if (P2()) return UI2.showHelp();
@@ -1040,7 +1038,7 @@ window.UI = {
       <h4>产业链</h4>
       <ul><li>采矿船（海底）→ 煤、铁矿石 → 炼钢厂 → 钢材 → 造船厂 → 浮力块 → 扩建基地</li>
       <li>煤 / 核燃料 → 发电厂 → 电力 → 几乎一切</li>
-      <li>击败敌方浮城后可将其拼接到你的基地上，也能拆成材料；<b>10 秒</b>不选就自动拆解，想晚点再说就点「先留着」。</li></ul>
+      <li>击败敌方浮城后可将其拼接到你的基地上，也能拆成材料；<b>9 秒</b>内不拼接就自动拆解。</li></ul>
       <h4>声音</h4>
       <p class="dim">背景音乐与环境声由程序实时合成，会随昼夜、天气、战斗变化。按 <b>M</b> 或底部的 🔊 可以静音。</p>
       <div class="kv"><span>音乐</span><input type="range" min="0" max="100" value="${Math.round(Snd.cfg.music * 100)}" oninput="Snd.setMusic(this.value / 100)"></div>
