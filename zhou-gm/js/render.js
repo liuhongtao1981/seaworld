@@ -791,11 +791,6 @@ window.C2 = {
         const p = C2.P(cx, cy, bob + 6);
         ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.ellipse(p.x, p.y, 20 * k, 10 * k, 0, 0, 7); ctx.stroke();
         ctx.fillStyle = '#ffd23f'; ctx.font = `bold ${12 * k}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('H', p.x, p.y + 4 * k);
-        for (let i = 0; i < 3; i++) {
-          const a = T * 1.5 + i * 2.1, q = C2.P(cx + Math.cos(a) * 1.2, cy + Math.sin(a) * 1.2, bob + 30 + i * 6);
-          ctx.fillStyle = '#222'; ctx.fillRect(q.x - 4 * k, q.y - 1, 8 * k, 2);
-          C2.light(q.x, q.y, 7 * k, i % 2 ? '#ff3df2' : '#00f0ff', 0.9);
-        }
         break;
       }
       case 'ranch': {
@@ -815,6 +810,7 @@ window.C2 = {
       default: f = C2.box(x, y, w, h, bob, d.ht, col);
     }
     if (C2.baking) return;
+    if (b.type === 'drone') C2.padDrones(b, bob);
     if (d.lv && b.lvl > 1) { const q = C2.P(s.base.x + b.x + d.w, s.base.y + b.y + d.h, bob); for (let i = 0; i < b.lvl; i++) { const x = q.x + (i - (b.lvl - 1) / 2) * 7 * k, y = q.y - 7 * k; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, 2.2 * k, 0, 7); ctx.fill(); C2.light(x, y, 6 * k, '#ffd23f', 0.7); } }   // 升过级：前角上几颗金灯
     // 状态指示
     const top = C2.P(cx, cy, bob + d.ht + 18);
@@ -1637,14 +1633,22 @@ window.C2 = {
     }
     ps.length = Math.min(n, 500);
   },
-  // 无人机（没有图时代码画的）：十字机架、四个旋翼、机腹一点蓝光
-  droneShape(ctx, x, y, k, sp) {
-    ctx.strokeStyle = '#3c4656'; ctx.lineWidth = 1.4 * k;
-    ctx.beginPath(); ctx.moveTo(x - 6 * k, y - 3 * k); ctx.lineTo(x + 6 * k, y + 3 * k); ctx.moveTo(x + 6 * k, y - 3 * k); ctx.lineTo(x - 6 * k, y + 3 * k); ctx.stroke();
-    ctx.fillStyle = '#566276'; ctx.beginPath(); ctx.ellipse(x, y, 3.4 * k, 2.2 * k, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = `rgba(210,235,250,${0.35 + 0.15 * Math.sin(sp)})`;
-    for (const [dx, dy] of [[-6, -3], [6, -3], [-6, 3], [6, 3]]) { ctx.beginPath(); ctx.ellipse(x + dx * k, y + dy * k - 1 * k, 3.2 * k, 1.5 * k, 0, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#7df9ff'; ctx.fillRect(x - 1 * k, y - 0.6 * k, 2 * k, 1.4 * k);
+  // 一架无人机，q = 落脚点在屏幕上的位置
+  oneDrone(q, d, k) {
+    const ctx = C2.ctx, id = BX.droneArt(d.ang);
+    if (id) { A.draw(ctx, id, q.x, q.y, k, d.a); return; }
+    ctx.globalAlpha = d.a; ctx.drawImage(BX.droneCv(d.ang, d.spin, C2.T), q.x - 32 * k, q.y - 30 * k, 64 * k, 48 * k); ctx.globalAlpha = 1;
+    if (d.spin > 0.15) C2.light(q.x, q.y - 3 * k, 6 * k, '#7df9ff', (0.18 + 0.3 * C2.nightF) * d.spin * d.a);
+  },
+  // 停在坪上的、正在升空降落的：跟着平台一起画
+  padDrones(b, bob) {
+    const ctx = C2.ctx, k = C2.cam.zoom, l = BX.pads(b), dt = G.paused ? 0 : (G.frameDt || 0.016);
+    for (const d of l) {
+      const g = C2.P(d.x, d.y, d.deck + bob), r = (11 + d.off * 0.12) * k;
+      ctx.fillStyle = `rgba(0,0,0,${0.34 - Math.min(0.22, d.off * 0.008)})`; ctx.beginPath(); ctx.ellipse(g.x, g.y, r, r * 0.5, 0, 0, 7); ctx.fill();
+      if (k > 0.45) { C2._bio.p = g; C2._bio.k = k; BX.wash(C2._bio, d, C2.T, dt); }
+    }
+    for (const d of l) C2.oneDrone(C2.P(d.x, d.y, d.z + bob), d, k);
   },
   drawFx() {
     const ctx = C2.ctx, k = C2.cam.zoom;
@@ -1680,13 +1684,12 @@ window.C2 = {
         C2.light(x, y, (f.kind === 'rifle' ? 6 : 18) * k, f.color, 0.8);
         if (f.kind === 'missile' && dt && !P2()) { C2._bio.p = { x: x0, y: y0 }; C2._bio.k = k; if (Math.random() < 40 * dt) C2._bio.puff(rand(-1.5, 1.5), 3, 3.5, 6, 1.1); }   // 尾烟
       } else if (f.type === 'drones') {
-        const t = 1 - f.life / f.max;
         for (let i = 0; i < f.n; i++) {
-          const d = BX.drone(f, i, t), q = C2.P(d.x, d.y, d.z), g = C2.P(d.x, d.y, 0);
-          ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(g.x, g.y, 5 * k, 2.4 * k, 0, 0, 7); ctx.fill();
-          if (A.ready && A.draw(ctx, 'ent_drone_d0' + ((Math.round((d.ang + Math.PI / 4) / (Math.PI / 4)) % 8) + 8) % 8, q.x, q.y, k)) continue;
-          C2.droneShape(ctx, q.x, q.y, k * 1.6, C2.T * 40 + i);
-          C2.light(q.x, q.y, 7 * k, '#7df9ff', 0.7);
+          const d = BX.drone(f, i);
+          if (d.pad) continue;   // 还在坪上方的跟平台一起画了
+          const g = C2.P(d.x, d.y, 0);
+          ctx.fillStyle = `rgba(0,0,0,${0.18 * d.a})`; ctx.beginPath(); ctx.ellipse(g.x, g.y, 8 * k, 4 * k, 0, 0, 7); ctx.fill();
+          C2.oneDrone(C2.P(d.x, d.y, d.z), d, k);
         }
       } else if (f.type === 'flash') {
         const a = C2.P(f.from.x, f.from.y, f.from.z || 0), t = f.life / f.max;

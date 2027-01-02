@@ -4,7 +4,7 @@
 //
 // G.fx 里新增的几种：
 //   shot   一发炮弹：from / to 世界坐标；from.ox、oy 是相对它的屏幕偏移（炮口在贴图上的位置）；miss = 打进水里
-//   drones 一批无人机：飞过去、绕着敌人打、返航
+//   drones 一批无人机（b = 哪座平台）：从停机坪升空、飞过去、绕着敌人打、返航、落回原位。没出击的停在坪上，见 BX.pads
 //   flash  炮口火光   column 水柱   spark 命中的火星   wreck 沉没中的船
 'use strict';
 
@@ -42,7 +42,7 @@ window.BX = {
       to = { x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r };
     }
     if (kind === 'drone' && !P2()) {   // 无人机平台：起飞一批
-      G.fx.push({ type: 'drones', from, eid: e.id, at: { x: e.x, y: e.y }, r: e.r, life: 5.2, max: 5.2, n: 3, seed: Math.random() * 6.28 });
+      BX.sortie(o.b, e);
       sfx('drone', { x: from.x, y: from.y, vol: 0.7 });
       return;
     }
@@ -71,26 +71,122 @@ window.BX = {
     }
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * (f.kind === 'missile' || f.kind === 'cannon' ? 40 : f.kind === 'rifle' ? 2 : 10) * k };
   },
-  // 第 i 架无人机在第 t 刻的位置：{ x, y, z, ang }（世界坐标）
-  drone(f, i, t) {
-    const e = World.get(f.eid), c = e ? { x: e.x, y: e.y } : f.at, a0 = f.seed + i * 2.1, R = f.r * 0.6 + 1.1, D = i * 0.035;
-    t = clamp(t - D, 0, 1);
-    const orb = q => ({ x: c.x + Math.cos(a0 + q * 5) * R, y: c.y + Math.sin(a0 + q * 5) * R }), mix2 = (p, q, v) => ({ x: p.x + (q.x - p.x) * v, y: p.y + (q.y - p.y) * v });
-    const at = v => { if (v < 0.36) { const q = v / 0.36; return { ...mix2(f.from, orb(0), q * q * (3 - 2 * q)), z: (f.from.z || 0) * (1 - q) + 46 * Math.min(1, q * 2.5) }; }
-      if (v < 0.7) return { ...orb((v - 0.36) / 0.34), z: 46 };
-      const q = (v - 0.7) / 0.3; return { ...mix2(orb(1), f.from, q * q * (3 - 2 * q)), z: 46 * Math.min(1, (1 - q) * 2.5) + (f.from.z || 0) * q }; };
-    const p = at(t), n = at(Math.min(1, t + 0.01));
-    p.ang = Math.atan2(n.y - p.y, n.x - p.x);
+  // ------------------------------------------------------------ 无人机平台：三架停在坪上，出击时升空，打完落回自己的位置
+  // 一趟几秒：升空、飞过去、绕着打、飞回来、降落；gap = 一架接一架地错开。合计不到 6 秒（平台的射击间隔），落稳了才有下一趟
+  FLY: { n: 3, lift: 0.9, go: 1.1, orb: 1.5, back: 1.1, land: 1, gap: 0.1, up: 28 },
+  SLOT: [[-0.36, -0.36], [-0.22, 0.52], [0.52, -0.22]],   // 三个停机位，相对平台中心（格）；先画后面的
+  PARK: Math.PI / 4,                                       // 停着时机头朝画面正下方
+  flight(b) { return G.fx.find(f => f.type === 'drones' && f.b === b.id); },
+  sortie(b, e) {
+    const q = BX.FLY, all = q.lift + q.go + q.orb + q.back + q.land + q.gap * (q.n - 1), old = BX.flight(b);
+    if (old && old.max - old.life < q.lift + q.go + q.orb + old.ext) {   // 还在外面打（倍速快时）：不回来了，接着打
+      const more = Math.max(0, all - old.life);
+      old.ext += more; old.life += more; old.max += more; old.eid = e.id; old.r = e.r;
+      return;
+    }
+    const f = { type: 'drones', b: b.id, eid: e.id, at: { x: e.x, y: e.y }, r: e.r, n: q.n, ext: 0, life: all, max: all, seed: Math.random() * 6.28, home: null, p0: null };
+    if (old) {   // 正在返航、降落：从半路上掉头
+      const B = G.s.base;
+      f.p0 = []; f.home = old.home;
+      for (let i = 0; i < q.n; i++) { const p = BX.drone(old, i); f.p0.push({ x: p.x - B.x, y: p.y - B.y, z: p.z, ang: p.ang }); }
+      G.fx.splice(G.fx.indexOf(old), 1);
+    }
+    G.fx.push(f);
+  },
+  // 停机坪面有多高：新图的平台是一整块厚台子，旧图和代码画的是薄板
+  deckZ(b) { const m = A.ready && C2.bldMeta(b, bdef(b)); return m && m.z ? 20.9 : 6; },
+  slot(b, i) { const d = bdef(b), B = G.s.base, o = BX.SLOT[i % 3]; return { x: B.x + b.x + d.w / 2 + o[0], y: B.y + b.y + d.h / 2 + o[1], z: BX.deckZ(b) }; },
+  // 第 i 架现在在哪：x y z 世界坐标、ang 机头方向、spin 旋翼转速 0–1、deck 坪面高度、off 离坪面多高、
+  //   pad 还在坪上方（跟平台一起画，前面的楼挡得住）、shoot 正绕着敌人打、a 透明度
+  drone(f, i) {
+    const q = BX.FLY, B = G.s.base, b = B.buildings.find(o => o.id === f.b && !(o.build > 0)), ease = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+    if (b) { const p = BX.slot(b, 0); f.home = { x: p.x - BX.SLOT[0][0] - B.x, y: p.y - BX.SLOT[0][1] - B.y, z: p.z }; }   // 平台半路上拆了、搬了：回到最后知道的地方
+    const h = f.home || { x: 0, y: 0, z: 6 }, o = BX.SLOT[i % 3], P = { x: B.x + h.x + o[0], y: B.y + h.y + o[1], z: h.z }, hi = P.z + q.up, cru = hi + 16 + i * 4;
+    const s0 = f.p0 && f.p0[i], S = s0 ? { x: B.x + s0.x, y: B.y + s0.y, z: s0.z, ang: s0.ang } : { ...P, ang: BX.PARK };
+    const tl = q.lift * clamp((hi - S.z) / q.up, 0, 1), t1 = q.lift + q.go, t2 = t1 + q.orb + f.ext, t3 = t2 + q.back, t4 = t3 + q.land;
+    const u = clamp(f.max - f.life - i * q.gap, 0, t4), R = f.r * 0.6 + 1.1;
+    const at = v => {   // 离开坪面上空以后的那一段
+      const w = f.seed + i * 2.1 + (v - t1) * 2.9, c = { x: f.at.x + Math.cos(w) * R, y: f.at.y + Math.sin(w) * R };
+      if (v >= t1 && v <= t2) return { ...c, z: cru };
+      const g = v < t1 ? ease((v - tl) / (t1 - tl)) : 1 - ease((v - t2) / q.back), from = v < t1 ? S : P, z0 = v < t1 ? Math.max(S.z, hi) : hi;
+      return { x: from.x + (c.x - from.x) * g, y: from.y + (c.y - from.y) * g, z: z0 + (cru - z0) * Math.min(1, g * 2.2) };
+    };
+    const dir = v => { const m = at(clamp(v - 0.05, tl, t3)), n = at(clamp(v + 0.05, tl, t3)); return Math.atan2(n.y - m.y, n.x - m.x); };
+    const turn = (m, n, v) => m + (((n - m) % 6.2832 + 9.4248) % 6.2832 - 3.1416) * v;
+    const p = { x: P.x, y: P.y, z: P.z, ang: BX.PARK, spin: 1, deck: P.z, off: 0, pad: !!b, shoot: false, a: 1 };
+    if (u < tl) {   // 旋翼先转起来，再离地，快到顶时转向目标
+      const v = u / tl, g = s0 ? ease(v) : ease((v - 0.28) / 0.72);
+      p.x = S.x; p.y = S.y; p.z = S.z + (hi - S.z) * g; p.ang = turn(S.ang, dir(tl), ease((v - 0.5) * 2)); p.spin = s0 ? 1 : Math.min(1, v * 4);
+    } else if (u < t3) { Object.assign(p, at(u)); p.ang = dir(u); p.pad = false; p.shoot = u > t1 && u < t2; }
+    else {   // 对准停机位，慢慢落下，落稳了旋翼再停
+      const v = (u - t3) / q.land;
+      p.z = P.z + (hi - P.z) * (1 - ease(v / 0.8)); p.ang = turn(dir(t3), BX.PARK, ease(v * 1.8)); p.spin = v < 0.82 ? 1 : Math.max(0, 1 - (v - 0.82) / 0.18);
+      if (!b) p.a = 1 - v;
+    }
+    p.off = Math.max(0, p.z - p.deck);
     return p;
   },
+  // 平台 b 的坪上（和坪上方）现在有哪几架：没出击的停着，出击的只算正在升空、降落的
+  pads(b) {
+    if (P2() || b.type !== 'drone' || b.build > 0) return [];
+    const f = BX.flight(b), out = [];
+    for (let i = 0; i < BX.FLY.n; i++) {
+      if (f) { const p = BX.drone(f, i); if (p.pad) out.push(p); continue; }
+      const p = BX.slot(b, i); out.push({ ...p, ang: BX.PARK, spin: 0, deck: p.z, off: 0, pad: true, a: 1 });
+    }
+    return out;
+  },
+  // 贴着坪面时，旋翼吹出来的气流。io.p 已经放在它正下方的坪面上
+  wash(io, p, T, dt) {
+    const c = p.spin * (1 - p.off / 22);
+    if (c <= 0.05) return;
+    for (let j = 0; j < 2; j++) { const u = (T * 1.7 + j / 2) % 1; io.ring(0, 0, 7 + u * 15, c * (1 - u) * 0.55, '#d8f2ff'); }
+    if (dt && Math.random() < 5 * c * dt) io.puff(rand(-14, 14), rand(-4, 4), 1.8, 3, 0.8);
+  },
+  // 无人机的贴图（代码画的，两种渲染器共用；ent_drone_d00…07 到了就换成图）：16 个方向，旋翼停着 / 转着两帧。64×48 逻辑像素，落脚点在 (32, 30)
+  _dr: {},
+  droneCv(ang, spin, T) {
+    const n = ((Math.round(ang / (Math.PI / 8)) % 16) + 16) % 16, fr = spin < 0.15 ? 0 : 1 + Math.floor(T * 24) % 2, key = n * 3 + fr;
+    if (BX._dr[key]) return BX._dr[key];
+    const c = document.createElement('canvas'), x = c.getContext('2d'), Z = 4, ca = Math.cos(n * Math.PI / 8), sa = Math.sin(n * Math.PI / 8);
+    c.width = 64 * Z; c.height = 48 * Z; c._k = key; x.scale(Z, Z); x.lineCap = 'round'; x.lineJoin = 'round';
+    const P = (f, r, z) => { const a = f * ca - r * sa, b = f * sa + r * ca; return [32 + a - b, 30 + (a + b) * 0.5 - z]; };   // f 朝前、r 朝右、z 高
+    const line = (p, q, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(...p); x.lineTo(...q); x.stroke(); };
+    const poly = (l, col) => { x.fillStyle = col; x.beginPath(); l.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); };
+    const slab = (l, z0, z1, top, side) => {   // 一块棱柱：侧面挨个画，再盖上顶
+      for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length]; poly([P(a[0], a[1], z0), P(b[0], b[1], z0), P(b[0], b[1], z1), P(a[0], a[1], z1)], side); }
+      poly(l.map(a => P(a[0], a[1], z1)), top);
+    };
+    const arms = [[5.4, 5.4], [5.4, -5.4], [-5.4, 5.4], [-5.4, -5.4]].sort((a, b) => P(a[0], a[1], 0)[1] - P(b[0], b[1], 0)[1]);
+    for (const r of [-2.6, 2.6]) { line(P(-3.6, r * 1.3, 0.4), P(3.6, r * 1.3, 0.4), 0.9, '#1d2126'); for (const f of [-2.2, 2.2]) line(P(f, r, 3), P(f, r * 1.3, 0.4), 0.7, '#2a3037'); }   // 起落橇
+    for (const a of arms) { line(P(a[0] * 0.3, a[1] * 0.3, 4.2), P(a[0], a[1], 4.8), 1.7, '#23282d'); line(P(a[0] * 0.3, a[1] * 0.3, 4.7), P(a[0], a[1], 5.3), 0.8, '#6d7668'); }
+    for (const r of [-2.9, 2.9]) { line(P(-1.8, r, 2.4), P(2.6, r, 2.4), 1.5, '#c9cdc6'); line(P(2.6, r, 2.4), P(3.3, r, 2.4), 1.2, '#d8552e'); }   // 两枚小弹
+    slab([[5.4, -1], [5.4, 1], [2.6, 2.3], [-3.6, 2.1], [-4.8, 1.1], [-4.8, -1.1], [-3.6, -2.1], [2.6, -2.3]], 2.6, 5.6, '#79836f', '#3f463c');
+    slab([[2.6, -1.1], [2.6, 1.1], [-2.6, 1.2], [-2.6, -1.2]], 5.6, 6.5, '#98a28c', '#59614f');
+    line(P(5, -0.7, 4.6), P(5, 0.7, 4.6), 1, '#7df9ff'); line(P(-4.4, -0.6, 5.4), P(-4.4, 0.6, 5.4), 0.8, '#ff9a3d');   // 机头的镜头、机尾灯
+    for (const a of arms) {
+      const p = P(a[0], a[1], 6.4);
+      line(P(a[0], a[1], 4.6), p, 1.7, '#2a3037');
+      if (fr) {
+        x.fillStyle = 'rgba(214,232,242,0.26)'; x.beginPath(); x.ellipse(p[0], p[1], 5.6, 2.8, 0, 0, 7); x.fill();
+        x.strokeStyle = 'rgba(235,246,252,0.45)'; x.lineWidth = 0.4; x.stroke();
+        const w = (fr - 1) * 1.57 + a[0]; x.strokeStyle = 'rgba(40,48,56,0.35)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(p[0] - Math.cos(w) * 5.2, p[1] - Math.sin(w) * 2.6); x.lineTo(p[0] + Math.cos(w) * 5.2, p[1] + Math.sin(w) * 2.6); x.stroke();
+      } else { const w = 0.5 + a[0] * 0.13 + a[1] * 0.06; line([p[0] - Math.cos(w) * 5.2, p[1] - Math.sin(w) * 2.6], [p[0] + Math.cos(w) * 5.2, p[1] + Math.sin(w) * 2.6], 1, '#20262c'); }
+      x.fillStyle = '#9aa39a'; x.beginPath(); x.arc(p[0], p[1], 0.8, 0, 7); x.fill();
+    }
+    return BX._dr[key] = c;
+  },
+  droneArt(ang) { const id = 'ent_drone_d0' + ((Math.round((ang + Math.PI / 4) / (Math.PI / 4)) % 8) + 8) % 8; return A.ready && A.fr[id] ? id : null; },
   // 每帧走一步：到点的去掉；炮弹飞到了，就在落点换成命中或水柱（两种渲染器的 drawFx 开头调用）
   step(dt) {
     const out = [];
     for (const f of G.fx) {
       if (f.type === 'drones') {   // 绕着敌人的那一段，轮流开火
-        const e = World.get(f.eid), t = 1 - f.life / f.max;
-        if (e) f.at = { x: e.x, y: e.y };
-        if (dt && t > 0.36 && t < 0.72 && Math.random() < dt * 9) { const p = BX.drone(f, Math.floor(Math.random() * f.n), t); out.push({ type: 'shot', from: { x: p.x, y: p.y, z: p.z }, to: { x: f.at.x + rand(-0.5, 0.5), y: f.at.y + rand(-0.5, 0.5) }, life: 0.16, max: 0.16, color: '#9fe8ff', kind: 'rifle' }); }
+        const e = World.get(f.eid), v = Math.min(1, dt * 6);
+        if (e) { f.at.x += (e.x - f.at.x) * v; f.at.y += (e.y - f.at.y) * v; }   // 换了目标就飞过去，不会一下子跳过去
+        f.life -= dt * (clamp(G.s.speed || 1, 1, 2) - 1);   // 倍速时飞得也快些，跟得上射击间隔
+        const p = dt && Math.random() < dt * 9 ? BX.drone(f, Math.floor(Math.random() * f.n)) : null;
+        if (p && p.shoot) { out.push({ type: 'shot', from: { x: p.x, y: p.y, z: p.z }, to: { x: f.at.x + rand(-0.5, 0.5), y: f.at.y + rand(-0.5, 0.5) }, life: 0.16, max: 0.16, color: '#9fe8ff', kind: 'rifle' }); }
       }
       if ((f.life -= dt) > 0) { out.push(f); continue; }
       if (f.type !== 'shot') continue;
